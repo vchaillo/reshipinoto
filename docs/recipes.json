@@ -1,0 +1,6071 @@
+[
+  {
+    "id": "aioli",
+    "name": "Aïoli",
+    "category": "Sauces",
+    "categories": [
+      "Sauces"
+    ],
+    "summary": "Une sauce à l’ail pour les légumes, les poissons et les fruits de mer.",
+    "portions": "1 grand bol",
+    "yield": {
+      "base": 1,
+      "unit": "grand bol",
+      "plural": "grands bols",
+      "estimate": false
+    },
+    "sections": {
+      "Ingrédients": [
+        {
+          "kind": "check",
+          "text": "1 jaune d’œuf"
+        },
+        {
+          "kind": "check",
+          "text": "4 gousses d’ail"
+        },
+        {
+          "kind": "check",
+          "text": "20 cl d’huile d’olive"
+        },
+        {
+          "kind": "check",
+          "text": "1 à 2 càc de jus de citron"
+        },
+        {
+          "kind": "check",
+          "text": "1 pincée de sel"
+        }
+      ],
+      "Préparation": [
+        {
+          "kind": "step",
+          "text": "Éplucher et écraser finement l’ail. Mélanger avec le jaune et le sel dans un bol."
+        },
+        {
+          "kind": "step",
+          "text": "Incorporer l’huile goutte à goutte en fouettant entre les ajouts. Procéder très lentement pendant les 10 premières minutes."
+        },
+        {
+          "kind": "step",
+          "text": "Lorsque la sauce épaissit, poursuivre avec de petites quantités d’huile jusqu’à incorporation complète."
+        },
+        {
+          "kind": "step",
+          "text": "Ajouter le citron selon le goût et mélanger."
+        }
+      ],
+      "Cuisson": [
+        {
+          "kind": "text",
+          "text": "Aucune : sauce préparée à froid."
+        }
+      ],
+      "Notes": [
+        {
+          "kind": "text",
+          "text": "Préparation : environ 30 minutes."
+        },
+        {
+          "kind": "text",
+          "text": "Version au jaune d’œuf du site Recettes de Laylita."
+        },
+        {
+          "kind": "text",
+          "text": "Servir avec du poisson et des légumes vapeur, ou du pain."
+        },
+        {
+          "kind": "text",
+          "text": "Le point essentiel : verser très peu d’huile au départ."
+        },
+        {
+          "kind": "text",
+          "text": "[Recette source — Recettes de Laylita](https://www.laylita.com/recettes/aioli/)"
+        }
+      ]
+    },
+    "image": true,
+    "source": "https://www.laylita.com/recettes/aioli/",
+    "incomplete": false,
+    "review": false
+  },
+  {
+    "id": "blanquette-de-veau",
+    "name": "Blanquette de veau",
+    "category": "Plats",
+    "categories": [
+      "Plats"
+    ],
+    "summary": "",
+    "portions": "5 personnes",
+    "yield": {
+      "base": 5,
+      "unit": "personne",
+      "plural": "personnes",
+      "estimate": false
+    },
+    "sections": {
+      "Ingrédients": [
+        {
+          "kind": "check",
+          "text": "1 kg de veau pour blanquette"
+        },
+        {
+          "kind": "check",
+          "text": "1 oignon"
+        },
+        {
+          "kind": "check",
+          "text": "1 clou de girofle"
+        },
+        {
+          "kind": "check",
+          "text": "Champignons de Paris"
+        },
+        {
+          "kind": "check",
+          "text": "1 bouquet garni"
+        },
+        {
+          "kind": "check",
+          "text": "Beurre, huile"
+        },
+        {
+          "kind": "check",
+          "text": "Pour la sauce : 50 g de beurre, 4 cuillères de farine, sel , poivre"
+        }
+      ],
+      "Préparation": [
+        {
+          "kind": "step",
+          "text": "Dans une cocotte faire fondre le beurre + huile, y faire dorer les morceaux de viande sur toutes les faces en remuant"
+        },
+        {
+          "kind": "step",
+          "text": "Ajouter de l'eau froide jusqu'à couvrir toute la viande puis bien décoller les sucs du fond de la cocotte"
+        },
+        {
+          "kind": "step",
+          "text": "Ajouter l'oignon entier piqué d'un clou de girofle et le bouquet garni. Saler, poivrer et laisser cuire doucement pendant 2 heures. Ajouter les champignons en fin de cuisson"
+        },
+        {
+          "kind": "step",
+          "text": "Pour la sauce, faire un roux en laissant fondre le beurre dans une casserole. Rajouter la farine et remuer pour obtenir une texture homogène"
+        },
+        {
+          "kind": "step",
+          "text": "Rajouter petit à petit du jus de cuisson de la viande jusqu'à obtenir une sauce onctueuse. Enlever le trop de jus de la viande en le gardant de côté"
+        },
+        {
+          "kind": "step",
+          "text": "Verser la sauce sur la viande et rajouter un jaune d'œuf avant de servir"
+        },
+        {
+          "kind": "step",
+          "text": "Vérifier l'assaisonnement et server"
+        }
+      ],
+      "Cuisson": [
+        {
+          "kind": "text",
+          "text": "2 heures"
+        }
+      ],
+      "Notes": [
+        {
+          "kind": "text",
+          "text": "Bon appétit Maman"
+        }
+      ]
+    },
+    "image": true,
+    "source": "",
+    "incomplete": false,
+    "review": false
+  },
+  {
+    "id": "boeuf-bourguignon",
+    "name": "Bœuf bourguignon",
+    "category": "Plats",
+    "categories": [
+      "Plats"
+    ],
+    "summary": "",
+    "portions": "6 personnes",
+    "yield": {
+      "base": 6,
+      "unit": "personne",
+      "plural": "personnes",
+      "estimate": false
+    },
+    "sections": {
+      "Ingrédients": [
+        {
+          "kind": "check",
+          "text": "1,6 kg de viande de bœuf"
+        },
+        {
+          "kind": "check",
+          "text": "200 g de lardons"
+        },
+        {
+          "kind": "check",
+          "text": "100 g de beurre"
+        },
+        {
+          "kind": "check",
+          "text": "10 petits oignons"
+        },
+        {
+          "kind": "check",
+          "text": "60 g de farine"
+        },
+        {
+          "kind": "check",
+          "text": "75 cl de vin rouge"
+        },
+        {
+          "kind": "check",
+          "text": "75 cl de bouillon de viande"
+        },
+        {
+          "kind": "check",
+          "text": "250 g de champignons"
+        },
+        {
+          "kind": "check",
+          "text": "1 à 2 carottes"
+        },
+        {
+          "kind": "check",
+          "text": "1 bouquet garni"
+        },
+        {
+          "kind": "check",
+          "text": "2 carrés de chocolat noir"
+        },
+        {
+          "kind": "check",
+          "text": "3 clous de girofle"
+        }
+      ],
+      "Préparation": [
+        {
+          "kind": "step",
+          "text": "Tailler le bœuf en cubes de 3 à 4cm de coté."
+        },
+        {
+          "kind": "step",
+          "text": "Planter les clous de girofle dans un oignon."
+        },
+        {
+          "kind": "step",
+          "text": "Dans une grande cocotte, faire fondre le beurre et ajouter les oignons entiers et les lardons. Réserver après cuisson."
+        },
+        {
+          "kind": "step",
+          "text": "Dans la même cocotte, faire revenir les morceaux de viande jusqu’à ce qu’il soient bien dorés."
+        },
+        {
+          "kind": "step",
+          "text": "Saupoudrer de farine et laisser roussir, puis ajouter le bouillon chaud."
+        },
+        {
+          "kind": "step",
+          "text": "Ajouter les oignons, les lardons et le bouquet garni puis verser le vin rouge."
+        },
+        {
+          "kind": "step",
+          "text": "Couvrir et laisser cuire à feu doux pendant 3h puis ajouter les champignons émincés."
+        },
+        {
+          "kind": "step",
+          "text": "Finir de cuire pendant 30mn puis retirer le bouquet garni et ajouter deux carrés de chocolat."
+        }
+      ],
+      "Cuisson": [
+        {
+          "kind": "text",
+          "text": "3h30 à feu doux"
+        }
+      ],
+      "Notes": []
+    },
+    "image": true,
+    "source": "",
+    "incomplete": false,
+    "review": false
+  },
+  {
+    "id": "boeuf-effiloche-a-la-mexicaine",
+    "name": "Bœuf effiloché à la mexicaine",
+    "category": "Plats",
+    "categories": [
+      "Plats"
+    ],
+    "summary": "Du bœuf mijoté aux épices, à effilocher à la fourchette.",
+    "portions": "",
+    "yield": null,
+    "sections": {
+      "Ingrédients": [
+        {
+          "kind": "group",
+          "text": "Viande"
+        },
+        {
+          "kind": "check",
+          "text": "1,5 kg de bœuf"
+        },
+        {
+          "kind": "check",
+          "text": "2 càs d’huile d’olive"
+        },
+        {
+          "kind": "check",
+          "text": "2 oignons"
+        },
+        {
+          "kind": "check",
+          "text": "4 gousses d’ail"
+        },
+        {
+          "kind": "check",
+          "text": "500 ml de bouillon de bœuf"
+        },
+        {
+          "kind": "check",
+          "text": "400 g de purée de tomates"
+        },
+        {
+          "kind": "check",
+          "text": "2 càs de jus de citron vert"
+        },
+        {
+          "kind": "check",
+          "text": "125 ml d’eau"
+        },
+        {
+          "kind": "check",
+          "text": "Sel, poivre"
+        },
+        {
+          "kind": "group",
+          "text": "Épices"
+        },
+        {
+          "kind": "check",
+          "text": "1 càs de sel"
+        },
+        {
+          "kind": "check",
+          "text": "1 càs d’ail semoule"
+        },
+        {
+          "kind": "check",
+          "text": "1 càs de poivre"
+        },
+        {
+          "kind": "check",
+          "text": "1 càs de coriandre"
+        },
+        {
+          "kind": "check",
+          "text": "1 càs d’origan"
+        },
+        {
+          "kind": "check",
+          "text": "1 càs de piment de Cayenne"
+        },
+        {
+          "kind": "check",
+          "text": "1 cuillère à dessert de paprika"
+        }
+      ],
+      "Préparation": [
+        {
+          "kind": "step",
+          "text": "Enrober le bœuf d’épices. Hacher l’ail."
+        },
+        {
+          "kind": "step",
+          "text": "Dorer la viande dans l’huile 6 minutes à feu vif. Réserver."
+        },
+        {
+          "kind": "step",
+          "text": "Faire revenir l’ail 3 minutes à feu moyen. Ajouter citron, tomate, bouillon et eau, puis remettre le bœuf."
+        },
+        {
+          "kind": "step",
+          "text": "Mijoter à couvert 2 heures, en retournant la viande ; poursuivre 30 minutes sans couvercle."
+        },
+        {
+          "kind": "step",
+          "text": "Effilocher avec deux fourchettes. Réduire la sauce, puis réunir viande et sauce. Rectifier l’assaisonnement."
+        }
+      ],
+      "Cuisson": [
+        {
+          "kind": "text",
+          "text": "Environ 2 h 40. Préparation : 10 minutes."
+        }
+      ],
+      "Notes": [
+        {
+          "kind": "text",
+          "text": "À vérifier : utilisation des oignons omise et dilution du bouillon ambiguë dans la source."
+        },
+        {
+          "kind": "text",
+          "text": "Servir dans des tacos. Peut se préparer la veille."
+        },
+        {
+          "kind": "text",
+          "text": "[Source — Marmiton, Margot I.](https://www.marmiton.org/recettes/recette_boeuf-effiloche-a-la-mexicaine_537207.aspx)"
+        }
+      ]
+    },
+    "image": true,
+    "source": "https://www.marmiton.org/recettes/recette_boeuf-effiloche-a-la-mexicaine_537207.aspx",
+    "incomplete": false,
+    "review": true
+  },
+  {
+    "id": "cake-aux-olives-et-au-jambon",
+    "name": "Cake aux olives et au jambon",
+    "category": "Apéritifs",
+    "categories": [
+      "Apéritifs"
+    ],
+    "summary": "",
+    "portions": "",
+    "yield": null,
+    "sections": {
+      "Ingrédients": [
+        {
+          "kind": "check",
+          "text": "200 g de dés de jambon"
+        },
+        {
+          "kind": "check",
+          "text": "200 g d’olives vertes"
+        },
+        {
+          "kind": "check",
+          "text": "100g de fromage rapé"
+        },
+        {
+          "kind": "check",
+          "text": "1 càc de sel"
+        },
+        {
+          "kind": "check",
+          "text": "1 sachet de levure chimique"
+        },
+        {
+          "kind": "check",
+          "text": "250 g de farine"
+        },
+        {
+          "kind": "check",
+          "text": "15 cl de vin blanc"
+        },
+        {
+          "kind": "check",
+          "text": "15 cl d’huile d’olive"
+        },
+        {
+          "kind": "check",
+          "text": "4 oeufs"
+        }
+      ],
+      "Préparation": [
+        {
+          "kind": "step",
+          "text": "Dans un saladier, mélanger le vin, l’huile et les oeufs"
+        },
+        {
+          "kind": "step",
+          "text": "Ajouter la farine, le gruyère, la levure, le sel et terminer par le jambon et les olives"
+        },
+        {
+          "kind": "step",
+          "text": "Faire cuire pendant 45mn à 190°C"
+        }
+      ],
+      "Cuisson": [
+        {
+          "kind": "text",
+          "text": "45mn à 190°C"
+        }
+      ],
+      "Notes": []
+    },
+    "image": true,
+    "source": "https://www.marmiton.org/recettes/recette_cake-aux-olives-et-au-jambon_15693.aspx",
+    "incomplete": false,
+    "review": false
+  },
+  {
+    "id": "cake-chorizo-feta",
+    "name": "Cake chorizo feta",
+    "category": "Apéritifs",
+    "categories": [
+      "Apéritifs"
+    ],
+    "summary": "",
+    "portions": "8 personnes",
+    "yield": {
+      "base": 8,
+      "unit": "personne",
+      "plural": "personnes",
+      "estimate": false
+    },
+    "sections": {
+      "Ingrédients": [
+        {
+          "kind": "check",
+          "text": "250 g de farine"
+        },
+        {
+          "kind": "check",
+          "text": "4 œufs"
+        },
+        {
+          "kind": "check",
+          "text": "150 g de chorizo"
+        },
+        {
+          "kind": "check",
+          "text": "100 g de tomates séchées à l’huile"
+        },
+        {
+          "kind": "check",
+          "text": "100 g de feta"
+        },
+        {
+          "kind": "check",
+          "text": "100 g de gruyère râpé"
+        },
+        {
+          "kind": "check",
+          "text": "10 cl d’huile d’olive"
+        },
+        {
+          "kind": "check",
+          "text": "12,5 cl de lait tiède"
+        },
+        {
+          "kind": "check",
+          "text": "1 bouquet d’origan frais"
+        },
+        {
+          "kind": "check",
+          "text": "Quelques branches de thym frais"
+        },
+        {
+          "kind": "check",
+          "text": "1 sachet de levure chimique"
+        },
+        {
+          "kind": "check",
+          "text": "Sel, poivre"
+        },
+        {
+          "kind": "check",
+          "text": "Un peu de beurre pour le moule"
+        }
+      ],
+      "Préparation": [
+        {
+          "kind": "step",
+          "text": "Égoutter et couper les tomates ; détailler feta et chorizo. Ciseler l’origan et effeuiller le thym."
+        },
+        {
+          "kind": "step",
+          "text": "Préchauffer le four à 180 °C. Mélanger œufs, farine et levure, puis incorporer huile et lait. Ajouter le gruyère."
+        },
+        {
+          "kind": "step",
+          "text": "Incorporer tomates, feta, herbes et chorizo. Saler légèrement et poivrer."
+        },
+        {
+          "kind": "step",
+          "text": "Verser dans un moule beurré, cuire, puis laisser tiédir avant de démouler."
+        }
+      ],
+      "Cuisson": [
+        {
+          "kind": "text",
+          "text": "45 minutes à 180 °C ; préparation : 20 minutes."
+        }
+      ],
+      "Notes": [
+        {
+          "kind": "text",
+          "text": "Recette d’Isabelle Bonneau."
+        },
+        {
+          "kind": "text",
+          "text": "[Recette source](https://cuisine.journaldesfemmes.fr/recette/336292-cake-chorizo-feta-tomates-sechees-origan)"
+        }
+      ]
+    },
+    "image": true,
+    "source": "https://cuisine.journaldesfemmes.fr/recette/336292-cake-chorizo-feta-tomates-sechees-origan",
+    "incomplete": false,
+    "review": false
+  },
+  {
+    "id": "cake-citron-pavot",
+    "name": "Cake citron pavot",
+    "category": "Desserts",
+    "categories": [
+      "Desserts"
+    ],
+    "summary": "Un cake moelleux au citron, ponctué de graines de pavot.",
+    "portions": "6 personnes",
+    "yield": {
+      "base": 6,
+      "unit": "personne",
+      "plural": "personnes",
+      "estimate": false
+    },
+    "sections": {
+      "Ingrédients": [
+        {
+          "kind": "check",
+          "text": "200 g de farine"
+        },
+        {
+          "kind": "check",
+          "text": "200 g de beurre mou"
+        },
+        {
+          "kind": "check",
+          "text": "180 g de sucre"
+        },
+        {
+          "kind": "check",
+          "text": "4 œufs"
+        },
+        {
+          "kind": "check",
+          "text": "1 sachet de levure chimique"
+        },
+        {
+          "kind": "check",
+          "text": "1 gros citron jaune (zeste et jus)"
+        },
+        {
+          "kind": "check",
+          "text": "2 càs de graines de pavot"
+        },
+        {
+          "kind": "check",
+          "text": "3 càs de sucre glace"
+        },
+        {
+          "kind": "check",
+          "text": "Un peu d’eau pour le glaçage"
+        }
+      ],
+      "Préparation": [
+        {
+          "kind": "step",
+          "text": "Fouetter le beurre et le sucre jusqu’à obtenir un mélange aéré."
+        },
+        {
+          "kind": "step",
+          "text": "Incorporer les œufs, le zeste et la moitié du jus de citron."
+        },
+        {
+          "kind": "step",
+          "text": "Ajouter la farine, la levure puis le pavot."
+        },
+        {
+          "kind": "step",
+          "text": "Verser dans un moule beurré, sans farine."
+        },
+        {
+          "kind": "step",
+          "text": "Mélanger le sucre glace, le jus restant et un filet d’eau. Badigeonner le gâteau chaud, puis laisser refroidir."
+        }
+      ],
+      "Cuisson": [
+        {
+          "kind": "text",
+          "text": "Four préchauffé à 180 °C, 25 minutes selon la source."
+        }
+      ],
+      "Notes": [
+        {
+          "kind": "text",
+          "text": "Préparation : 10 minutes."
+        },
+        {
+          "kind": "text",
+          "text": "Conseil complémentaire : vérifier la cuisson au centre ; prolonger si nécessaire selon le moule."
+        },
+        {
+          "kind": "text",
+          "text": "[Recette source — Journal des Femmes](https://cuisine.journaldesfemmes.fr/recette/320282-ultra-moelleux-au-citron-et-pavot-bleu)"
+        }
+      ]
+    },
+    "image": true,
+    "source": "https://cuisine.journaldesfemmes.fr/recette/320282-ultra-moelleux-au-citron-et-pavot-bleu",
+    "incomplete": false,
+    "review": false
+  },
+  {
+    "id": "carrot-cake",
+    "name": "Carrot cake",
+    "category": "Desserts",
+    "categories": [
+      "Desserts"
+    ],
+    "summary": "Un gâteau aux carottes râpées, aux noix et aux épices.",
+    "portions": "8 personnes",
+    "yield": {
+      "base": 8,
+      "unit": "personne",
+      "plural": "personnes",
+      "estimate": false
+    },
+    "sections": {
+      "Ingrédients": [
+        {
+          "kind": "check",
+          "text": "4 œufs"
+        },
+        {
+          "kind": "check",
+          "text": "150 g de sucre"
+        },
+        {
+          "kind": "check",
+          "text": "180 g d’huile végétale"
+        },
+        {
+          "kind": "check",
+          "text": "250 g de farine fluide"
+        },
+        {
+          "kind": "check",
+          "text": "1 sachet de levure chimique"
+        },
+        {
+          "kind": "check",
+          "text": "300 g de carottes râpées"
+        },
+        {
+          "kind": "check",
+          "text": "120 g de noix concassées"
+        },
+        {
+          "kind": "check",
+          "text": "2 càc d’extrait de vanille liquide"
+        },
+        {
+          "kind": "check",
+          "text": "1 càc rase de muscade"
+        },
+        {
+          "kind": "check",
+          "text": "1 cas rase de gingembre moulu"
+        },
+        {
+          "kind": "check",
+          "text": "1 cas rase de cardamone"
+        },
+        {
+          "kind": "check",
+          "text": "2 càc rases de cannelle"
+        },
+        {
+          "kind": "check",
+          "text": "Un peu d’huile et de farine pour le moule"
+        }
+      ],
+      "Préparation": [
+        {
+          "kind": "step",
+          "text": "Préchauffer le four à 175 °C. Râper les carottes et concasser les noix."
+        },
+        {
+          "kind": "step",
+          "text": "Fouetter les œufs avec le sucre."
+        },
+        {
+          "kind": "step",
+          "text": "Incorporer vanille, muscade, cannelle et huile."
+        },
+        {
+          "kind": "step",
+          "text": "Ajouter farine et levure. Mélanger d’abord à l’arrêt, puis fouetter progressivement pour lisser la pâte."
+        },
+        {
+          "kind": "step",
+          "text": "Incorporer délicatement carottes et noix."
+        },
+        {
+          "kind": "step",
+          "text": "Verser dans un moule légèrement huilé et fariné, puis enfourner."
+        }
+      ],
+      "Cuisson": [
+        {
+          "kind": "text",
+          "text": "30 à 40 minutes à 175 °C. Vérifier la cuisson avec une pointe de couteau."
+        },
+        {
+          "kind": "text",
+          "text": "Préparation : 15 minutes ; total : environ 45 à 55 minutes."
+        }
+      ],
+      "Notes": [
+        {
+          "kind": "text",
+          "text": "Auteur : anonyme sur Marmiton. Aucun glaçage indiqué dans cette recette."
+        },
+        {
+          "kind": "text",
+          "text": "[Recette source — Marmiton](https://www.marmiton.org/recettes/recette_veritable-carrot-cake-recette-usa_83584.aspx)"
+        }
+      ]
+    },
+    "image": true,
+    "source": "https://www.marmiton.org/recettes/recette_veritable-carrot-cake-recette-usa_83584.aspx",
+    "incomplete": false,
+    "review": true
+  },
+  {
+    "id": "coleslaw",
+    "name": "Coleslaw",
+    "category": "Entrées",
+    "categories": [
+      "Entrées"
+    ],
+    "summary": "",
+    "portions": "4 personnes",
+    "yield": {
+      "base": 4,
+      "unit": "personne",
+      "plural": "personnes",
+      "estimate": false
+    },
+    "sections": {
+      "Ingrédients": [
+        {
+          "kind": "group",
+          "text": "Pour la salade"
+        },
+        {
+          "kind": "check",
+          "text": "1/4 de chou blanc"
+        },
+        {
+          "kind": "check",
+          "text": "1 carotte"
+        },
+        {
+          "kind": "group",
+          "text": "Pour la sauce"
+        },
+        {
+          "kind": "check",
+          "text": "3 càs de mayonnaise"
+        },
+        {
+          "kind": "check",
+          "text": "3 càs de lait"
+        },
+        {
+          "kind": "check",
+          "text": "2 càs de vinaigre"
+        },
+        {
+          "kind": "check",
+          "text": "2 càs de sucre"
+        },
+        {
+          "kind": "check",
+          "text": "1 pincée de sel"
+        }
+      ],
+      "Préparation": [
+        {
+          "kind": "step",
+          "text": "À l'aide d'un couteau bien aiguisé, découper le chou en très fines lamelles, en commençant par la pointe (c'est plus facile)"
+        },
+        {
+          "kind": "step",
+          "text": "Puis peler et râper la carotte à la râpe gros trous pour obtenir des morceaux à peu près de la même épaisseur que le chou"
+        },
+        {
+          "kind": "step",
+          "text": "Mélanger au fouet à main tous les ingrédients de la sauce. Goûter et rectifier éventuellement l'assaisonnement : le mélange des saveurs sucrée, salée, acide doit être équilibré"
+        },
+        {
+          "kind": "step",
+          "text": "Assaisonner les légumes râpés avec la sauce et bien mélanger. On peut servir immédiatement, mais il est préférable de laisser reposer au frais 1 ou 2 heures"
+        }
+      ],
+      "Cuisson": [],
+      "Notes": []
+    },
+    "image": true,
+    "source": "https://cuisine.journaldesfemmes.fr/recette/313003-salade-de-chou-coleslaw",
+    "incomplete": false,
+    "review": false
+  },
+  {
+    "id": "cookies-au-chocolat",
+    "name": "Cookies au chocolat",
+    "category": "Desserts",
+    "categories": [
+      "Desserts"
+    ],
+    "summary": "",
+    "portions": "4 gros cookies, selon tes notes",
+    "yield": {
+      "base": 4,
+      "unit": "gros cookie",
+      "plural": "gros cookies",
+      "estimate": false
+    },
+    "sections": {
+      "Ingrédients": [
+        {
+          "kind": "check",
+          "text": "100 g de pépites de chocolat"
+        },
+        {
+          "kind": "check",
+          "text": "1 œuf"
+        },
+        {
+          "kind": "check",
+          "text": "200 g de farine"
+        },
+        {
+          "kind": "check",
+          "text": "150 g de poudre d’amandes"
+        },
+        {
+          "kind": "check",
+          "text": "100 g de sucre"
+        },
+        {
+          "kind": "check",
+          "text": "½ sachet de levure chimique"
+        },
+        {
+          "kind": "check",
+          "text": "1 pincée de sel"
+        },
+        {
+          "kind": "check",
+          "text": "150 g de beurre"
+        }
+      ],
+      "Préparation": [
+        {
+          "kind": "step",
+          "text": "Préchauffer le four à 180 °C."
+        },
+        {
+          "kind": "step",
+          "text": "Méthode proposée, absente du texte d’origine : travailler le beurre ramolli avec le sucre, puis incorporer l’œuf."
+        },
+        {
+          "kind": "step",
+          "text": "Ajouter la farine, la poudre d’amandes, la levure et le sel. Mélanger, puis incorporer les pépites."
+        },
+        {
+          "kind": "step",
+          "text": "Former les cookies sur une plaque recouverte de papier cuisson, en les espaçant. Enfourner puis laisser refroidir."
+        }
+      ],
+      "Cuisson": [
+        {
+          "kind": "text",
+          "text": "180 °C pendant 20 minutes, selon tes notes."
+        }
+      ],
+      "Notes": [
+        {
+          "kind": "text",
+          "text": "Remarque d’origine : « Trop farineux »."
+        },
+        {
+          "kind": "text",
+          "text": "Quantités et rendement conservés sans correction ; vérifier notamment le nombre de cookies."
+        },
+        {
+          "kind": "text",
+          "text": "La préparation est une proposition à valider ; la photo ne contient pas d’instructions."
+        },
+        {
+          "kind": "text",
+          "text": "Photo de couverture illustrative : [Journal des Femmes](https://cuisine.journaldesfemmes.fr/recette/322326-cookies-au-chocolat)."
+        }
+      ]
+    },
+    "image": true,
+    "source": "",
+    "incomplete": false,
+    "review": false
+  },
+  {
+    "id": "couscous-boulettes",
+    "name": "Couscous boulettes",
+    "category": "Plats",
+    "categories": [
+      "Plats"
+    ],
+    "summary": "Des boulettes épicées, des légumes fondants et de la semoule aux herbes.",
+    "portions": "4 personnes",
+    "yield": {
+      "base": 4,
+      "unit": "personne",
+      "plural": "personnes",
+      "estimate": false
+    },
+    "sections": {
+      "Ingrédients": [
+        {
+          "kind": "check",
+          "text": "Sauce yaourt tahini"
+        },
+        {
+          "kind": "check",
+          "text": "Semoule aux herbes"
+        },
+        {
+          "kind": "check",
+          "text": "500g de bœuf haché"
+        },
+        {
+          "kind": "check",
+          "text": "250g de merguez"
+        },
+        {
+          "kind": "check",
+          "text": "1 œuf"
+        },
+        {
+          "kind": "check",
+          "text": "1 cas de chapelure de pain"
+        },
+        {
+          "kind": "check",
+          "text": "2 oignons"
+        },
+        {
+          "kind": "check",
+          "text": "2 gousses d’ail"
+        },
+        {
+          "kind": "check",
+          "text": "Coriandre et persil"
+        },
+        {
+          "kind": "check",
+          "text": "1 cac de cumin"
+        },
+        {
+          "kind": "check",
+          "text": "1 cac de paprika"
+        },
+        {
+          "kind": "check",
+          "text": "1 cac de coriandre en poudre"
+        },
+        {
+          "kind": "check",
+          "text": "1 cas d’épices pour couscous"
+        },
+        {
+          "kind": "check",
+          "text": "1 cas de concentré de tomates"
+        },
+        {
+          "kind": "check",
+          "text": "400g de tomates pelées"
+        },
+        {
+          "kind": "check",
+          "text": "2 carottes"
+        },
+        {
+          "kind": "check",
+          "text": "2 courgettes"
+        },
+        {
+          "kind": "check",
+          "text": "1 poivron rouge"
+        },
+        {
+          "kind": "check",
+          "text": "1 poivron vert"
+        },
+        {
+          "kind": "check",
+          "text": "1 navet"
+        },
+        {
+          "kind": "check",
+          "text": "2 pommes de terre"
+        },
+        {
+          "kind": "check",
+          "text": "200g de pois chiches"
+        },
+        {
+          "kind": "check",
+          "text": "Quelques raisins secs"
+        },
+        {
+          "kind": "check",
+          "text": "Quelques noix de cajou"
+        },
+        {
+          "kind": "check",
+          "text": "Harissa (optionnel)"
+        }
+      ],
+      "Préparation": [
+        {
+          "kind": "step",
+          "text": "Hacher dans un mixeur l'ail, la coriandre, le persil plat et l'oignon."
+        },
+        {
+          "kind": "step",
+          "text": "Dans un saladier, mélanger le bœuf haché avec la chair des merguez le mélange précédemment haché, le cumin, le paprika, un peu de sel et du poivre."
+        },
+        {
+          "kind": "step",
+          "text": "Casser l'oeuf puis ajouter le au mélange ainsi que la chapelure de pain."
+        },
+        {
+          "kind": "step",
+          "text": "Bien mélanger puis former des boulettes de la taille d'une noix."
+        },
+        {
+          "kind": "step",
+          "text": "Dans une cocotte ou un wok, faire chauffer l'huile d'olive et faire dorer les boulettes de bœuf sur toutes les faces. Réserver."
+        },
+        {
+          "kind": "step",
+          "text": "Dans la même cocotte, faire revenir l'oignon restant émincé pendant 5 minutes."
+        },
+        {
+          "kind": "step",
+          "text": "Ajouter le mélange d'épices pour couscous, le concentré de tomates et les tomates pelées."
+        },
+        {
+          "kind": "step",
+          "text": "Ajouter 1,5 litre d'eau et porter à ébullition."
+        },
+        {
+          "kind": "step",
+          "text": "Laver puis couper les carottes, les courgettes, le navet et les poivrons coupés en morceaux."
+        },
+        {
+          "kind": "step",
+          "text": "Ajouter les légumes coupés, les raisins sec, les noix de cajou et les pois chiches. Ajouter la harissa (optionnel). On peut aussi préparer, à part, un peu de sauce piquante avec 1 cuillère à café d'harissa dans une louche de bouillon. Saler et poivrer."
+        },
+        {
+          "kind": "step",
+          "text": "Couvrir et laisser mijoter à feu doux pendant 30 minutes."
+        },
+        {
+          "kind": "step",
+          "text": "Pendant ce temps, préparer la Semoule aux herbes et la Sauce yaourt tahini."
+        },
+        {
+          "kind": "step",
+          "text": "Au moment de servir, ajouter les herbes fraîches ciselées."
+        },
+        {
+          "kind": "step",
+          "text": "Accompagner d’un pain maghrébin."
+        }
+      ],
+      "Cuisson": [
+        {
+          "kind": "text",
+          "text": "Environ 20mn"
+        }
+      ],
+      "Notes": [
+        {
+          "kind": "text",
+          "text": "Ajouter plus d’épices la prochaine fois."
+        },
+        {
+          "kind": "text",
+          "text": "Faire le mélange d’épices maison et créer une recette dédiée."
+        }
+      ]
+    },
+    "image": true,
+    "source": "",
+    "incomplete": false,
+    "review": false
+  },
+  {
+    "id": "creme-vichyssoise",
+    "name": "Crème vichyssoise",
+    "category": "Entrées",
+    "categories": [
+      "Entrées"
+    ],
+    "summary": "",
+    "portions": "4 à 6 personnes",
+    "yield": {
+      "base": 5,
+      "unit": "personne",
+      "plural": "personnes",
+      "estimate": true
+    },
+    "sections": {
+      "Ingrédients": [
+        {
+          "kind": "check",
+          "text": "300 g de blanc de poireau"
+        },
+        {
+          "kind": "check",
+          "text": "500 g de pomme de terre"
+        },
+        {
+          "kind": "check",
+          "text": "1 oignon"
+        },
+        {
+          "kind": "check",
+          "text": "1 bouillon de volaille"
+        },
+        {
+          "kind": "check",
+          "text": "100 g de crème fraîche"
+        },
+        {
+          "kind": "check",
+          "text": "1 cuillère à soupe de beurre"
+        },
+        {
+          "kind": "check",
+          "text": "2.5 dl de lait"
+        },
+        {
+          "kind": "check",
+          "text": "ciboulette hachée"
+        },
+        {
+          "kind": "check",
+          "text": "muscade"
+        },
+        {
+          "kind": "check",
+          "text": "sel"
+        },
+        {
+          "kind": "check",
+          "text": "poivre du moulin"
+        }
+      ],
+      "Préparation": [
+        {
+          "kind": "step",
+          "text": "Eplucher tous les légumes, les laver et les couper en fines lamelles"
+        },
+        {
+          "kind": "step",
+          "text": "Faire revenir poireaux et oignons dans un faitout avec le beurre en remuant, ne pas laisser colorer. Ajouter le bouillon et les pommes de terre, saler et poivrer selon goût"
+        },
+        {
+          "kind": "step",
+          "text": "Laisser cuire à découvert à feu modéré pendant 30 mn. passer au mixeur, ajouter le lait, la crème et une pincée de muscade moulue et réchauffer sans bouillir 5 mn"
+        },
+        {
+          "kind": "step",
+          "text": "Laisser refroidir et ajouter la ciboulette hachée"
+        }
+      ],
+      "Cuisson": [
+        {
+          "kind": "text",
+          "text": "Feu modéré pendant 30 mn"
+        }
+      ],
+      "Notes": []
+    },
+    "image": true,
+    "source": "https://www.marmiton.org/recettes/recette_creme-vichyssoise_12288.aspx",
+    "incomplete": false,
+    "review": false
+  },
+  {
+    "id": "cremes-brulees",
+    "name": "Crèmes brûlées",
+    "category": "Desserts",
+    "categories": [
+      "Desserts"
+    ],
+    "summary": "",
+    "portions": "8 crèmes brulées",
+    "yield": {
+      "base": 8,
+      "unit": "crème brûlée",
+      "plural": "crèmes brûlées",
+      "estimate": false
+    },
+    "sections": {
+      "Ingrédients": [
+        {
+          "kind": "check",
+          "text": "1 gousse de vanille"
+        },
+        {
+          "kind": "check",
+          "text": "50 cl de crème fraiche liquide"
+        },
+        {
+          "kind": "check",
+          "text": "6 jaunes d’oeufs"
+        },
+        {
+          "kind": "check",
+          "text": "100 g de sucre"
+        },
+        {
+          "kind": "check",
+          "text": "6 càs de cassonade"
+        }
+      ],
+      "Préparation": [
+        {
+          "kind": "step",
+          "text": "Fendre la gousse de vanille en 2, et extraire les graines en raclant avec la lame d’un couteau. placer la gousse de vanille égrenée dans une casserole avec la crème, puis faire infuser à feu doux."
+        },
+        {
+          "kind": "step",
+          "text": "Pendant ce temps, battre les jaunes d’œufs avec le sucre et les grains de vanille dans un saladier, jusqu’à obtention d’une texture mousseuse."
+        },
+        {
+          "kind": "step",
+          "text": "Une fois la crème bien parfumée, ôter du feu et laisser tiédir. à travers une passoire, verser ensuite un petit peu de crème tiède sur la préparation aux œufs, et fouetter énergiquement pour éviter la cuisson des jaunes. renouveler cette opération jusqu’à épuisement de la crème."
+        },
+        {
+          "kind": "step",
+          "text": "Dans un grand plat à rebords allant au four, déposer 8 ramequins. verser la préparation pour crème brûlée dans les ramequins. verser ensuite de l’eau dans le plat jusqu’à atteindre la mi-hauteur des ramequins. enfourner 35 min à 160 °c."
+        },
+        {
+          "kind": "step",
+          "text": "Placer les crèmes brûlées cuites et refroidies au réfrigérateur pendant 4 h minimum avant de les caraméliser. au moment de servir, recouvrir le dessus de cassonade de manière uniforme, puis passer la flamme du chalumeau une première fois sur toute la surface. patienter quelques secondes pour que le caramel commence à se former. répéter l’opération plusieurs fois jusqu’à obtenir une belle coloration dorée."
+        }
+      ],
+      "Cuisson": [
+        {
+          "kind": "text",
+          "text": "Bain marie au four 35 min à 160 °c."
+        }
+      ],
+      "Notes": []
+    },
+    "image": true,
+    "source": "https://www.chefclub.tv/fr/recettes/daily/f067855b-35f7-421e-98bc-7b7a024111e4/cr%C3%A8me-br%C3%BBl%C3%A9e-de-nos-grands-m%C3%A8res-le-dessert-facile-qui-sait-nous-faire-craquer/",
+    "incomplete": false,
+    "review": false
+  },
+  {
+    "id": "el-pebre",
+    "name": "El Pebre",
+    "category": "Apéritifs",
+    "categories": [
+      "Apéritifs"
+    ],
+    "summary": "",
+    "portions": "4 personnes",
+    "yield": {
+      "base": 4,
+      "unit": "personne",
+      "plural": "personnes",
+      "estimate": false
+    },
+    "sections": {
+      "Ingrédients": [
+        {
+          "kind": "check",
+          "text": "1 oignon de taille française, ou ½ gros oignon chilien"
+        },
+        {
+          "kind": "check",
+          "text": "½ piment vert aji cristal"
+        },
+        {
+          "kind": "check",
+          "text": "2 grosses pincées de coriandre"
+        },
+        {
+          "kind": "check",
+          "text": "1 grosse tomate"
+        },
+        {
+          "kind": "check",
+          "text": "1 gousse d’ail"
+        },
+        {
+          "kind": "check",
+          "text": "3 càs de vinaigre de vin"
+        },
+        {
+          "kind": "check",
+          "text": "6 càs d’huile d’olive"
+        },
+        {
+          "kind": "check",
+          "text": "Jus de ½ citron"
+        },
+        {
+          "kind": "check",
+          "text": "Sel, poivre"
+        }
+      ],
+      "Préparation": [
+        {
+          "kind": "step",
+          "text": "Hacher finement l’oignon. Le tremper quelques minutes dans l’eau tiède, presser puis égoutter pour adoucir sa saveur."
+        },
+        {
+          "kind": "step",
+          "text": "Hacher tomate, piment, coriandre et ail. Mélanger avec l’oignon."
+        },
+        {
+          "kind": "step",
+          "text": "Ajouter citron, huile, vinaigre, sel et poivre. Mélanger et laisser reposer 20 à 30 minutes."
+        }
+      ],
+      "Cuisson": [
+        {
+          "kind": "text",
+          "text": "Aucune cuisson ; environ 30 minutes de préparation, puis repos."
+        }
+      ],
+      "Notes": [
+        {
+          "kind": "text",
+          "text": "Recette de Cécilia, Faim de Voyages."
+        },
+        {
+          "kind": "text",
+          "text": "Servir avec du pain et du beurre."
+        },
+        {
+          "kind": "text",
+          "text": "La recette affichée et les données structurées du site divergent sur l’oignon et le citron : les quantités du texte visible ont été retenues."
+        },
+        {
+          "kind": "text",
+          "text": "[Recette source](https://faimdevoyages.com/specialites-culinaires/le-pebre-aperitif-chilien)"
+        }
+      ]
+    },
+    "image": true,
+    "source": "https://faimdevoyages.com/specialites-culinaires/le-pebre-aperitif-chilien",
+    "incomplete": false,
+    "review": false
+  },
+  {
+    "id": "empanadas-chorizo",
+    "name": "Empanadas Chorizo",
+    "category": "Plats",
+    "categories": [
+      "Plats"
+    ],
+    "summary": "",
+    "portions": "4 personnes",
+    "yield": {
+      "base": 4,
+      "unit": "personne",
+      "plural": "personnes",
+      "estimate": false
+    },
+    "sections": {
+      "Ingrédients": [
+        {
+          "kind": "check",
+          "text": "4 chorizo forts"
+        },
+        {
+          "kind": "check",
+          "text": "250g de ricotta"
+        },
+        {
+          "kind": "check",
+          "text": "250g de mozzarella égouttée"
+        },
+        {
+          "kind": "check",
+          "text": "1 oignon"
+        },
+        {
+          "kind": "check",
+          "text": "5 gousses d’ail"
+        },
+        {
+          "kind": "check",
+          "text": "3 tomates"
+        },
+        {
+          "kind": "check",
+          "text": "4 pâtes feuilletées"
+        }
+      ],
+      "Préparation": [
+        {
+          "kind": "step",
+          "text": "Retirer la peau du chorizo et le couper en très petits morceaux"
+        },
+        {
+          "kind": "step",
+          "text": "Faire revenir le chorizo à feu vif puis égoutter"
+        },
+        {
+          "kind": "step",
+          "text": "Couper l’oignon et l’ail"
+        },
+        {
+          "kind": "step",
+          "text": "Couper et mixer les tomates"
+        },
+        {
+          "kind": "step",
+          "text": "Cuire l’oignon, l’ail et les tomates dans la même poêle que le chorizo"
+        },
+        {
+          "kind": "step",
+          "text": "Mélanger tous les ingrédients et ajouter le fromage"
+        },
+        {
+          "kind": "step",
+          "text": "Créer des cercles de pâtes feuilletée avec un bol"
+        },
+        {
+          "kind": "step",
+          "text": "Assembler les empanadas puis ajouter un jaune d’oeuf sur la pâte"
+        }
+      ],
+      "Cuisson": [
+        {
+          "kind": "text",
+          "text": "Faire cuire 10 à 12 minutes à 220°C"
+        }
+      ],
+      "Notes": []
+    },
+    "image": true,
+    "source": "",
+    "incomplete": false,
+    "review": false
+  },
+  {
+    "id": "filets-de-cabillaud-a-la-moutarde",
+    "name": "Filets de cabillaud à la moutarde",
+    "category": "Plats",
+    "categories": [
+      "Plats"
+    ],
+    "summary": "",
+    "portions": "4 personnes",
+    "yield": {
+      "base": 4,
+      "unit": "personne",
+      "plural": "personnes",
+      "estimate": false
+    },
+    "sections": {
+      "Ingrédients": [
+        {
+          "kind": "check",
+          "text": "4 filets de cabillaud"
+        },
+        {
+          "kind": "check",
+          "text": "20 cl de crème fraîche liquide"
+        },
+        {
+          "kind": "check",
+          "text": "1 càs de moutarde"
+        },
+        {
+          "kind": "check",
+          "text": "8 cl de vin blanc"
+        },
+        {
+          "kind": "check",
+          "text": "1 càs d’huile d’olive"
+        },
+        {
+          "kind": "check",
+          "text": "1 pincée de gingembre, en poudre ou en purée"
+        },
+        {
+          "kind": "check",
+          "text": "Persil haché ou aneth"
+        },
+        {
+          "kind": "check",
+          "text": "Sel, poivre"
+        }
+      ],
+      "Préparation": [
+        {
+          "kind": "step",
+          "text": "Mélanger la crème, la moutarde et le gingembre dans un bol."
+        },
+        {
+          "kind": "step",
+          "text": "Faire cuire le poisson dans l’huile à la poêle, 1 minute sur chaque face, puis réserver."
+        },
+        {
+          "kind": "step",
+          "text": "Déglacer avec le vin blanc et ajouter la sauce."
+        },
+        {
+          "kind": "step",
+          "text": "Remettre le poisson dans la sauce et poursuivre 30 secondes par face, selon le texte d’origine."
+        },
+        {
+          "kind": "step",
+          "text": "Décorer de persil ou d’aneth. Servir avec du riz ou des pâtes."
+        }
+      ],
+      "Cuisson": [
+        {
+          "kind": "text",
+          "text": "Temps du texte d’origine : 1 minute par face, puis 30 secondes par face dans la sauce."
+        },
+        {
+          "kind": "text",
+          "text": "À vérifier : ces durées très courtes dépendent de l’épaisseur des filets. Prolonger au besoin jusqu’à une chair opaque et qui se détache facilement."
+        }
+      ],
+      "Notes": [
+        {
+          "kind": "text",
+          "text": "Recette existante mise en forme sans modifier les quantités."
+        },
+        {
+          "kind": "text",
+          "text": "Photo originale conservée ci-dessous."
+        },
+        {
+          "kind": "text",
+          "text": "Couverture illustrative : [Les Délices de Mimm](https://www.delicesdemimm.com/archives/2022/09/21/39638638.html)."
+        }
+      ]
+    },
+    "image": true,
+    "source": "",
+    "incomplete": false,
+    "review": true
+  },
+  {
+    "id": "fondant-au-chocolat",
+    "name": "Fondant au chocolat",
+    "category": "Desserts",
+    "categories": [
+      "Desserts"
+    ],
+    "summary": "",
+    "portions": "8 à 12 personnes",
+    "yield": {
+      "base": 10,
+      "unit": "personne",
+      "plural": "personnes",
+      "estimate": true
+    },
+    "sections": {
+      "Ingrédients": [
+        {
+          "kind": "check",
+          "text": "200g de beurre"
+        },
+        {
+          "kind": "check",
+          "text": "200g de chocolat noir"
+        },
+        {
+          "kind": "check",
+          "text": "200g de sucre en poudre"
+        },
+        {
+          "kind": "check",
+          "text": "5 oeufs"
+        },
+        {
+          "kind": "check",
+          "text": "1 càc de farine"
+        }
+      ],
+      "Préparation": [
+        {
+          "kind": "step",
+          "text": "Préchauffer le four à 180°C."
+        },
+        {
+          "kind": "step",
+          "text": "Faire fondre le beurre avec le chocolat dans une casserole ou au bain marie."
+        },
+        {
+          "kind": "step",
+          "text": "Verser le sucre dans un saladier, puis ajouter le mélange chocolat et beurre fondu. Mélanger et attendre 5 mn que le mélange refroidisse."
+        },
+        {
+          "kind": "step",
+          "text": "Ajouter les oeufs un par un, en remuant entre chaque oeuf."
+        },
+        {
+          "kind": "step",
+          "text": "Ajouter la cuillère à soupe de farine, mélanger, verser dans le plat à gateau."
+        },
+        {
+          "kind": "step",
+          "text": "Faire cuire 23mn à 180°C, vérifier la cuisson en plantant un couteau dans le centre du gateau, la lame doit ressortir quasiment propre. Ajouter quelques minutes et refaire le test si besoin."
+        }
+      ],
+      "Cuisson": [
+        {
+          "kind": "text",
+          "text": "23 minutes à 180°C"
+        }
+      ],
+      "Notes": []
+    },
+    "image": true,
+    "source": "",
+    "incomplete": false,
+    "review": false
+  },
+  {
+    "id": "fondue-savoyarde",
+    "name": "Fondue savoyarde",
+    "category": "Plats",
+    "categories": [
+      "Plats"
+    ],
+    "summary": "",
+    "portions": "4 personnes",
+    "yield": {
+      "base": 4,
+      "unit": "personne",
+      "plural": "personnes",
+      "estimate": false
+    },
+    "sections": {
+      "Ingrédients": [
+        {
+          "kind": "check",
+          "text": "250g de Comté"
+        },
+        {
+          "kind": "check",
+          "text": "250g de Beaufort"
+        },
+        {
+          "kind": "check",
+          "text": "250g d’Emmental"
+        },
+        {
+          "kind": "check",
+          "text": "250g d’Appenzeller"
+        },
+        {
+          "kind": "check",
+          "text": "30cl de vin blanc sec"
+        },
+        {
+          "kind": "check",
+          "text": "1 gousse d’ail"
+        },
+        {
+          "kind": "check",
+          "text": "1 petite càc de noix de muscade moulue"
+        },
+        {
+          "kind": "check",
+          "text": "Poivre"
+        },
+        {
+          "kind": "check",
+          "text": "1 cas de maïzena"
+        },
+        {
+          "kind": "check",
+          "text": "2 baguettes"
+        },
+        {
+          "kind": "check",
+          "text": "1 salade verte pour accompagner"
+        }
+      ],
+      "Préparation": [
+        {
+          "kind": "step",
+          "text": "Couper le pain en gros morceaux, idéalement la veille"
+        },
+        {
+          "kind": "step",
+          "text": "Frotter le caquelon avec la gousse d’ail"
+        },
+        {
+          "kind": "step",
+          "text": "Hacher la gousse et la laisser dans le caquelon"
+        },
+        {
+          "kind": "step",
+          "text": "Couper le fromage en petits morceaux"
+        },
+        {
+          "kind": "step",
+          "text": "Verser le vin blanc dans une casserole à feu vif jusqu’à ébullition"
+        },
+        {
+          "kind": "step",
+          "text": "Baiser à feu moyen et ajouter le fromage en plusieurs fois"
+        },
+        {
+          "kind": "step",
+          "text": "Remuer constamment et ajouter du fromage au fur et à mesure qu’il fond"
+        },
+        {
+          "kind": "step",
+          "text": "Quand le fromage est fondu, ajouter la muscade, le poivre et la maïzena"
+        },
+        {
+          "kind": "step",
+          "text": "Remuer avec un fouet pour rendre le tout homogène et servir dans le caquelon"
+        }
+      ],
+      "Cuisson": [],
+      "Notes": [
+        {
+          "kind": "text",
+          "text": "- Pour 4 gros mangeurs augmenter un peu les quantités à 4 x 300g = 1.2kg de fromage"
+        },
+        {
+          "kind": "text",
+          "text": "- On peut faire la fondue avec seulement 3 fromages, ou remplacer certains fromages par de l’abondance ou du gruyère par exemple"
+        }
+      ]
+    },
+    "image": true,
+    "source": "",
+    "incomplete": false,
+    "review": false
+  },
+  {
+    "id": "gateau-au-yaourt",
+    "name": "Gâteau au Yaourt",
+    "category": "Desserts",
+    "categories": [
+      "Desserts"
+    ],
+    "summary": "",
+    "portions": "8 à 12 personnes",
+    "yield": {
+      "base": 10,
+      "unit": "personne",
+      "plural": "personnes",
+      "estimate": true
+    },
+    "sections": {
+      "Ingrédients": [
+        {
+          "kind": "check",
+          "text": "1 pot de yaourt"
+        },
+        {
+          "kind": "check",
+          "text": "3 pots de farine"
+        },
+        {
+          "kind": "check",
+          "text": "2 pots de sucre"
+        },
+        {
+          "kind": "check",
+          "text": "3 oeufs"
+        },
+        {
+          "kind": "check",
+          "text": "1/2 à 1 pot d’huile de tournesol"
+        },
+        {
+          "kind": "check",
+          "text": "1 sachet de levure"
+        },
+        {
+          "kind": "check",
+          "text": "1 sachet de sucre vanillé ou arome vanille"
+        }
+      ],
+      "Préparation": [
+        {
+          "kind": "step",
+          "text": "Mettre dans cet ordre un pot de yaourt nature, 3 pots farine, 2 pots sucre, le sucre vanillé et mélanger."
+        },
+        {
+          "kind": "step",
+          "text": "Rajouter les 3 œufs, mélanger."
+        },
+        {
+          "kind": "step",
+          "text": "Ajouter l'huile et le sachet de levure mélanger jusqu’à ce que la pâte soit bien lisse."
+        },
+        {
+          "kind": "step",
+          "text": "Verser la pâte dans un moule et enfourner."
+        }
+      ],
+      "Cuisson": [
+        {
+          "kind": "text",
+          "text": "180 degrés pendant 30mn"
+        }
+      ],
+      "Notes": []
+    },
+    "image": true,
+    "source": "",
+    "incomplete": false,
+    "review": false
+  },
+  {
+    "id": "gateau-banane-noisette",
+    "name": "Gâteau banane noisette",
+    "category": "Desserts",
+    "categories": [
+      "Desserts"
+    ],
+    "summary": "",
+    "portions": "6 à 8 personnes",
+    "yield": {
+      "base": 7,
+      "unit": "personne",
+      "plural": "personnes",
+      "estimate": true
+    },
+    "sections": {
+      "Ingrédients": [
+        {
+          "kind": "check",
+          "text": "150 g de farine"
+        },
+        {
+          "kind": "check",
+          "text": "125 g de beurre"
+        },
+        {
+          "kind": "check",
+          "text": "100 g de sucre"
+        },
+        {
+          "kind": "check",
+          "text": "1/2 paquet de levure"
+        },
+        {
+          "kind": "check",
+          "text": "3 œufs"
+        },
+        {
+          "kind": "check",
+          "text": "3 bananes environ"
+        },
+        {
+          "kind": "check",
+          "text": "100 à 150g de noisettes"
+        },
+        {
+          "kind": "check",
+          "text": "3 càs de sésame"
+        },
+        {
+          "kind": "check",
+          "text": "1 càc d’extrait de vanille"
+        },
+        {
+          "kind": "check",
+          "text": "2 càs de rhum"
+        }
+      ],
+      "Préparation": [
+        {
+          "kind": "step",
+          "text": "Mélanger les œufs et le sucre dans un saladier."
+        },
+        {
+          "kind": "step",
+          "text": "Ajouter le beurre fondu, puis la farine et la levure."
+        },
+        {
+          "kind": "step",
+          "text": "Mélanger et ajouter les noisettes concassées."
+        },
+        {
+          "kind": "step",
+          "text": "Ecraser les bananes en purée, et les ajouter au mélange."
+        },
+        {
+          "kind": "step",
+          "text": "Aromatiser avec le rhum et la vanille selon les goûts."
+        },
+        {
+          "kind": "step",
+          "text": "Verser le tout dans un moule à cake beurré et fariné."
+        },
+        {
+          "kind": "step",
+          "text": "Ajouter sur le dessus le sésame et des noisettes entières."
+        },
+        {
+          "kind": "step",
+          "text": "Cuire environ 30 mn au four à 180°C."
+        }
+      ],
+      "Cuisson": [
+        {
+          "kind": "text",
+          "text": "30 mn au four à 180°C."
+        }
+      ],
+      "Notes": [
+        {
+          "kind": "text",
+          "text": "Il est possible de remplacer les noisettes par des noix ou noix de pécan selon les goûts."
+        }
+      ]
+    },
+    "image": true,
+    "source": "https://www.marmiton.org/recettes/recette_gateau-banane-de-steph_31190.aspx",
+    "incomplete": false,
+    "review": false
+  },
+  {
+    "id": "gateau-michoko-petits-beurres",
+    "name": "Gâteau Michoko petits beurres",
+    "category": "Desserts",
+    "categories": [
+      "Desserts"
+    ],
+    "summary": "",
+    "portions": "1 gâteau",
+    "yield": {
+      "base": 1,
+      "unit": "gâteau",
+      "plural": "gâteaux",
+      "estimate": false
+    },
+    "sections": {
+      "Ingrédients": [
+        {
+          "kind": "check",
+          "text": "200 g de chocolat noir"
+        },
+        {
+          "kind": "check",
+          "text": "100 g de pralin"
+        },
+        {
+          "kind": "check",
+          "text": "60 g de poudre d’amandes"
+        },
+        {
+          "kind": "check",
+          "text": "60 g de noisettes entières"
+        },
+        {
+          "kind": "check",
+          "text": "15 bonbons Michoko"
+        },
+        {
+          "kind": "check",
+          "text": "10 petits LU"
+        },
+        {
+          "kind": "check",
+          "text": "80 g de beurre salé"
+        },
+        {
+          "kind": "check",
+          "text": "20 cl de crème liquide"
+        }
+      ],
+      "Préparation": [
+        {
+          "kind": "step",
+          "text": "Coupez les Michoko en morceaux et mettez-les à fondre dans une casserole avec la crème liquide. Hors du feu, ajoutez le beurre salé coupé en dés. Fouettez légèrement afin d’obtenir une crème lisse."
+        },
+        {
+          "kind": "step",
+          "text": "Faites griller les noisettes entières dans une poêle sans ajouter de matière grasse. Une fois refroidies, concassez-les grossièrement à l’aide d’un grand couteau."
+        },
+        {
+          "kind": "step",
+          "text": "Faites fondre le chocolat au bain-marie et incorporez-le au mélange Michoko-beurre-crème."
+        },
+        {
+          "kind": "step",
+          "text": "À cette préparation, ajoutez les petits LU écrasés, le pralin, la poudre d’amandes et les noisettes concassées."
+        },
+        {
+          "kind": "step",
+          "text": "Recouvrez le fond d’un moule rectangulaire de plusieurs couches de film alimentaire en le laissant déborder largement sur les côtés. Versez la préparation au fond du moule, égalisez la surface et recouvrez de film alimentaire."
+        },
+        {
+          "kind": "step",
+          "text": "Laissez au froid pendant 6 heures. Démoulez et découpez en tranches de 1 centimètre d’épaisseur, ou plus fines si vous le souhaitez. Et dégustez avec un très bon expresso !"
+        }
+      ],
+      "Cuisson": [],
+      "Notes": []
+    },
+    "image": true,
+    "source": "https://www.femina.fr/recette/gateau-au-chocolat-michoko-petits-beurres",
+    "incomplete": false,
+    "review": false
+  },
+  {
+    "id": "gougeres",
+    "name": "Gougères",
+    "category": "Apéritifs",
+    "categories": [
+      "Apéritifs"
+    ],
+    "summary": "",
+    "portions": "4 à 6 personnes, environ 18 petits choux",
+    "yield": {
+      "base": 5,
+      "unit": "personne",
+      "plural": "personnes",
+      "estimate": true
+    },
+    "sections": {
+      "Ingrédients": [
+        {
+          "kind": "check",
+          "text": "1/4 de litre d’eau"
+        },
+        {
+          "kind": "check",
+          "text": "1/2 càc de sel"
+        },
+        {
+          "kind": "check",
+          "text": "75 g de beurre"
+        },
+        {
+          "kind": "check",
+          "text": "150 g de farine"
+        },
+        {
+          "kind": "check",
+          "text": "3 à 4 oeufs"
+        },
+        {
+          "kind": "check",
+          "text": "Emmental"
+        }
+      ],
+      "Préparation": [
+        {
+          "kind": "step",
+          "text": "Allumer le four à 180°C"
+        },
+        {
+          "kind": "step",
+          "text": "Dans une casserole, mettez l’eau, le sel, le beurre coupé en morceaux et faites bouillir"
+        },
+        {
+          "kind": "step",
+          "text": "Dès l’ébullition, retirer du feu et mettre toute la farine d’un coup"
+        },
+        {
+          "kind": "step",
+          "text": "Remuer énergiquement à la spatule, jusqu’à ce qu’il se forme une boule se détachant de la casserole (si cela ne se produit pas spontanément, remettre sur feu très doux et remuer, juste le temps que la pâte soit suffisamment sèche pour se détacher)"
+        },
+        {
+          "kind": "step",
+          "text": "Incorporer le fromage à la pâte en remuant avec une spatule."
+        },
+        {
+          "kind": "step",
+          "text": "Casser 3 oeufs et les ajouter à la pâte un par un. Mélanger parfaitement avant d’ajouter l’oeuf suivant"
+        },
+        {
+          "kind": "step",
+          "text": "Vérifier la consistance de la pâte qui doit être ferme et souple, si elle est trop sèche ajouter la moitié puis le quatrième oeuf entier"
+        },
+        {
+          "kind": "step",
+          "text": "A l’aide d’une poche à douille ou de deux cuillères à soupe dresser des petits tas de la taille d’une petite cuillère à soupe sur une plaque de cuisson"
+        },
+        {
+          "kind": "step",
+          "text": "Enfourner pour 15 à 20 mn en plaçant la plaque à mi hauteur. Les choux sont cuits quand ils sont dorés et très légers (ne pas les retirer du four avant cuisson complète sinon ils retomberaient)"
+        }
+      ],
+      "Cuisson": [
+        {
+          "kind": "text",
+          "text": "15 à 20 mn à 180°C"
+        }
+      ],
+      "Notes": []
+    },
+    "image": true,
+    "source": "",
+    "incomplete": false,
+    "review": false
+  },
+  {
+    "id": "houmous",
+    "name": "Houmous",
+    "category": "Apéritifs",
+    "categories": [
+      "Apéritifs"
+    ],
+    "summary": "",
+    "portions": "4 personnes",
+    "yield": {
+      "base": 4,
+      "unit": "personne",
+      "plural": "personnes",
+      "estimate": false
+    },
+    "sections": {
+      "Ingrédients": [
+        {
+          "kind": "check",
+          "text": "300 g de pois chiches cuits, égouttés"
+        },
+        {
+          "kind": "check",
+          "text": "3 càs de tahin"
+        },
+        {
+          "kind": "check",
+          "text": "Jus de ½ citron — voir note"
+        },
+        {
+          "kind": "check",
+          "text": "3 càs d’huile d’olive"
+        },
+        {
+          "kind": "check",
+          "text": "1 càc de sel"
+        },
+        {
+          "kind": "check",
+          "text": "1 càs de cumin"
+        },
+        {
+          "kind": "check",
+          "text": "2 gousses d’ail"
+        },
+        {
+          "kind": "check",
+          "text": "Un peu d’eau de cuisson des pois chiches"
+        },
+        {
+          "kind": "check",
+          "text": "Huile de sésame et cumin pour servir, facultatifs"
+        }
+      ],
+      "Préparation": [
+        {
+          "kind": "step",
+          "text": "Mixer les pois chiches avec un peu d’eau de cuisson."
+        },
+        {
+          "kind": "step",
+          "text": "Ajouter tahin, citron, ail, cumin et sel. Mixer en versant progressivement l’huile d’olive."
+        },
+        {
+          "kind": "step",
+          "text": "Ajuster la texture avec un peu d’eau. Servir éventuellement avec de l’huile de sésame et du cumin."
+        }
+      ],
+      "Cuisson": [
+        {
+          "kind": "text",
+          "text": "Aucune cuisson avec des pois chiches déjà cuits ; préparation : 10 minutes."
+        }
+      ],
+      "Notes": [
+        {
+          "kind": "text",
+          "text": "Recette de Florence Cailloux."
+        },
+        {
+          "kind": "text",
+          "text": "Le site affiche deux lignes « citron ½ » et « jus de citron ½ ». Elles semblent faire doublon ; quantité de citron à vérifier."
+        },
+        {
+          "kind": "text",
+          "text": "[Recette source](https://cuisine.journaldesfemmes.fr/recette/309902-houmous)"
+        }
+      ]
+    },
+    "image": true,
+    "source": "https://cuisine.journaldesfemmes.fr/recette/309902-houmous",
+    "incomplete": false,
+    "review": false
+  },
+  {
+    "id": "huevos-rancheros",
+    "name": "Huevos Rancheros",
+    "category": "Plats",
+    "categories": [
+      "Plats"
+    ],
+    "summary": "Des tortillas dorées, des œufs et une sauce ranchero maison.",
+    "portions": "5 personnes",
+    "yield": {
+      "base": 5,
+      "unit": "personne",
+      "plural": "personnes",
+      "estimate": false
+    },
+    "sections": {
+      "Ingrédients": [
+        {
+          "kind": "check",
+          "text": "1 préparation de Sauce Ranchero"
+        },
+        {
+          "kind": "check",
+          "text": "2 càs d’huile végétale"
+        },
+        {
+          "kind": "check",
+          "text": "10 tortillas de blé"
+        },
+        {
+          "kind": "check",
+          "text": "425 g de chorizo mexicain frais"
+        },
+        {
+          "kind": "check",
+          "text": "425 g de haricots noirs"
+        },
+        {
+          "kind": "check",
+          "text": "2 avocats mûrs"
+        },
+        {
+          "kind": "check",
+          "text": "½ tasse de queso fresco émietté"
+        },
+        {
+          "kind": "check",
+          "text": "10 gros œufs"
+        },
+        {
+          "kind": "check",
+          "text": "Facultatif : coriandre, salsa verde, pico de gallo, crème aigre"
+        }
+      ],
+      "Préparation": [
+        {
+          "kind": "step",
+          "text": "Réchauffer la sauce. Chauffer séparément les haricots jusqu’au frémissement."
+        },
+        {
+          "kind": "step",
+          "text": "Émietter le chorizo dans une poêle et le faire dorer 5 à 10 minutes. Réserver."
+        },
+        {
+          "kind": "step",
+          "text": "Essuyer la poêle, ajouter l’huile et dorer les tortillas une par une, quelques secondes de chaque côté. Égoutter sur papier absorbant."
+        },
+        {
+          "kind": "step",
+          "text": "Cuire les œufs au plat ou brouillés."
+        },
+        {
+          "kind": "step",
+          "text": "Disposer deux tortillas par personne, puis haricots, œufs, chorizo, sauce, avocat et fromage."
+        }
+      ],
+      "Cuisson": [
+        {
+          "kind": "text",
+          "text": "Environ 20 minutes de cuisson ; 25 minutes au total."
+        }
+      ],
+      "Notes": [
+        {
+          "kind": "text",
+          "text": "Recette de Sommer Collier ; mesures converties et arrondies."
+        },
+        {
+          "kind": "text",
+          "text": "Chorizo mexicain frais à cuire, différent du chorizo espagnol séché."
+        },
+        {
+          "kind": "text",
+          "text": "Pour la sauce : Sauce Ranchero."
+        },
+        {
+          "kind": "text",
+          "text": "[Recette source](https://www.aspicyperspective.com/best-huevos-rancheros-recipe/)"
+        }
+      ]
+    },
+    "image": true,
+    "source": "https://www.aspicyperspective.com/best-huevos-rancheros-recipe/",
+    "incomplete": false,
+    "review": false
+  },
+  {
+    "id": "lemon-curd-creme-au-citron",
+    "name": "Lemon curd crème au citron",
+    "category": "Sauces",
+    "categories": [
+      "Sauces",
+      "Desserts"
+    ],
+    "summary": "",
+    "portions": "1 pot à confiture",
+    "yield": {
+      "base": 1,
+      "unit": "pot",
+      "plural": "pots",
+      "estimate": false
+    },
+    "sections": {
+      "Ingrédients": [
+        {
+          "kind": "check",
+          "text": "150 g de sucre en poudre"
+        },
+        {
+          "kind": "check",
+          "text": "30 g de beurre"
+        },
+        {
+          "kind": "check",
+          "text": "3 œufs"
+        },
+        {
+          "kind": "check",
+          "text": "2 à 3 citrons"
+        },
+        {
+          "kind": "check",
+          "text": "1 cuillerée à soupe de fécule de maïs (Maïzena)"
+        }
+      ],
+      "Préparation": [
+        {
+          "kind": "step",
+          "text": "Presser le jus des citrons, il en faut 10 cl."
+        },
+        {
+          "kind": "step",
+          "text": "Battre les œufs avec le sucre dans un saladier."
+        },
+        {
+          "kind": "step",
+          "text": "Diluer la Maïzena avec un peu de jus de citron, puis ajouter le reste de jus de citron, verser ce mélange sur les œufs."
+        },
+        {
+          "kind": "step",
+          "text": "Transvaser la préparation dans une casserole, ajouter le beurre coupé en morceaux."
+        },
+        {
+          "kind": "step",
+          "text": "Faire cuire sur feu doux durant 5 min environ en remuant de façon régulière. Bien remuer avec le fouet dans tous les recoins de la casserole de façon à avoir une cuisson homogène."
+        },
+        {
+          "kind": "step",
+          "text": "Verser le lemon curd, ou crème au citron anglaise, dans un pot en verre propre, refermer et laissez refroidir."
+        }
+      ],
+      "Cuisson": [],
+      "Notes": []
+    },
+    "image": true,
+    "source": "https://odelices.ouest-france.fr/recette/lemon-curd-creme-au-citron-r426/",
+    "incomplete": false,
+    "review": false
+  },
+  {
+    "id": "marinade-mexicaine",
+    "name": "Marinade mexicaine",
+    "category": "Sauces",
+    "categories": [
+      "Sauces"
+    ],
+    "summary": "",
+    "portions": "6 à 8 personnes — environ 1,5 kg de poulet",
+    "yield": {
+      "base": 7,
+      "unit": "personne",
+      "plural": "personnes",
+      "estimate": true
+    },
+    "sections": {
+      "Ingrédients": [
+        {
+          "kind": "check",
+          "text": "3 càs d’ail émincé"
+        },
+        {
+          "kind": "check",
+          "text": "2 càc d’origan"
+        },
+        {
+          "kind": "check",
+          "text": "1 càs de paprika"
+        },
+        {
+          "kind": "check",
+          "text": "2 càc de cumin"
+        },
+        {
+          "kind": "check",
+          "text": "65 ml de jus d’orange"
+        },
+        {
+          "kind": "check",
+          "text": "65 ml de jus de citron vert"
+        },
+        {
+          "kind": "check",
+          "text": "½ càc d’ail en poudre"
+        },
+        {
+          "kind": "check",
+          "text": "½ càc de piment de Cayenne"
+        },
+        {
+          "kind": "check",
+          "text": "65 ml d’huile d’olive"
+        },
+        {
+          "kind": "check",
+          "text": "½ càc de poivre"
+        },
+        {
+          "kind": "check",
+          "text": "1 càc de sel"
+        },
+        {
+          "kind": "check",
+          "text": "Environ 1,5 kg de poulet"
+        }
+      ],
+      "Préparation": [
+        {
+          "kind": "step",
+          "text": "Réunir les ingrédients de la marinade et mélanger."
+        },
+        {
+          "kind": "step",
+          "text": "Enrober le poulet dans un récipient couvert."
+        },
+        {
+          "kind": "step",
+          "text": "Laisser mariner au réfrigérateur au moins 30 minutes, idéalement une nuit."
+        }
+      ],
+      "Cuisson": [
+        {
+          "kind": "text",
+          "text": "Four à 200 °C, environ 25 minutes selon la source. Adapter à la taille des morceaux et vérifier la cuisson à cœur."
+        }
+      ],
+      "Notes": [
+        {
+          "kind": "text",
+          "text": "Quantités converties : 3 lb de poulet ≈ 1,36 kg ; cuillère à thé = càc."
+        },
+        {
+          "kind": "text",
+          "text": "Source : Chef Cuisto ; aucun chef individuel clairement indiqué."
+        },
+        {
+          "kind": "text",
+          "text": "[Recette source](https://chefcuisto.com/recette/marinade-mexicaine-pour-le-poulet/)"
+        }
+      ]
+    },
+    "image": true,
+    "source": "https://chefcuisto.com/recette/marinade-mexicaine-pour-le-poulet/",
+    "incomplete": false,
+    "review": false
+  },
+  {
+    "id": "mayonnaise",
+    "name": "Mayonnaise",
+    "category": "Sauces",
+    "categories": [
+      "Sauces"
+    ],
+    "summary": "La sauce maison à monter au fouet.",
+    "portions": "4 personnes",
+    "yield": {
+      "base": 4,
+      "unit": "personne",
+      "plural": "personnes",
+      "estimate": false
+    },
+    "sections": {
+      "Ingrédients": [
+        {
+          "kind": "check",
+          "text": "1 jaune d’œuf"
+        },
+        {
+          "kind": "check",
+          "text": "1 càc de moutarde"
+        },
+        {
+          "kind": "check",
+          "text": "1 càc de vinaigre"
+        },
+        {
+          "kind": "check",
+          "text": "15 cl d’huile de pépins de raisin"
+        },
+        {
+          "kind": "check",
+          "text": "Sel"
+        },
+        {
+          "kind": "check",
+          "text": "Poivre du moulin"
+        }
+      ],
+      "Préparation": [
+        {
+          "kind": "step",
+          "text": "Réunir dans un bol le jaune, la moutarde, le vinaigre, le sel et le poivre. Mélanger au fouet."
+        },
+        {
+          "kind": "step",
+          "text": "Incorporer progressivement l’huile en filet tout en fouettant énergiquement, jusqu’à obtenir une sauce épaisse et homogène."
+        },
+        {
+          "kind": "step",
+          "text": "Goûter, ajuster l’assaisonnement et réserver au réfrigérateur."
+        }
+      ],
+      "Cuisson": [
+        {
+          "kind": "text",
+          "text": "Aucune cuisson : préparation à froid."
+        }
+      ],
+      "Notes": [
+        {
+          "kind": "text",
+          "text": "Recette d’Alain Ducasse, publiée sur l’Académie du Goût."
+        },
+        {
+          "kind": "text",
+          "text": "Conseil complémentaire : commencer avec quelques gouttes d’huile, puis augmenter progressivement le débit une fois l’émulsion formée."
+        },
+        {
+          "kind": "text",
+          "text": "[Recette source — Académie du Goût](https://www.academiedugout.fr/recettes/mayonnaise_7625_2)"
+        }
+      ]
+    },
+    "image": true,
+    "source": "https://www.academiedugout.fr/recettes/mayonnaise_7625_2",
+    "incomplete": false,
+    "review": false
+  },
+  {
+    "id": "melange-d-epices-fajitas",
+    "name": "Mélange d'épices fajitas",
+    "category": "Condiments",
+    "categories": [
+      "Condiments"
+    ],
+    "summary": "",
+    "portions": "un pot d’épices",
+    "yield": null,
+    "sections": {
+      "Ingrédients": [
+        {
+          "kind": "check",
+          "text": "2 c. à soupe de chili en poudre"
+        },
+        {
+          "kind": "check",
+          "text": "2 c. à thé de sel"
+        },
+        {
+          "kind": "check",
+          "text": "2 c. à thé de sucre"
+        },
+        {
+          "kind": "check",
+          "text": "1 c. à thé de paprika"
+        },
+        {
+          "kind": "check",
+          "text": "1 c. à thé de poivre noir"
+        },
+        {
+          "kind": "check",
+          "text": "1/2 c. à thé d’oignon en poudre"
+        },
+        {
+          "kind": "check",
+          "text": "1/2 c. à thé d’ail en poudre"
+        },
+        {
+          "kind": "check",
+          "text": "1/4 c. à thé de cumin"
+        },
+        {
+          "kind": "check",
+          "text": "1/4 c. à thé de flocons de piments de Cayenne"
+        },
+        {
+          "kind": "check",
+          "text": "Mélanger toutes les épices ensemble et conserver dans un bocal hermétique à température ambiante."
+        }
+      ],
+      "Préparation": [
+        {
+          "kind": "step",
+          "text": "Réduire les flocons de piments de Cayenne en poudre dans un moulin à café ou au mortier."
+        },
+        {
+          "kind": "step",
+          "text": "Mélanger toutes les épices ensemble et conserver dans un bocal hermétique à température ambiante."
+        }
+      ],
+      "Cuisson": [],
+      "Notes": []
+    },
+    "image": true,
+    "source": "https://danslacuisinedenathalie.com/melange-epices-a-fajitas/",
+    "incomplete": false,
+    "review": false
+  },
+  {
+    "id": "melange-depices-guacamole",
+    "name": "Mélange d’épices guacamole",
+    "category": "Condiments",
+    "categories": [
+      "Condiments"
+    ],
+    "summary": "",
+    "portions": "un gros pot d’épices",
+    "yield": null,
+    "sections": {
+      "Ingrédients": [
+        {
+          "kind": "check",
+          "text": "1 cuillère à café de [piment fort de Cayenne](https://ileauxepices.com/piments/98-piment-fort.html)"
+        },
+        {
+          "kind": "check",
+          "text": "1 cuillère à café de [coriandre en poudre](https://ileauxepices.com/epices/21-coriandre.html)"
+        },
+        {
+          "kind": "check",
+          "text": "1 cuillère à café d’[ail en poudre](https://ileauxepices.com/epices/227-ail-seche.html)"
+        },
+        {
+          "kind": "check",
+          "text": "1 cuillère à café de [persil séché](https://ileauxepices.com/herbes-et-aromates/230-persil.html)"
+        },
+        {
+          "kind": "check",
+          "text": "1 cuillère à café de [muscade en poudre](https://ileauxepices.com/epices/44-muscade.html)"
+        },
+        {
+          "kind": "check",
+          "text": "1 cuillère à café de [cumin en poudre](https://ileauxepices.com/epices/23-cumin.html)"
+        },
+        {
+          "kind": "check",
+          "text": "1/2 cuillère à café de sel"
+        }
+      ],
+      "Préparation": [
+        {
+          "kind": "step",
+          "text": "Mettez toutes les épices dans le bol d’un mixeur ou dans un moulin à épices et mixez l’ensemble pour bien mélanger"
+        }
+      ],
+      "Cuisson": [],
+      "Notes": [
+        {
+          "kind": "text",
+          "text": "Comptez 1 à 2 cuillères à café pour un avocat"
+        }
+      ]
+    },
+    "image": true,
+    "source": "https://ileauxepices.com/blog/2019/04/11/recette-epices-guacamole-maison/wpid17732/",
+    "incomplete": false,
+    "review": false
+  },
+  {
+    "id": "muffins-chorizo-parmesan",
+    "name": "Muffins chorizo parmesan",
+    "category": "Apéritifs",
+    "categories": [
+      "Apéritifs"
+    ],
+    "summary": "",
+    "portions": "6 muffins",
+    "yield": {
+      "base": 6,
+      "unit": "muffin",
+      "plural": "muffins",
+      "estimate": false
+    },
+    "sections": {
+      "Ingrédients": [
+        {
+          "kind": "check",
+          "text": "3 oeufs"
+        },
+        {
+          "kind": "check",
+          "text": "130 g de chorizo"
+        },
+        {
+          "kind": "check",
+          "text": "150 g de farine"
+        },
+        {
+          "kind": "check",
+          "text": "1 sachet de levure chimique"
+        },
+        {
+          "kind": "check",
+          "text": "100 g de parmesan"
+        },
+        {
+          "kind": "check",
+          "text": "125 ml lait"
+        },
+        {
+          "kind": "check",
+          "text": "1 pincée de thym"
+        },
+        {
+          "kind": "check",
+          "text": "50 g poivrons rouge (optionnel)"
+        },
+        {
+          "kind": "check",
+          "text": "50 g Oignons rouges confits"
+        }
+      ],
+      "Préparation": [
+        {
+          "kind": "step",
+          "text": "Préchauffer le four à 180°C"
+        },
+        {
+          "kind": "step",
+          "text": "Mélanger la farine et la levure, ajouter les oeufs puis le lait"
+        },
+        {
+          "kind": "step",
+          "text": "Ajouter le parmesan rapé et le chorizo coupé en petits dés"
+        },
+        {
+          "kind": "step",
+          "text": "Ajouter une pincée de thym, du sel et du poivre"
+        },
+        {
+          "kind": "step",
+          "text": "Ajouter les poivrons et les oignons"
+        }
+      ],
+      "Cuisson": [
+        {
+          "kind": "text",
+          "text": "25 mn à 180°C"
+        }
+      ],
+      "Notes": []
+    },
+    "image": true,
+    "source": "",
+    "incomplete": false,
+    "review": false
+  },
+  {
+    "id": "muffins-schoko-bons",
+    "name": "Muffins Schoko-Bons",
+    "category": "Desserts",
+    "categories": [
+      "Desserts"
+    ],
+    "summary": "",
+    "portions": "6 muffins",
+    "yield": {
+      "base": 6,
+      "unit": "muffin",
+      "plural": "muffins",
+      "estimate": false
+    },
+    "sections": {
+      "Ingrédients": [
+        {
+          "kind": "check",
+          "text": "150 g de chocolat noir"
+        },
+        {
+          "kind": "check",
+          "text": "150 g de beurre"
+        },
+        {
+          "kind": "check",
+          "text": "120 g de sucre"
+        },
+        {
+          "kind": "check",
+          "text": "3 œufs"
+        },
+        {
+          "kind": "check",
+          "text": "30 g de farine"
+        },
+        {
+          "kind": "check",
+          "text": "15 g de cacao en poudre"
+        },
+        {
+          "kind": "check",
+          "text": "12 Schoko-Bons"
+        },
+        {
+          "kind": "check",
+          "text": "1/2 sachet de levure chimique"
+        }
+      ],
+      "Préparation": [
+        {
+          "kind": "step",
+          "text": "Préchauffer le four à 180°C"
+        },
+        {
+          "kind": "step",
+          "text": "Faire fondre le chocolat et le beurre à la casserole ou au bain marie"
+        },
+        {
+          "kind": "step",
+          "text": "Verser le sucre dans un saladier, puis ajouter le chocolat fondu. Mélanger et laisser refroidir quelques minutes."
+        },
+        {
+          "kind": "step",
+          "text": "Ajouter les œufs, mélanger. Ajouter le reste des ingrédients et mélanger"
+        },
+        {
+          "kind": "step",
+          "text": "Verser dans les moules jusqu’à la moitié, ajouter un schoko-bon puis finir de remplir"
+        },
+        {
+          "kind": "step",
+          "text": "Faire cuire 20 à 25 minutes à 180°C"
+        }
+      ],
+      "Cuisson": [
+        {
+          "kind": "text",
+          "text": "15 minutes à 180°C"
+        }
+      ],
+      "Notes": []
+    },
+    "image": true,
+    "source": "",
+    "incomplete": false,
+    "review": false
+  },
+  {
+    "id": "oignons-rouges-confits",
+    "name": "Oignons rouges confits",
+    "category": "Condiments",
+    "categories": [
+      "Condiments"
+    ],
+    "summary": "",
+    "portions": "",
+    "yield": null,
+    "sections": {
+      "Ingrédients": [
+        {
+          "kind": "check",
+          "text": "1 kg d’oignons rouges"
+        },
+        {
+          "kind": "check",
+          "text": "2 càs de sucre roux"
+        },
+        {
+          "kind": "check",
+          "text": "2 càs de vinaigre balsamique"
+        },
+        {
+          "kind": "check",
+          "text": "1 càs de ketchup ou de sauce bbq"
+        },
+        {
+          "kind": "check",
+          "text": "Laurier, sel, poivre"
+        }
+      ],
+      "Préparation": [
+        {
+          "kind": "step",
+          "text": "Couper les oignons en lamelles"
+        },
+        {
+          "kind": "step",
+          "text": "Faire revenir les oignons dans une casserole avec du beurre et de l’huile d’olive"
+        },
+        {
+          "kind": "step",
+          "text": "Ajouter le reste des ingrédients"
+        },
+        {
+          "kind": "step",
+          "text": "Laisser mijoter 20 à 30 mn à feu moyen en remuant régulièrement"
+        }
+      ],
+      "Cuisson": [
+        {
+          "kind": "text",
+          "text": "20 à 30 mn à feu moyen"
+        }
+      ],
+      "Notes": []
+    },
+    "image": true,
+    "source": "",
+    "incomplete": false,
+    "review": false
+  },
+  {
+    "id": "pain-de-poisson",
+    "name": "Pain de poisson",
+    "category": "Entrées",
+    "categories": [
+      "Entrées"
+    ],
+    "summary": "",
+    "portions": "",
+    "yield": null,
+    "sections": {
+      "Ingrédients": [
+        {
+          "kind": "check",
+          "text": "500g de lieu noir ou cabillaud"
+        },
+        {
+          "kind": "check",
+          "text": "500g de saumonette"
+        },
+        {
+          "kind": "check",
+          "text": "4 oeufs"
+        },
+        {
+          "kind": "check",
+          "text": "150g de pain rassi"
+        },
+        {
+          "kind": "check",
+          "text": "Lait"
+        },
+        {
+          "kind": "check",
+          "text": "2 à 3 oignons"
+        },
+        {
+          "kind": "check",
+          "text": "1 càc de concentré de tomate"
+        },
+        {
+          "kind": "check",
+          "text": "Sel, poivre, laurier"
+        }
+      ],
+      "Préparation": [
+        {
+          "kind": "step",
+          "text": "Faire tremper le pain dans le lait"
+        },
+        {
+          "kind": "step",
+          "text": "Faire bouillir de l’eau dans une casserole avec sel poivre oignons laurier"
+        },
+        {
+          "kind": "step",
+          "text": "Hors du feu et avec le couvercle, pocher le poisson 12 à 15mn"
+        },
+        {
+          "kind": "step",
+          "text": "Ecraser le poisson, enlever les arrêtes"
+        },
+        {
+          "kind": "step",
+          "text": "Ajouter le pain égoutté, les œufs et le concentré de tomates"
+        },
+        {
+          "kind": "step",
+          "text": "Hacher finement un oignon puis l’incorporer et mélanger"
+        },
+        {
+          "kind": "step",
+          "text": "Rectifier l’assaisonnement"
+        }
+      ],
+      "Cuisson": [
+        {
+          "kind": "text",
+          "text": "Bain marie au four pendant 40mn à 150°C"
+        }
+      ],
+      "Notes": [
+        {
+          "kind": "text",
+          "text": "Pour la prochaine fois vérifier la cuisson car ce n’était pas du tout suffisant. Il a fallut plus du double du temps indiqué dans la recette mais la cuisson n’était pas encore parfaite"
+        }
+      ]
+    },
+    "image": true,
+    "source": "",
+    "incomplete": false,
+    "review": false
+  },
+  {
+    "id": "pasta-al-ragu",
+    "name": "Pasta al ragu",
+    "category": "Plats",
+    "categories": [
+      "Plats"
+    ],
+    "summary": "",
+    "portions": "4 personnes",
+    "yield": {
+      "base": 4,
+      "unit": "personne",
+      "plural": "personnes",
+      "estimate": false
+    },
+    "sections": {
+      "Ingrédients": [
+        {
+          "kind": "check",
+          "text": "500g de boeuf haché"
+        },
+        {
+          "kind": "check",
+          "text": "200g de Sofrito"
+        },
+        {
+          "kind": "check",
+          "text": "6 tomates"
+        },
+        {
+          "kind": "check",
+          "text": "750ml de pulpe ou coulis de tomate"
+        },
+        {
+          "kind": "check",
+          "text": "1 bouquet de basilic"
+        },
+        {
+          "kind": "check",
+          "text": "3 feuilles de laurier"
+        },
+        {
+          "kind": "check",
+          "text": "1/2 càc de cumin"
+        },
+        {
+          "kind": "check",
+          "text": "1 càs de sauce barbecue ou de sucre"
+        }
+      ],
+      "Préparation": [
+        {
+          "kind": "step",
+          "text": "Commencer par faire revenir le Sofrito  dans une grande casserole avec quelques cuillères d’huile d’olive sans le colorer"
+        },
+        {
+          "kind": "step",
+          "text": "Ajouter la viande hachée, remuer et laisser cuire jusqu’à ce que toute la viande soit colorée"
+        },
+        {
+          "kind": "step",
+          "text": "Ajouter les tomates coupées en petits dés, le laurier, le cumin, la sauce barbecue ou le sucre, saler et poivrer"
+        },
+        {
+          "kind": "step",
+          "text": "Laisser cuire a feu vif quelques minutes afin que les tomates rendent leur eau"
+        },
+        {
+          "kind": "step",
+          "text": "Ajouter la pulpe ou le coulis de tomates et laisser mijoter à feu doux au minimum 30mn en remuant de temps en temps"
+        },
+        {
+          "kind": "step",
+          "text": "Ajouter le basilic coupé en morceaux à la fin de la cuisson et rectifier l’assaisonnement si besoin"
+        },
+        {
+          "kind": "step",
+          "text": "Servir avec du parmesan et une ou deux feuilles de basilic"
+        }
+      ],
+      "Cuisson": [],
+      "Notes": []
+    },
+    "image": true,
+    "source": "",
+    "incomplete": false,
+    "review": false
+  },
+  {
+    "id": "pasta-alla-carbonara",
+    "name": "Pasta alla carbonara",
+    "category": "Plats",
+    "categories": [
+      "Plats"
+    ],
+    "summary": "",
+    "portions": "2 personnes",
+    "yield": {
+      "base": 2,
+      "unit": "personne",
+      "plural": "personnes",
+      "estimate": false
+    },
+    "sections": {
+      "Ingrédients": [
+        {
+          "kind": "check",
+          "text": "250g de lardons ou de guanciale"
+        },
+        {
+          "kind": "check",
+          "text": "100g de parmesan ou pecorino"
+        },
+        {
+          "kind": "check",
+          "text": "4 oeufs"
+        },
+        {
+          "kind": "check",
+          "text": "1 càs d’huile d’olive"
+        },
+        {
+          "kind": "check",
+          "text": "205g de pâtes"
+        }
+      ],
+      "Préparation": [
+        {
+          "kind": "step",
+          "text": "Commencer par faire cuire les pâtes dans l’eau bouillante et les lardons ou le guanciale dans une poêle."
+        },
+        {
+          "kind": "step",
+          "text": "Mélanger dans un saladier, le fromage rapé, 3 jaunes d’oeuf et un oeuf entier, l’huile d’olive, une pincée de poivre et une pincée de sel"
+        },
+        {
+          "kind": "step",
+          "text": "Une fois que les lardons ou le guanciale sont cuits, laisser refroidir avant de les ajouter à la préparation avec le gras"
+        },
+        {
+          "kind": "step",
+          "text": "A la fin de la cuisson des pâtes, conserver un peu d’eau de cuisson pour ajouter à la préparation afin d’obtenir la texture souhaitée. La sauce carbonara doit être nappante sans être trop liquide."
+        },
+        {
+          "kind": "step",
+          "text": "Egoutter les pâtes, puis verser dans le saladier et bien mélanger avant de servir dans les assiettes"
+        }
+      ],
+      "Cuisson": [],
+      "Notes": []
+    },
+    "image": true,
+    "source": "",
+    "incomplete": false,
+    "review": false
+  },
+  {
+    "id": "pate-a-choux",
+    "name": "Pâte à choux",
+    "category": "Pâtes",
+    "categories": [
+      "Pâtes"
+    ],
+    "summary": "",
+    "portions": "4 à 6 personnes, environ 18 petits choux",
+    "yield": {
+      "base": 5,
+      "unit": "personne",
+      "plural": "personnes",
+      "estimate": true
+    },
+    "sections": {
+      "Ingrédients": [
+        {
+          "kind": "check",
+          "text": "1/4 de litre d’eau"
+        },
+        {
+          "kind": "check",
+          "text": "1/2 càc de sel"
+        },
+        {
+          "kind": "check",
+          "text": "1 càs de sucre"
+        },
+        {
+          "kind": "check",
+          "text": "75 g de beurre"
+        },
+        {
+          "kind": "check",
+          "text": "150 g de farine"
+        },
+        {
+          "kind": "check",
+          "text": "3 à 4 oeufs"
+        }
+      ],
+      "Préparation": [
+        {
+          "kind": "step",
+          "text": "Allumer le four à 180°C"
+        },
+        {
+          "kind": "step",
+          "text": "Dans une casserole, mettez l’eau, le sel, le sucre, le beurre coupé en morceaux et faites bouillir"
+        },
+        {
+          "kind": "step",
+          "text": "Dès l’ébullition, retirer du feu et mettre toute la farine d’un coup"
+        },
+        {
+          "kind": "step",
+          "text": "Remuer énergiquement à la spatule, jusqu’à ce qu’il se forme une boule se détachant de la casserole (si cela ne se produit pas spontanément, remettre sur feu très doux et remuer, juste le temps que la pâte soit suffisamment sèche pour se détacher)"
+        },
+        {
+          "kind": "step",
+          "text": "Casser 3 oeufs et les ajouter à la pâte un par un. Mélanger parfaitement avant d’ajouter l’oeuf suivant"
+        },
+        {
+          "kind": "step",
+          "text": "Vérifier la consistance de la pâte qui doit être ferme et souple, si elle est trop sèche ajouter la moitié puis le quatrième oeuf entier"
+        },
+        {
+          "kind": "step",
+          "text": "A l’aide d’une poche à douille ou de deux cuillères à soupe dresser des petits tas de la taille d’une petite cuillère à soupe sur une plaque de cuisson"
+        },
+        {
+          "kind": "step",
+          "text": "Enfourner pour 15 à 20 mn en plaçant la plaque à mi hauteur. Les choux sont cuits quand ils sont dorés et très légers (ne pas les retirer du four avant cuisson complète sinon ils retomberaient)"
+        }
+      ],
+      "Cuisson": [
+        {
+          "kind": "text",
+          "text": "15 à 20 mn à 180°C"
+        }
+      ],
+      "Notes": []
+    },
+    "image": true,
+    "source": "",
+    "incomplete": false,
+    "review": false
+  },
+  {
+    "id": "pate-a-crepes",
+    "name": "Pâte à crêpes",
+    "category": "Pâtes",
+    "categories": [
+      "Pâtes"
+    ],
+    "summary": "",
+    "portions": "environ 25 crêpes",
+    "yield": {
+      "base": 25,
+      "unit": "crêpe",
+      "plural": "crêpes",
+      "estimate": false
+    },
+    "sections": {
+      "Ingrédients": [
+        {
+          "kind": "check",
+          "text": "85 g de beurre fondu"
+        },
+        {
+          "kind": "check",
+          "text": "500 g de farine"
+        },
+        {
+          "kind": "check",
+          "text": "3 càs d’huile"
+        },
+        {
+          "kind": "check",
+          "text": "5 càs de sucre"
+        },
+        {
+          "kind": "check",
+          "text": "5 œufs"
+        },
+        {
+          "kind": "check",
+          "text": "1 l de lait"
+        },
+        {
+          "kind": "check",
+          "text": "8 cl de rhum"
+        }
+      ],
+      "Préparation": [
+        {
+          "kind": "step",
+          "text": "Mettre la farine dans un saladier et former un puit."
+        },
+        {
+          "kind": "step",
+          "text": "Ajouter les œufs entiers, le sucre, l'huile et le beurre."
+        },
+        {
+          "kind": "step",
+          "text": "Mélanger délicatement avec un fouet en ajoutant au fur et à mesure le lait. La pâte ainsi obtenue doit avoir une consistance d'un liquide légèrement épais."
+        },
+        {
+          "kind": "step",
+          "text": "Parfumer de rhum."
+        },
+        {
+          "kind": "step",
+          "text": "Faire chauffer une poêle antiadhésive et la huiler très légèrement à l'aide d'un papier Essuie-tout. Y verser une louche de pâte, la répartir dans la poêle puis attendre qu'elle soit cuite d'un côté avant de la retourner. Cuire ainsi toutes les crêpes à feu doux."
+        }
+      ],
+      "Cuisson": [
+        {
+          "kind": "text",
+          "text": "Cuisson à feu doux"
+        }
+      ],
+      "Notes": [
+        {
+          "kind": "text",
+          "text": "Selon le goût, ajouter une cas d’arôme vanille et ou de fleur d’oranger"
+        }
+      ]
+    },
+    "image": true,
+    "source": "https://www.marmiton.org/recettes/recette_pate-a-crepes_12372.aspx",
+    "incomplete": false,
+    "review": false
+  },
+  {
+    "id": "pate-a-pizza",
+    "name": "Pâte à pizza",
+    "category": "Pâtes",
+    "categories": [
+      "Pâtes"
+    ],
+    "summary": "",
+    "portions": "1 pizza",
+    "yield": {
+      "base": 1,
+      "unit": "pizza",
+      "plural": "pizzas",
+      "estimate": false
+    },
+    "sections": {
+      "Ingrédients": [
+        {
+          "kind": "check",
+          "text": "5g de levure"
+        },
+        {
+          "kind": "check",
+          "text": "250g de farine"
+        },
+        {
+          "kind": "check",
+          "text": "150cl d’eau"
+        },
+        {
+          "kind": "check",
+          "text": "1 cas d’huile d’olive"
+        },
+        {
+          "kind": "check",
+          "text": "1 pincée de sel"
+        }
+      ],
+      "Préparation": [
+        {
+          "kind": "step",
+          "text": "Verser la levure dans l’eau et remuer pour qu’elle se dissolve."
+        },
+        {
+          "kind": "step",
+          "text": "Dans un saladier, verser la farine et le sel, ajouter l’eau avec la levure."
+        },
+        {
+          "kind": "step",
+          "text": "Mélanger avec une cuillère jusqu’à obtention d’une pâte qui ne colle pas."
+        },
+        {
+          "kind": "step",
+          "text": "Ajouter l’huile d’olive et pétrir la pâte à la main pendant 5 à 10mn."
+        },
+        {
+          "kind": "step",
+          "text": "Placer un torchon humide sur le saladier et laisser lever la pâte à température ambiante pendant minimum deux heures."
+        }
+      ],
+      "Cuisson": [
+        {
+          "kind": "text",
+          "text": "Four à fond pendant 5 à 10mn."
+        }
+      ],
+      "Notes": []
+    },
+    "image": true,
+    "source": "",
+    "incomplete": false,
+    "review": false
+  },
+  {
+    "id": "pate-brisee",
+    "name": "Pâte brisée",
+    "category": "Pâtes",
+    "categories": [
+      "Pâtes"
+    ],
+    "summary": "",
+    "portions": "6 personnes",
+    "yield": {
+      "base": 6,
+      "unit": "personne",
+      "plural": "personnes",
+      "estimate": false
+    },
+    "sections": {
+      "Ingrédients": [
+        {
+          "kind": "check",
+          "text": "200g de farine"
+        },
+        {
+          "kind": "check",
+          "text": "100g de beurre"
+        },
+        {
+          "kind": "check",
+          "text": "1 pincée de sucre"
+        },
+        {
+          "kind": "check",
+          "text": "1 pincée de sel"
+        },
+        {
+          "kind": "check",
+          "text": "6cl d’eau"
+        }
+      ],
+      "Préparation": [
+        {
+          "kind": "step",
+          "text": "Mélanger la farine, le beurre mou, le sucre et le sel dans un saladier."
+        },
+        {
+          "kind": "step",
+          "text": "Presser entre les paumes des mains de façon à former une pâte granuleuse."
+        },
+        {
+          "kind": "step",
+          "text": "Ajouter le 1/3 de verre d’eau, mélanger avec les main et former une boule de pâte."
+        }
+      ],
+      "Cuisson": [],
+      "Notes": [
+        {
+          "kind": "text",
+          "text": "Temps de levage ?"
+        }
+      ]
+    },
+    "image": true,
+    "source": "",
+    "incomplete": false,
+    "review": false
+  },
+  {
+    "id": "pate-galettes-sarrasin",
+    "name": "Pâte galettes sarrasin",
+    "category": "Pâtes",
+    "categories": [
+      "Pâtes"
+    ],
+    "summary": "",
+    "portions": "12 galettes",
+    "yield": {
+      "base": 12,
+      "unit": "galette",
+      "plural": "galettes",
+      "estimate": false
+    },
+    "sections": {
+      "Ingrédients": [
+        {
+          "kind": "check",
+          "text": "400 g de farine de sarrasin"
+        },
+        {
+          "kind": "check",
+          "text": "12 g de gros sel"
+        },
+        {
+          "kind": "check",
+          "text": "90 cl d’eau"
+        },
+        {
+          "kind": "check",
+          "text": "1 oeuf"
+        }
+      ],
+      "Préparation": [
+        {
+          "kind": "step",
+          "text": "Dans un saladier, mélanger la farine et le gros sel."
+        },
+        {
+          "kind": "step",
+          "text": "A l'aide d'un fouet, verser l'eau en deux ou trois fois, tout en mélangeant la préparation. On obtient une pâte lisse et épaisse à laquelle on ajoute un œuf pour donner une belle coloration à la cuisson."
+        },
+        {
+          "kind": "step",
+          "text": "Filmer et laisser reposer 1 à 2 heures au réfrigérateur."
+        }
+      ],
+      "Cuisson": [
+        {
+          "kind": "text",
+          "text": "Graisser la crêpière avec une coton imbibé d'huile. Verser une louche de pâte, attendre que la galette colore pour la décoller à l'aide d'une spatule et la retourner. La laisser cuire encore 1 mn environ."
+        }
+      ],
+      "Notes": []
+    },
+    "image": true,
+    "source": "https://www.marmiton.org/recettes/recette_la-pate-a-galettes-de-ble-noir-traditionnelle_35351.aspx",
+    "incomplete": false,
+    "review": false
+  },
+  {
+    "id": "pirouette-cacahuete",
+    "name": "Pirouette cacahuète",
+    "category": "Desserts",
+    "categories": [
+      "Desserts"
+    ],
+    "summary": "Un entremets à la vanille, au caramel et aux cacahuètes.",
+    "portions": "8 personnes",
+    "yield": {
+      "base": 8,
+      "unit": "personne",
+      "plural": "personnes",
+      "estimate": false
+    },
+    "sections": {
+      "Ingrédients": [
+        {
+          "kind": "group",
+          "text": "Pain de Gênes"
+        },
+        {
+          "kind": "check",
+          "text": "90 g de pâte d’amande blanche à 52 %"
+        },
+        {
+          "kind": "check",
+          "text": "90 g d’œufs entiers"
+        },
+        {
+          "kind": "check",
+          "text": "2 g de vanille en poudre ou 1 gousse"
+        },
+        {
+          "kind": "check",
+          "text": "16 g de farine T55"
+        },
+        {
+          "kind": "check",
+          "text": "1 g de levure chimique"
+        },
+        {
+          "kind": "check",
+          "text": "30 g de beurre"
+        },
+        {
+          "kind": "group",
+          "text": "Caramel et cacahuètes"
+        },
+        {
+          "kind": "check",
+          "text": "150 g de crème liquide entière à 35 %"
+        },
+        {
+          "kind": "check",
+          "text": "115 g de sucre"
+        },
+        {
+          "kind": "check",
+          "text": "1 pincée de fleur de sel"
+        },
+        {
+          "kind": "check",
+          "text": "1 pincée de vanille en poudre"
+        },
+        {
+          "kind": "check",
+          "text": "40 g de beurre pommade"
+        },
+        {
+          "kind": "check",
+          "text": "30 g de cacahuètes grillées salées"
+        },
+        {
+          "kind": "group",
+          "text": "Ganache montée vanille"
+        },
+        {
+          "kind": "check",
+          "text": "15 g de glucose"
+        },
+        {
+          "kind": "check",
+          "text": "15 g de sucre inverti"
+        },
+        {
+          "kind": "check",
+          "text": "165 g de crème liquide entière à 35 %"
+        },
+        {
+          "kind": "check",
+          "text": "5 g de vanille en poudre"
+        },
+        {
+          "kind": "check",
+          "text": "115 g de chocolat blanc Zéphyr"
+        },
+        {
+          "kind": "check",
+          "text": "250 g de crème liquide entière à 35 %, froide"
+        },
+        {
+          "kind": "group",
+          "text": "Glaçage tendre"
+        },
+        {
+          "kind": "check",
+          "text": "240 g de crème liquide entière à 35 %"
+        },
+        {
+          "kind": "check",
+          "text": "4,5 g de vanille en poudre ou 1 gousse"
+        },
+        {
+          "kind": "check",
+          "text": "425 g de chocolat blanc Zéphyr"
+        },
+        {
+          "kind": "check",
+          "text": "160 g de nappage miroir neutre"
+        },
+        {
+          "kind": "check",
+          "text": "3 g de gélatine en poudre 200 bloom"
+        },
+        {
+          "kind": "check",
+          "text": "18 g d’eau"
+        },
+        {
+          "kind": "group",
+          "text": "Décor"
+        },
+        {
+          "kind": "check",
+          "text": "150 g de chocolat blanc Zéphyr"
+        },
+        {
+          "kind": "check",
+          "text": "1,5 g de beurre de cacao Mycryo"
+        },
+        {
+          "kind": "check",
+          "text": "20 g de chocolat blanc Zéphyr caramel"
+        },
+        {
+          "kind": "check",
+          "text": "Paillettes d’or alimentaire"
+        },
+        {
+          "kind": "check",
+          "text": "Éclats de caramel croustillants et anses en chocolat"
+        }
+      ],
+      "Préparation": [
+        {
+          "kind": "step",
+          "text": "Veille — Ganache : bouillir crème, glucose, sucre inverti et vanille ; émulsionner sur chocolat. Mixer avec crème froide. Réfrigérer une nuit."
+        },
+        {
+          "kind": "step",
+          "text": "Biscuit : mixer amande, œufs tiédis (50 °C) et vanille 4–5 minutes. Incorporer beurre fondu pré-mélangé puis farine/levure tamisées. Répartir dans deux cercles Ø16 cm. Cuire."
+        },
+        {
+          "kind": "step",
+          "text": "Caramel : caraméliser progressivement le sucre, décuire avec crème vanillée chaude. Saler. Tiédir 15 minutes, incorporer beurre et mixer."
+        },
+        {
+          "kind": "step",
+          "text": "Montage : fouetter ganache froide. Alterner ganache et biscuits garnis de caramel/cacahuètes dans un moule Ø18 cm, garnitures vers la ganache. Congeler complètement."
+        },
+        {
+          "kind": "step",
+          "text": "Glaçage : hydrater gélatine 15 minutes. Bouillir crème/vanille, émulsionner sur chocolat ; mixer avec nappage et gélatine fondue. Réfrigérer."
+        },
+        {
+          "kind": "step",
+          "text": "Glacer l’entremets congelé avec glaçage à 35 °C."
+        },
+        {
+          "kind": "step",
+          "text": "Décor : fondre chocolat (45 °C maximum), refroidir à 35 °C, incorporer Mycryo. Former cerclage/pétales sur rhodoïd, cristalliser à 18 °C. Décorer ; décongeler au réfrigérateur."
+        }
+      ],
+      "Cuisson": [
+        {
+          "kind": "text",
+          "text": "Biscuit : 180 °C ventilé, 10–12 minutes."
+        },
+        {
+          "kind": "text",
+          "text": "Décongélation : 3–4 heures."
+        }
+      ],
+      "Notes": [
+        {
+          "kind": "text",
+          "text": "Chef Philippe. Prévoir 3 heures de travail + 24 heures."
+        },
+        {
+          "kind": "text",
+          "text": "[Photos et gestes détaillés](https://www.meilleurduchef.com/fr/recette/entremets-de-noel.html)."
+        },
+        {
+          "kind": "text",
+          "text": "[Recette source](https://www.meilleurduchef.com/fr/recette/entremets-de-noel.html)"
+        }
+      ]
+    },
+    "image": true,
+    "source": "https://www.meilleurduchef.com/fr/recette/entremets-de-noel.html",
+    "incomplete": false,
+    "review": true
+  },
+  {
+    "id": "poulet-basquaise-a-l-huile-de-chorizo",
+    "name": "Poulet basquaise à l'huile de chorizo",
+    "category": "Plats",
+    "categories": [
+      "Plats"
+    ],
+    "summary": "Du poulet, des poivrons fondants et une huile infusée au chorizo.",
+    "portions": "4 personnes",
+    "yield": {
+      "base": 4,
+      "unit": "personne",
+      "plural": "personnes",
+      "estimate": false
+    },
+    "sections": {
+      "Ingrédients": [
+        {
+          "kind": "check",
+          "text": "4 escalopes de poulet"
+        },
+        {
+          "kind": "check",
+          "text": "2 poivrons verts, 2 rouges, 2 jaunes"
+        },
+        {
+          "kind": "check",
+          "text": "1 grosse boîte de tomates pelées"
+        },
+        {
+          "kind": "check",
+          "text": "1 oignon"
+        },
+        {
+          "kind": "check",
+          "text": "1 gousse d’ail"
+        },
+        {
+          "kind": "check",
+          "text": "1 càc de piment d’Espelette"
+        },
+        {
+          "kind": "check",
+          "text": "4 tranches de jambon de Bayonne"
+        },
+        {
+          "kind": "check",
+          "text": "50 g de chorizo"
+        },
+        {
+          "kind": "check",
+          "text": "300 ml d’huile d’olive pour l’infusion"
+        },
+        {
+          "kind": "check",
+          "text": "Sel, poivre"
+        }
+      ],
+      "Préparation": [
+        {
+          "kind": "step",
+          "text": "Chauffer doucement le chorizo haché dans l’huile, retirer du feu, infuser 15 minutes et filtrer."
+        },
+        {
+          "kind": "step",
+          "text": "Faire revenir oignon et ail avec un peu d’huile parfumée. Ajouter 3 poivrons en lanières, cuire 5 minutes. Ajouter 3 tranches de jambon émincées, tomates égouttées, sel, poivre et piment. Couvrir et mijoter 40 minutes."
+        },
+        {
+          "kind": "step",
+          "text": "Couper le poulet en gros dés."
+        },
+        {
+          "kind": "step",
+          "text": "Transférer à la poêle avec un peu d’huile parfumée. Cuire les deux faces, en retournant avec une assiette."
+        },
+        {
+          "kind": "step",
+          "text": "Mixer légèrement la sauce. Dresser avec le poulet et le jambon restant poêlé."
+        }
+      ],
+      "Cuisson": [
+        {
+          "kind": "text",
+          "text": "Infusion : 15 minutes. Sauce : 5 minutes, puis 40 minutes. Poulet : quelques minutes par face, jusqu’à cuisson complète."
+        }
+      ],
+      "Notes": [
+        {
+          "kind": "text",
+          "text": "Recette de Kak, Invitations gourmandes, retrouvée sur [Paperblog](https://www.paperblog.fr/4997456/mandala-de-poulet-basquaise-cuit-a-l-huile-de-chorizo/)."
+        },
+        {
+          "kind": "text",
+          "text": "Les 300 ml servent à préparer l’huile parfumée ; toute l’huile n’est pas utilisée."
+        },
+        {
+          "kind": "text",
+          "text": "[Recette source](https://www.cuisineaz.com/recettes/mandala-de-poulet-basquaise-cuit-a-l-huile-de-chorizo-59499.aspx)"
+        }
+      ]
+    },
+    "image": true,
+    "source": "https://www.cuisineaz.com/recettes/mandala-de-poulet-basquaise-cuit-a-l-huile-de-chorizo-59499.aspx",
+    "incomplete": false,
+    "review": false
+  },
+  {
+    "id": "quiche-lorraine",
+    "name": "Quiche lorraine",
+    "category": "Plats",
+    "categories": [
+      "Plats"
+    ],
+    "summary": "",
+    "portions": "4 à 6 personnes",
+    "yield": {
+      "base": 5,
+      "unit": "personne",
+      "plural": "personnes",
+      "estimate": true
+    },
+    "sections": {
+      "Ingrédients": [
+        {
+          "kind": "check",
+          "text": "1 pâte feuilletée ou 1 Pâte brisée"
+        },
+        {
+          "kind": "check",
+          "text": "3 œufs"
+        },
+        {
+          "kind": "check",
+          "text": "20 cl de crème fraiche"
+        },
+        {
+          "kind": "check",
+          "text": "20 cl de lait"
+        },
+        {
+          "kind": "check",
+          "text": "200 g de lardons"
+        },
+        {
+          "kind": "check",
+          "text": "200 g de champignons"
+        },
+        {
+          "kind": "check",
+          "text": "200 g d’emmental"
+        },
+        {
+          "kind": "check",
+          "text": "Sel, poivre, muscade"
+        }
+      ],
+      "Préparation": [
+        {
+          "kind": "step",
+          "text": "Préchauffer le four à 180°C. Etaler la pâte dans un moule."
+        },
+        {
+          "kind": "step",
+          "text": "Faire rissoler les lardons à la poêle puis ajouter les champignons."
+        },
+        {
+          "kind": "step",
+          "text": "Battre les œufs avec la crème fraîche et le lait."
+        },
+        {
+          "kind": "step",
+          "text": "Ajouter les lardons, les champignons et l’emmental rapé."
+        },
+        {
+          "kind": "step",
+          "text": "Mélanger, assaisonner et verser le tout sur la pâte."
+        },
+        {
+          "kind": "step",
+          "text": "Cuire 45 à 50 min."
+        }
+      ],
+      "Cuisson": [
+        {
+          "kind": "text",
+          "text": "45 à 50 min à 180°C."
+        }
+      ],
+      "Notes": []
+    },
+    "image": true,
+    "source": "https://www.marmiton.org/recettes/recette_quiche-lorraine_30283.aspx",
+    "incomplete": false,
+    "review": false
+  },
+  {
+    "id": "ravioli-tomates-poivrons-epinards",
+    "name": "Ravioli tomates poivrons épinards",
+    "category": "Plats",
+    "categories": [
+      "Plats"
+    ],
+    "summary": "",
+    "portions": "2 personnes",
+    "yield": {
+      "base": 2,
+      "unit": "personne",
+      "plural": "personnes",
+      "estimate": false
+    },
+    "sections": {
+      "Ingrédients": [
+        {
+          "kind": "check",
+          "text": "Ravioli ou pâtes pour 2 personnes — quantité non précisée"
+        },
+        {
+          "kind": "check",
+          "text": "1 pot de tomates séchées"
+        },
+        {
+          "kind": "check",
+          "text": "1 pot de poivrons grillés"
+        },
+        {
+          "kind": "check",
+          "text": "2 gousses d’ail"
+        },
+        {
+          "kind": "check",
+          "text": "5 càs de parmesan + copeaux pour servir"
+        },
+        {
+          "kind": "check",
+          "text": "3 grosses poignées d’épinards"
+        },
+        {
+          "kind": "check",
+          "text": "2 càs d’huile"
+        }
+      ],
+      "Préparation": [
+        {
+          "kind": "step",
+          "text": "Égoutter puis émincer les tomates et les poivrons. Presser l’ail."
+        },
+        {
+          "kind": "step",
+          "text": "Faire revenir l’ail dans l’huile, dans une grande poêle. Ajouter les tomates et les poivrons, puis les épinards."
+        },
+        {
+          "kind": "step",
+          "text": "Dès que les épinards réduisent, incorporer le parmesan."
+        },
+        {
+          "kind": "step",
+          "text": "Cuire les ravioli selon leur emballage. Servir avec la sauce et des copeaux de parmesan."
+        }
+      ],
+      "Cuisson": [
+        {
+          "kind": "text",
+          "text": "Sauce à la poêle : durée non précisée dans les notes d’Emilie."
+        },
+        {
+          "kind": "text",
+          "text": "Ravioli : suivre le temps indiqué sur le paquet."
+        }
+      ],
+      "Notes": [
+        {
+          "kind": "text",
+          "text": "Recette d’Emilie, mise en forme à partir du texte existant."
+        },
+        {
+          "kind": "text",
+          "text": "Les tailles des pots et la quantité de pâtes restent à vérifier."
+        },
+        {
+          "kind": "text",
+          "text": "Photo de couverture illustrative : [Torchons & Serviettes](https://www.torchonsetserviettes.fr/raviolis-sauce-epinards-tomates-sechees/)."
+        }
+      ]
+    },
+    "image": true,
+    "source": "",
+    "incomplete": false,
+    "review": false
+  },
+  {
+    "id": "risotto",
+    "name": "Risotto",
+    "category": "Plats",
+    "categories": [
+      "Plats"
+    ],
+    "summary": "",
+    "portions": "6 personnes",
+    "yield": {
+      "base": 6,
+      "unit": "personne",
+      "plural": "personnes",
+      "estimate": false
+    },
+    "sections": {
+      "Ingrédients": [
+        {
+          "kind": "check",
+          "text": "500g de riz à risotto"
+        },
+        {
+          "kind": "check",
+          "text": "25cl de vin blanc cuisine"
+        },
+        {
+          "kind": "check",
+          "text": "1 oignon"
+        },
+        {
+          "kind": "check",
+          "text": "1 carotte"
+        },
+        {
+          "kind": "check",
+          "text": "1 branche de céleri"
+        },
+        {
+          "kind": "check",
+          "text": "20g de beurre"
+        },
+        {
+          "kind": "check",
+          "text": "150g de parmesan (ou plus selon les gouts)"
+        },
+        {
+          "kind": "check",
+          "text": "4l de bouillon de légumes"
+        }
+      ],
+      "Préparation": [
+        {
+          "kind": "step",
+          "text": "Faire bouillir 4l de bouillon de légumes dans une casserole."
+        },
+        {
+          "kind": "step",
+          "text": "Hacher finement l’oignon, la carotte et le céleri pour faire un sofrito."
+        },
+        {
+          "kind": "step",
+          "text": "Faire revenir les légumes dans un wok ou une grand casserole avec un peu d’huile d’olive à feu vif."
+        },
+        {
+          "kind": "step",
+          "text": "Après quelques minutes et avant coloration, ajouter le riz et 3 cuillères à soupe d’huile d’olive."
+        },
+        {
+          "kind": "step",
+          "text": "Laisser cuire quelques minutes en remuant le afin que le riz devienne transparent."
+        },
+        {
+          "kind": "step",
+          "text": "Ajouter le vin blanc, toujours à feu vif, et attendre qu’il soit bien absorbé par le riz."
+        },
+        {
+          "kind": "step",
+          "text": "Ajouter ensuite 2 à 3 louches de bouillon dans le riz, surveillez et remuer jusqu’à absorption et répéter l’opération pendant 18 à 20mn selon le temps de cuisson indiqué sur le riz."
+        },
+        {
+          "kind": "step",
+          "text": "Une fois le riz cuit et le bouillon bien absorbé, couper le feu puis ajouter le beurre et le parmesan et les herbes hors du feu, remuer et servir."
+        },
+        {
+          "kind": "step",
+          "text": "Ajouter au choix quelques morceaux de coppa ou de jambon cru pour le dressage."
+        }
+      ],
+      "Cuisson": [
+        {
+          "kind": "text",
+          "text": "18 à 20 minutes à feu vif"
+        }
+      ],
+      "Notes": [
+        {
+          "kind": "text",
+          "text": "🔥 Variantes"
+        },
+        {
+          "kind": "text",
+          "text": "- Risotto au pesto de roquette"
+        },
+        {
+          "kind": "text",
+          "text": "- Risotto au butternut"
+        },
+        {
+          "kind": "text",
+          "text": "- Risotto aux poireaux"
+        },
+        {
+          "kind": "text",
+          "text": "- Risotto aux champignons"
+        },
+        {
+          "kind": "text",
+          "text": "- Risotto aux herbes"
+        },
+        {
+          "kind": "text",
+          "text": "Cette recette est une base et peu servir pour plusieurs variantes, on peut par exemple ajouter des échalottes, des poireaux, de la courge ou de la patate douce, un pesto de roquette."
+        }
+      ]
+    },
+    "image": true,
+    "source": "",
+    "incomplete": false,
+    "review": false
+  },
+  {
+    "id": "rougail-saucisses",
+    "name": "Rougail saucisses",
+    "category": "Plats",
+    "categories": [
+      "Plats"
+    ],
+    "summary": "",
+    "portions": "4 personnes",
+    "yield": {
+      "base": 4,
+      "unit": "personne",
+      "plural": "personnes",
+      "estimate": false
+    },
+    "sections": {
+      "Ingrédients": [
+        {
+          "kind": "check",
+          "text": "4 saucisses fumées"
+        },
+        {
+          "kind": "check",
+          "text": "6 à 8 tomates"
+        },
+        {
+          "kind": "check",
+          "text": "4 à 6 oignons"
+        },
+        {
+          "kind": "check",
+          "text": "3 gousses d’ail"
+        },
+        {
+          "kind": "check",
+          "text": "3 feuilles de laurier"
+        },
+        {
+          "kind": "check",
+          "text": "1 càc de thym"
+        },
+        {
+          "kind": "check",
+          "text": "1 càc de gingembre moulu"
+        },
+        {
+          "kind": "check",
+          "text": "1 càc de curcuma"
+        },
+        {
+          "kind": "check",
+          "text": "1 càc de piment (selon le gout)"
+        }
+      ],
+      "Préparation": [
+        {
+          "kind": "step",
+          "text": "Piquez les saucisses et mettez les dans l'eau bouillante pendant 10 mn, dans la même marmite qui vous servira à la préparation du plat afin de garder les saveurs."
+        },
+        {
+          "kind": "step",
+          "text": "Videz la marmite. Réservez les saucisses. Faites-y chauffer de l'huile d'olive."
+        },
+        {
+          "kind": "step",
+          "text": "Faites revenir les oignons émincés et l'ail écrasé sans qu'ils soient trop colorés."
+        },
+        {
+          "kind": "step",
+          "text": "Coupez les saucisses en troncons de 1,5 cm puis faites les revenir avec les oignons. Au bout de 5 mn, ajoutez les tomates coupées en petits morceaux et les épices et les aromates."
+        },
+        {
+          "kind": "step",
+          "text": "Mélangez le tout puis laisser mijoter sur feu doux en ôtant le couvercle de temps à autre pour éliminer l'excès d'eau."
+        },
+        {
+          "kind": "step",
+          "text": "Servez avec du riz thai"
+        }
+      ],
+      "Cuisson": [],
+      "Notes": []
+    },
+    "image": true,
+    "source": "",
+    "incomplete": false,
+    "review": false
+  },
+  {
+    "id": "rumstecks-flambes-au-poivre",
+    "name": "Rumstecks flambés au poivre",
+    "category": "Plats",
+    "categories": [
+      "Plats"
+    ],
+    "summary": "",
+    "portions": "2 personnes",
+    "yield": {
+      "base": 2,
+      "unit": "personne",
+      "plural": "personnes",
+      "estimate": false
+    },
+    "sections": {
+      "Ingrédients": [
+        {
+          "kind": "check",
+          "text": "2 rumsteck"
+        },
+        {
+          "kind": "check",
+          "text": "Crème fraiche"
+        },
+        {
+          "kind": "check",
+          "text": "1 demi verre de cognac"
+        },
+        {
+          "kind": "check",
+          "text": "Une poignée de poivre noir ou vert"
+        }
+      ],
+      "Préparation": [
+        {
+          "kind": "step",
+          "text": "Ecraser le poivre avec un pillon."
+        },
+        {
+          "kind": "step",
+          "text": "Badigeonner les rumstecks de poivre sur les deux faces."
+        },
+        {
+          "kind": "step",
+          "text": "Faire cuire la viande a feu vif avec une noix de beurre."
+        },
+        {
+          "kind": "step",
+          "text": "Ajouter le cognac et faire flamber. 🔥"
+        },
+        {
+          "kind": "step",
+          "text": "Réserver les rumsteck dans une assiette."
+        },
+        {
+          "kind": "step",
+          "text": "Ajouter la crème fraiche pour décoller les sucs de cuisson."
+        },
+        {
+          "kind": "step",
+          "text": "Après deux minutes, ajouter la viande dans la crème et servir."
+        }
+      ],
+      "Cuisson": [
+        {
+          "kind": "text",
+          "text": "2 à 3 minutes de chaque coté à feu très vif"
+        }
+      ],
+      "Notes": []
+    },
+    "image": true,
+    "source": "",
+    "incomplete": false,
+    "review": false
+  },
+  {
+    "id": "salmorejo",
+    "name": "Salmorejo",
+    "category": "Entrées",
+    "categories": [
+      "Entrées"
+    ],
+    "summary": "",
+    "portions": "4 personnes",
+    "yield": {
+      "base": 4,
+      "unit": "personne",
+      "plural": "personnes",
+      "estimate": false
+    },
+    "sections": {
+      "Ingrédients": [
+        {
+          "kind": "check",
+          "text": "1kg de tomates"
+        },
+        {
+          "kind": "check",
+          "text": "1 gousse d’ail"
+        },
+        {
+          "kind": "check",
+          "text": "3 cas d’huile d’olive"
+        },
+        {
+          "kind": "check",
+          "text": "2 cas de vinaigre"
+        },
+        {
+          "kind": "check",
+          "text": "200g de pain"
+        },
+        {
+          "kind": "check",
+          "text": "2 œufs durs"
+        },
+        {
+          "kind": "check",
+          "text": "Jambon cru"
+        }
+      ],
+      "Préparation": [
+        {
+          "kind": "step",
+          "text": "Peler les tomates"
+        },
+        {
+          "kind": "step",
+          "text": "Faire cuire les œufs durs"
+        },
+        {
+          "kind": "step",
+          "text": "Mixer les tomates avec le pain mouillé, l’huile, le vinaigre et l’ail"
+        },
+        {
+          "kind": "step",
+          "text": "Saler et poivrer selon les goûts"
+        },
+        {
+          "kind": "step",
+          "text": "Servir dans une assiette creuse et ajouter l’œuf râpé et le jambon coupé en petits morceaux"
+        }
+      ],
+      "Cuisson": [],
+      "Notes": []
+    },
+    "image": true,
+    "source": "",
+    "incomplete": false,
+    "review": false
+  },
+  {
+    "id": "sauce-burger",
+    "name": "Sauce burger",
+    "category": "Sauces",
+    "categories": [
+      "Sauces"
+    ],
+    "summary": "",
+    "portions": "4 burgers",
+    "yield": {
+      "base": 4,
+      "unit": "burger",
+      "plural": "burgers",
+      "estimate": false
+    },
+    "sections": {
+      "Ingrédients": [
+        {
+          "kind": "check",
+          "text": "4 càs de mayonnaise"
+        },
+        {
+          "kind": "check",
+          "text": "2 càc de moutarde"
+        },
+        {
+          "kind": "check",
+          "text": "1 càc de sauce worcestershire"
+        },
+        {
+          "kind": "check",
+          "text": "1 càc de vinaigre"
+        },
+        {
+          "kind": "check",
+          "text": "2 càc de paprika"
+        },
+        {
+          "kind": "check",
+          "text": "1 càc de concentré de tomates"
+        },
+        {
+          "kind": "check",
+          "text": "Quelques cornichons"
+        },
+        {
+          "kind": "check",
+          "text": "1 oignon"
+        }
+      ],
+      "Préparation": [
+        {
+          "kind": "step",
+          "text": "Mélanger tous les ingrédients dans un bol"
+        },
+        {
+          "kind": "step",
+          "text": "Hacher l’oignon et les cornichons le plus fin possible"
+        },
+        {
+          "kind": "step",
+          "text": "Ajouter une càc d’oignon haché"
+        },
+        {
+          "kind": "step",
+          "text": "Ajouter une càc de cornichons haché"
+        },
+        {
+          "kind": "step",
+          "text": "Rectifier l’assaisonnement si besoin"
+        }
+      ],
+      "Cuisson": [],
+      "Notes": []
+    },
+    "image": true,
+    "source": "",
+    "incomplete": false,
+    "review": false
+  },
+  {
+    "id": "sauce-ranchero",
+    "name": "Sauce Ranchero",
+    "category": "Sauces",
+    "categories": [
+      "Sauces"
+    ],
+    "summary": "Une sauce aux poivrons, au cumin et à la crème.",
+    "portions": "",
+    "yield": null,
+    "sections": {
+      "Ingrédients": [
+        {
+          "kind": "group",
+          "text": "(environ 710 ml de sauce)"
+        },
+        {
+          "kind": "check",
+          "text": "1 càs d’huile d’olive"
+        },
+        {
+          "kind": "check",
+          "text": "2 échalotes"
+        },
+        {
+          "kind": "check",
+          "text": "2 gousses d’ail"
+        },
+        {
+          "kind": "check",
+          "text": "425 g de sauce tomate"
+        },
+        {
+          "kind": "check",
+          "text": "340 g de piquillos ou poivrons rouges grillés"
+        },
+        {
+          "kind": "check",
+          "text": "128 g de piments verts hachés en conserve"
+        },
+        {
+          "kind": "check",
+          "text": "240 ml de bouillon de poulet"
+        },
+        {
+          "kind": "check",
+          "text": "1 càs de cumin moulu"
+        },
+        {
+          "kind": "check",
+          "text": "1 càs de cassonade"
+        },
+        {
+          "kind": "check",
+          "text": "¼ càc de fumée liquide"
+        },
+        {
+          "kind": "check",
+          "text": "120 ml de crème entière liquide"
+        },
+        {
+          "kind": "check",
+          "text": "Sel"
+        }
+      ],
+      "Préparation": [
+        {
+          "kind": "step",
+          "text": "Hacher échalotes et ail. Faire revenir les échalotes dans l’huile 2 minutes, puis ajouter l’ail pour 1 à 2 minutes."
+        },
+        {
+          "kind": "step",
+          "text": "Égoutter les poivrons. Ajouter tous les ingrédients sauf la crème. Laisser frémir 10 minutes."
+        },
+        {
+          "kind": "step",
+          "text": "Retirer du feu et mixer. Incorporer la crème et ajuster le sel."
+        }
+      ],
+      "Cuisson": [
+        {
+          "kind": "text",
+          "text": "Environ 14 minutes à la poêle ; 17 minutes au total."
+        }
+      ],
+      "Notes": [
+        {
+          "kind": "text",
+          "text": "Recette de Sommer Collier ; mesures américaines converties et arrondies."
+        },
+        {
+          "kind": "text",
+          "text": "La fumée liquide fait partie de la recette source."
+        },
+        {
+          "kind": "text",
+          "text": "[Recette source](https://www.aspicyperspective.com/best-ranchero-sauce-recipe/)"
+        }
+      ]
+    },
+    "image": true,
+    "source": "https://www.aspicyperspective.com/best-ranchero-sauce-recipe/",
+    "incomplete": false,
+    "review": false
+  },
+  {
+    "id": "sauce-yaourt-tahini",
+    "name": "Sauce yaourt tahini",
+    "category": "Sauces",
+    "categories": [
+      "Sauces"
+    ],
+    "summary": "Une sauce au yaourt et au tahini pour accompagner les boulettes.",
+    "portions": "4 personnes",
+    "yield": {
+      "base": 4,
+      "unit": "personne",
+      "plural": "personnes",
+      "estimate": false
+    },
+    "sections": {
+      "Ingrédients": [
+        {
+          "kind": "check",
+          "text": "125 g de yaourt grec"
+        },
+        {
+          "kind": "check",
+          "text": "1 c. à s. de tahini"
+        },
+        {
+          "kind": "check",
+          "text": "1 gousse d'ail pilée"
+        },
+        {
+          "kind": "check",
+          "text": "½ c. à s. de jus de citron"
+        },
+        {
+          "kind": "check",
+          "text": "1 c. à s. d'huile d'olive vierge extra"
+        },
+        {
+          "kind": "check",
+          "text": "Sel et poivre"
+        }
+      ],
+      "Préparation": [
+        {
+          "kind": "step",
+          "text": "Dans un bol, mélanger tous les ingrédients."
+        }
+      ],
+      "Cuisson": [],
+      "Notes": [
+        {
+          "kind": "text",
+          "text": "Idéal pour accompagner un couscous ou tajine."
+        },
+        {
+          "kind": "text",
+          "text": "Possibilité d’ajouter des herbes fraîches, et ou du sésame."
+        }
+      ]
+    },
+    "image": true,
+    "source": "",
+    "incomplete": false,
+    "review": false
+  },
+  {
+    "id": "semoule-aux-herbes",
+    "name": "Semoule aux herbes",
+    "category": "Plats",
+    "categories": [
+      "Plats"
+    ],
+    "summary": "Une semoule pour accompagner le couscous.",
+    "portions": "4 personnes",
+    "yield": {
+      "base": 4,
+      "unit": "personne",
+      "plural": "personnes",
+      "estimate": false
+    },
+    "sections": {
+      "Ingrédients": [
+        {
+          "kind": "check",
+          "text": "200g  à 300g de semoule moyenne"
+        },
+        {
+          "kind": "check",
+          "text": "450ml de bouillon de légumes"
+        },
+        {
+          "kind": "check",
+          "text": "Menthe"
+        },
+        {
+          "kind": "check",
+          "text": "Coriandre"
+        },
+        {
+          "kind": "check",
+          "text": "Persil"
+        },
+        {
+          "kind": "check",
+          "text": "1 citron"
+        },
+        {
+          "kind": "check",
+          "text": "Beurre"
+        }
+      ],
+      "Préparation": [
+        {
+          "kind": "step",
+          "text": "Verser la semoule dans un plat résistant à la chaleur, ajouter le bouillon de légumes bouillant, couvrer et laisser reposer 5 minutes."
+        },
+        {
+          "kind": "step",
+          "text": "Aérer les grains avec une fourchette et ajouter le beurre, les fines herbes, le jus de citron, du sel et du poivre."
+        }
+      ],
+      "Cuisson": [
+        {
+          "kind": "text",
+          "text": "5 minutes"
+        }
+      ],
+      "Notes": []
+    },
+    "image": true,
+    "source": "",
+    "incomplete": false,
+    "review": false
+  },
+  {
+    "id": "shepherd-s-pie",
+    "name": "Shepherd's Pie",
+    "category": "Plats",
+    "categories": [
+      "Plats"
+    ],
+    "summary": "",
+    "portions": "2 personnes",
+    "yield": {
+      "base": 2,
+      "unit": "personne",
+      "plural": "personnes",
+      "estimate": false
+    },
+    "sections": {
+      "Ingrédients": [
+        {
+          "kind": "check",
+          "text": "1 carotte"
+        },
+        {
+          "kind": "check",
+          "text": "500 g de pommes de terre"
+        },
+        {
+          "kind": "check",
+          "text": "1 oignon jaune"
+        },
+        {
+          "kind": "check",
+          "text": "60 g de ketchup"
+        },
+        {
+          "kind": "check",
+          "text": "1 càs de sauce Worcestershire"
+        },
+        {
+          "kind": "check",
+          "text": "2 càc d’épices BBQ"
+        },
+        {
+          "kind": "check",
+          "text": "200 g d’effiloché de porc"
+        },
+        {
+          "kind": "check",
+          "text": "50 g de cheddar râpé"
+        },
+        {
+          "kind": "check",
+          "text": "40 g de salade"
+        },
+        {
+          "kind": "check",
+          "text": "2 càc de vinaigre de vin rouge ou de cidre"
+        },
+        {
+          "kind": "check",
+          "text": "2 noix de beurre"
+        },
+        {
+          "kind": "check",
+          "text": "Un filet de lait ou d’eau de cuisson"
+        },
+        {
+          "kind": "check",
+          "text": "Huile d’olive, sel, poivre"
+        },
+        {
+          "kind": "check",
+          "text": "Environ 1 càs d’eau pour la farce"
+        }
+      ],
+      "Préparation": [
+        {
+          "kind": "step",
+          "text": "Préchauffer le four à 220 °C en mode grill. Râper la carotte, couper les pommes de terre en dés de 1 à 2 cm et ciseler l’oignon."
+        },
+        {
+          "kind": "step",
+          "text": "Cuire les pommes de terre dans l’eau salée 12 à 15 minutes. Réserver un peu d’eau, égoutter et écraser. Ajouter le beurre et du lait ou de l’eau de cuisson ; assaisonner."
+        },
+        {
+          "kind": "step",
+          "text": "Faire revenir l’oignon et la carotte dans l’huile 5 à 8 minutes. Ajouter ketchup, Worcestershire, épices, eau et porc. Assaisonner, mélanger et retirer du feu."
+        },
+        {
+          "kind": "step",
+          "text": "Étaler la farce dans un plat, couvrir de purée et de cheddar. Faire gratiner."
+        },
+        {
+          "kind": "step",
+          "text": "Préparer une vinaigrette avec le vinaigre et de l’huile. Saler, poivrer, ajouter la salade au dernier moment et servir avec le gratin."
+        }
+      ],
+      "Cuisson": [
+        {
+          "kind": "text",
+          "text": "Pommes de terre : 12 à 15 minutes à l’eau."
+        },
+        {
+          "kind": "text",
+          "text": "Oignon et carotte : 5 à 8 minutes à la poêle."
+        },
+        {
+          "kind": "text",
+          "text": "Gratin : 12 à 15 minutes dans le haut du four, à 220 °C en mode grill."
+        }
+      ],
+      "Notes": [
+        {
+          "kind": "text",
+          "text": "Version à l’effiloché de porc, telle que renseignée dans la fiche."
+        },
+        {
+          "kind": "text",
+          "text": "Beurre, lait ou eau, huile et assaisonnement ajoutés à la liste car présents dans la préparation d’origine."
+        }
+      ]
+    },
+    "image": true,
+    "source": "",
+    "incomplete": false,
+    "review": false
+  },
+  {
+    "id": "sofrito",
+    "name": "Sofrito",
+    "category": "Condiments",
+    "categories": [
+      "Condiments"
+    ],
+    "summary": "",
+    "portions": "environ 500g",
+    "yield": null,
+    "sections": {
+      "Ingrédients": [
+        {
+          "kind": "check",
+          "text": "2 oignons"
+        },
+        {
+          "kind": "check",
+          "text": "2 carottes"
+        },
+        {
+          "kind": "check",
+          "text": "2 branches de celeri"
+        }
+      ],
+      "Préparation": [
+        {
+          "kind": "step",
+          "text": "Laver et éplucher les légumes"
+        },
+        {
+          "kind": "step",
+          "text": "Hacher plus ou moins grossièrement les légumes en petits morceaux et en proportions égales"
+        },
+        {
+          "kind": "step",
+          "text": "Le reste de la préparation peut être congelé à plat dans un sac congélation pour cuisiner plus tard"
+        }
+      ],
+      "Cuisson": [],
+      "Notes": []
+    },
+    "image": true,
+    "source": "",
+    "incomplete": false,
+    "review": false
+  },
+  {
+    "id": "soupe-de-courgettes",
+    "name": "Soupe de courgettes",
+    "category": "Plats",
+    "categories": [
+      "Plats"
+    ],
+    "summary": "",
+    "portions": "4 à 6 personnes",
+    "yield": {
+      "base": 5,
+      "unit": "personne",
+      "plural": "personnes",
+      "estimate": true
+    },
+    "sections": {
+      "Ingrédients": [
+        {
+          "kind": "check",
+          "text": "4 courgettes"
+        },
+        {
+          "kind": "check",
+          "text": "1 à 2 pomme de terre"
+        },
+        {
+          "kind": "check",
+          "text": "2 gousses d'ail ou 2 oignons"
+        },
+        {
+          "kind": "check",
+          "text": "4 portions de vache qui rit ou kiri ou 1 petit Billy"
+        }
+      ],
+      "Préparation": [
+        {
+          "kind": "step",
+          "text": "Epluchez et coupez la pomme de terre en rondelle. Faites-la cuire 20 minutes dans une casserole d'eau bouillante légèrement salée."
+        },
+        {
+          "kind": "step",
+          "text": "Lavez les courgettes, coupez-les en dés et faites-les revenir dans une poêle avec un filet d'huile d'olive pendant 5 minutes."
+        },
+        {
+          "kind": "step",
+          "text": "Dix minutes avant la fin de la cuisson des pommes de terre ajoutez les dés de courgettes dans la casserole d'eau."
+        },
+        {
+          "kind": "step",
+          "text": "Egouttez les légumes en gardant un peu d'eau de cuisson et mixez les avec les vache qui rit (rectifiez la quantité d'eau selon que vous aimez la soupe plus ou moins épaisse)."
+        },
+        {
+          "kind": "step",
+          "text": "Ajouter selon le gout, de la crème fraiche, du kiri ou vache qui rit, ou du fromage de chèvre frais type petit Billy."
+        }
+      ],
+      "Cuisson": [
+        {
+          "kind": "text",
+          "text": "- 20 minutes à ébullition"
+        }
+      ],
+      "Notes": []
+    },
+    "image": true,
+    "source": "",
+    "incomplete": false,
+    "review": false
+  },
+  {
+    "id": "tarte-au-sucre",
+    "name": "Tarte au sucre",
+    "category": "Desserts",
+    "categories": [
+      "Desserts"
+    ],
+    "summary": "",
+    "portions": "6 à 8 personnes",
+    "yield": {
+      "base": 7,
+      "unit": "personne",
+      "plural": "personnes",
+      "estimate": true
+    },
+    "sections": {
+      "Ingrédients": [
+        {
+          "kind": "group",
+          "text": "Pour la pâte"
+        },
+        {
+          "kind": "check",
+          "text": "250g de farine"
+        },
+        {
+          "kind": "check",
+          "text": "25g de sucre en poudre"
+        },
+        {
+          "kind": "check",
+          "text": "100g de beurre"
+        },
+        {
+          "kind": "check",
+          "text": "25g de lait"
+        },
+        {
+          "kind": "check",
+          "text": "2 œufs"
+        },
+        {
+          "kind": "check",
+          "text": "1 sachet de levure boulangère"
+        },
+        {
+          "kind": "group",
+          "text": "Pour la garniture"
+        },
+        {
+          "kind": "check",
+          "text": "125g de sucre en poudre"
+        },
+        {
+          "kind": "check",
+          "text": "25g de lait"
+        },
+        {
+          "kind": "check",
+          "text": "5 petites noix de beurre"
+        },
+        {
+          "kind": "check",
+          "text": "1 jaune d’œuf"
+        }
+      ],
+      "Préparation": [
+        {
+          "kind": "step",
+          "text": "Faire fondre au micro-ondes le beurre avec le lait pendant 30 secondes."
+        },
+        {
+          "kind": "step",
+          "text": "Dans un saladier, mettre la farine, le sucre, la levure et mélanger."
+        },
+        {
+          "kind": "step",
+          "text": "Incorporer le beurre fondu et mélanger."
+        },
+        {
+          "kind": "step",
+          "text": "Mettre les œufs un par un pour obtenir une boule de pâte assez molle."
+        },
+        {
+          "kind": "step",
+          "text": "Mettre la pâte sur du papier de cuisson et l'étaler en un disque d'environ 30 cm avec le dos d'une cuillère. Laisser reposer 2 heures à 25°C environ."
+        },
+        {
+          "kind": "step",
+          "text": "Mettre le jaune d'oeuf avec le lait et l'étaler sur la pâte. Puis, mettre le sucre en saupoudrant et 5 noisettes de beurre."
+        },
+        {
+          "kind": "step",
+          "text": "Faire cuire 15 minutes au four à 220°C puis vérifier si c’est suffisant"
+        }
+      ],
+      "Cuisson": [
+        {
+          "kind": "text",
+          "text": "15 minutes au four à 220°C"
+        }
+      ],
+      "Notes": [
+        {
+          "kind": "text",
+          "text": "Dans la recette à la base la cuisson est de 25mn, voir si 15mn sont suffisantes pour cuire la pâte, sinon essayer de cuire 5 à 10mn la pâte avant d’ajouter le beurre et le sucre."
+        }
+      ]
+    },
+    "image": true,
+    "source": "https://cuisine.journaldesfemmes.fr/recette/312639-tarte-au-sucre-facile",
+    "incomplete": false,
+    "review": false
+  },
+  {
+    "id": "tarte-aux-noix",
+    "name": "Tarte aux noix",
+    "category": "Desserts",
+    "categories": [
+      "Desserts"
+    ],
+    "summary": "",
+    "portions": "6 à 8 personnes",
+    "yield": {
+      "base": 7,
+      "unit": "personne",
+      "plural": "personnes",
+      "estimate": true
+    },
+    "sections": {
+      "Ingrédients": [
+        {
+          "kind": "check",
+          "text": "Pâte brisée"
+        },
+        {
+          "kind": "check",
+          "text": "30g de miel"
+        },
+        {
+          "kind": "check",
+          "text": "200g de noix"
+        },
+        {
+          "kind": "check",
+          "text": "200g de sucre"
+        },
+        {
+          "kind": "check",
+          "text": "30g de beurre"
+        },
+        {
+          "kind": "check",
+          "text": "20cl de crème fleurette"
+        },
+        {
+          "kind": "check",
+          "text": "2 œufs"
+        },
+        {
+          "kind": "check",
+          "text": "1dl d’eau"
+        }
+      ],
+      "Préparation": [
+        {
+          "kind": "step",
+          "text": "Préchauffer le four à 180°C."
+        },
+        {
+          "kind": "step",
+          "text": "Beurrer et fariner un moule à tarte à fond amovible. Foncer ce moule avec le disque de pâte sucrée. Recouvrir d’un disque de papier cuisson puis remplir de riz ou de haricots secs."
+        },
+        {
+          "kind": "step",
+          "text": "Enfourner pour 15 à 20 minutes afin de cuire le fond de pâte à blanc."
+        },
+        {
+          "kind": "step",
+          "text": "Démarrer le caramel en réunissant le sucre et l’eau dans une casserole."
+        },
+        {
+          "kind": "step",
+          "text": "Lorsqu’il atteint une jolie couleur brune, ajouter la crème fleurette et laisser cuire le tout sur feu doux."
+        },
+        {
+          "kind": "step",
+          "text": "Stopper la cuisson en ajoutant le miel et le beurre demi-sel."
+        },
+        {
+          "kind": "step",
+          "text": "Mélanger le tout. Concasser et ajouter les noix au mélange, puis les œufs lorsque le mélange a un peu refroidi."
+        },
+        {
+          "kind": "step",
+          "text": "Recouvrir le fond de pâte avec l’appareil au caramel. Enfourner pour 15 à 20 minutes."
+        },
+        {
+          "kind": "step",
+          "text": "Laisser refroidir avant de déguster. Décorer de quelques cerneaux de noix et de sucre glace sur le dessus."
+        }
+      ],
+      "Cuisson": [
+        {
+          "kind": "text",
+          "text": "180°C : 15 à 20 minutes pour la pâte puis 15 à 20 minutes pour la tarte"
+        }
+      ],
+      "Notes": []
+    },
+    "image": true,
+    "source": "https://www.marmiton.org/recettes/recette_tarte-aux-noix-du-perigord-par-laurent-mariotte_528070.aspx",
+    "incomplete": false,
+    "review": false
+  },
+  {
+    "id": "tarte-chocolat-poire-frangipane",
+    "name": "Tarte chocolat poire frangipane",
+    "category": "Desserts",
+    "categories": [
+      "Desserts"
+    ],
+    "summary": "",
+    "portions": "6 personnes",
+    "yield": {
+      "base": 6,
+      "unit": "personne",
+      "plural": "personnes",
+      "estimate": false
+    },
+    "sections": {
+      "Ingrédients": [
+        {
+          "kind": "check",
+          "text": "125 g de sucre en poudre"
+        },
+        {
+          "kind": "check",
+          "text": "100 g de beurre tendre"
+        },
+        {
+          "kind": "check",
+          "text": "1 pâte feuilletée, sablée ou brisée"
+        },
+        {
+          "kind": "check",
+          "text": "2 à 3 poires conférences bien mûres"
+        },
+        {
+          "kind": "check",
+          "text": "100 g de chocolat spécial dessert"
+        },
+        {
+          "kind": "check",
+          "text": "2 œufs"
+        },
+        {
+          "kind": "check",
+          "text": "100 g de poudre d’amandes"
+        },
+        {
+          "kind": "check",
+          "text": "Cannelle"
+        },
+        {
+          "kind": "check",
+          "text": "Amandes effilées (optionnel"
+        }
+      ],
+      "Préparation": [
+        {
+          "kind": "step",
+          "text": "Préchauffer votre four à thermostat 7 (220°C)."
+        },
+        {
+          "kind": "step",
+          "text": "Dans un saladier, mélanger le beurre mou, la poudre d'amandes et le sucre jusqu'à obtention d'un mélange lisse. Ajouter les 2 œufs préalablement battus et bien mélanger."
+        },
+        {
+          "kind": "step",
+          "text": "Dérouler la pâte en conservant la feuille de cuisson et piquer le fond. Éplucher, épépiner et couper les poires en 2 ou 4."
+        },
+        {
+          "kind": "step",
+          "text": "Faire fondre le chocolat au bain marie ou micro-ondes puis napper le fond de tarte. Verser dessus la préparation à base d'amandes et y disposer les poires."
+        },
+        {
+          "kind": "step",
+          "text": "Faire cuire votre tarte dans la partie basse du four environ 30 min (surveiller la cuisson pour ne pas que le fond de tarte brûle)."
+        }
+      ],
+      "Cuisson": [
+        {
+          "kind": "text",
+          "text": "30 mn à 220°C"
+        }
+      ],
+      "Notes": []
+    },
+    "image": true,
+    "source": "https://www.marmiton.org/recettes/recette_tarte-frangipane-aux-poires-et-au-chocolat_15765.aspx",
+    "incomplete": false,
+    "review": false
+  },
+  {
+    "id": "tarte-tatin",
+    "name": "Tarte tatin",
+    "category": "Desserts",
+    "categories": [
+      "Desserts"
+    ],
+    "summary": "",
+    "portions": "6 à 8 personnes",
+    "yield": {
+      "base": 7,
+      "unit": "personne",
+      "plural": "personnes",
+      "estimate": true
+    },
+    "sections": {
+      "Ingrédients": [
+        {
+          "kind": "check",
+          "text": "1 Pâte brisée"
+        },
+        {
+          "kind": "check",
+          "text": "1,5 kg de pommes calville"
+        },
+        {
+          "kind": "check",
+          "text": "125 g de beurre"
+        },
+        {
+          "kind": "check",
+          "text": "125 g de sucre"
+        },
+        {
+          "kind": "check",
+          "text": "1 sachet de sucre vanillé"
+        },
+        {
+          "kind": "check",
+          "text": "1/2 cuillère à café de cannelle en poudre"
+        },
+        {
+          "kind": "check",
+          "text": "1 citron"
+        }
+      ],
+      "Préparation": [
+        {
+          "kind": "step",
+          "text": "Peler 7 à 8 grosses pommes et les couper en deux dans le sens de la longueur, enlever les cœurs et les pépins"
+        },
+        {
+          "kind": "step",
+          "text": "Préchauffer le four à 220°C"
+        },
+        {
+          "kind": "step",
+          "text": "Dans un moule rond à bords lisses de 5 à 6 cm de profondeur mettre le beurre et le sucre"
+        },
+        {
+          "kind": "step",
+          "text": "Allumer le gaz à feu fort et poser le moule dessus"
+        },
+        {
+          "kind": "step",
+          "text": "Quand le sucre commence à blondir, mettre les demi pommes debout dans le moule bien serrées les unes contre les autres."
+        },
+        {
+          "kind": "step",
+          "text": "Saupoudrer les d’un sachet de sucre vanillé et deux pincées de cannelle et râper au-dessus un peu de zeste de citron"
+        },
+        {
+          "kind": "step",
+          "text": "Remettre le moule sur le gaz allumé à feu doux et laisser cuire les pommes une demi heure"
+        },
+        {
+          "kind": "step",
+          "text": "Etaler la pâte brisée sur un demi centimètre de hauteur"
+        },
+        {
+          "kind": "step",
+          "text": "Les pommes ayant cuit une demi heure, elles sont tendres et légèrement caramélisées. Enlever le moule du feu et laisser tiédir"
+        },
+        {
+          "kind": "step",
+          "text": "Quand les pommes sont froides, recouvrez d’une couche de pâte brisée, en évitant de la replier sur les bords extérieurs du moule. Il faut que le bord de la pâte soit à l’intérieur et non à l’extérieur"
+        },
+        {
+          "kind": "step",
+          "text": "Mettre au four pendant 25 mn à 220°C"
+        }
+      ],
+      "Cuisson": [
+        {
+          "kind": "text",
+          "text": "Au four pendant 25 mn à 220°C"
+        }
+      ],
+      "Notes": [
+        {
+          "kind": "text",
+          "text": "Attendre que la tarte soit tiède pour démouler"
+        }
+      ]
+    },
+    "image": true,
+    "source": "",
+    "incomplete": false,
+    "review": false
+  },
+  {
+    "id": "tchoutchouka-aux-oeufs",
+    "name": "Tchoutchouka aux oeufs",
+    "category": "Plats",
+    "categories": [
+      "Plats"
+    ],
+    "summary": "",
+    "portions": "2 personnes",
+    "yield": {
+      "base": 2,
+      "unit": "personne",
+      "plural": "personnes",
+      "estimate": false
+    },
+    "sections": {
+      "Ingrédients": [
+        {
+          "kind": "check",
+          "text": "3 poivrons rouges"
+        },
+        {
+          "kind": "check",
+          "text": "3 tomates"
+        },
+        {
+          "kind": "check",
+          "text": "4 œufs"
+        },
+        {
+          "kind": "check",
+          "text": "1 oignon"
+        },
+        {
+          "kind": "check",
+          "text": "2 càs de mélange d’épices thaï Thiriet"
+        },
+        {
+          "kind": "check",
+          "text": "1 càc de cumin"
+        },
+        {
+          "kind": "check",
+          "text": "1 càc de curry"
+        },
+        {
+          "kind": "check",
+          "text": "2 càc d’ail en poudre"
+        },
+        {
+          "kind": "check",
+          "text": "2 noix de beurre"
+        },
+        {
+          "kind": "check",
+          "text": "Sel, poivre"
+        }
+      ],
+      "Préparation": [
+        {
+          "kind": "step",
+          "text": "Rôtir les poivrons entiers 20 minutes à 200 °C. Laisser tiédir, retirer peau, tiges et graines, puis couper en dés."
+        },
+        {
+          "kind": "step",
+          "text": "Émincer l’oignon. Inciser les tomates, les plonger 10 secondes dans l’eau bouillante, peler et couper en dés."
+        },
+        {
+          "kind": "step",
+          "text": "Faire suer l’oignon dans le beurre. Ajouter poivrons, tomates, épices, sel et poivre. Mijoter 10 minutes."
+        },
+        {
+          "kind": "step",
+          "text": "Casser les œufs sur les légumes et cuire jusqu’à ce que les blancs soient pris. Servir immédiatement."
+        }
+      ],
+      "Cuisson": [
+        {
+          "kind": "text",
+          "text": "Poivrons : 20 minutes à 200 °C."
+        },
+        {
+          "kind": "text",
+          "text": "Légumes : 10 minutes de mijotage, puis cuisson des œufs."
+        }
+      ],
+      "Notes": [
+        {
+          "kind": "text",
+          "text": "Recette de Stella ; mélange thaï conservé tel qu’indiqué dans cette version."
+        },
+        {
+          "kind": "text",
+          "text": "Accompagnement suggéré : pain aux céréales."
+        },
+        {
+          "kind": "text",
+          "text": "[Recette source](http://www.stellacuisine.com/tchoutchouka-aux-oeufs/)"
+        }
+      ]
+    },
+    "image": true,
+    "source": "http://www.stellacuisine.com/tchoutchouka-aux-oeufs/",
+    "incomplete": false,
+    "review": false
+  },
+  {
+    "id": "oeufs-cocotte",
+    "name": "Œufs cocotte",
+    "category": "Entrées",
+    "categories": [
+      "Entrées"
+    ],
+    "summary": "Des œufs au four, des girolles et une crème au Reblochon.",
+    "portions": "4 personnes",
+    "yield": {
+      "base": 4,
+      "unit": "personne",
+      "plural": "personnes",
+      "estimate": false
+    },
+    "sections": {
+      "Ingrédients": [
+        {
+          "kind": "check",
+          "text": "1 petite échalote, épluchée et émincée"
+        },
+        {
+          "kind": "check",
+          "text": "10 g de beurre + un peu pour les ramequins"
+        },
+        {
+          "kind": "check",
+          "text": "100 g de girolles, nettoyées et coupées"
+        },
+        {
+          "kind": "check",
+          "text": "Quelques feuilles de persil plat hachées"
+        },
+        {
+          "kind": "check",
+          "text": "10 cl de crème liquide"
+        },
+        {
+          "kind": "check",
+          "text": "100 g de Reblochon râpé"
+        },
+        {
+          "kind": "check",
+          "text": "4 œufs extra-frais"
+        },
+        {
+          "kind": "check",
+          "text": "Sel, poivre"
+        },
+        {
+          "kind": "check",
+          "text": "Pain grillé et salade pour accompagner"
+        }
+      ],
+      "Préparation": [
+        {
+          "kind": "step",
+          "text": "Faire revenir l’échalote dans le beurre 2 minutes. Ajouter les girolles et cuire environ 5 minutes, jusqu’à évaporation de leur eau. Incorporer le persil hors du feu."
+        },
+        {
+          "kind": "step",
+          "text": "Préchauffer le four à 200 °C. Mélanger la crème et le Reblochon, puis poivrer."
+        },
+        {
+          "kind": "step",
+          "text": "Beurrer 4 ramequins. Répartir les girolles et la crème, puis casser un œuf dans chacun."
+        },
+        {
+          "kind": "step",
+          "text": "Placer les ramequins dans un plat contenant de l’eau bouillante à mi-hauteur. Enfourner."
+        },
+        {
+          "kind": "step",
+          "text": "Servir aussitôt avec du pain grillé et une salade."
+        }
+      ],
+      "Cuisson": [
+        {
+          "kind": "text",
+          "text": "Girolles : environ 5 minutes à la poêle, après 2 minutes pour l’échalote."
+        },
+        {
+          "kind": "text",
+          "text": "Four : 200 °C au bain-marie, 6 à 8 minutes ; blanc pris et jaune encore liquide."
+        }
+      ],
+      "Notes": [
+        {
+          "kind": "text",
+          "text": "Texte d’origine mis en forme ; le passage « à feu y » était illisible et n’a pas été interprété."
+        },
+        {
+          "kind": "text",
+          "text": "Suggestion d’accompagnement conservée : pousses d’épinard, roquette, endives, persil ou coriandre, huile d’olive et jus d’un demi-citron vert."
+        },
+        {
+          "kind": "text",
+          "text": "Photo originale conservée ci-dessous. Couverture illustrative : [Reblochon de Savoie](https://www.reblochon.fr/nos-recettes/oeufs-cocotte-reblochon/)."
+        }
+      ]
+    },
+    "image": true,
+    "source": "",
+    "incomplete": false,
+    "review": true
+  },
+  {
+    "id": "veloute-de-potimarron",
+    "name": "Velouté de potimarron",
+    "category": "Plats",
+    "categories": [
+      "Plats"
+    ],
+    "summary": "Un velouté tout doux, relevé de graines de courge et d’un filet de balsamique.",
+    "portions": "4 à 6 personnes",
+    "yield": {
+      "base": 5,
+      "unit": "personne",
+      "plural": "personnes",
+      "estimate": true
+    },
+    "sections": {
+      "Ingrédients": [
+        {
+          "kind": "check",
+          "text": "1 potimarron ou potiron"
+        },
+        {
+          "kind": "check",
+          "text": "2 oignons"
+        },
+        {
+          "kind": "check",
+          "text": "2 pommes de terre"
+        }
+      ],
+      "Préparation": [
+        {
+          "kind": "step",
+          "text": "Éplucher et couper grossièrement les légumes, puis les mettre à bouillir 30 mn dans de l’eau salée bouillante."
+        },
+        {
+          "kind": "step",
+          "text": "Egoutter l’eau de cuisson et la conserver avant de mixer les légumes avec un mixeur plongeant, ajouter de la crème fraiche et / ou du beurre pour faire un velouté. Au besoin rajouter un peu d’eau de cuisson pour obtenir la texture souhaitée."
+        },
+        {
+          "kind": "step",
+          "text": "Pour le dressage, accompagner de graines de courges et d’un filet de crème de vinaigre balsamique."
+        }
+      ],
+      "Cuisson": [
+        {
+          "kind": "text",
+          "text": "30 mn"
+        }
+      ],
+      "Notes": []
+    },
+    "image": true,
+    "source": "https://cuisine.journaldesfemmes.fr/recette/208275-soupe-au-potiron",
+    "incomplete": false,
+    "review": false
+  },
+  {
+    "id": "welsh-rarebit",
+    "name": "Welsh rarebit",
+    "category": "Plats",
+    "categories": [
+      "Plats"
+    ],
+    "summary": "",
+    "portions": "1 personne",
+    "yield": {
+      "base": 1,
+      "unit": "personne",
+      "plural": "personnes",
+      "estimate": false
+    },
+    "sections": {
+      "Ingrédients": [
+        {
+          "kind": "check",
+          "text": "200g de cheddar"
+        },
+        {
+          "kind": "check",
+          "text": "1/2 càs de moutarde"
+        },
+        {
+          "kind": "check",
+          "text": "4cl de bière blonde"
+        },
+        {
+          "kind": "check",
+          "text": "1 oeuf"
+        },
+        {
+          "kind": "check",
+          "text": "1 tranche de pain"
+        },
+        {
+          "kind": "check",
+          "text": "1 tranche de jambon"
+        }
+      ],
+      "Préparation": [
+        {
+          "kind": "step",
+          "text": "Préchauffer le four à 180°C (thermostat 6)."
+        },
+        {
+          "kind": "step",
+          "text": "Disposer les tartines dans les assiettes ou plats qui vont au four, avec une tranche de jambon sur chaque tartine."
+        },
+        {
+          "kind": "step",
+          "text": "Couper ou rapper le cheddar en petit cubes."
+        },
+        {
+          "kind": "step",
+          "text": "Faire fondre le cheddar dans une casserole sur feu très doux, sans cesser de remuer avec une cuillère en bois."
+        },
+        {
+          "kind": "step",
+          "text": "Quand la consistance est nappante sur la cuillère, ajoutez la bière. Le mélange mousse, c'est normal! Continuer de remuer et ajouter la moutarde."
+        },
+        {
+          "kind": "step",
+          "text": "Quand la bière et la moutarde sont incorporées au mélange, napper les 2 assiettes, et enfourner en mode grill quelques 3 à 5 minutes pour faire dorer."
+        },
+        {
+          "kind": "step",
+          "text": "Préparer les oeufs au plat."
+        },
+        {
+          "kind": "step",
+          "text": "Sortir le plat du four et disposer un oeuf au plat sur le fromage doré de chaque assiette."
+        },
+        {
+          "kind": "step",
+          "text": "A servir avec des frites et / ou une salade verte."
+        }
+      ],
+      "Cuisson": [
+        {
+          "kind": "text",
+          "text": "3 à 5 minutes en mode grill dans un four chaud"
+        }
+      ],
+      "Notes": []
+    },
+    "image": true,
+    "source": "https://www.marmiton.org/recettes/recette_welsh-rarebit-anglais_41793.aspx",
+    "incomplete": false,
+    "review": false
+  },
+  {
+    "id": "bugnes-de-mamie",
+    "name": "Bugnes de Mamie",
+    "category": "Desserts",
+    "categories": [
+      "Desserts"
+    ],
+    "summary": "Une fiche en cours de rédaction.",
+    "portions": "",
+    "yield": null,
+    "sections": {
+      "Ingrédients": [],
+      "Préparation": [],
+      "Cuisson": [],
+      "Notes": []
+    },
+    "image": false,
+    "source": "",
+    "incomplete": true,
+    "review": false
+  },
+  {
+    "id": "gateau-roule-de-maman",
+    "name": "Gâteau roulé de Maman",
+    "category": "Desserts",
+    "categories": [
+      "Desserts"
+    ],
+    "summary": "Une fiche en cours de rédaction.",
+    "portions": "",
+    "yield": null,
+    "sections": {
+      "Ingrédients": [],
+      "Préparation": [],
+      "Cuisson": [],
+      "Notes": []
+    },
+    "image": false,
+    "source": "",
+    "incomplete": true,
+    "review": false
+  },
+  {
+    "id": "labne-poires-miel-zaatar",
+    "name": "Labné poires miel zaatar",
+    "category": "Apéritifs",
+    "categories": [
+      "Apéritifs"
+    ],
+    "summary": "Une fiche en cours de rédaction.",
+    "portions": "",
+    "yield": null,
+    "sections": {
+      "Ingrédients": [],
+      "Préparation": [],
+      "Cuisson": [],
+      "Notes": []
+    },
+    "image": false,
+    "source": "",
+    "incomplete": true,
+    "review": false
+  },
+  {
+    "id": "oeufs-meurette",
+    "name": "Oeufs meurette",
+    "category": "Plats",
+    "categories": [
+      "Plats"
+    ],
+    "summary": "Une fiche en cours de rédaction.",
+    "portions": "",
+    "yield": null,
+    "sections": {
+      "Ingrédients": [],
+      "Préparation": [],
+      "Cuisson": [],
+      "Notes": []
+    },
+    "image": false,
+    "source": "",
+    "incomplete": true,
+    "review": false
+  },
+  {
+    "id": "oeufs-mimosa",
+    "name": "Oeufs mimosa",
+    "category": "Entrées",
+    "categories": [
+      "Entrées"
+    ],
+    "summary": "Une fiche en cours de rédaction.",
+    "portions": "",
+    "yield": null,
+    "sections": {
+      "Ingrédients": [],
+      "Préparation": [],
+      "Cuisson": [],
+      "Notes": []
+    },
+    "image": false,
+    "source": "",
+    "incomplete": true,
+    "review": false
+  },
+  {
+    "id": "salade-folle-aux-lardons",
+    "name": "Salade folle aux lardons",
+    "category": "Plats",
+    "categories": [
+      "Plats"
+    ],
+    "summary": "Une fiche en cours de rédaction.",
+    "portions": "",
+    "yield": null,
+    "sections": {
+      "Ingrédients": [],
+      "Préparation": [],
+      "Cuisson": [],
+      "Notes": []
+    },
+    "image": false,
+    "source": "",
+    "incomplete": true,
+    "review": false
+  },
+  {
+    "id": "tarte-soleil",
+    "name": "Tarte soleil",
+    "category": "Apéritifs",
+    "categories": [
+      "Apéritifs"
+    ],
+    "summary": "Une fiche en cours de rédaction.",
+    "portions": "",
+    "yield": null,
+    "sections": {
+      "Ingrédients": [],
+      "Préparation": [],
+      "Cuisson": [],
+      "Notes": []
+    },
+    "image": false,
+    "source": "",
+    "incomplete": true,
+    "review": false
+  },
+  {
+    "id": "variantes-risotto",
+    "name": "Variantes risotto",
+    "category": "Plats",
+    "categories": [
+      "Plats"
+    ],
+    "summary": "Une fiche en cours de rédaction.",
+    "portions": "",
+    "yield": null,
+    "sections": {
+      "Ingrédients": [],
+      "Préparation": [],
+      "Cuisson": [],
+      "Notes": []
+    },
+    "image": false,
+    "source": "",
+    "incomplete": true,
+    "review": false
+  }
+]

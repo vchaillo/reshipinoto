@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Un carnet de recettes, de l’entrée au dessert.">
+  <meta name="theme-color" content="#fcf7ef">
+  <title>レシピノート</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Aller au contenu</a>
+  <header class="masthead">
+    <div class="shell masthead-inner">
+      <a class="brand" href="#" aria-label="レシピノート : accueil"><span class="brand-icon" aria-hidden="true">✷</span> <span lang="ja">レシピノート</span></a>
+      <a class="nav-link" href="#recettes">Les recettes</a>
+    </div>
+  </header>
+  <main id="main">
+    <div id="home">
+      <section class="hero shell" aria-labelledby="home-title">
+        <div class="hero-copy">
+          <p class="eyebrow"><span aria-hidden="true">✷</span> Carnet de recettes</p>
+          <h1 id="home-title"><span lang="ja">レシピノート</span></h1>
+          <p class="hero-intro">De l’entrée au dessert, les recettes que j’ai envie de partager.</p>
+          <a class="primary-button" href="#recettes">Explorer les recettes</a>
+        </div>
+        <a class="feature" href="#recette/couscous-boulettes" aria-label="À la une, couscous boulettes">
+          <img src="images/couscous-boulettes.webp" alt="Couscous aux boulettes, légumes et herbes" width="1800" height="1013" fetchpriority="high">
+          <span class="feature-label">À la une</span>
+          <span class="feature-title">Couscous boulettes</span>
+        </a>
+      </section>
+      <section class="catalog shell" id="recettes" aria-labelledby="catalog-title">
+        <div class="catalog-heading">
+          <div>
+            <p class="eyebrow"><span aria-hidden="true">✷</span> Le carnet</p>
+            <h2 id="catalog-title">Les recettes</h2>
+          </div>
+          <label class="search">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.25"/><path d="m15 15 4.5 4.5"/></svg>
+            <input id="search" type="search" placeholder="Rechercher une recette" aria-label="Rechercher une recette ou un ingrédient">
+          </label>
+        </div>
+        <div class="filters-row">
+          <div class="filters" id="filters" aria-label="Catégories"></div>
+          <p class="results" id="result-count" role="status"></p>
+        </div>
+        <div class="recipe-grid" id="recipe-grid"></div>
+        <p id="empty" class="empty" hidden>Aucune recette trouvée.</p>
+      </section>
+    </div>
+    <article id="recipe" class="shell recipe-view" hidden></article>
+  </main>
+  <footer class="footer">
+    <div class="shell footer-inner">
+      <a class="brand" href="#"><span class="brand-icon" aria-hidden="true">✷</span> <span lang="ja">レシピノート</span></a>
+      <a class="nav-link" href="#recettes">Les recettes</a>
+    </div>
+  </footer>
+</body>
+</html>
