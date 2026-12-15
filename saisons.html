@@ -3,31 +3,31 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Fruits et légumes de saison · Les carnets de Récipro.">
+  <meta name="description" content="Fruits et légumes de saison · Les carnets de Reshipinoto.">
   <meta name="theme-color" content="#fcf7ef">
-  <title>Fruits et légumes de saison · Récipro</title>
+  <title>Fruits et légumes de saison · Reshipinoto</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ctext y='54' font-size='56' fill='%23a63d27'%3E✷%3C/text%3E%3C/svg%3E">
-  <link rel="stylesheet" href="styles.css?v=2">
-  <link rel="stylesheet" href="notebook.css?v=2">
-  <script type="module" src="seasons.js?v=2"></script>
+  <link rel="stylesheet" href="assets/css/styles.css">
+  <link rel="stylesheet" href="assets/css/notebook.css">
+  <script type="module" src="assets/js/seasons.js"></script>
 </head>
 <body>
   <a class="skip" href="#main">Aller au contenu</a>
   <header class="masthead">
     <div class="shell masthead-inner">
       <a class="brand" href="index.html" aria-label="レシピノート : accueil"><span class="brand-icon" aria-hidden="true">✷</span> <span lang="ja">レシピノート</span></a>
-      <nav aria-label="Carnet"><a href="saisons.html" aria-current="page">De saison</a><a href="nutrition.html">Nutrition</a></nav>
+      <nav aria-label="Carnet"><a href="idees.html">À tester</a><a href="saisons.html" aria-current="page">De saison</a><a href="nutrition.html">Nutrition</a></nav>
     </div>
   </header>
-  <main id="main" class="shell book"><div class="topline"><span class="eyebrow">✷ Le marché · France</span><nav><a href="#mois">Ce mois-ci</a><a id="annual" href="#annee">Toute l’année</a></nav></div>
+  <main id="main" class="shell book"><div class="topline"><span class="eyebrow">✷ Fruits et légumes de saison</span><nav><a href="#mois">Ce mois-ci</a><a id="annual" href="#annee">Toute l’année</a></nav></div>
 <div class="date"><h1 id="title"></h1><span class="hand" id="season"></span></div>
 <nav id="month" aria-label="Mois"></nav>
-<div id="basket"></div>
+
 <input type="search" id="query" placeholder="Chercher un fruit ou un légume…" aria-label="Chercher un produit" hidden>
 <p class="fine">Choisis un produit pour retrouver ses mois de saison et les recettes associées.</p>
 <div id="lists"></div>
 <dialog id="sheet" aria-labelledby="food"><form method="dialog"><button aria-label="Fermer">×</button></form><div id="food"></div><div id="matches"></div></dialog>
-<p class="sources">Les saisons varient selon la région, les variétés et la météo. <a href="https://librairie.ademe.fr/agriculture-alimentation-foret-bioeconomie/5784-a-chaque-mois-ses-fruits-et-legumes-.html">Calendrier de l’ADEME et de GoodPlanet</a> · septembre 2022</p></main>
+<p class="sources">Les saisons varient selon la région, les variétés et la météo. <a href="https://librairie.ademe.fr/agriculture-alimentation-foret-bioeconomie/5784-a-chaque-mois-ses-fruits-et-legumes-.html">Calendrier de l’ADEME et de GoodPlanet</a> · septembre 2022 et <a href="https://www.mangerbouger.fr/manger-mieux/bien-manger-sans-se-ruiner/calendrier-de-saison">Manger Bouger</a></p></main>
 <footer class="footer">
     <div class="shell footer-inner">
       <small>Visuels d’illustration générés par IA</small>

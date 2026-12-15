@@ -6138,5 +6138,104 @@
     "incomplete": true,
     "review": false,
     "vegetarian": null
+  },
+  {
+    "id": "gratin-dauphinois",
+    "name": "Gratin dauphinois de Paul Bocuse",
+    "category": "Plats",
+    "categories": [
+      "Plats"
+    ],
+    "summary": "De fines tranches de pommes de terre précuites dans le lait et la crème, puis gratinées au fromage.",
+    "portions": "6 personnes",
+    "yield": {
+      "base": 6,
+      "unit": "personne",
+      "plural": "personnes",
+      "estimate": false
+    },
+    "sections": {
+      "Ingrédients": [
+        {
+          "kind": "check",
+          "text": "1 kg de pommes de terre"
+        },
+        {
+          "kind": "check",
+          "text": "700 g de lait"
+        },
+        {
+          "kind": "check",
+          "text": "300 g de crème liquide entière"
+        },
+        {
+          "kind": "check",
+          "text": "2 œufs (50 g par œuf)"
+        },
+        {
+          "kind": "check",
+          "text": "2 gousses d’ail"
+        },
+        {
+          "kind": "check",
+          "text": "250 g de comté, emmental ou gruyère"
+        },
+        {
+          "kind": "check",
+          "text": "1 pincée de sel"
+        },
+        {
+          "kind": "check",
+          "text": "1 pincée de poivre"
+        },
+        {
+          "kind": "check",
+          "text": "1 pincée de muscade"
+        },
+        {
+          "kind": "check",
+          "text": "Beurre pour le plat"
+        }
+      ],
+      "Préparation": [
+        {
+          "kind": "step",
+          "text": "Éplucher et trancher les pommes de terre à 2 mm, sans trempage."
+        },
+        {
+          "kind": "step",
+          "text": "Réunir lait, crème, ail écrasé et assaisonnements. Ajouter les rondelles séparément. Précuire doucement 10 minutes, sans les laisser se défaire."
+        },
+        {
+          "kind": "step",
+          "text": "Égoutter en conservant le liquide. Refroidir celui-ci au réfrigérateur au moins 30 minutes."
+        },
+        {
+          "kind": "step",
+          "text": "Battre les œufs et incorporer le liquide froid. Râper le fromage."
+        },
+        {
+          "kind": "step",
+          "text": "Beurrer le plat. Alterner liquide, pommes de terre et fromage. Terminer par le fromage."
+        }
+      ],
+      "Cuisson": [
+        {
+          "kind": "text",
+          "text": "Enfourner à 150 °C environ 50 minutes, ou davantage si nécessaire. Vérifier la tendreté des pommes de terre. Couvrir si le dessus colore trop."
+        }
+      ],
+      "Notes": [
+        {
+          "kind": "text",
+          "text": "Adaptation par Cuisine d’Aubéry de la recette de Paul Bocuse, avec œufs et fromage. Privilégier les pommes de terre Bintje ou Monalisa."
+        }
+      ]
+    },
+    "source": "https://cuisinedaubery.com/recipe/gratin-dauphinois/",
+    "image": true,
+    "incomplete": false,
+    "review": true,
+    "vegetarian": true
   }
 ]

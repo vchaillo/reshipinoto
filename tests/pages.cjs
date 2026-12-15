@@ -1,0 +1,17 @@
+const vm=require('vm'),fs=require('fs'),assert=require('assert');
+let nodes={},get=id=>nodes[id]??={value:'',classList:{toggle(){}},setAttribute(){}}
+let context={location:{hash:''},window:{addEventListener(){}},document:{getElementById:get,addEventListener(){}},fetch:async()=>({json:()=>[]})};
+vm.runInNewContext(fs.readFileSync('data/produce.js','utf8').replaceAll('export ','')+fs.readFileSync('assets/js/seasons.js','utf8').split('\n').slice(1).join('\n'),context)
+for(let i=1;i<=12;i++){
+ context.location.hash='#'+i;context.draw()
+ assert(get('lists').innerHTML.includes('button'))
+ console.log(get('title').textContent,get('lists').innerHTML.match(/data-food/g).length)
+}
+context.location.hash='#annee';context.draw()
+assert.equal(get('lists').innerHTML.match(/data-food/g).length,72)
+for(let [id,values] of [['total',[30,12,8]],['grams',[30]],['meal',['a','b','c']]]){
+ nodes={}
+ vm.runInNewContext(fs.readFileSync('assets/js/learn.js','utf8'),{document:{getElementById:k=>['total','grams','meal'].includes(k)&&k!==id?null:get(k),querySelectorAll:()=>values.map(value=>({value,previousElementSibling:{},addEventListener(){}}))}})
+ console.log(get(id).textContent)
+ if(id==='grams')assert(get('labelRows').innerHTML.includes('135 kcal'))
+}

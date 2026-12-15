@@ -1,7 +1,41 @@
-# レシピノート · Reshipinoto
+# Reshipinoto · レシピノート
 
-Carnet de recettes issu de Notion. Il s’agit d’un site statique, sans nécessiter de GitHub App ni de compte Notion pour consulter les recettes.
+[Carnet](https://vchaillo.github.io/reshipinoto/) · [À tester](https://vchaillo.github.io/reshipinoto/idees.html) · [Saisons](https://vchaillo.github.io/reshipinoto/saisons.html) · [Nutrition](https://vchaillo.github.io/reshipinoto/nutrition.html)
 
-- Aperçu local : `python3 -m http.server 8000 --directory docs`, puis ouvrir `http://localhost:8000`.
-- GitHub Pages : Settings → Pages → Deploy from a branch → `main` / `/docs`.
-- Les données sont actuellement un instantané de Notion. Ne mets jamais une clé Notion, un export intégral de l’espace ou des URL signées dans ce dépôt public.
+Site statique en français. Le navigateur charge les fiches publiques depuis un instantané JSON. Aucune clé Notion ni synchronisation en arrière-plan.
+
+## Développement
+
+Depuis la racine du dépôt, avec Node.js 22.12 ou plus récent, npm, Git et Python 3.
+
+```sh
+npm test
+npm start
+```
+
+Ouvrir http://127.0.0.1:8000. Aucun paquet à installer. Les modules et les requêtes JSON nécessitent un serveur HTTP.
+
+## Organisation
+
+| Chemin | Responsabilité |
+| --- | --- |
+| `*.html` | Points d’entrée publics et navigation |
+| `assets/css/` | Thème et mise en page responsive |
+| `assets/js/` | Catalogue, portions, découverte, calendrier et exercices |
+| `assets/images/` | Une illustration WebP par identifiant de recette |
+| `assets/produce/` | Planches de 3 colonnes et 4 rangées pour les produits |
+| `data/recipes.json` | Données publiques des recettes |
+| `data/produce.js` | Mois de saison et coordonnées des icônes |
+| `tests/` | Contrôles de données et simulations des interactions |
+
+## Contenu
+
+Pour ajouter une recette, garder un identifiant unique et stable, puis ajouter son image sous `assets/images/<id>.webp`. Les liens existants utilisent `#recette/<id>`. Le rendement de base sert au calcul des portions. Conserver les statuts de vérification et les sources. Vérifier les ingrédients avant de définir le champ végétarien. Ne publier ni export privé, ni identifiants internes, ni URL temporaire signée.
+
+Le calendrier suit les repères français de l’ADEME complétés par Manger Bouger. Les mois vont de 1 à 12. Chaque icône est définie par le numéro de planche, la colonne et la ligne, tous indexés à partir de zéro.
+
+La page À tester interroge Wikilivres en français via MediaWiki et propose une recherche Google par site. Les brouillons restent dans le stockage local du navigateur sous `reshipinoto.ideas.v1`. Les exports JSON permettent de les reprendre avant publication manuelle. Effacer les données du site supprime les brouillons locaux. Les polices sont chargées depuis Google Fonts.
+
+## Publication
+
+GitHub Pages sert la racine de la branche `gh-pages`. Les sources vivent sur `main`. Après avoir validé et poussé les changements sur main, exécuter `npm run deploy` depuis une copie propre de main avec accès en écriture au dépôt. La commande teste la version, prépare uniquement les fichiers publics et pousse un commit sur gh-pages. Elle ne modifie pas la branche de travail. Vérifier ensuite les pages publiques, la recherche et une fiche de recette.
