@@ -1,0 +1,35 @@
+name: French grocery prices
+on:
+  schedule:
+    - cron: '27 5 1 * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['scripts/prices.py', '.github/workflows/prices.yml']
+permissions:
+  contents: write
+concurrency: grocery-prices
+jobs:
+  prices:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - run: python -m pip install duckdb==1.4.3
+      - run: curl --fail --location --retry 3 'https://huggingface.co/datasets/openfoodfacts/open-prices/resolve/main/prices.parquet?download=true' -o /tmp/prices.parquet
+      - run: python scripts/prices.py /tmp/prices.parquet > /tmp/market.js
+      - name: Publish only validated aggregates
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for branch in main gh-pages; do
+            git fetch origin "$branch"
+            git checkout --detach FETCH_HEAD
+            cp /tmp/market.js data/market.js
+            git add data/market.js
+            git diff --cached --quiet && continue
+            git commit -m "Refresh French grocery medians"
+            git push origin HEAD:refs/heads/"$branch"
+          done
