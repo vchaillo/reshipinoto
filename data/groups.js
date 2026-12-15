@@ -1,0 +1,9 @@
+// Main components per serving. Garnishes and trace amounts are excluded.
+export const groups = {
+  produce: ["boeuf-bourguignon", "coleslaw", "couscous-boulettes", "creme-vichyssoise", "el-pebre", "huevos-rancheros", "pasta-al-ragu", "poulet-basquaise-a-l-huile-de-chorizo", "ravioli-tomates-poivrons-epinards", "rougail-saucisses", "salmorejo", "shepherd-s-pie", "soupe-de-courgettes", "tchoutchouka-aux-oeufs", "veloute-de-potimarron"],
+  protein: ["blanquette-de-veau", "boeuf-bourguignon", "boeuf-effiloche-a-la-mexicaine", "couscous-boulettes", "empanadas-chorizo", "filets-de-cabillaud-a-la-moutarde", "fondue-savoyarde", "houmous", "huevos-rancheros", "marinade-mexicaine", "pain-de-poisson", "pasta-al-ragu", "pasta-alla-carbonara", "poulet-basquaise-a-l-huile-de-chorizo", "quiche-lorraine", "rougail-saucisses", "rumstecks-flambes-au-poivre", "shepherd-s-pie", "tchoutchouka-aux-oeufs", "oeufs-cocotte", "welsh-rarebit"],
+  starch: ["cake-aux-olives-et-au-jambon", "cake-chorizo-feta", "couscous-boulettes", "creme-vichyssoise", "empanadas-chorizo", "fondue-savoyarde", "huevos-rancheros", "muffins-chorizo-parmesan", "pasta-alla-carbonara", "pate-a-crepes", "pate-a-pizza", "pate-brisee", "pate-galettes-sarrasin", "quiche-lorraine", "ravioli-tomates-poivrons-epinards", "risotto", "salmorejo", "semoule-aux-herbes", "shepherd-s-pie", "veloute-de-potimarron", "welsh-rarebit", "gratin-dauphinois"],
+  processed: ["boeuf-bourguignon", "cake-aux-olives-et-au-jambon", "cake-chorizo-feta", "couscous-boulettes", "empanadas-chorizo", "huevos-rancheros", "muffins-chorizo-parmesan", "pasta-alla-carbonara", "poulet-basquaise-a-l-huile-de-chorizo", "quiche-lorraine", "rougail-saucisses", "salmorejo", "welsh-rarebit"],
+  legumes: ["couscous-boulettes", "houmous", "huevos-rancheros"],
+  fish: ["filets-de-cabillaud-a-la-moutarde", "pain-de-poisson"],
+};

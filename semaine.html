@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Ma semaine · Les carnets de Reshipinoto.">
+  <meta name="theme-color" content="#fcf7ef">
+  <title>Ma semaine · Reshipinoto</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ctext y='54' font-size='56' fill='%23a63d27'%3E✷%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="assets/css/styles.css">
+  <link rel="stylesheet" href="assets/css/notebook.css?v=lex1">
+  <script type="module" src="assets/js/week.js"></script>
+  <link rel="stylesheet" href="assets/css/menu.css">
+</head>
+<body>
+  <a class="skip" href="#main">Aller au contenu</a>
+  <header class="masthead">
+    <div class="shell masthead-inner">
+      <a class="brand" href="index.html" aria-label="レシピノート : accueil"><span class="brand-icon" aria-hidden="true">✷</span> <span lang="ja">レシピノート</span></a>
+      <nav aria-label="Carnet"><a href="semaine.html" aria-current="page">Ma semaine</a><a href="idees.html">À tester</a><a href="saisons.html">De saison</a><a href="nutrition.html">Nutrition</a><a href="dictionnaire.html">Dictionnaire</a></nav>
+    </div>
+  </header>
+  <main id="main" class="shell book planner">
+    <div class="topline"><span class="eyebrow">✷ Le menu du lundi au dimanche</span><button id="today">Cette semaine</button></div>
+    <h1>Ma <em>semaine</em></h1>
+    <div class="weekbar"><button id="previous" aria-label="Semaine précédente">←</button><strong id="dates"></strong><button id="next" aria-label="Semaine suivante">→</button></div>
+    <p id="storage" class="fine">Enregistré sur ce navigateur.</p>
+    <section id="summary" aria-live="polite"></section>
+    <details id="guide"><summary>Comment lire l’indice ?</summary>
+      <p>Un point par famille présente dans le repas, même avec plusieurs recettes. Les trois familles sont les fruits et légumes, les sources de protéines et les féculents. La moyenne des repas renseignés donne l’indice de la semaine. Les garnitures décoratives et les desserts seuls ne remplissent aucune famille.</p>
+      <p>Ces repères du carnet sont indicatifs. Un 3/3 signale la présence des trois familles. Les quantités, le sel, les sucres et les matières grasses restent à prendre en compte. Pense à varier les protéines et à privilégier les céréales complètes.</p>
+      <p>Pour aller plus loin · <a href="assiette.html">Mon assiette</a> · <a href="https://www.mangerbouger.fr/manger-mieux/se-faire-plaisir-en-mangeant-equilibre/manger-equilibre-ca-veut-dire-quoi-et-comment-y-arriver/comment-varier-son-alimentation-sur-la-semaine">Manger Bouger</a> · <a href="https://guide-alimentaire.canada.ca/fr/conseils-pour-alimentation-saine/utilisez-assiette-du-guide-alimentaire-canadien-pour-preparer/">Guide alimentaire canadien</a></p>
+    </details>
+    <div id="days">Chargement du carnet…</div>
+  </main>
+  <dialog id="compose" aria-labelledby="slot-title">
+    <form method="dialog"><button class="filter">Fermer</button></form>
+    <h2 id="slot-title"></h2>
+    <div id="draft"></div>
+    <input id="find" type="search" placeholder="Rechercher une recette" aria-label="Rechercher une recette">
+    <div id="choices"></div>
+    <button class="primary-button" id="save">Enregistrer le repas</button>
+  </dialog>
+</body>
+</html>

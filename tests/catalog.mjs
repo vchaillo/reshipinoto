@@ -79,3 +79,43 @@ for (const recipe of data.slice(0,2)) {
   get('#pick-list').change({target:{checked:true, value:recipe.id}});
 }
 assert.equal(sheetCount(), 2);
+
+const { budget } = await import('../assets/js/budget.js');
+const { meal, week } = await import('../assets/js/balance.js');
+for (const recipe of data) {
+  const b = budget(recipe);
+  if (recipe.incomplete) { assert.equal(b,null); continue; }
+  assert.ok(b.total>0 && Number.isFinite(b.amount));
+  if (recipe.yield) {
+    const doubled = budget(recipe, recipe.yield.base*2);
+    assert.equal(doubled.amount,b.amount);
+    assert.ok(Math.abs(doubled.total-2*b.total)<1e-6);
+  } else assert.equal(b.level,0);
+}
+assert.equal(week([[],[]]).mean,null);
+assert.equal(meal(['gratin-dauphinois','bread']).score,1);
+assert.equal(meal(['gratin-dauphinois','salad','lentils']).score,3);
+assert.equal(week([['gratin-dauphinois'],[],['salad','eggs','grain']]).mean,2);
+assert.equal(week([['lentils','houmous']]).legumes,1);
+assert.equal(meal(['pasta-alla-carbonara']).processed,true);
+
+// Exercise adding a recipe from its detail page and switching weeks.
+global.location = {search:'?recipe=gratin-dauphinois',pathname:'/semaine.html'};
+global.history = {replaceState(){}};
+const storage = new Map();
+global.localStorage = {getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)};
+document.getElementById = get;
+get('compose').showModal = () => {};
+get('compose').close = () => {};
+await import('../assets/js/week.js');
+await new Promise(r=>setImmediate(r));
+assert.equal(get('days').innerHTML.match(/data-slot=/g).length,14);
+get('days').onclick({target:{closest:()=>({dataset:{slot:'0'},getAttribute:()=>''})}});
+for (const value of ['salad','lentils']) get('compose').onchange({target:{type:'checkbox',value,checked:true}});
+get('save').onclick();
+assert.match(get('summary').innerHTML,/3,0 \/ 3/);
+get('next').onclick();
+assert.match(get('summary').innerHTML,/0\/14 repas/);
+get('previous').onclick();
+assert.match(get('days').innerHTML,/gratin-dauphinois/);
+assert.equal(storage.size,1);

@@ -43,3 +43,11 @@ GitHub Pages sert la racine de la branche `gh-pages`. Les sources vivent sur `ma
 ## Dictionnaire culinaire
 
 Les définitions et les variantes se trouvent dans `data/glossary.js`. Les fiches sont accessibles via `dictionnaire.html#emincer`. Conserver les noms existants pour préserver les liens. Les liens de préparation ouvrent une définition sur place et les ingrédients à cocher restent indépendants.
+
+## Grocery costs and weekly menus
+
+The French grocery prices workflow refreshes data/market.js on the first of every month at 05:27 UTC. It also runs on changes to the importer and supports manual dispatch. The source is [Open Prices by Open Food Facts](https://huggingface.co/datasets/openfoodfacts/open-prices) under [ODbL](https://opendatacommons.org/licenses/odbl/1-0/). The derived market data is shared under the same license. The importer takes a median of store-day medians over 180 days, excluding discounts and requiring at least five samples from three locations. Failed imports leave the deployed snapshot in place.
+
+Maintain normalized quantities in data/costs.js alongside recipe edits. Quantities use grams, millilitres, individual units or cents for miscellaneous costs. Reference rates are illustrative euros per kg, litre or item. Check assumptions for unmeasured ingredients and alternative products. Ingredient costs exclude energy, waste and the cost of buying full packs.
+
+Maintain the editorial component lists in data/groups.js when adding recipes. A meal counts each family once, regardless of the number of dishes. The weekly average excludes empty slots. This is a composition aid, not a nutritional assessment. Menus stay in localStorage by Monday date.
