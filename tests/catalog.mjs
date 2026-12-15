@@ -1,6 +1,6 @@
 import data from '../data/recipes.json' with {type:'json'};
 import assert from 'node:assert/strict';
-const nodes={},get=k=>nodes[k]??={value:'',addEventListener(k,f){this[k]=f},focus(){},scrollTo(){},querySelector:get};
+const nodes={},get=k=>nodes[k]??={value:'',addEventListener(k,f){const old=this[k]; this[k]=e=>{old?.(e);f(e)}},focus(){},scrollTo(){},querySelector:get};
 global.document=get('doc');global.window=get('win');global.location={hash:''};global.fetch=async()=>({ok:true,json:async()=>data});
 await import('../assets/js/app.js');
 await new Promise(r=>setImmediate(r));
@@ -41,3 +41,19 @@ for (const [name, months] of Object.entries(products)) {
   assert(x>=0 && x<3 && y>=0 && y<4);
   assert(months.every(m=>m>=1 && m<=12));
 }
+const {annotate, dictionary} = await import('../assets/js/glossary.js');
+const {entries} = await import('../data/glossary.js');
+assert.equal(dictionary.size,entries.length);
+const markup = text => annotate(text, x=>x);
+for (const [id,entry] of dictionary) {
+  assert(markup(entry.name).includes('data-word="'+id+'"'),entry.name);
+}
+assert.match(markup('Émincez-les'), /#emincer"/);
+assert.match(markup('Ecaler'), /#ecaler"/);
+assert.match(markup('Poche à douille'), /#poche-a-douille"/);
+assert.equal(markup('sucre roux et pousses d’épinard'),'sucre roux et pousses d’épinard');
+location.hash='#recette/couscous-boulettes';
+window.hashchange();
+assert.match(get('#recipe').innerHTML,/dictionnaire.html#emincer/);
+assert.match(get('#recipe').innerHTML,/data-word="faire-revenir"/);
+assert.doesNotMatch(get('#recipe').innerHTML,/<label[^>]*>[^<]*<a class="word"/);

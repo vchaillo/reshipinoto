@@ -39,3 +39,7 @@ La page À tester interroge Wikilivres en français via MediaWiki et propose une
 ## Publication
 
 GitHub Pages sert la racine de la branche `gh-pages`. Les sources vivent sur `main`. Après avoir validé et poussé les changements sur main, exécuter `npm run deploy` depuis une copie propre de main avec accès en écriture au dépôt. La commande teste la version, prépare uniquement les fichiers publics et pousse un commit sur gh-pages. Elle ne modifie pas la branche de travail. Vérifier ensuite les pages publiques, la recherche et une fiche de recette.
+
+## Dictionnaire culinaire
+
+Les définitions et les variantes se trouvent dans `data/glossary.js`. Les fiches sont accessibles via `dictionnaire.html#emincer`. Conserver les noms existants pour préserver les liens. Les liens de préparation ouvrent une définition sur place et les ingrédients à cocher restent indépendants.

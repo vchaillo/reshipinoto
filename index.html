@@ -8,15 +8,15 @@
   <title>Reshipinoto · レシピノート</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ctext y='54' font-size='56' fill='%23a63d27'%3E✷%3C/text%3E%3C/svg%3E">
   <link rel="stylesheet" href="assets/css/styles.css">
-  <link rel="stylesheet" href="assets/css/notebook.css">
-  <script type="module" src="assets/js/app.js"></script>
+  <link rel="stylesheet" href="assets/css/notebook.css?v=lex1">
+  <script type="module" src="assets/js/app.js?v=lex1"></script>
 </head>
 <body>
   <a class="skip" href="#main">Aller au contenu</a>
   <header class="masthead">
     <div class="shell masthead-inner">
       <a class="brand" href="#" aria-label="レシピノート : accueil"><span class="brand-icon" aria-hidden="true">✷</span> <span lang="ja">レシピノート</span></a>
-      <nav aria-label="Carnet"><a href="idees.html">À tester</a><a href="saisons.html">De saison</a><a href="nutrition.html">Nutrition</a></nav>
+      <nav aria-label="Carnet"><a href="idees.html">À tester</a><a href="saisons.html">De saison</a><a href="nutrition.html">Nutrition</a><a href="dictionnaire.html">Dictionnaire</a></nav>
     </div>
   </header>
   <main id="main">
@@ -61,6 +61,13 @@
     </div>
     <article id="recipe" class="shell recipe-view" hidden></article>
   </main>
+  <dialog id="definition" aria-labelledby="word-title">
+    <form method="dialog"><button aria-label="Fermer" autofocus>×</button></form>
+    <p class="eyebrow" id="word-type"></p>
+    <h2 id="word-title"></h2>
+    <p id="word-meaning"></p>
+    <a id="word-link" target="_blank" rel="noopener">Ouvrir le dictionnaire ↗</a>
+  </dialog>
   <footer class="footer">
     <div class="shell footer-inner">
       <small>Visuels d’illustration générés par IA</small>
