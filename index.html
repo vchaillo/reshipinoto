@@ -7,15 +7,14 @@
   <meta name="theme-color" content="#fcf7ef">
   <title>レシピノート</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ctext y='54' font-size='56' fill='%23a63d27'%3E✷%3C/text%3E%3C/svg%3E">
-  <link rel="stylesheet" href="styles.css">
-  <script type="module" src="app.js"></script>
+  <link rel="stylesheet" href="styles.css?v=2">
+  <script type="module" src="app.js?v=2"></script>
 </head>
 <body>
   <a class="skip" href="#main">Aller au contenu</a>
   <header class="masthead">
     <div class="shell masthead-inner">
       <a class="brand" href="#" aria-label="レシピノート : accueil"><span class="brand-icon" aria-hidden="true">✷</span> <span lang="ja">レシピノート</span></a>
-      <a class="nav-link" href="#recettes">Les recettes</a>
     </div>
   </header>
   <main id="main">
@@ -24,7 +23,7 @@
         <div class="hero-copy">
           <p class="eyebrow"><span aria-hidden="true">✷</span> Carnet de recettes</p>
           <h1 id="home-title"><span lang="ja">レシピノート</span></h1>
-          <p class="hero-intro">Des bugnes de Mamie au couscous boulettes, mes recettes à partager.</p>
+          <p class="hero-intro">Recipinato</p>
           <a class="primary-button" href="#recettes">Explorer les recettes</a> <button class="surprise" type="button">Au hasard ↗</button>
         </div>
         <a class="feature" href="#recette/couscous-boulettes" aria-label="À la une, couscous boulettes">
@@ -45,7 +44,13 @@
           </label>
         </div>
         <div class="filters-row">
-          <div class="filters" id="filters" aria-label="Catégories"></div>
+          <div class="filter-options">
+            <div class="filters" id="filters" aria-label="Catégories"></div>
+            <button type="button" class="filter" id="vegetarian" aria-pressed="false">
+              <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 18C-1 5 15 7 21 2c1 16-6 21-16 16ZM3 22l12-12"/></svg>
+              Végétarien
+            </button>
+          </div>
           <p class="results" id="result-count" role="status"></p>
         </div>
         <div class="recipe-grid" id="recipe-grid"></div>
