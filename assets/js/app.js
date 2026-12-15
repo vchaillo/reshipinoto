@@ -1,3 +1,5 @@
+import { recipeBalance } from './balance.js';
+import { budget, priceTag, breakdown } from './budget.js';
 import { setupPrinting } from "./printing.js";
 import { annotate, dictionary } from './glossary.js';
 import { scaleIngredient } from './portions.js';
@@ -45,6 +47,7 @@ function card(recipe) {
     <div class="card-copy">
       <span class="card-category">${escape(recipe.category)}</span>
       <h3 class="card-title">${escape(recipe.name)}</h3>
+      ${priceTag(recipe)}
       ${recipe.summary ? `<p class="card-summary">${escape(recipe.summary)}</p>` : ''}
       ${recipe.incomplete ? '<span class="card-status">Fiche incomplète</span>' : recipe.review ? '<span class="card-status">À vérifier</span>' : ''}
     </div>
@@ -88,6 +91,8 @@ async function start() {
   if (!response.ok) throw new Error('Recipe data could not be loaded');
   const recipes = await response.json();
   const vegetarian = document.querySelector('#vegetarian');
+  const priceFilter = document.querySelector('#price-filter');
+  priceFilter.addEventListener('change', updateCatalog);
   let vegetarianOnly = false;
   vegetarian.addEventListener('click', () => {
     vegetarianOnly = !vegetarianOnly;
@@ -117,6 +122,7 @@ async function start() {
   function getResults() {
     const words = normalize(search.value).trim().split(/\s+/).filter(Boolean);
     return searchable.filter(({recipe, text}) =>
+      (!priceFilter.value || budget(recipe)?.level === Number(priceFilter.value)) &&
       (!vegetarianOnly || recipe.vegetarian === true) &&
       (category === allCategory || recipe.categories.includes(category)) && words.every((word) => text.includes(word)));
   }
@@ -177,6 +183,8 @@ async function start() {
           <h1 tabindex="-1">${escape(recipe.name)}</h1>
           ${recipe.summary ? `<p class="hero-intro">${escape(recipe.summary)}</p>` : ''}
           ${portions}${review}
+          <div id="recipe-budget">${breakdown(recipe,currentYield)}</div>
+          ${recipeBalance(recipe)}
         </div>
         ${cover(recipe)}
       </header>
@@ -204,6 +212,10 @@ async function start() {
     const next = Math.max(1, Math.min(100, current + Number(button.dataset.yield)));
     if (next === current) return;
     selectedYield.set(recipe.id, next);
+    const panel = detail.querySelector('#recipe-budget');
+    const expanded = panel.querySelector('details')?.open;
+    panel.innerHTML = breakdown(recipe,next);
+    if (expanded) panel.querySelector('details').open = true;
     detail.querySelector('#yield-output').textContent = `${next} ${next === 1 ? base.unit : base.plural}`;
     detail.querySelector('[data-yield="-1"]').disabled = next <= 1;
     detail.querySelector('[data-yield="1"]').disabled = next >= 100;

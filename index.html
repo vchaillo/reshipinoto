@@ -10,14 +10,15 @@
   <link rel="stylesheet" href="assets/css/styles.css">
   <link rel="stylesheet" href="assets/css/notebook.css?v=lex1">
   <link rel="stylesheet" href="assets/css/print.css?v=1">
-  <script type="module" src="assets/js/app.js?v=print1"></script>
+  <script type="module" src="assets/js/app.js?v=menu1"></script>
+  <link rel="stylesheet" href="assets/css/menu.css">
 </head>
 <body>
   <a class="skip" href="#main">Aller au contenu</a>
   <header class="masthead">
     <div class="shell masthead-inner">
       <a class="brand" href="#" aria-label="レシピノート : accueil"><span class="brand-icon" aria-hidden="true">✷</span> <span lang="ja">レシピノート</span></a>
-      <nav aria-label="Carnet"><a href="idees.html">À tester</a><a href="saisons.html">De saison</a><a href="nutrition.html">Nutrition</a><a href="dictionnaire.html">Dictionnaire</a></nav>
+      <nav aria-label="Carnet"><a href="semaine.html">Ma semaine</a><a href="idees.html">À tester</a><a href="saisons.html">De saison</a><a href="nutrition.html">Nutrition</a><a href="dictionnaire.html">Dictionnaire</a></nav>
     </div>
   </header>
   <main id="main">
@@ -53,6 +54,9 @@
               <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 18C-1 5 15 7 21 2c1 16-6 21-16 16ZM3 22l12-12"/></svg>
               Végétarien
             </button>
+            <select class="filter" id="price-filter" aria-label="Budget par personne ou pièce">
+              <option value="">Tous les budgets</option><option value="1">€ · Moins de 2 €</option><option value="2">€€ · 2 à moins de 4 €</option><option value="3">€€€ · 4 € et plus</option>
+            </select>
           </div>
           <button class="filter" id="print-picker">Imprimer / PDF</button>
           <p class="results" id="result-count" role="status"></p>
