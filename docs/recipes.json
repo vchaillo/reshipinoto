@@ -87,7 +87,8 @@
     "image": true,
     "source": "https://www.laylita.com/recettes/aioli/",
     "incomplete": false,
-    "review": false
+    "review": false,
+    "vegetarian": true
   },
   {
     "id": "blanquette-de-veau",
@@ -181,7 +182,8 @@
     "image": true,
     "source": "",
     "incomplete": false,
-    "review": false
+    "review": false,
+    "vegetarian": false
   },
   {
     "id": "boeuf-bourguignon",
@@ -294,7 +296,8 @@
     "image": true,
     "source": "",
     "incomplete": false,
-    "review": false
+    "review": false,
+    "vegetarian": false
   },
   {
     "id": "boeuf-effiloche-a-la-mexicaine",
@@ -427,7 +430,8 @@
     "image": true,
     "source": "https://www.marmiton.org/recettes/recette_boeuf-effiloche-a-la-mexicaine_537207.aspx",
     "incomplete": false,
-    "review": true
+    "review": true,
+    "vegetarian": false
   },
   {
     "id": "cake-aux-olives-et-au-jambon",
@@ -503,7 +507,8 @@
     "image": true,
     "source": "https://www.marmiton.org/recettes/recette_cake-aux-olives-et-au-jambon_15693.aspx",
     "incomplete": false,
-    "review": false
+    "review": false,
+    "vegetarian": false
   },
   {
     "id": "cake-chorizo-feta",
@@ -613,7 +618,8 @@
     "image": true,
     "source": "https://cuisine.journaldesfemmes.fr/recette/336292-cake-chorizo-feta-tomates-sechees-origan",
     "incomplete": false,
-    "review": false
+    "review": false,
+    "vegetarian": false
   },
   {
     "id": "cake-citron-pavot",
@@ -715,7 +721,8 @@
     "image": true,
     "source": "https://cuisine.journaldesfemmes.fr/recette/320282-ultra-moelleux-au-citron-et-pavot-bleu",
     "incomplete": false,
-    "review": false
+    "review": false,
+    "vegetarian": true
   },
   {
     "id": "carrot-cake",
@@ -837,7 +844,8 @@
     "image": true,
     "source": "https://www.marmiton.org/recettes/recette_veritable-carrot-cake-recette-usa_83584.aspx",
     "incomplete": false,
-    "review": true
+    "review": true,
+    "vegetarian": true
   },
   {
     "id": "coleslaw",
@@ -917,7 +925,8 @@
     "image": true,
     "source": "https://cuisine.journaldesfemmes.fr/recette/313003-salade-de-chou-coleslaw",
     "incomplete": false,
-    "review": false
+    "review": false,
+    "vegetarian": true
   },
   {
     "id": "cookies-au-chocolat",
@@ -1015,7 +1024,8 @@
     "image": true,
     "source": "",
     "incomplete": false,
-    "review": false
+    "review": false,
+    "vegetarian": true
   },
   {
     "id": "couscous-boulettes",
@@ -1213,7 +1223,8 @@
     "image": true,
     "source": "",
     "incomplete": false,
-    "review": false
+    "review": false,
+    "vegetarian": false
   },
   {
     "id": "creme-vichyssoise",
@@ -1306,7 +1317,8 @@
     "image": true,
     "source": "https://www.marmiton.org/recettes/recette_creme-vichyssoise_12288.aspx",
     "incomplete": false,
-    "review": false
+    "review": false,
+    "vegetarian": false
   },
   {
     "id": "cremes-brulees",
@@ -1379,7 +1391,8 @@
     "image": true,
     "source": "https://www.chefclub.tv/fr/recettes/daily/f067855b-35f7-421e-98bc-7b7a024111e4/cr%C3%A8me-br%C3%BBl%C3%A9e-de-nos-grands-m%C3%A8res-le-dessert-facile-qui-sait-nous-faire-craquer/",
     "incomplete": false,
-    "review": false
+    "review": false,
+    "vegetarian": true
   },
   {
     "id": "el-pebre",
@@ -1477,7 +1490,8 @@
     "image": true,
     "source": "https://faimdevoyages.com/specialites-culinaires/le-pebre-aperitif-chilien",
     "incomplete": false,
-    "review": false
+    "review": false,
+    "vegetarian": true
   },
   {
     "id": "empanadas-chorizo",
@@ -1570,7 +1584,8 @@
     "image": true,
     "source": "",
     "incomplete": false,
-    "review": false
+    "review": false,
+    "vegetarian": false
   },
   {
     "id": "filets-de-cabillaud-a-la-moutarde",
@@ -1672,7 +1687,8 @@
     "image": true,
     "source": "",
     "incomplete": false,
-    "review": true
+    "review": true,
+    "vegetarian": false
   },
   {
     "id": "fondant-au-chocolat",
@@ -1749,7 +1765,8 @@
     "image": true,
     "source": "",
     "incomplete": false,
-    "review": false
+    "review": false,
+    "vegetarian": true
   },
   {
     "id": "fondue-savoyarde",
@@ -1866,7 +1883,8 @@
     "image": true,
     "source": "",
     "incomplete": false,
-    "review": false
+    "review": false,
+    "vegetarian": true
   },
   {
     "id": "gateau-au-yaourt",
@@ -1943,7 +1961,8 @@
     "image": true,
     "source": "",
     "incomplete": false,
-    "review": false
+    "review": false,
+    "vegetarian": true
   },
   {
     "id": "gateau-banane-noisette",
@@ -2053,7 +2072,8 @@
     "image": true,
     "source": "https://www.marmiton.org/recettes/recette_gateau-banane-de-steph_31190.aspx",
     "incomplete": false,
-    "review": false
+    "review": false,
+    "vegetarian": true
   },
   {
     "id": "gateau-michoko-petits-beurres",
@@ -2137,7 +2157,8 @@
     "image": true,
     "source": "https://www.femina.fr/recette/gateau-au-chocolat-michoko-petits-beurres",
     "incomplete": false,
-    "review": false
+    "review": false,
+    "vegetarian": true
   },
   {
     "id": "gougeres",
@@ -2230,7 +2251,8 @@
     "image": true,
     "source": "",
     "incomplete": false,
-    "review": false
+    "review": false,
+    "vegetarian": true
   },
   {
     "id": "houmous",
@@ -2324,7 +2346,8 @@
     "image": true,
     "source": "https://cuisine.journaldesfemmes.fr/recette/309902-houmous",
     "incomplete": false,
-    "review": false
+    "review": false,
+    "vegetarian": true
   },
   {
     "id": "huevos-rancheros",
@@ -2430,7 +2453,8 @@
     "image": true,
     "source": "https://www.aspicyperspective.com/best-huevos-rancheros-recipe/",
     "incomplete": false,
-    "review": false
+    "review": false,
+    "vegetarian": false
   },
   {
     "id": "lemon-curd-creme-au-citron",
@@ -2503,7 +2527,8 @@
     "image": true,
     "source": "https://odelices.ouest-france.fr/recette/lemon-curd-creme-au-citron-r426/",
     "incomplete": false,
-    "review": false
+    "review": false,
+    "vegetarian": true
   },
   {
     "id": "marinade-mexicaine",
@@ -2609,7 +2634,8 @@
     "image": true,
     "source": "https://chefcuisto.com/recette/marinade-mexicaine-pour-le-poulet/",
     "incomplete": false,
-    "review": false
+    "review": false,
+    "vegetarian": false
   },
   {
     "id": "mayonnaise",
@@ -2691,7 +2717,8 @@
     "image": true,
     "source": "https://www.academiedugout.fr/recettes/mayonnaise_7625_2",
     "incomplete": false,
-    "review": false
+    "review": false,
+    "vegetarian": true
   },
   {
     "id": "melange-d-epices-fajitas",
@@ -2762,7 +2789,8 @@
     "image": true,
     "source": "https://danslacuisinedenathalie.com/melange-epices-a-fajitas/",
     "incomplete": false,
-    "review": false
+    "review": false,
+    "vegetarian": true
   },
   {
     "id": "melange-depices-guacamole",
@@ -2822,7 +2850,8 @@
     "image": true,
     "source": "https://ileauxepices.com/blog/2019/04/11/recette-epices-guacamole-maison/wpid17732/",
     "incomplete": false,
-    "review": false
+    "review": false,
+    "vegetarian": true
   },
   {
     "id": "muffins-chorizo-parmesan",
@@ -2911,7 +2940,8 @@
     "image": true,
     "source": "",
     "incomplete": false,
-    "review": false
+    "review": false,
+    "vegetarian": false
   },
   {
     "id": "muffins-schoko-bons",
@@ -3000,7 +3030,8 @@
     "image": true,
     "source": "",
     "incomplete": false,
-    "review": false
+    "review": false,
+    "vegetarian": true
   },
   {
     "id": "oignons-rouges-confits",
@@ -3064,7 +3095,8 @@
     "image": true,
     "source": "",
     "incomplete": false,
-    "review": false
+    "review": false,
+    "vegetarian": true
   },
   {
     "id": "pain-de-poisson",
@@ -3157,7 +3189,8 @@
     "image": true,
     "source": "",
     "incomplete": false,
-    "review": false
+    "review": false,
+    "vegetarian": false
   },
   {
     "id": "pasta-al-ragu",
@@ -3245,7 +3278,8 @@
     "image": true,
     "source": "",
     "incomplete": false,
-    "review": false
+    "review": false,
+    "vegetarian": false
   },
   {
     "id": "pasta-alla-carbonara",
@@ -3313,7 +3347,8 @@
     "image": true,
     "source": "",
     "incomplete": false,
-    "review": false
+    "review": false,
+    "vegetarian": false
   },
   {
     "id": "pate-a-choux",
@@ -3402,7 +3437,8 @@
     "image": true,
     "source": "",
     "incomplete": false,
-    "review": false
+    "review": false,
+    "vegetarian": true
   },
   {
     "id": "pate-a-crepes",
@@ -3488,7 +3524,8 @@
     "image": true,
     "source": "https://www.marmiton.org/recettes/recette_pate-a-crepes_12372.aspx",
     "incomplete": false,
-    "review": false
+    "review": false,
+    "vegetarian": true
   },
   {
     "id": "pate-a-pizza",
@@ -3561,7 +3598,8 @@
     "image": true,
     "source": "",
     "incomplete": false,
-    "review": false
+    "review": false,
+    "vegetarian": true
   },
   {
     "id": "pate-brisee",
@@ -3626,7 +3664,8 @@
     "image": true,
     "source": "",
     "incomplete": false,
-    "review": false
+    "review": false,
+    "vegetarian": true
   },
   {
     "id": "pate-galettes-sarrasin",
@@ -3687,7 +3726,8 @@
     "image": true,
     "source": "https://www.marmiton.org/recettes/recette_la-pate-a-galettes-de-ble-noir-traditionnelle_35351.aspx",
     "incomplete": false,
-    "review": false
+    "review": false,
+    "vegetarian": true
   },
   {
     "id": "pirouette-cacahuete",
@@ -3901,7 +3941,8 @@
     "image": true,
     "source": "https://www.meilleurduchef.com/fr/recette/entremets-de-noel.html",
     "incomplete": false,
-    "review": true
+    "review": true,
+    "vegetarian": false
   },
   {
     "id": "poulet-basquaise-a-l-huile-de-chorizo",
@@ -4007,7 +4048,8 @@
     "image": true,
     "source": "https://www.cuisineaz.com/recettes/mandala-de-poulet-basquaise-cuit-a-l-huile-de-chorizo-59499.aspx",
     "incomplete": false,
-    "review": false
+    "review": false,
+    "vegetarian": false
   },
   {
     "id": "quiche-lorraine",
@@ -4096,7 +4138,8 @@
     "image": true,
     "source": "https://www.marmiton.org/recettes/recette_quiche-lorraine_30283.aspx",
     "incomplete": false,
-    "review": false
+    "review": false,
+    "vegetarian": false
   },
   {
     "id": "ravioli-tomates-poivrons-epinards",
@@ -4190,7 +4233,8 @@
     "image": true,
     "source": "",
     "incomplete": false,
-    "review": false
+    "review": false,
+    "vegetarian": true
   },
   {
     "id": "risotto",
@@ -4320,7 +4364,8 @@
     "image": true,
     "source": "",
     "incomplete": false,
-    "review": false
+    "review": false,
+    "vegetarian": false
   },
   {
     "id": "rougail-saucisses",
@@ -4408,7 +4453,8 @@
     "image": true,
     "source": "",
     "incomplete": false,
-    "review": false
+    "review": false,
+    "vegetarian": false
   },
   {
     "id": "rumstecks-flambes-au-poivre",
@@ -4485,7 +4531,8 @@
     "image": true,
     "source": "",
     "incomplete": false,
-    "review": false
+    "review": false,
+    "vegetarian": false
   },
   {
     "id": "salmorejo",
@@ -4561,7 +4608,8 @@
     "image": true,
     "source": "",
     "incomplete": false,
-    "review": false
+    "review": false,
+    "vegetarian": false
   },
   {
     "id": "sauce-burger",
@@ -4641,7 +4689,8 @@
     "image": true,
     "source": "",
     "incomplete": false,
-    "review": false
+    "review": false,
+    "vegetarian": false
   },
   {
     "id": "sauce-ranchero",
@@ -4746,7 +4795,8 @@
     "image": true,
     "source": "https://www.aspicyperspective.com/best-ranchero-sauce-recipe/",
     "incomplete": false,
-    "review": false
+    "review": false,
+    "vegetarian": false
   },
   {
     "id": "sauce-yaourt-tahini",
@@ -4811,7 +4861,8 @@
     "image": true,
     "source": "",
     "incomplete": false,
-    "review": false
+    "review": false,
+    "vegetarian": true
   },
   {
     "id": "semoule-aux-herbes",
@@ -4880,7 +4931,8 @@
     "image": true,
     "source": "",
     "incomplete": false,
-    "review": false
+    "review": false,
+    "vegetarian": true
   },
   {
     "id": "shepherd-s-pie",
@@ -5006,7 +5058,8 @@
     "image": true,
     "source": "",
     "incomplete": false,
-    "review": false
+    "review": false,
+    "vegetarian": false
   },
   {
     "id": "sofrito",
@@ -5053,7 +5106,8 @@
     "image": true,
     "source": "",
     "incomplete": false,
-    "review": false
+    "review": false,
+    "vegetarian": true
   },
   {
     "id": "soupe-de-courgettes",
@@ -5122,7 +5176,8 @@
     "image": true,
     "source": "",
     "incomplete": false,
-    "review": false
+    "review": false,
+    "vegetarian": true
   },
   {
     "id": "tarte-au-sucre",
@@ -5236,7 +5291,8 @@
     "image": true,
     "source": "https://cuisine.journaldesfemmes.fr/recette/312639-tarte-au-sucre-facile",
     "incomplete": false,
-    "review": false
+    "review": false,
+    "vegetarian": true
   },
   {
     "id": "tarte-aux-noix",
@@ -5337,7 +5393,8 @@
     "image": true,
     "source": "https://www.marmiton.org/recettes/recette_tarte-aux-noix-du-perigord-par-laurent-mariotte_528070.aspx",
     "incomplete": false,
-    "review": false
+    "review": false,
+    "vegetarian": true
   },
   {
     "id": "tarte-chocolat-poire-frangipane",
@@ -5426,7 +5483,8 @@
     "image": true,
     "source": "https://www.marmiton.org/recettes/recette_tarte-frangipane-aux-poires-et-au-chocolat_15765.aspx",
     "incomplete": false,
-    "review": false
+    "review": false,
+    "vegetarian": true
   },
   {
     "id": "tarte-tatin",
@@ -5536,7 +5594,8 @@
     "image": true,
     "source": "",
     "incomplete": false,
-    "review": false
+    "review": false,
+    "vegetarian": true
   },
   {
     "id": "tchoutchouka-aux-oeufs",
@@ -5642,7 +5701,8 @@
     "image": true,
     "source": "http://www.stellacuisine.com/tchoutchouka-aux-oeufs/",
     "incomplete": false,
-    "review": false
+    "review": false,
+    "vegetarian": true
   },
   {
     "id": "oeufs-cocotte",
@@ -5748,7 +5808,8 @@
     "image": true,
     "source": "",
     "incomplete": false,
-    "review": true
+    "review": true,
+    "vegetarian": true
   },
   {
     "id": "veloute-de-potimarron",
@@ -5805,7 +5866,8 @@
     "image": true,
     "source": "https://cuisine.journaldesfemmes.fr/recette/208275-soupe-au-potiron",
     "incomplete": false,
-    "review": false
+    "review": false,
+    "vegetarian": true
   },
   {
     "id": "welsh-rarebit",
@@ -5898,7 +5960,8 @@
     "image": true,
     "source": "https://www.marmiton.org/recettes/recette_welsh-rarebit-anglais_41793.aspx",
     "incomplete": false,
-    "review": false
+    "review": false,
+    "vegetarian": false
   },
   {
     "id": "bugnes-de-mamie",
@@ -5916,10 +5979,11 @@
       "Cuisson": [],
       "Notes": []
     },
-    "image": false,
+    "image": true,
     "source": "",
     "incomplete": true,
-    "review": false
+    "review": false,
+    "vegetarian": null
   },
   {
     "id": "gateau-roule-de-maman",
@@ -5937,10 +6001,11 @@
       "Cuisson": [],
       "Notes": []
     },
-    "image": false,
+    "image": true,
     "source": "",
     "incomplete": true,
-    "review": false
+    "review": false,
+    "vegetarian": null
   },
   {
     "id": "labne-poires-miel-zaatar",
@@ -5958,10 +6023,11 @@
       "Cuisson": [],
       "Notes": []
     },
-    "image": false,
+    "image": true,
     "source": "",
     "incomplete": true,
-    "review": false
+    "review": false,
+    "vegetarian": null
   },
   {
     "id": "oeufs-meurette",
@@ -5979,10 +6045,11 @@
       "Cuisson": [],
       "Notes": []
     },
-    "image": false,
+    "image": true,
     "source": "",
     "incomplete": true,
-    "review": false
+    "review": false,
+    "vegetarian": null
   },
   {
     "id": "oeufs-mimosa",
@@ -6000,10 +6067,11 @@
       "Cuisson": [],
       "Notes": []
     },
-    "image": false,
+    "image": true,
     "source": "",
     "incomplete": true,
-    "review": false
+    "review": false,
+    "vegetarian": null
   },
   {
     "id": "salade-folle-aux-lardons",
@@ -6021,10 +6089,11 @@
       "Cuisson": [],
       "Notes": []
     },
-    "image": false,
+    "image": true,
     "source": "",
     "incomplete": true,
-    "review": false
+    "review": false,
+    "vegetarian": null
   },
   {
     "id": "tarte-soleil",
@@ -6042,10 +6111,11 @@
       "Cuisson": [],
       "Notes": []
     },
-    "image": false,
+    "image": true,
     "source": "",
     "incomplete": true,
-    "review": false
+    "review": false,
+    "vegetarian": null
   },
   {
     "id": "variantes-risotto",
@@ -6063,9 +6133,10 @@
       "Cuisson": [],
       "Notes": []
     },
-    "image": false,
+    "image": true,
     "source": "",
     "incomplete": true,
-    "review": false
+    "review": false,
+    "vegetarian": null
   }
 ]

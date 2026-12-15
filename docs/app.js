@@ -32,78 +32,7 @@ function inline(value) {
   return html + escape(value.slice(offset));
 }
 
-const tiles = [
-  "aioli",
-  "blanquette-de-veau",
-  "boeuf-bourguignon",
-  "boeuf-effiloche-a-la-mexicaine",
-  "cake-aux-olives-et-au-jambon",
-  "cake-chorizo-feta",
-  "cake-citron-pavot",
-  "carrot-cake",
-  "coleslaw",
-  "cookies-au-chocolat",
-  "couscous-boulettes",
-  "creme-vichyssoise",
-  "cremes-brulees",
-  "el-pebre",
-  "empanadas-chorizo",
-  "filets-de-cabillaud-a-la-moutarde",
-  "fondant-au-chocolat",
-  "fondue-savoyarde",
-  "gateau-au-yaourt",
-  "gateau-banane-noisette",
-  "gateau-michoko-petits-beurres",
-  "gougeres",
-  "houmous",
-  "huevos-rancheros",
-  "lemon-curd-creme-au-citron",
-  "marinade-mexicaine",
-  "mayonnaise",
-  "melange-d-epices-fajitas",
-  "melange-depices-guacamole",
-  "muffins-chorizo-parmesan",
-  "muffins-schoko-bons",
-  "oignons-rouges-confits",
-  "pain-de-poisson",
-  "pasta-al-ragu",
-  "pasta-alla-carbonara",
-  "pate-a-choux",
-  "pate-a-crepes",
-  "pate-a-pizza",
-  "pate-brisee",
-  "pate-galettes-sarrasin",
-  "pirouette-cacahuete",
-  "poulet-basquaise-a-l-huile-de-chorizo",
-  "quiche-lorraine",
-  "ravioli-tomates-poivrons-epinards",
-  "risotto",
-  "rougail-saucisses",
-  "rumstecks-flambes-au-poivre",
-  "salmorejo",
-  "sauce-burger",
-  "sauce-ranchero",
-  "sauce-yaourt-tahini",
-  "semoule-aux-herbes",
-  "shepherd-s-pie",
-  "sofrito",
-  "soupe-de-courgettes",
-  "tarte-au-sucre",
-  "tarte-aux-noix",
-  "tarte-chocolat-poire-frangipane",
-  "tarte-tatin",
-  "tchoutchouka-aux-oeufs",
-  "oeufs-cocotte",
-  "veloute-de-potimarron",
-  "welsh-rarebit"
-];
-
 function cover(recipe, lazy = false) {
-  const tile = tiles.indexOf(recipe.id);
-  if (tile >= 0 && recipe.id !== 'couscous-boulettes') {
-    return `<div class="tile" aria-hidden="true" style="--x:${tile % 8};--y:${Math.floor(tile / 8)}"></div>`;
-  }
-  if (tile < 0 || !recipe.image) return '<div class="no-cover" aria-hidden="true"><span>✷</span></div>';
   return `<img src="images/${escape(recipe.id)}.webp" alt="${escape(recipe.name)}"${lazy ? ' loading="lazy" decoding="async"' : ''}>`;
 }
 
@@ -152,11 +81,18 @@ function section(name, lines, checked = new Set(), factor = 1) {
 }
 
 async function start() {
-  const response = await fetch('recipes.json');
+  const response = await fetch('recipes.json?v=2');
   if (!response.ok) throw new Error('Recipe data could not be loaded');
   const recipes = await response.json();
+  const vegetarian = document.querySelector('#vegetarian');
+  let vegetarianOnly = false;
+  vegetarian.addEventListener('click', () => {
+    vegetarianOnly = !vegetarianOnly;
+    vegetarian.setAttribute('aria-pressed', String(vegetarianOnly));
+    updateCatalog();
+  });
   document.querySelector('.surprise').addEventListener('click', () => {
-    const choices = recipes.filter(recipe => !recipe.incomplete && !recipe.review);
+    const choices = getResults().map(item => item.recipe).filter(recipe => !recipe.incomplete && !recipe.review);
     const pick = choices[Math.floor(Math.random() * choices.length)];
     if (pick) location.hash = '#recette/' + pick.id;
   });
@@ -174,10 +110,16 @@ async function start() {
   let activeRecipe;
   let homePosition = 0;
 
-  function updateCatalog() {
+  function getResults() {
     const words = normalize(search.value).trim().split(/\s+/).filter(Boolean);
-    const results = searchable.filter(({recipe, text}) =>
+    return searchable.filter(({recipe, text}) =>
+      (!vegetarianOnly || recipe.vegetarian === true) &&
       (category === allCategory || recipe.categories.includes(category)) && words.every((word) => text.includes(word)));
+  }
+
+  function updateCatalog() {
+    const results = getResults();
+    document.querySelector('.surprise').disabled = !results.some(({recipe}) => !recipe.incomplete && !recipe.review);
     grid.innerHTML = results.map(({recipe}) => card(recipe)).join('');
     count.textContent = `${results.length} recette${results.length === 1 ? '' : 's'}`;
     empty.hidden = results.length > 0;
