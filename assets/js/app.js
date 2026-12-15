@@ -1,3 +1,4 @@
+import { setupPrinting } from "./printing.js";
 import { annotate, dictionary } from './glossary.js';
 import { scaleIngredient } from './portions.js';
 
@@ -111,6 +112,7 @@ async function start() {
   let category = allCategory;
   let activeRecipe;
   let homePosition = 0;
+  setupPrinting({searchable, selectedYield, normalize, escape, inline, current: () => activeRecipe, results: getResults});
 
   function getResults() {
     const words = normalize(search.value).trim().split(/\s+/).filter(Boolean);
@@ -168,6 +170,7 @@ async function start() {
       </div>${yieldData.estimate ? `<p class="portion-help">Calcul sur une base d’environ ${yieldData.base} ${escape(yieldData.plural)}.</p>` : ''}` : ingredients.length ? '<p class="portion-help">Le rendement de départ n’est pas chiffré : les quantités Notion sont conservées.</p>' : '';
     detail.innerHTML = `
       <a class="back-link" href="#recettes">Toutes les recettes</a>
+      <button class="filter" id="print-one">Imprimer / PDF</button>
       <header class="recipe-header">
         <div>
           <p class="eyebrow">${escape(recipe.category)}</p>
@@ -186,6 +189,7 @@ async function start() {
           ${source ? `<a class="recipe-source" href="${escape(recipe.source)}">Source de la recette</a>` : ''}
         </div>
       </div>`;
+    detail.querySelector("#print-one").addEventListener("click", () => window.print());
     document.title = `${recipe.name} — レシピノート`;
     detail.querySelector('h1').focus({preventScroll: true});
     window.scrollTo(0, 0);

@@ -57,3 +57,25 @@ window.hashchange();
 assert.match(get('#recipe').innerHTML,/dictionnaire.html#emincer/);
 assert.match(get('#recipe').innerHTML,/data-word="faire-revenir"/);
 assert.doesNotMatch(get('#recipe').innerHTML,/<label[^>]*>[^<]*<a class="word"/);
+
+const sheets = get('#sheets');
+sheets.children = [];
+const sheetCount = () => {
+  window.beforeprint();
+  return sheets.innerHTML.match(/<article>/g)?.length ?? 0;
+};
+assert.equal(sheetCount(), 1);
+assert.match(sheets.innerHTML, /Couscous boulettes/);
+location.hash = '';
+window.hashchange();
+get('#binder').showModal = () => { get('#binder').open = true; };
+get('#print-picker').click();
+get('#pick-all').click();
+assert.equal(sheetCount(), data.length);
+assert.equal(sheets.innerHTML.match(/Fiche incomplète/g).length, 8);
+get('#pick-none').click();
+assert.equal(get('#print-now').disabled, true);
+for (const recipe of data.slice(0,2)) {
+  get('#pick-list').change({target:{checked:true, value:recipe.id}});
+}
+assert.equal(sheetCount(), 2);

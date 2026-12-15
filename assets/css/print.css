@@ -1,0 +1,37 @@
+#print-one {float:right}
+#binder {width:min(92vw,480px);max-height:90dvh;border:0;border-radius:20px;padding:24px;color:var(--ink);background:var(--paper)}
+#binder[open] {display:flex;flex-direction:column;gap:12px}
+#binder::backdrop {background:#30271c88}
+#binder form {position:absolute;right:16px;top:10px;font-size:26px}
+#binder button:not(.primary-button) {border:none;background:none;color:var(--accent);padding:3px}
+#binder h2 {font:italic 2rem var(--serif)}
+#binder p,#binder div {font-size:.92rem}
+#binder input[type=search] {border:1px solid var(--border);padding:10px 14px;border-radius:24px;min-width:0}
+#pick-list {overflow:auto;min-height:60px;overscroll-behavior:contain}
+#pick-list label {display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--border);cursor:pointer}
+#pick-list input {accent-color:var(--accent);width:18px;height:18px;flex:none}
+#pick-list small {color:var(--accent)}
+#print-now {margin:0;border:none;flex:none}
+#print-now:disabled {opacity:.5}
+#sheets {position:absolute;left:-300mm;top:0;width:210mm;color:#27211e;overflow-wrap:anywhere}
+#sheets article {height:296mm;padding:9mm;position:relative;break-after:page}
+#sheets article:last-child {break-after:auto}
+.sheet-content {font:12pt/1.35 Arial,sans-serif}
+.imprint {display:flex;justify-content:space-between;border-bottom:1pt solid;padding-bottom:2mm;text-transform:uppercase;letter-spacing:.14em;font-size:.8em;color:#903922}
+#sheets h2 {font:italic bold 2.25em/1.1 Georgia,serif;margin:4mm 0 2mm}
+#sheets .columns {display:grid;grid-template-columns:34% 1fr;gap:7mm;margin-top:1em}
+#sheets .columns>div:first-child {border-right:1px solid #ccc;padding-right:4mm}
+#sheets h3 {font:bold 1.35em Georgia,serif;color:#903922;margin:0 0 .6em}
+#sheets h3:not(:first-child) {margin-top:1em}
+#sheets strong {display:block;margin:.5em 0}
+#sheets p {display:block;margin-bottom:.48em}
+#sheets p b {margin-right:.45em}
+#sheets b {color:#903922}
+#sheets b:empty {display:none}
+.pencil {position:absolute;bottom:9mm;left:9mm;right:9mm;height:22mm;border-block:1px solid #ccc;font:italic 12pt Georgia;padding-top:2mm}
+@page {size:A4 portrait;margin:0}
+@media print {
+  html,body {background:white!important;margin:0!important;padding:0!important}
+  body>*:not(#sheets),dialog::backdrop {display:none!important}
+  #sheets {position:static}
+}
