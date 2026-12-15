@@ -87,7 +87,7 @@ function draw(){
   const m = months[Number(location.hash.slice(1))-1] ? Number(location.hash.slice(1)) : current;
   get('title').textContent = annual ? 'Toute l’année' : months[m-1];
   get('season').textContent = annual ? '66 produits' : ['Hiver','Printemps','Été','Automne'][Math.floor(m%12/3)];
-  get('month').innerHTML = months.map((label,i)=>'<a aria-label="'+label+'" href="#'+(i+1)+'" '+(!annual && m===i+1?'aria-current="date"':'')+'>'+label.slice(0,3)+'</a>').join('');
+  get('month').innerHTML = months.map((label,i)=>'<a aria-label="'+label+'" href="#'+(i+1)+'" '+(!annual && m===i+1?'aria-current="date"':'')+'>'+(i===5?'Juin':i===6?'Juil':label.slice(0,3))+'</a>').join('');
   get('annual').setAttribute('aria-current',annual?'page':'false');
   get('basket').hidden = annual;
   get('query').hidden = !annual;

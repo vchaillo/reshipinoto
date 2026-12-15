@@ -81,3 +81,4 @@ button:hover i {transform:rotate(-5deg)}
 .year td,.year th {padding:.6rem 0}
 .book article {font-size:1rem}
 }
+.book i {filter:brightness(1.055);border-radius:16%}
