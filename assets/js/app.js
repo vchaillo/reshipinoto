@@ -33,7 +33,7 @@ function inline(value) {
 }
 
 function cover(recipe, lazy = false) {
-  return `<img src="images/${escape(recipe.id)}.webp" alt="${escape(recipe.name)}"${lazy ? ' loading="lazy" decoding="async"' : ''}>`;
+  return `<img src="assets/images/${escape(recipe.id)}.webp" alt="${escape(recipe.name)}"${lazy ? ' loading="lazy" decoding="async"' : ''}>`;
 }
 
 function card(recipe) {
@@ -81,7 +81,7 @@ function section(name, lines, checked = new Set(), factor = 1) {
 }
 
 async function start() {
-  const response = await fetch('recipes.json?v=2');
+  const response = await fetch('data/recipes.json');
   if (!response.ok) throw new Error('Recipe data could not be loaded');
   const recipes = await response.json();
   const vegetarian = document.querySelector('#vegetarian');
