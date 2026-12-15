@@ -110,3 +110,36 @@ button:hover i {transform:rotate(-5deg)}
 #web {gap:.75rem}
 .idea>:first-child {flex-basis:100%}
 }
+
+/* Culinary dictionary */
+.lexicon h1 em {color:var(--accent);font:600 .85em Caveat,cursive;display:inline-block;transform:rotate(-4deg)}
+.lookup-row,#types,#alphabet {display:flex;align-items:center;flex-wrap:wrap;gap:.45rem}
+.lookup-row {margin:2rem 0 1rem;gap:1rem}
+#lookup {flex:1 1 190px;min-width:0;background:#fffaf4;border:1px solid var(--border);padding:.9rem 1rem;border-radius:.65rem;color:inherit}
+#reset {font-size:.9rem;color:var(--accent)}
+#types button {border:1px solid var(--border);border-radius:2rem;padding:.5rem 1rem}
+#alphabet {margin:1.5rem 0 1rem;padding:.6rem 0;border-block:1px solid var(--border)}
+#alphabet button {flex:1;min-width:32px;min-height:38px;border-radius:.4rem;font-weight:600;white-space:nowrap}
+#types button[aria-pressed=true],#alphabet button[aria-pressed=true] {background:var(--accent);color:var(--paper)}
+#number {color:var(--muted);font-size:.95rem}
+#definitions {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 2rem}
+#definitions section {border-bottom:1px solid var(--border);padding:1.6rem .8rem;scroll-margin:1rem}
+#definitions section:target {background:#f5e7d2;border-radius:.75rem;outline:2px solid var(--accent)}
+#definitions small {color:var(--leaf);font-weight:600}
+#definitions h2,#definition h2 {font:650 2rem/1.15 var(--serif);margin:.35rem 0 .75rem;letter-spacing:-.04em}
+#definitions h2 a:hover {color:var(--accent)}
+#definitions p,#word-meaning {line-height:1.65}
+.recipe-section a.word {color:inherit;text-decoration:underline dotted #b87760;text-underline-offset:.2em}
+.recipe-section a.word:hover,.recipe-section a.word:focus-visible {color:var(--accent);text-decoration-style:solid}
+#definition {width:min(440px,92vw);border:0;border-radius:1rem;color:var(--ink);background:var(--paper);padding:1.8rem}
+#definition::backdrop {background:#30271c70}
+#definition button {float:right;border:0;background:none;color:inherit;font-size:1.7rem;width:44px;height:44px;cursor:pointer}
+#word-link {display:inline-block;color:var(--accent);font-weight:600;margin-top:1.2rem}
+@media(max-width:760px){
+  #definitions {grid-template-columns:1fr}
+  .masthead-inner {flex-direction:column}
+  .masthead nav {justify-content:center;gap:.4rem .8rem;font-size:.82rem}
+  #types button {font-size:.86rem;padding:.55rem .65rem}
+  #alphabet {display:grid;grid-template-columns:repeat(7,1fr)}
+}
+@media print {.recipe-section a.word {text-decoration:none}}

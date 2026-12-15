@@ -1,3 +1,4 @@
+import { annotate, dictionary } from './glossary.js';
 import { scaleIngredient } from './portions.js';
 
 const home = document.querySelector('#home');
@@ -19,17 +20,18 @@ function linkAllowed(url) {
   return /^#recette\/[a-z\d-]+$/.test(url) || /^https?:\/\//i.test(url);
 }
 
-function inline(value) {
+function inline(value, enabled) {
+  const renderText = text => enabled ? annotate(text, escape) : escape(text);
   const pattern = /\[([^\]]+)\]\(([^\s)]+)\)/g;
   let html = '';
   let offset = 0;
   for (const match of value.matchAll(pattern)) {
     const [full, label, url] = match;
-    html += escape(value.slice(offset, match.index));
+    html += renderText(value.slice(offset, match.index));
     html += linkAllowed(url) ? `<a href="${escape(url)}">${escape(label)}</a>` : escape(label);
     offset = match.index + full.length;
   }
-  return html + escape(value.slice(offset));
+  return html + renderText(value.slice(offset));
 }
 
 function cover(recipe, lazy = false) {
@@ -54,7 +56,7 @@ function section(name, lines, checked = new Set(), factor = 1) {
   let steps = 0;
   let listOpen = false;
   for (const [index, line] of lines.entries()) {
-    const value = inline(line.kind === 'check' ? scaleIngredient(line.text, factor) : line.text);
+    const value = inline(line.kind === 'check' ? scaleIngredient(line.text, factor) : line.text, name !== 'Ingrédients');
     if (line.kind === 'step') {
       if (!listOpen) {
         content += `<ol class="steps" start="${steps + 1}" style="--step-start:${steps}">`;
@@ -222,4 +224,18 @@ async function start() {
 start().catch(() => {
   empty.textContent = 'Le carnet est momentanément indisponible.';
   empty.hidden = false;
+});
+
+const dialog = document.querySelector('#definition');
+detail.addEventListener('click', event => {
+  const link = event.target.closest('a[data-word]');
+  if (!link || !dialog?.showModal || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+  const entry = dictionary.get(link.dataset.word);
+  if (!entry) return;
+  event.preventDefault();
+  dialog.querySelector('#word-type').textContent = '✷ ' + entry.category;
+  dialog.querySelector('#word-title').textContent = entry.name;
+  dialog.querySelector('#word-meaning').textContent = entry.definition;
+  dialog.querySelector('#word-link').href = link.href;
+  dialog.showModal();
 });
