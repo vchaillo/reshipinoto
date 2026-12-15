@@ -9,15 +9,15 @@ tags = {
     'potato':'potatoes', 'onion':'onions', 'carrot':'carrots', 'tomato':'tomatoes',
     'pepper':'bell-peppers', 'garlic':'garlic', 'zucchini':'zucchini', 'leek':'leeks',
     'apple':'apples', 'pear':'pears', 'banana':'bananas', 'lemon':'lemons',
-    'mushroom':'common-mushrooms','spinach':'spinachs','cabbage':'white-cabbages',
+    'mushroom':'common-mushrooms','spinach':'spinach','cabbage':'white-cabbages',
     'butter':'butters', 'flour':'wheat-flours', 'sugar':'white-sugars',
-    'milk':'semi-skimmed-milks', 'cream':'creams', 'olive':'olive-oils',
+    'milk':'semi-skimmed-milks', 'cream':'dairy-creams', 'olive':'olive-oils',
     'oil':'sunflower-oils', 'chocolate':'dark-chocolates', 'pasta':'spaghetti',
     'parmesan':'parmigiano-reggiano', 'emmental':'emmentals', 'comte':'comte',
     'feta':'fetas', 'cheddar':'cheddars', 'mozzarella':'mozzarellas',
     'ham':'cooked-hams', 'bacon':'lardons', 'mince':'ground-beef',
     'chicken':'chicken-breasts', 'chorizo':'chorizos', 'cod':'cod-fillets',
-    'walnuts':'walnuts', 'hazelnuts':'hazelnuts', 'almond':'almond-meals',
+    'walnuts':'shelled-walnuts', 'hazelnuts':'hazelnuts', 'almond':'almond-meals',
     'honey':'honeys','mustard':'mustards','semolina':'wheat-semolinas',
     'rice':'risotto-rices','chickpeas':'canned-chickpeas','yogurt':'plain-yogurts'
 }
@@ -27,7 +27,7 @@ db.execute("SET memory_limit='4GB'")
 db.read_parquet(sys.argv[1]).create_view('prices')
 rows = db.execute("""
 WITH raw AS (
- SELECT location_id, date, lower(price_per) AS basis, price::DOUBLE AS amount,
+ SELECT location_id, date, coalesce(lower(price_per), CASE WHEN type='PRODUCT' THEN 'unit' END) AS basis, price::DOUBLE AS amount,
         lower(product_product_quantity_unit) AS unit, product_product_quantity AS qty,
         CASE WHEN category_tag IS NOT NULL THEN [category_tag] ELSE product_categories_tags END AS tags
  FROM prices
