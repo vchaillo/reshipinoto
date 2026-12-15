@@ -32,8 +32,78 @@ function inline(value) {
   return html + escape(value.slice(offset));
 }
 
+const tiles = [
+  "aioli",
+  "blanquette-de-veau",
+  "boeuf-bourguignon",
+  "boeuf-effiloche-a-la-mexicaine",
+  "cake-aux-olives-et-au-jambon",
+  "cake-chorizo-feta",
+  "cake-citron-pavot",
+  "carrot-cake",
+  "coleslaw",
+  "cookies-au-chocolat",
+  "couscous-boulettes",
+  "creme-vichyssoise",
+  "cremes-brulees",
+  "el-pebre",
+  "empanadas-chorizo",
+  "filets-de-cabillaud-a-la-moutarde",
+  "fondant-au-chocolat",
+  "fondue-savoyarde",
+  "gateau-au-yaourt",
+  "gateau-banane-noisette",
+  "gateau-michoko-petits-beurres",
+  "gougeres",
+  "houmous",
+  "huevos-rancheros",
+  "lemon-curd-creme-au-citron",
+  "marinade-mexicaine",
+  "mayonnaise",
+  "melange-d-epices-fajitas",
+  "melange-depices-guacamole",
+  "muffins-chorizo-parmesan",
+  "muffins-schoko-bons",
+  "oignons-rouges-confits",
+  "pain-de-poisson",
+  "pasta-al-ragu",
+  "pasta-alla-carbonara",
+  "pate-a-choux",
+  "pate-a-crepes",
+  "pate-a-pizza",
+  "pate-brisee",
+  "pate-galettes-sarrasin",
+  "pirouette-cacahuete",
+  "poulet-basquaise-a-l-huile-de-chorizo",
+  "quiche-lorraine",
+  "ravioli-tomates-poivrons-epinards",
+  "risotto",
+  "rougail-saucisses",
+  "rumstecks-flambes-au-poivre",
+  "salmorejo",
+  "sauce-burger",
+  "sauce-ranchero",
+  "sauce-yaourt-tahini",
+  "semoule-aux-herbes",
+  "shepherd-s-pie",
+  "sofrito",
+  "soupe-de-courgettes",
+  "tarte-au-sucre",
+  "tarte-aux-noix",
+  "tarte-chocolat-poire-frangipane",
+  "tarte-tatin",
+  "tchoutchouka-aux-oeufs",
+  "oeufs-cocotte",
+  "veloute-de-potimarron",
+  "welsh-rarebit"
+];
+
 function cover(recipe, lazy = false) {
-  if (!recipe.image) return '<div class="no-cover" aria-hidden="true"><span>✷</span></div>';
+  const tile = tiles.indexOf(recipe.id);
+  if (tile >= 0 && recipe.id !== 'couscous-boulettes') {
+    return `<div class="tile" aria-hidden="true" style="--x:${tile % 8};--y:${Math.floor(tile / 8)}"></div>`;
+  }
+  if (tile < 0 || !recipe.image) return '<div class="no-cover" aria-hidden="true"><span>✷</span></div>';
   return `<img src="images/${escape(recipe.id)}.webp" alt="${escape(recipe.name)}"${lazy ? ' loading="lazy" decoding="async"' : ''}>`;
 }
 
@@ -85,12 +155,17 @@ async function start() {
   const response = await fetch('recipes.json');
   if (!response.ok) throw new Error('Recipe data could not be loaded');
   const recipes = await response.json();
+  document.querySelector('.surprise').addEventListener('click', () => {
+    const choices = recipes.filter(recipe => !recipe.incomplete && !recipe.review);
+    const pick = choices[Math.floor(Math.random() * choices.length)];
+    if (pick) location.hash = '#recette/' + pick.id;
+  });
   const byId = new Map(recipes.map((recipe) => [recipe.id, recipe]));
   const checks = new Map();
   const selectedYield = new Map();
   const allCategory = 'Tout';
   const categories = [allCategory, ...new Set(recipes.flatMap((recipe) => recipe.categories))];
-  const searchable = recipes.map((recipe) => ({
+  const searchable = recipes.slice().sort((a,b) => Number(a.incomplete) - Number(b.incomplete) || a.name.localeCompare(b.name, "fr")).map((recipe) => ({
     recipe,
     text: normalize([recipe.name, recipe.summary, ...recipe.categories,
       ...recipe.sections['Ingrédients'].map(({text}) => text)].join(' ')),
