@@ -9,7 +9,8 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ctext y='54' font-size='56' fill='%23a63d27'%3E✷%3C/text%3E%3C/svg%3E">
   <link rel="stylesheet" href="assets/css/styles.css">
   <link rel="stylesheet" href="assets/css/notebook.css?v=lex1">
-  <script type="module" src="assets/js/app.js?v=lex1"></script>
+  <link rel="stylesheet" href="assets/css/print.css?v=1">
+  <script type="module" src="assets/js/app.js?v=print1"></script>
 </head>
 <body>
   <a class="skip" href="#main">Aller au contenu</a>
@@ -53,6 +54,7 @@
               Végétarien
             </button>
           </div>
+          <button class="filter" id="print-picker">Imprimer / PDF</button>
           <p class="results" id="result-count" role="status"></p>
         </div>
         <div class="recipe-grid" id="recipe-grid"></div>
@@ -75,5 +77,15 @@
       <a class="nav-link" href="#recettes">Les recettes</a>
     </div>
   </footer>
+  <dialog id="binder" aria-labelledby="binder-title">
+    <form method="dialog"><button aria-label="Fermer">×</button></form>
+    <p class="eyebrow">Reshipinoto · A4</p><h2 id="binder-title">Mes fiches</h2>
+    <p>Une recette par page, avec les quantités choisies. Pour un PDF, choisis « Enregistrer au format PDF » à l’impression.</p>
+    <input type="search" aria-label="Chercher dans les fiches" placeholder="Recette ou ingrédient">
+    <div><button id="pick-all">Tout sélectionner</button> · <button id="pick-none">Tout décocher</button></div>
+    <div id="pick-list"></div>
+    <button class="primary-button" id="print-now"></button>
+  </dialog>
+  <div id="sheets" aria-hidden="true"></div>
 </body>
 </html>
