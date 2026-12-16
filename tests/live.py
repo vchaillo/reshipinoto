@@ -74,6 +74,16 @@ with sync_playwright() as runtime:
             expect(page.locator('#yield-output')).to_have_text(str(portions+1)+' personnes')
             assert page.locator('#recipe .recipe-header img').evaluate('img => img.decode().then(() => img.naturalWidth > 1000)')
             print('Sauce passed:',slug)
+        for slug, portions in [('saumon-gravlax',6), ('beef-wellington-classique',6), ('beef-wellington-noel',8)]:
+            page.goto(base+'index.html?verify='+version+'#recette/'+slug)
+            expect(page.locator('#yield-output')).to_have_text(str(portions)+' personnes')
+            assert page.locator('#recipe .recipe-header img').evaluate('img => img.decode().then(() => img.naturalWidth > 1000)')
+            page.click('[data-yield="1"]')
+            expect(page.locator('#yield-output')).to_have_text(str(portions+1)+' personnes')
+            print('Holiday recipe passed:',slug)
+        expect(page.locator('#edit-chef')).to_contain_text('Maman')
+        page.click('#ingredients-list a[href="#recette/sauce-madere"]')
+        expect(page.locator('#recipe h1')).to_have_text('Sauce madère')
         assert not errors,errors
         print('Live week, recipe and shopping list passed.')
         page.close()
