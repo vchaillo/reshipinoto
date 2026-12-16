@@ -101,7 +101,7 @@ with sync_playwright() as runtime:
             expect(page.locator('#yield-output')).to_have_text(str(portions+1)+' personnes')
             assert page.locator('#recipe .recipe-header img').evaluate('img => img.decode().then(() => img.naturalWidth > 1000)')
             print('Sauce passed:',slug)
-        for slug in ['pirouette-cacahuete','gateau-roule-de-maman']:
+        for slug in ['pirouette-cacahuete','gateau-roule-de-maman','buche-praline-pistache-chocolat']:
             page.goto(base+'index.html?verify='+version+'#recette/'+slug)
             image = page.locator('#recipe .recipe-header img')
             expect(image).to_have_attribute('src','assets/images/'+slug+'.webp?v=2')
