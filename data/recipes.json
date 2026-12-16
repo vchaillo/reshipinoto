@@ -6728,5 +6728,235 @@
     "incomplete": false,
     "review": true,
     "vegetarian": false
+  },
+  {
+    "id": "buche-grand-marnier",
+    "name": "Bûche de Noël au Grand Marnier",
+    "category": "Desserts",
+    "categories": [
+      "Desserts"
+    ],
+    "summary": "Un biscuit souple imbibé de Grand Marnier, roulé dans une crème au beurre ivoire et décoré d’orange confite.",
+    "portions": "8 personnes",
+    "yield": {
+      "base": 8,
+      "unit": "personne",
+      "plural": "personnes",
+      "estimate": false
+    },
+    "sections": {
+      "Ingrédients": [
+        {
+          "kind": "group",
+          "text": "Biscuit roulé"
+        },
+        {
+          "kind": "check",
+          "text": "4 œufs"
+        },
+        {
+          "kind": "check",
+          "text": "75 g de sucre"
+        },
+        {
+          "kind": "check",
+          "text": "75 g de farine"
+        },
+        {
+          "kind": "check",
+          "text": "1 pincée de sel"
+        },
+        {
+          "kind": "group",
+          "text": "Crème au beurre"
+        },
+        {
+          "kind": "check",
+          "text": "300 g de beurre doux pommade"
+        },
+        {
+          "kind": "check",
+          "text": "130 g de sucre"
+        },
+        {
+          "kind": "check",
+          "text": "2 œufs entiers (100 g sans coquille)"
+        },
+        {
+          "kind": "check",
+          "text": "40 g d’eau"
+        },
+        {
+          "kind": "check",
+          "text": "3 cl de Grand Marnier"
+        },
+        {
+          "kind": "group",
+          "text": "Sirop d’imbibage"
+        },
+        {
+          "kind": "check",
+          "text": "80 ml d’eau"
+        },
+        {
+          "kind": "check",
+          "text": "40 g de sucre"
+        },
+        {
+          "kind": "check",
+          "text": "3 cl de Grand Marnier"
+        },
+        {
+          "kind": "group",
+          "text": "Décor"
+        },
+        {
+          "kind": "check",
+          "text": "Écorces d’orange confites"
+        },
+        {
+          "kind": "check",
+          "text": "Sucre glace"
+        },
+        {
+          "kind": "check",
+          "text": "Petits champignons en meringue (facultatif)"
+        }
+      ],
+      "Préparation": [
+        {
+          "kind": "step",
+          "text": "Préchauffer le four à 180 °C. Recouvrir une plaque de 30 × 40 cm de papier cuisson. Fouetter les œufs du biscuit avec le sucre et le sel jusqu’à obtenir un ruban épais. Incorporer délicatement la farine tamisée à la spatule."
+        },
+        {
+          "kind": "step",
+          "text": "Étaler régulièrement. Cuire environ 10 min, juste assez pour dorer le biscuit sans le dessécher. Retourner sur un torchon propre légèrement humide, retirer le papier, rouler avec le torchon et laisser refroidir."
+        },
+        {
+          "kind": "step",
+          "text": "Pour le sirop, chauffer ensemble l’eau et le sucre jusqu’à dissolution. Laisser refroidir puis ajouter le Grand Marnier prévu pour l’imbibage."
+        },
+        {
+          "kind": "step",
+          "text": "Pour la crème, fouetter les œufs entiers au batteur. Porter le sucre et l’eau de la crème à 115 °C. Verser en filet contre la paroi du bol, en continuant à fouetter. Battre jusqu’à température ambiante."
+        },
+        {
+          "kind": "step",
+          "text": "Incorporer peu à peu le beurre souple en dés, puis le Grand Marnier restant. Fouetter pour obtenir une crème homogène."
+        },
+        {
+          "kind": "step",
+          "text": "Dérouler le biscuit. Badigeonner légèrement de sirop, sans le détremper. Étaler un peu plus de la moitié de la crème puis rouler en retirant le torchon."
+        },
+        {
+          "kind": "step",
+          "text": "Masquer avec le reste de crème. Tracer des sillons à la fourchette et réfrigérer au moins 4 h. Ajouter les écorces confites, le sucre glace et les meringues au moment de servir."
+        }
+      ],
+      "Cuisson": [
+        {
+          "kind": "text",
+          "text": "Préparation 1 h · cuisson du biscuit 10 min à 180 °C · repos 4 h au frais."
+        }
+      ],
+      "Notes": [
+        {
+          "kind": "text",
+          "text": "Contient de l’alcool. Prévoir un thermomètre à sucre. Les quantités correspondent à une plaque de 30 × 40 cm."
+        },
+        {
+          "kind": "text",
+          "text": "Adapté de [Line of the Valley](https://lineofthevalley.com/buche-traditionnelle-au-grand-marnier/) et du [sirop du Chef Philippe](https://www.meilleurduchef.com/fr/recette/buche-noel-maison.html)."
+        }
+      ]
+    },
+    "source": "https://lineofthevalley.com/buche-traditionnelle-au-grand-marnier/",
+    "image": true,
+    "incomplete": false,
+    "review": false,
+    "vegetarian": true
+  },
+  {
+    "id": "pate-a-blinis",
+    "name": "Pâte à blinis",
+    "category": "Pâtes",
+    "categories": [
+      "Pâtes"
+    ],
+    "summary": "Des blinis moelleux au yaourt grec, à cuire par petites fournées pour accompagner le gravlax.",
+    "portions": "4 personnes",
+    "yield": {
+      "base": 4,
+      "unit": "personne",
+      "plural": "personnes",
+      "estimate": false
+    },
+    "sections": {
+      "Ingrédients": [
+        {
+          "kind": "check",
+          "text": "150 g de yaourt grec nature"
+        },
+        {
+          "kind": "check",
+          "text": "1 œuf"
+        },
+        {
+          "kind": "check",
+          "text": "100 g de farine de blé"
+        },
+        {
+          "kind": "check",
+          "text": "5 g de levure chimique"
+        },
+        {
+          "kind": "check",
+          "text": "1 pincée de sel"
+        },
+        {
+          "kind": "check",
+          "text": "1 càc d’huile neutre pour la poêle"
+        }
+      ],
+      "Préparation": [
+        {
+          "kind": "step",
+          "text": "Fouetter le yaourt avec l’œuf. Mélanger séparément la farine, la levure et le sel."
+        },
+        {
+          "kind": "step",
+          "text": "Incorporer les ingrédients secs au mélange de yaourt. Arrêter de remuer dès que la pâte est homogène. Couvrir et laisser reposer 1 h au réfrigérateur."
+        },
+        {
+          "kind": "step",
+          "text": "Chauffer une poêle antiadhésive légèrement huilée à feu moyen. Déposer des petites cuillerées de pâte espacées, sans les étaler."
+        },
+        {
+          "kind": "step",
+          "text": "Quand la surface se couvre de bulles et que les bords se raffermissent, retourner les blinis. Dorer encore environ 1 min, puis réserver sous un torchon propre. Répéter avec le reste de pâte."
+        }
+      ],
+      "Cuisson": [
+        {
+          "kind": "text",
+          "text": "Préparation 5 min · repos 1 h au frais · cuisson 10 à 15 min selon la taille de la poêle."
+        }
+      ],
+      "Notes": [
+        {
+          "kind": "text",
+          "text": "Compter environ 12 à 16 petits blinis pour 4 personnes. Les servir tièdes avec le [saumon gravlax](#recette/saumon-gravlax)."
+        },
+        {
+          "kind": "text",
+          "text": "Adapté de la version salée des P’tites recettes de Liline sur Les Foodies."
+        }
+      ]
+    },
+    "source": "https://www.lesfoodies.com/papillon79/recette/blinis-maison-faciles",
+    "image": true,
+    "incomplete": false,
+    "review": true,
+    "vegetarian": true
   }
 ]
