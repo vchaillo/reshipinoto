@@ -6237,5 +6237,171 @@
     "incomplete": false,
     "review": true,
     "vegetarian": true
+  },
+  {
+    "id": "sauce-gravy",
+    "name": "Sauce gravy",
+    "category": "Sauces",
+    "categories": [
+      "Sauces"
+    ],
+    "summary": "Une sauce blonde et onctueuse pour la volaille rôtie et la purée, même sans jus de cuisson.",
+    "portions": "8 personnes",
+    "yield": {
+      "base": 8,
+      "unit": "personne",
+      "plural": "personnes",
+      "estimate": true
+    },
+    "sections": {
+      "Ingrédients": [
+        {
+          "kind": "check",
+          "text": "58 g de beurre doux"
+        },
+        {
+          "kind": "check",
+          "text": "32 g de farine de blé"
+        },
+        {
+          "kind": "check",
+          "text": "710 ml de bouillon de volaille peu salé"
+        },
+        {
+          "kind": "check",
+          "text": "Sel et poivre noir"
+        }
+      ],
+      "Préparation": [
+        {
+          "kind": "step",
+          "text": "Chauffer le bouillon dans une casserole et le garder chaud."
+        },
+        {
+          "kind": "step",
+          "text": "Faire fondre le beurre à feu moyen-doux dans une sauteuse. Verser la farine et fouetter environ 1 minute pour obtenir un roux blond."
+        },
+        {
+          "kind": "step",
+          "text": "Verser d’abord une petite louche de bouillon. Fouetter pour lisser le roux, puis incorporer progressivement le reste du liquide."
+        },
+        {
+          "kind": "step",
+          "text": "Laisser frémir en remuant jusqu’à ce que la sauce nappe la cuillère. Goûter, poivrer et saler si nécessaire."
+        }
+      ],
+      "Cuisson": [
+        {
+          "kind": "text",
+          "text": "5 min de préparation et 5 min de cuisson, soit 10 min."
+        }
+      ],
+      "Notes": [
+        {
+          "kind": "text",
+          "text": "Pour une saveur plus corsée, remplacer une partie du bouillon par du jus de rôti dégraissé. Rendement estimé à 8 portions pour environ 70 cl."
+        },
+        {
+          "kind": "text",
+          "text": "Adapté de Inspired Taste."
+        }
+      ]
+    },
+    "source": "https://www.inspiredtaste.net/36231/easy-gravy-recipe/",
+    "image": true,
+    "incomplete": false,
+    "review": true,
+    "vegetarian": false
+  },
+  {
+    "id": "sauce-madere",
+    "name": "Sauce madère",
+    "category": "Sauces",
+    "categories": [
+      "Sauces"
+    ],
+    "summary": "Une sauce brune aux échalotes et au madère, à servir avec une viande rôtie ou du jambon chaud.",
+    "portions": "4 personnes",
+    "yield": {
+      "base": 4,
+      "unit": "personne",
+      "plural": "personnes",
+      "estimate": false
+    },
+    "sections": {
+      "Ingrédients": [
+        {
+          "kind": "check",
+          "text": "2 échalotes"
+        },
+        {
+          "kind": "check",
+          "text": "1 carotte"
+        },
+        {
+          "kind": "check",
+          "text": "30 g de beurre doux"
+        },
+        {
+          "kind": "check",
+          "text": "10 cl de madère"
+        },
+        {
+          "kind": "check",
+          "text": "50 cl de fond de veau préparé"
+        },
+        {
+          "kind": "check",
+          "text": "1 càs de ciboulette ciselée"
+        },
+        {
+          "kind": "check",
+          "text": "Sel et poivre noir"
+        }
+      ],
+      "Préparation": [
+        {
+          "kind": "step",
+          "text": "Ciseler les échalotes et couper la carotte en tout petits dés. Réserver la moitié du beurre au frais."
+        },
+        {
+          "kind": "step",
+          "text": "Dans une casserole, faire suer les légumes avec le reste du beurre pendant 5 minutes à feu doux."
+        },
+        {
+          "kind": "step",
+          "text": "Verser le madère, puis le fond de veau. Mélanger et laisser réduire à découvert environ 15 minutes à petits frémissements."
+        },
+        {
+          "kind": "step",
+          "text": "Filtrer avec une passoire fine sans écraser les légumes. Si la sauce est encore trop liquide, la faire réduire un peu plus."
+        },
+        {
+          "kind": "step",
+          "text": "Hors du feu, fouetter avec le beurre froid en morceaux. Ajouter la ciboulette, goûter et ajuster le sel et le poivre."
+        }
+      ],
+      "Cuisson": [
+        {
+          "kind": "text",
+          "text": "15 min de préparation et 20 min de cuisson, soit 35 min."
+        }
+      ],
+      "Notes": [
+        {
+          "kind": "text",
+          "text": "Pour une variante aux champignons, remplacer la carotte par 4 champignons de Paris émincés. Après avoir incorporé le beurre, éviter de faire bouillir la sauce."
+        },
+        {
+          "kind": "text",
+          "text": "Adapté de Fédération des chasseurs des Deux-Sèvres."
+        }
+      ]
+    },
+    "source": "https://www.chasse-79.com/sites/default/files/uploads/recettes/sauce_madere.pdf",
+    "image": true,
+    "incomplete": false,
+    "review": true,
+    "vegetarian": false
   }
 ]
