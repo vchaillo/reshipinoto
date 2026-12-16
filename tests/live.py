@@ -66,6 +66,14 @@ with sync_playwright() as runtime:
             expect(page.locator('#recipe .back-link')).to_have_text('Couscous boulettes')
             page.click('#recipe .back-link')
         print('Seasonal rotation and ingredient navigation passed.')
+        for slug, portions in [('gravy',8), ('madere',4)]:
+            page.goto(base+'index.html?verify='+version+'#recette/sauce-'+slug)
+            expect(page.locator('#recipe .review')).to_have_text('Fiche à vérifier')
+            expect(page.locator('#yield-output')).to_have_text(str(portions)+' personnes')
+            page.click('[data-yield="1"]')
+            expect(page.locator('#yield-output')).to_have_text(str(portions+1)+' personnes')
+            assert page.locator('#recipe .recipe-header img').evaluate('img => img.decode().then(() => img.naturalWidth > 1000)')
+            print('Sauce passed:',slug)
         assert not errors,errors
         print('Live week, recipe and shopping list passed.')
         page.close()
