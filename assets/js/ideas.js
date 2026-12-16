@@ -1,17 +1,17 @@
+import { key, fields, readIdeas } from './local-recipes.js';
 const get = id => document.getElementById(id);
-const key = 'reshipinoto.ideas.v1';
-const fields = ['name','url','ingredients','notes'];
+let targetId;
+const active = () => items.find(i=>i.id===targetId);
 let items = [];
 let editing;
 let request;
 let available = true;
 try {
-  items = JSON.parse(localStorage.getItem(key) || '[]');
-  if (!Array.isArray(items) || items.some(item => !item || fields.some(f => typeof item[f] !== 'string'))) throw Error();
+  items = readIdeas();
 } catch {
   available = false;
   items = [];
-  get('status').textContent = 'Stockage local indisponible.';
+  get('feedback').textContent = 'Stockage local indisponible.';
 }
 
 function element(tag, label) {
@@ -40,8 +40,10 @@ function save(next) {
     return true;
   } catch { return false; }
 }
-function edit(item = {}) {
-  editing = items.indexOf(item);
+function edit(item = {}, original = item) {
+  editing = items.indexOf(original);
+  get('stage').value = item.stage || (item.url ? 'try' : 'find');
+  get('heading').textContent = editing < 0 ? 'Créer une fiche' : 'Modifier ma fiche';
   for (const field of fields) get(field).value = item[field] || '';
   get('error').textContent = '';
   get('editor').showModal();
@@ -50,6 +52,12 @@ get('draft').onsubmit = event => {
   event.preventDefault();
   const item = Object.fromEntries(fields.map(f => [f,get(f).value.trim()]));
   if (!item.name) return get('name').focus();
+  item.id = items[editing]?.id || crypto.randomUUID();
+  item.stage = get('stage').value;
+  if (item.stage==='done' && !item.url && !item.notes && !item.ingredients) {
+    get('error').textContent='Ajoute un lien, des ingrédients ou des notes avant de classer cette fiche.';
+    return;
+  }
   const next = [...items];
   if (editing < 0) next.unshift(item);
   else next[editing] = item;
@@ -58,7 +66,8 @@ get('draft').onsubmit = event => {
     return;
   }
   get('editor').close();
-  get('saved').scrollIntoView({block:'center'});
+  if (item.stage === 'done') get('finished').open = true;
+  get('list-title').scrollIntoView({block:'start'});
 };
 get('create').onclick = () => edit();
 get('cancel').onclick = () => get('editor').close();
@@ -70,26 +79,110 @@ function download(item) {
   a.click();
   setTimeout(()=>URL.revokeObjectURL(a.href),1000);
 }
-function row(item, saved) {
-  const div = element('div','');
-  div.className = 'idea';
-  div.append(/^https?:\/\//.test(item.url) ? link(item.name,item.url) : element('strong',item.name));
-  if (saved) {
-    div.append(action('Modifier',()=>edit(item)),action('Exporter',()=>download(item)), action('Supprimer',()=>{
-      if (confirm('Supprimer « '+item.name+' » ?') && !save(items.filter(x=>x!==item))) alert('Suppression impossible.');
-    }));
-  } else {
-    const existing = items.find(x=>x.url===item.url);
-    div.append(action(existing?'Voir ma fiche':'+ À tester',()=>edit(existing || item)));
+// LIST
+let results = [];
+function update(item, stage) {
+  if (stage==='done' && !item.url && !item.ingredients && !item.notes) {
+    render();
+    edit({...item,stage},item);
+    return;
   }
+  if (!save(items.map(i => i===item ? {...i,stage} : i))) {
+    render();
+    get('feedback').textContent='Enregistrement impossible.';
+    return;
+  }
+  get('feedback').textContent = stage==='done' ? 'Fiche ajoutée au carnet de ce navigateur.' : '';
+  if (stage==='done') get('finished').open=true;
+}
+function task(item) {
+  const div = element('div','');
+  div.className = 'task';
+  const done = item.stage==='done';
+  const check = document.createElement('input');
+  check.type='checkbox';
+  check.checked=done;
+  check.setAttribute('aria-label',(done?'Remettre dans mes envies · ':'Ajouter à mon carnet · ')+item.name);
+  check.title=done?'Remettre dans mes envies':'Ajouter à mon carnet local';
+  check.onchange=()=>update(item,done?'refine':'done');
+  const label = element('strong',item.name);
+  if (done) {
+    const a=element('a',item.name+' →');
+    a.href='index.html#recette/local-'+item.id;
+    label.replaceChildren(a);
+  }
+  div.append(check,label);
+  if (!done) {
+    const select=get('stage').cloneNode(true);
+    select.removeAttribute('id');
+    select.setAttribute('aria-label','Étape · '+item.name);
+    select.value=item.stage;
+    select.onchange=()=>update(item,select.value);
+    div.append(select);
+  }
+  const commands=element('div','');
+  commands.className='commands';
+  if (!done) commands.append(action('Rechercher ↗',()=>{
+    targetId=item.id;
+    get('mode').value='title';
+    get('term').value=item.name.slice(0,100);
+    search();
+    get('explore').scrollIntoView({block:'start'});
+  }));
+  if (/^https?:\/\//i.test(item.url)) commands.append(link('Source',item.url));
+  commands.append(action('Modifier',()=>edit(item)),action('Exporter',()=>download(item)), action('Supprimer',()=>{
+    if (confirm('Supprimer « '+item.name+' » de ta liste et du carnet local ?') && !save(items.filter(x=>x!==item))) alert('Suppression impossible.');
+  }));
+  div.append(commands);
   return div;
 }
-let results = [];
-function render() {
-  get('count').textContent = items.length;
-  get('saved').replaceChildren(...items.map(item=>row(item,true)));
-  get('results').replaceChildren(...results.map(item=>row(item,false)));
+function result(item) {
+  const div=element('div','');
+  div.className='idea';
+  const existing=items.find(i=>i.url===item.url);
+  const target=active();
+  div.append(link(item.name,item.url));
+  if (target) div.append(action('Associer à mon idée',()=>edit({...target,url:item.url,stage:target.stage==='find'?'try':target.stage},target)));
+  div.append(action(existing?'Voir ma fiche':'+ Nouvelle fiche',()=>edit(existing || item)));
+  return div;
 }
+function render() {
+  const pending=items.filter(i=>i.stage!=='done');
+  const done=items.filter(i=>i.stage==='done');
+  get('count').textContent = pending.length ? pending.length+' en cours' : '';
+  get('saved').replaceChildren(...pending.map(task));
+  get('finished').hidden=!done.length;
+  get('done-count').textContent='Au carnet local · '+done.length;
+  get('done').replaceChildren(...done.map(task));
+  if (active()?.stage==='done' || !active()) targetId=null;
+  get('target').hidden=!targetId;
+  get('target-name').textContent=targetId?'Pour « '+active().name+' »':'';
+  get('results').replaceChildren(...results.map(result));
+}
+get('quick').onsubmit = event => {
+  event.preventDefault();
+  const name=get('wish').value.trim();
+  if (!name) return get('wish').focus();
+  if (items.some(i=>i.name.localeCompare(name,'fr',{sensitivity:'base'})===0)) {
+    get('feedback').textContent='Cette idée est déjà dans ta liste.';
+    return;
+  }
+  const item={id:crypto.randomUUID(),name,stage:'find',url:'',ingredients:'',notes:''};
+  if (!save([item,...items])) {
+    get('feedback').textContent='Enregistrement impossible. Vérifie le stockage du navigateur.';
+    return;
+  }
+  get('feedback').textContent='';
+  get('wish').value='';
+  get('wish').focus();
+};
+get('attach').onclick=()=>{
+  const item=active();
+  if (!item) return;
+  edit({...item,stage:item.stage==='find'?'try':item.stage},item);
+  get('url').focus();
+};
+get('detach').onclick=()=>{targetId=null;render();};
 async function search() {
   const term = get('term').value.trim();
   if (!term) return;
@@ -131,3 +224,6 @@ if (ingredient) {
   get('mode').value='ingredient';
   search();
 }
+const editId=new URLSearchParams(location.search).get('edit');
+const requested=items.find(i=>i.id===editId);
+if (requested) edit(requested);

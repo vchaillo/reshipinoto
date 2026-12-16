@@ -1,6 +1,6 @@
 # Reshipinoto · レシピノート
 
-[Carnet](https://vchaillo.github.io/reshipinoto/) · [À tester](https://vchaillo.github.io/reshipinoto/idees.html) · [Saisons](https://vchaillo.github.io/reshipinoto/saisons.html) · [Nutrition](https://vchaillo.github.io/reshipinoto/nutrition.html)
+[Carnet](https://vchaillo.github.io/reshipinoto/) · [Découvrir](https://vchaillo.github.io/reshipinoto/idees.html) · [Saisons](https://vchaillo.github.io/reshipinoto/saisons.html) · [Nutrition](https://vchaillo.github.io/reshipinoto/nutrition.html)
 
 Site statique en français. Le navigateur charge les fiches publiques depuis un instantané JSON. Aucune clé Notion ni synchronisation en arrière-plan.
 
@@ -34,7 +34,7 @@ Pour ajouter une recette, garder un identifiant unique et stable, puis ajouter s
 
 Le calendrier suit les repères français de l’ADEME complétés par Manger Bouger. Les mois vont de 1 à 12. Chaque icône est définie par le numéro de planche, la colonne et la ligne, tous indexés à partir de zéro.
 
-La page À tester interroge Wikilivres en français via MediaWiki et propose une recherche Google par site. Les brouillons restent dans le stockage local du navigateur sous `reshipinoto.ideas.v1`. Les exports JSON permettent de les reprendre avant publication manuelle. Effacer les données du site supprime les brouillons locaux. Les polices sont chargées depuis Google Fonts.
+La liste Découvrir conserve les envies, les liens, les notes et les fiches du carnet local dans ce navigateur. La recherche interroge Wikilivres en français via MediaWiki et propose une recherche Google par site. Les brouillons restent dans le stockage local du navigateur sous `reshipinoto.ideas.v1`. Les exports JSON permettent de les reprendre avant publication manuelle. Effacer les données du site supprime les brouillons locaux. Les polices sont chargées depuis Google Fonts.
 
 ## Publication
 

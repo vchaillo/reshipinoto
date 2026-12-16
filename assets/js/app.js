@@ -1,3 +1,4 @@
+import { localRecipes } from './local-recipes.js';
 import { recipeBalance } from './balance.js';
 import { budget, priceTag, breakdown } from './budget.js';
 import { setupPrinting } from "./printing.js?v=sheet2";
@@ -38,6 +39,7 @@ function inline(value, enabled) {
 }
 
 function cover(recipe, lazy = false) {
+  if (recipe.local) return '<div class="no-cover"><span aria-hidden="true">✷</span></div>';
   return `<img src="assets/images/${escape(recipe.id)}.webp" alt="${escape(recipe.name)}"${lazy ? ' loading="lazy" decoding="async"' : ''}>`;
 }
 
@@ -89,7 +91,7 @@ function section(name, lines, checked = new Set(), factor = 1) {
 async function start() {
   const response = await fetch('data/recipes.json');
   if (!response.ok) throw new Error('Recipe data could not be loaded');
-  const recipes = await response.json();
+  const recipes = [...await response.json(), ...localRecipes()];
   const vegetarian = document.querySelector('#vegetarian');
   const priceFilter = document.querySelector('#price-filter');
   priceFilter.addEventListener('change', updateCatalog);
@@ -162,7 +164,7 @@ async function start() {
       <button type="button" data-yield="-1" aria-label="Diminuer la quantité" ${currentYield <= 1 ? 'disabled' : ''}>−</button>
       <output id="yield-output" aria-live="polite">${currentYield} ${escape(currentYield === 1 ? yieldData.unit : yieldData.plural)}</output>
       <button type="button" data-yield="1" aria-label="Augmenter la quantité" ${currentYield >= 100 ? 'disabled' : ''}>+</button>
-      </div>${yieldData.estimate ? `<p class="portion-help">Calcul sur une base d’environ ${yieldData.base} ${escape(yieldData.plural)}.</p>` : ''}` : ingredients.length ? '<p class="portion-help">Le rendement de départ n’est pas chiffré : les quantités Notion sont conservées.</p>' : '';
+      </div>${yieldData.estimate ? `<p class="portion-help">Calcul sur une base d’environ ${yieldData.base} ${escape(yieldData.plural)}.</p>` : ''}` : ingredients.length && !recipe.local ? '<p class="portion-help">Le rendement de départ n’est pas chiffré : les quantités Notion sont conservées.</p>' : '';
     return `
       <header class="recipe-header">
         <div>
@@ -170,8 +172,8 @@ async function start() {
           <h1 tabindex="-1">${escape(recipe.name)}</h1>
           ${recipe.summary ? `<p class="hero-intro">${escape(recipe.summary)}</p>` : ''}
           ${portions}${review}
-          <div ${printing ? '' : 'id="recipe-budget"'}>${breakdown(recipe,currentYield)}</div>
-          ${recipeBalance(recipe)}
+          ${recipe.local ? (printing ? '' : '<a class="recipe-source" href="idees.html?edit='+recipe.id.slice(6)+'">Modifier ma fiche</a>') :
+            `<div ${printing ? '' : 'id="recipe-budget"'}>${breakdown(recipe,currentYield)}</div>${recipeBalance(recipe)}`}
         </div>
         ${cover(recipe)}
       </header>
