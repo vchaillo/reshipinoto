@@ -1,6 +1,6 @@
-import { key, readIdeas } from './local-recipes.js?v=3';
-import { setupDemo } from './import-demo.js';
-import { openEditor } from './editor.js';
+import { key, readIdeas } from './local-recipes.js?v=chef1';
+import { setupDemo } from './import-demo.js?v=chef1';
+import { openEditor } from './editor.js?v=chef1';
 const get = id => document.getElementById(id);
 let targetId;
 const active = () => items.find(i=>i.id===targetId);

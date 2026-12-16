@@ -1,5 +1,6 @@
-import { localRecipes } from './local-recipes.js?v=3';
-import { renderRecipe, section, cover, escape } from './recipe-view.js';
+import { chefFor, setChef, names } from './chefs.js';
+import { localRecipes } from './local-recipes.js?v=chef1';
+import { renderRecipe, section, cover, escape, byline } from './recipe-view.js?v=chef1';
 import { budget, priceTag, breakdown } from './budget.js';
 import { setupPrinting } from "./printing.js?v=sheet2";
 import { dictionary } from './glossary.js';
@@ -22,6 +23,7 @@ function card(recipe) {
     <div class="card-copy">
       <span class="card-category">${escape(recipe.category)}</span>
       <h3 class="card-title">${escape(recipe.name)}</h3>
+      ${byline(recipe)}
       ${priceTag(recipe)}
       ${recipe.summary ? `<p class="card-summary">${escape(recipe.summary)}</p>` : ''}
       ${recipe.incomplete ? '<span class="card-status">Fiche incomplète</span>' : recipe.review ? '<span class="card-status">À vérifier</span>' : ''}
@@ -33,6 +35,17 @@ async function start() {
   const response = await fetch('data/recipes.json');
   if (!response.ok) throw new Error('Recipe data could not be loaded');
   const recipes = [...await response.json(), ...localRecipes()];
+  for(const recipe of recipes) if(!recipe.local) recipe.chef=chefFor(recipe.id);
+  const chefFilter=document.querySelector('#chef-filter');
+  function refreshChefs() {
+    const current=chefFilter.value;
+    const options=names(recipes).map(name=>`<option value="${escape(name)}">${escape(name)}</option>`).join('');
+    chefFilter.innerHTML='<option value="">Tous les chefs</option>'+options+'<option value=":none">Sans chef</option>';
+    chefFilter.value=current;
+    document.querySelector('#chef-names').innerHTML=options;
+  }
+  refreshChefs();
+  chefFilter.addEventListener('change',updateCatalog);
   const vegetarian = document.querySelector('#vegetarian');
   const priceFilter = document.querySelector('#price-filter');
   priceFilter.addEventListener('change', updateCatalog);
@@ -66,9 +79,10 @@ async function start() {
   function getResults() {
     const words = normalize(search.value).trim().split(/\s+/).filter(Boolean);
     return searchable.filter(({recipe, text}) =>
+      (!chefFilter.value || (recipe.chef || ':none')===chefFilter.value) &&
       (!priceFilter.value || budget(recipe)?.level === Number(priceFilter.value)) &&
       (!vegetarianOnly || recipe.vegetarian === true) &&
-      (category === allCategory || recipe.categories.includes(category)) && words.every((word) => text.includes(word)));
+      (category === allCategory || recipe.categories.includes(category)) && words.every((word) => text.includes(word) || normalize(recipe.chef || "").includes(word)));
   }
 
   function updateCatalog() {
@@ -90,7 +104,30 @@ async function start() {
   });
   search.addEventListener('input', updateCatalog);
 
+  const credit=document.querySelector('#credit');
+  const chefInput=document.querySelector('#credit-name');
+  const chefError=document.querySelector('#credit-error');
+  document.querySelector('#credit-cancel').addEventListener('click',()=>credit.close());
+  detail.addEventListener('click',event=>{
+    if(!event.target.closest('#edit-chef') || !activeRecipe || activeRecipe.local || !credit.showModal)return;
+    chefInput.value=activeRecipe.chef;
+    chefError.textContent='';
+    credit.showModal();
+  });
+  document.querySelector('#credit-form').addEventListener('submit',event=>{
+    event.preventDefault();
+    if(!activeRecipe || activeRecipe.local)return;
+    try { activeRecipe.chef=setChef(activeRecipe.id,chefInput.value.trim()); }
+    catch { chefError.textContent='Enregistrement impossible sur ce navigateur.'; return; }
+    credit.close();
+    detail.querySelector('#edit-chef').outerHTML=byline(activeRecipe,true);
+    detail.querySelector('#edit-chef').focus({preventScroll:true});
+    refreshChefs();
+    updateCatalog();
+  });
+
   function route() {
+    if(credit.open)credit.close();
     const prefix = '#recette/';
     const wasOpen = Boolean(activeRecipe);
     activeRecipe = location.hash.startsWith(prefix) ? byId.get(location.hash.slice(prefix.length)) : undefined;

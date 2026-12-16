@@ -25,6 +25,15 @@ function inline(value, enabled) {
   return html + renderText(value.slice(offset));
 }
 
+export function byline(recipe, editable=false) {
+  if(!recipe.chef && !editable) return '';
+  const tag=editable?'button':'span';
+  const label=recipe.chef?escape(recipe.chef):'Ajouter un chef';
+  return `<${tag} class="byline${recipe.chef?'':' unset'}" ${editable?'type="button" id="edit-chef" aria-haspopup="dialog"':''}>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M5 14a5 5 0 0 1 1-10 7 7 0 0 1 12 0 5 5 0 0 1 1 10v7H5zM5 17h14"/></svg>
+    <span>${label}</span></${tag}>`;
+}
+
 export function cover(recipe, lazy = false) {
   if(recipe.photo) return `<img src="${escape(recipe.photo)}" alt="${escape(recipe.name)}">`;
   if (recipe.local) return '<div class="no-cover"><span aria-hidden="true">✷</span></div>';
@@ -85,6 +94,7 @@ export function renderRecipe(recipe, {printing=false, preview=false, checks=new 
         <div>
           <p class="eyebrow">${escape(recipe.category)}</p>
           <h1 tabindex="-1">${escape(recipe.name)}</h1>
+          ${byline(recipe,!printing && !preview && !recipe.local)}
           ${recipe.summary ? `<p class="hero-intro">${escape(recipe.summary)}</p>` : ''}
           ${portions}${review}
           ${recipe.local ? (printing || preview ? '' : '<a class="recipe-source" href="idees.html?edit='+recipe.id.slice(6)+'">Modifier ma fiche</a>') :

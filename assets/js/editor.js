@@ -1,9 +1,10 @@
-import { toRecipe } from './local-recipes.js?v=3';
-import { renderRecipe } from './recipe-view.js';
+import { suggestChefs } from './chefs.js';
+import { toRecipe, readIdeas } from './local-recipes.js?v=chef1';
+import { renderRecipe } from './recipe-view.js?v=chef1';
 
 const get=id=>document.getElementById(id);
 const form=get('draft');
-const inputs=['name','url','servings','category','stage','summary','tips','cooking'];
+const inputs=['name','chef','url','servings','category','stage','summary','tips','cooking'];
 let photo='', session=0, pending=false;
 function resize(area) {
   area.style.height='auto';
@@ -104,6 +105,7 @@ get('cancel').onclick=()=>get('editor').close();
 form.noValidate=true;
 export function openEditor(item, options, commit) {
   session++;
+  try { suggestChefs(readIdeas()); } catch { suggestChefs([]); }
   pending=false;
   for(const id of inputs) get(id).value=item[id] || '';
   get('category').value ||= 'Autres';
