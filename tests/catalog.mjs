@@ -4,7 +4,7 @@ const nodes={},get=k=>nodes[k]??={value:'',addEventListener(k,f){const old=this[
 global.document=get('doc');global.window=get('win');global.location={hash:''};global.fetch=async()=>({ok:true,json:async()=>data});
 await import('../assets/js/app.js');
 await new Promise(r=>setImmediate(r));
-assert.equal(get('#result-count').textContent,'72 recettes')
+assert.equal(get('#result-count').textContent,data.length+' recettes')
 get('#search').value='couscous';get('#search').input();console.log(get('#result-count').textContent)
 for(const r of data){
  location.hash='#recette/'+r.id;window.hashchange();assert(document.title.includes(r.name))

@@ -1,4 +1,5 @@
 export const references = {
+  "madeira": ["Madère", "ml", 15.0],
   "potato": ["Pomme de terre", "g", 2.0],
   "onion": ["Oignon", "g", 2.4],
   "garlic": ["Ail", "g", 10.0],
@@ -106,6 +107,8 @@ export const references = {
   "misc": ["Autres ingrédients et assaisonnements", "cent", 0.01],
 };
 export const bills = {
+  "sauce-gravy": {"butter":58,"flour":32,"stock":710},
+  "sauce-madere": {"shallot":60,"carrot":100,"butter":30,"madeira":100,"stock":500,"herbs":4},
   "aioli": {"egg": 1.0, "garlic": 16.0, "olive": 200.0, "lemon": 30.0, "misc": 5.0},
   "blanquette-de-veau": {"veal": 1000.0, "onion": 120.0, "mushroom": 250.0, "butter": 65.0, "flour": 40.0, "oil": 15.0, "misc": 50.0},
   "boeuf-bourguignon": {"beef": 1600.0, "bacon": 200.0, "butter": 100.0, "onion": 500.0, "flour": 60.0, "wine": 750.0, "stock": 750.0, "mushroom": 250.0, "carrot": 170.0, "chocolate": 10.0, "misc": 50.0},
