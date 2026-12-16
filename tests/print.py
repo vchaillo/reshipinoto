@@ -48,6 +48,8 @@ with sync_playwright() as runtime:
     page.check('#include-price')
     page.check('#include-nutrition')
     check('#print-now', len(json.load(open('data/recipes.json'))))
+    for title in ["Bûche de Noël au Grand Marnier", "Pâte à blinis"]:
+        assert page.locator("#sheets article h1").all_text_contents().count(title) == 1
     page.click('#pick-none')
     page.locator('#pick-list input').nth(0).check()
     page.locator('#pick-list input').nth(1).check()
