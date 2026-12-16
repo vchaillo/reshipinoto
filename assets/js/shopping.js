@@ -79,6 +79,11 @@ function updateShare() {
   el('export-info').textContent=text?'':'Tout est coché. Décoche le filtre pour partager la liste complète.';
   document.querySelector('.exports').hidden=!text;
   el('native').hidden=!navigator.share;
+  releaseFiles();
+  if(text) {
+    el('txt').href=URL.createObjectURL(new Blob([text],{type:'text/plain;charset=utf-8'}));
+    prepareImage(text);
+  }
 }
 el('export').onclick=()=>{
   el('pending').checked=cart.checked.length<lines.length;
@@ -99,15 +104,18 @@ el('copy').onclick=async()=>{
     el('export-info').textContent='Utilise « Copier » sur le texte sélectionné.';
   }
 };
-function download(blob,extension) {
-  const a=document.createElement('a');
-  a.href=URL.createObjectURL(blob);
-  a.download='courses-reshipinoto.'+extension;
-  a.click();
-  setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+function releaseFiles() {
+  for (const id of ['txt','png']) {
+    const link=el(id);
+    if(link.hasAttribute('href')) URL.revokeObjectURL(link.href);
+    link.removeAttribute('href');
+  }
 }
-el('txt').onclick=()=>download(new Blob([el('plain').value],{type:'text/plain;charset=utf-8'}),'txt');
-el('png').onclick=()=>{
+el('share').onclose=releaseFiles;
+let revision=0;
+function prepareImage(text) {
+  const request=++revision;
+  el('png').hidden=true;
   const canvas=document.createElement('canvas');
   canvas.width=1000;
   const ctx=canvas.getContext('2d');
@@ -131,7 +139,11 @@ el('png').onclick=()=>{
   ctx.fillStyle='#29211e';ctx.font='32px sans-serif';
   rows.forEach((text,i)=>ctx.fillText(text,50,160+52*i,900));
   canvas.toBlob(blob=>{
-    if(blob) download(blob,'png');
+    if(request!==revision || !el('share').open) return;
+    if(blob) {
+      el('png').href=URL.createObjectURL(blob);
+      el('png').hidden=false;
+    }
     else el('export-info').textContent='Image indisponible. Utilise le fichier texte.';
   });
 };

@@ -53,7 +53,12 @@ with sync_playwright() as runtime:
     assert page.get_attribute('#wa','href').startswith('https://wa.me/?text=')
     assert page.get_attribute('#mail','href').startswith('mailto:')
     for selector in ('#png','#txt'):
-        with page.expect_download() as downloaded:
+        if selector=='#txt':
+            page.reload()
+            page.click('#export')
+        page.locator(selector+'[href]').wait_for()
+        print('Checking download',selector,errors)
+        with page.expect_download(timeout=12000) as downloaded:
             page.click(selector)
         assert os.path.getsize(downloaded.value.path())>100
     assert not errors,errors
