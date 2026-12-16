@@ -1,4 +1,5 @@
 export const references = {
+  "pistachio": ["Pistaches décortiquées", "g", 40],
   "grandMarnier": ["Grand Marnier", "ml", 40],
   "bakingPowder": ["Levure chimique", "g", 12],
   "tofu": ["Tofu", "g", 9],
@@ -124,6 +125,7 @@ export const references = {
   "misc": ["Autres ingrédients et assaisonnements", "cent", 0.01],
 };
 export const bills = {
+  "praline-pistache": {"pistachio":200,"sugar":60,"misc":1},
   "buche-grand-marnier": {"egg":6,"sugar":245,"butter":300,"flour":75,"grandMarnier":60,"misc":90},
   "pate-a-blinis": {"yogurt":150,"egg":1,"flour":100,"bakingPowder":5,"oil":5,"misc":1},
   // Single servings matching the examples and sides in plan.js.
