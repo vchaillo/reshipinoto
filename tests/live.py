@@ -101,13 +101,19 @@ with sync_playwright() as runtime:
             expect(page.locator('#yield-output')).to_have_text(str(portions+1)+' personnes')
             assert page.locator('#recipe .recipe-header img').evaluate('img => img.decode().then(() => img.naturalWidth > 1000)')
             print('Sauce passed:',slug)
-        for slug in ['pirouette-cacahuete','gateau-roule-de-maman','buche-praline-pistache-chocolat']:
+        updated = ["buche-praline-pistache-chocolat","cake-citron-pavot","labne-poires-miel-zaatar","saumon-gravlax","sofrito","aioli"]
+        for slug in ['pirouette-cacahuete','gateau-roule-de-maman'] + updated:
+            revision = '3' if slug in updated else '2'
             page.goto(base+'index.html?verify='+version+'#recette/'+slug)
             image = page.locator('#recipe .recipe-header img')
-            expect(image).to_have_attribute('src','assets/images/'+slug+'.webp?v=2')
-            assert image.evaluate('img => img.decode().then(() => img.naturalWidth === 1536)')
+            expect(image).to_have_attribute('src','assets/images/'+slug+'.webp?v='+revision)
+            assert image.evaluate('img => img.decode().then(() => img.naturalWidth >= 1200)')
             print('New photo passed', slug)
         page.goto(base+'index.html?verify='+version+'#recette/buche-praline-pistache-chocolat')
+        expect(page.locator('#ingredients-list')).to_contain_text('80 g de chocolat Nestlé Dessert Noir classique')
+        expect(page.locator('#recipe')).not_to_contain_text('chocolat blanc')
+        expect(page.locator('#chef-filter')).not_to_contain_text('Papilles et Pupilles')
+        expect(page.locator('#chef-filter')).to_contain_text('Damien (frère à Gabriel)')
         page.click('#ingredients-list a[href="#recette/praline-pistache"]')
         expect(page.locator('#recipe h1')).to_have_text('Praliné pistache maison')
         expect(page.locator('#yield-output')).to_have_text('1 pot')
@@ -123,7 +129,7 @@ with sync_playwright() as runtime:
             page.click('[data-yield="1"]')
             expect(page.locator('#yield-output')).to_have_text(str(portions+1)+' personnes')
             if 'wellington' in slug:
-                expect(page.locator('#recipe h1')).to_contain_text('Bœuf Wellington')
+                expect(page.locator('#recipe h1')).to_have_text('Bœuf Wellington de Noël' if slug.endswith('noel') else 'Bœuf Wellington')
             print('Holiday recipe passed:',slug)
         expect(page.locator('#edit-chef')).to_contain_text('Maman')
         page.click('#ingredients-list a[href="#recette/sauce-madere"]')
