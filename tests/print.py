@@ -16,6 +16,9 @@ with sync_playwright() as runtime:
         page.wait_for_function("window.readyForPdf")
         sheets = page.locator('#sheets article')
         assert sheets.count() == expected
+        fonts = page.evaluate("Array.from(document.fonts).filter(f => f.status === 'loaded').map(f => f.family)")
+        print("Loaded web fonts", sorted(set(fonts)))
+        assert {"Fraunces","DM Sans"} <= set(fonts)
         assert page.evaluate("Array.from(document.querySelectorAll('#sheets img')).every(i=>i.naturalWidth>0)")
         sizes = sheets.evaluate_all("""nodes => nodes.map(n => {
           const v=n.querySelector('.recipe-view'), box=v.getBoundingClientRect();
