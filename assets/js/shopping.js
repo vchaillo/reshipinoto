@@ -1,3 +1,4 @@
+import { estimate, priceLine } from './estimates.js';
 import { readCart, persist, shoppingList } from './cart.js?v=basket2';
 
 const el=id=>document.getElementById(id);
@@ -23,21 +24,53 @@ function progress() {
   el('progress').max=lines.length;
   el('progress').value=count;
 }
+function cartItem({id, base, unit, count}) {
+  return {recipe:{id, yield:{base, unit}}, count};
+}
+function defaultSplit() {
+  const sources = new Set(cart.entries.map(e => e.source));
+  const source = cart.entries[0]?.source;
+  if (sources.size === 1 && source && cart.entries[0].people) return cart.entries[0].people;
+  const size = cart.entries[0]?.count;
+  return cart.entries.every(e => e.unit === 'personne' && e.count === size) ? size : null;
+}
+function drawBudget() {
+  const result = estimate(cart.entries.map(cartItem));
+  const label = result.missing ? 'Sous-total estimé' : 'Total estimé';
+  el('cart-budget').replaceChildren(node('strong',label),node('span',priceLine(result, cart.split || defaultSplit())));
+  if (result.missing) el('cart-budget').append(node('small',result.missing+' sans estimation · hors total'));
+}
+el('split').oninput = e => {
+  if (!e.target.validity.valid) return;
+  cart.split = Number(e.target.value) || null;
+  save();
+  drawBudget();
+};
 function draw() {
   const empty=!cart.entries.length;
   el('contents').hidden=empty;
   el('empty-cart').hidden=empty;
   el('no-cart').hidden=!empty;
-  if(empty)return;
+  if(empty){ el('cart-budget').replaceChildren(); return; }
+  el('split').value = cart.split || '';
+  el('split').placeholder = defaultSplit() || '—';
+  drawBudget();
   el('source-count').textContent='Recettes et quantités · '+cart.entries.length;
   el('portions').replaceChildren(...cart.entries.map(entry=>{
+    if (['beef-wellington-classique','beef-wellington-noel'].includes(entry.id)) {
+      entry.name = entry.name.replace(/^Beef /,'Bœuf ');
+    }
     const row=node('div','');
     const label=node('span',entry.name);
     if(entry.source)label.append(node('small','Semaine du '+entry.source.split('.').pop()));
+    const cost = node('small',priceLine(estimate([cartItem(entry)]),entry.count,entry.unit==='personne'?'pers.':entry.unit));
+    cost.className = 'estimate';
+    label.append(cost);
     const stepper=node('div','');
     function change(amount) {
       entry.count+=amount;
       if(!entry.count)cart.entries=cart.entries.filter(e=>e!==entry);
+      if (!cart.entries.length) cart.split = null;
       save();
       draw();
     }

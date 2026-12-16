@@ -170,3 +170,13 @@ for (const recipe of data) {
   if (recipe.id==='huevos-rancheros') assert(ids.includes('sauce-ranchero'));
   if (recipe.id==='couscous-boulettes') assert.deepEqual(ids,['sauce-yaourt-tahini','semoule-aux-herbes']);
 }
+
+const {estimate,priceLine,planPrice} = await import('../assets/js/estimates.js');
+const holiday = [['saumon-gravlax','beef-wellington-noel'],['eggs','grain']];
+const priced = estimate(shoppingItems(holiday,lookup,4));
+assert.equal(priced.priced,4);
+assert.equal(priced.total,2*estimate(shoppingItems(holiday,lookup,2)).total);
+assert.match(planPrice(holiday,lookup,4),/€.*pers/);
+assert.match(priceLine(estimate([{recipe:{id:'local-test'},count:2}])),/indisponible/);
+assert.match(priceLine(estimate([...shoppingItems(holiday,lookup,2),{recipe:{id:'local-test'},count:2}])),/partiel/);
+for (const id of ['beef-wellington-noel','beef-wellington-classique']) assert.match(lookup.get(id).name,/^Bœuf Wellington/);

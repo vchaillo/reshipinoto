@@ -1,4 +1,4 @@
-import { bills, references } from '../../data/costs.js';
+import { bills, references } from '../../data/costs.js?v=prices1';
 import { market } from '../../data/market.js';
 
 const currency = new Intl.NumberFormat('fr-FR', {style:'currency',currency:'EUR'});
