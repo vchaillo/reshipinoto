@@ -27,11 +27,7 @@ export function hint(ids) {
   return (m.missing.length ? 'À compléter · '+m.missing.map(k => families[k].toLowerCase()).join(', ') : 'Trois familles présentes')
     + (m.processed ? ' · Charcuterie à limiter' : '');
 }
+// Compatibility for cached recipe views.
 export function recipeBalance(recipe) {
-  if (recipe.incomplete) return '';
-  const ids = [recipe.id];
-  const m = meal(ids);
-  return `<div class="balance"><strong>Repères du repas · ${m.score}/3</strong>
-    <p>${hint(ids)}</p><p class="fine">Familles présentes dans la recette seule. Les portions et la qualité nutritionnelle restent à apprécier.</p>
-    <a href="semaine.html?recipe=${encodeURIComponent(recipe.id)}">Ajouter à ma semaine →</a></div>`;
+  return recipe.incomplete ? '' : '<div class="balance">'+hint([recipe.id])+'<br><a href="semaine.html?recipe='+encodeURIComponent(recipe.id)+'">Ajouter à ma semaine →</a></div>';
 }

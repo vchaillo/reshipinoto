@@ -2,9 +2,9 @@ import { featured, ingredientLinks } from './catalog.js';
 import { addItems } from './cart.js?v=basket2';
 import { chefFor, setChef, names } from './chefs.js';
 import { localRecipes } from './local-recipes.js?v=chef1';
-import { renderRecipe, section, cover, escape, byline } from './recipe-view.js?v=links1';
+import { renderRecipe, section, cover, escape, byline } from './recipe-view.js?v=nutrition1';
 import { budget, priceTag, breakdown } from './budget.js';
-import { setupPrinting } from "./printing.js?v=sheet2";
+import { setupPrinting } from "./printing.js?v=nutrition1";
 import { dictionary } from './glossary.js';
 
 
@@ -88,7 +88,7 @@ async function start() {
   let activeRecipe;
   let homePosition = 0;
   const recipeView = (recipe, printing=false) => renderRecipe(recipe, {printing, checks, selectedYield, ingredient: printing ? escape : text => linkIngredient(text, recipe.id)});
-  const printRecipes = setupPrinting({searchable, normalize, escape, render: recipe => recipeView(recipe,true), current: () => activeRecipe, results: getResults});
+  const printRecipes = setupPrinting({searchable, normalize, escape, render: (recipe, options) => renderRecipe(recipe,{...options, printing:true, selectedYield}), current: () => activeRecipe, results: getResults});
 
   function getResults() {
     const words = normalize(search.value).trim().split(/\s+/).filter(Boolean);

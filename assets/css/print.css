@@ -28,7 +28,6 @@
 .paper-frame .balance a,.paper-frame .budget summary>span:last-child {display:none}
 .paper-frame .budget summary {list-style:none}
 .paper-frame .budget summary::-webkit-details-marker {display:none}
-.paper-frame .recipe-section a.word {text-decoration:underline dotted #b87760}
 .paper-frame .dense .check-row {padding:.16rem 0}
 .paper-frame .dense .steps li {padding-block:.36rem}
 .paper-frame .dense .steps li::before {top:.32rem}
@@ -41,3 +40,30 @@
   body>*:not(#sheets),dialog::backdrop {display:none!important}
   #sheets {position:static}
 }
+
+#print-selection:not([hidden]) {display:flex;flex-direction:column;min-height:0;gap:.6rem}
+#print-selection input[type=search] {width:100%}
+#binder-title {padding-right:2rem;line-height:1.12}
+.print-options {display:flex;flex-wrap:wrap;gap:0 1.3rem;flex:none;border:1px solid var(--border);border-radius:14px;padding:.3rem .9rem;min-width:0}
+.print-options legend {font-size:.86rem;color:var(--muted);padding:0 .35rem}
+.print-options label {display:flex;align-items:center;gap:.45rem;min-height:42px;font-size:.93rem;cursor:pointer}
+.print-options input {width:18px;height:18px;accent-color:#406244}
+#binder {overflow:auto}
+.week-link {display:inline-block;font-size:.94rem;color:var(--accent);font-weight:600;padding:.7rem 0}
+.nutrition-card {font-size:.91rem;line-height:1.45}
+.nutrition-head,.nutrition-chips {display:flex;align-items:center;gap:.35rem .5rem;flex-wrap:wrap}
+.nutrition-head {justify-content:space-between}
+.nutrition-head strong {font:600 1.14rem var(--serif);color:var(--ink)}
+.nutrition-head>span {font-size:.82rem;font-weight:600;color:#476044}
+.nutrition-chips {margin:.65rem 0}
+.nutrition-chips>span {font-weight:600;font-size:.8rem;border-radius:20px;padding:.24rem .55rem}
+.nutrition-chips .present {background:#e2ebdb;color:#345438}
+.nutrition-chips .absent {border:1px dashed #aa9985;color:#695a4d}
+.sr-nutri {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.nutrition-card p {margin:.35rem 0}
+.nutrition-card b {margin-right:.25rem;font-weight:650}
+.strength b,.paper-price {color:#355e41}
+.caution b {color:#964526}
+.nutrition-card details {font-size:.84rem;color:var(--muted);margin-top:.65rem}
+.paper-price {font-weight:600;margin-top:.7rem}
+.paper-frame .nutrition-card {font-size:.85rem}
