@@ -1,0 +1,48 @@
+"""Exercise the actual PDF path with a local server and installed Chrome."""
+import json
+import fitz
+from playwright.sync_api import sync_playwright
+
+with sync_playwright() as runtime:
+    browser = runtime.chromium.launch(channel="chrome")
+    page = browser.new_page()
+    page.on("pageerror", lambda error: print(error))
+    page.goto("http://127.0.0.1:8123")
+    page.evaluate("window.print = () => { window.readyForPdf = true }")
+
+    def check(button, expected):
+        page.evaluate("window.readyForPdf = false")
+        page.click(button)
+        page.wait_for_function("window.readyForPdf")
+        sheets = page.locator('#sheets article')
+        assert sheets.count() == expected
+        assert page.evaluate("Array.from(document.querySelectorAll('#sheets img')).every(i=>i.naturalWidth>0)")
+        sizes = sheets.evaluate_all("""nodes => nodes.map(n => {
+          const v=n.querySelector('.recipe-view'), box=v.getBoundingClientRect();
+          return [v.querySelector('h1').textContent, Math.round(1200*box.width/v.offsetWidth)/100,
+            box.bottom - n.getBoundingClientRect().bottom];
+        })""")
+        print('Smallest type (pt)', sorted(sizes,key=lambda x:x[1])[:4])
+        assert all(bottom < 0 for _,_,bottom in sizes)
+        pdf = fitz.open(stream=page.pdf(prefer_css_page_size=True), filetype="pdf")
+        print('PDF pages',len(pdf),'expected',expected,'fonts', [f[3] for f in pdf[0].get_fonts()])
+        assert len(pdf)==expected
+        for i,sheet in enumerate(pdf):
+            assert abs(sheet.rect.width-595)<2 and abs(sheet.rect.height-842)<2
+            assert sheet.get_images(), i
+            assert sheet.get_text().strip(), i
+        print('Verified photos and text on all pages')
+
+    page.click('#print-picker')
+    page.click('#pick-all')
+    check('#print-now', len(json.load(open('data/recipes.json'))))
+    page.click('#pick-none')
+    page.locator('#pick-list input').nth(0).check()
+    page.locator('#pick-list input').nth(1).check()
+    check('#print-now', 2)
+    page.keyboard.press('Escape')
+    page.locator('a[href="#recette/gratin-dauphinois"]').first.click()
+    page.click('[data-yield="1"]')
+    page.set_viewport_size({'width':390,'height':844})
+    check('#print-one',1)
+    browser.close()

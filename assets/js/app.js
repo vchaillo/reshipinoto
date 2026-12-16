@@ -1,6 +1,6 @@
 import { recipeBalance } from './balance.js';
 import { budget, priceTag, breakdown } from './budget.js';
-import { setupPrinting } from "./printing.js";
+import { setupPrinting } from "./printing.js?v=sheet2";
 import { annotate, dictionary } from './glossary.js';
 import { scaleIngredient } from './portions.js';
 
@@ -117,7 +117,7 @@ async function start() {
   let category = allCategory;
   let activeRecipe;
   let homePosition = 0;
-  setupPrinting({searchable, selectedYield, normalize, escape, inline, current: () => activeRecipe, results: getResults});
+  const printRecipes = setupPrinting({searchable, normalize, escape, render: recipe => recipeView(recipe,true), current: () => activeRecipe, results: getResults});
 
   function getResults() {
     const words = normalize(search.value).trim().split(/\s+/).filter(Boolean);
@@ -146,6 +146,46 @@ async function start() {
   });
   search.addEventListener('input', updateCatalog);
 
+  function recipeView(recipe, printing = false) {
+    const source = recipe.source && linkAllowed(recipe.source)
+      && !recipe.sections.Notes?.some(({text}) => text.includes(recipe.source));
+    const review = recipe.incomplete ? '<p class="review">Fiche incomplète dans Notion</p>' : recipe.review ? '<p class="review">Fiche à vérifier</p>' : '';
+    const checked = printing ? new Set() : checks.get(recipe.id);
+    const yieldData = recipe.yield;
+    const currentYield = selectedYield.get(recipe.id) ?? yieldData?.base;
+    const portionLabel = yieldData && (printing || currentYield !== yieldData.base)
+      ? currentYield + ' ' + (currentYield === 1 ? yieldData.unit : yieldData.plural)
+      : recipe.portions;
+    const portions = portionLabel ? `<p class="portions">${escape(portionLabel)}</p>` : '';
+    const ingredients = recipe.sections['Ingrédients'];
+    const servingControls = printing ? '' : yieldData ? `<div class="portion-picker" role="group" aria-label="Adapter les quantités">
+      <button type="button" data-yield="-1" aria-label="Diminuer la quantité" ${currentYield <= 1 ? 'disabled' : ''}>−</button>
+      <output id="yield-output" aria-live="polite">${currentYield} ${escape(currentYield === 1 ? yieldData.unit : yieldData.plural)}</output>
+      <button type="button" data-yield="1" aria-label="Augmenter la quantité" ${currentYield >= 100 ? 'disabled' : ''}>+</button>
+      </div>${yieldData.estimate ? `<p class="portion-help">Calcul sur une base d’environ ${yieldData.base} ${escape(yieldData.plural)}.</p>` : ''}` : ingredients.length ? '<p class="portion-help">Le rendement de départ n’est pas chiffré : les quantités Notion sont conservées.</p>' : '';
+    return `
+      <header class="recipe-header">
+        <div>
+          <p class="eyebrow">${escape(recipe.category)}</p>
+          <h1 tabindex="-1">${escape(recipe.name)}</h1>
+          ${recipe.summary ? `<p class="hero-intro">${escape(recipe.summary)}</p>` : ''}
+          ${portions}${review}
+          <div ${printing ? '' : 'id="recipe-budget"'}>${breakdown(recipe,currentYield)}</div>
+          ${recipeBalance(recipe)}
+        </div>
+        ${cover(recipe)}
+      </header>
+      <div class="recipe-body">
+        <aside class="ingredient-panel">${servingControls}<div ${printing ? '' : 'id="ingredients-list"'}>${section('Ingrédients', ingredients, checked, yieldData ? currentYield/yieldData.base : 1) || '<p>Les ingrédients ne sont pas encore renseignés.</p>'}</div></aside>
+        <div>
+          ${section('Préparation', recipe.sections['Préparation'])}
+          ${section('Cuisson', recipe.sections.Cuisson)}
+          ${section('Notes', recipe.sections.Notes)}
+          ${source ? `<a class="recipe-source" href="${escape(recipe.source)}">Source de la recette</a>` : ''}
+        </div>
+      </div>`;
+  }
+
   function route() {
     const prefix = '#recette/';
     const wasOpen = Boolean(activeRecipe);
@@ -161,43 +201,11 @@ async function start() {
     }
     if (!wasOpen) homePosition = window.scrollY;
     const recipe = activeRecipe;
-    const source = recipe.source && linkAllowed(recipe.source)
-      && !recipe.sections.Notes?.some(({text}) => text.includes(recipe.source));
-    const portions = recipe.portions ? `<p class="portions">${escape(recipe.portions)}</p>` : '';
-    const review = recipe.incomplete ? '<p class="review">Fiche incomplète dans Notion</p>' : recipe.review ? '<p class="review">Fiche à vérifier</p>' : '';
-    const checked = checks.get(recipe.id);
-    const yieldData = recipe.yield;
-    const currentYield = selectedYield.get(recipe.id) ?? yieldData?.base;
-    const ingredients = recipe.sections['Ingrédients'];
-    const servingControls = yieldData ? `<div class="portion-picker" role="group" aria-label="Adapter les quantités">
-      <button type="button" data-yield="-1" aria-label="Diminuer la quantité" ${currentYield <= 1 ? 'disabled' : ''}>−</button>
-      <output id="yield-output" aria-live="polite">${currentYield} ${escape(currentYield === 1 ? yieldData.unit : yieldData.plural)}</output>
-      <button type="button" data-yield="1" aria-label="Augmenter la quantité" ${currentYield >= 100 ? 'disabled' : ''}>+</button>
-      </div>${yieldData.estimate ? `<p class="portion-help">Calcul sur une base d’environ ${yieldData.base} ${escape(yieldData.plural)}.</p>` : ''}` : ingredients.length ? '<p class="portion-help">Le rendement de départ n’est pas chiffré : les quantités Notion sont conservées.</p>' : '';
     detail.innerHTML = `
       <a class="back-link" href="#recettes">Toutes les recettes</a>
       <button class="filter" id="print-one">Imprimer / PDF</button>
-      <header class="recipe-header">
-        <div>
-          <p class="eyebrow">${escape(recipe.category)}</p>
-          <h1 tabindex="-1">${escape(recipe.name)}</h1>
-          ${recipe.summary ? `<p class="hero-intro">${escape(recipe.summary)}</p>` : ''}
-          ${portions}${review}
-          <div id="recipe-budget">${breakdown(recipe,currentYield)}</div>
-          ${recipeBalance(recipe)}
-        </div>
-        ${cover(recipe)}
-      </header>
-      <div class="recipe-body">
-        <aside class="ingredient-panel">${servingControls}<div id="ingredients-list">${section('Ingrédients', ingredients, checked, yieldData ? currentYield/yieldData.base : 1) || '<p>Les ingrédients ne sont pas encore renseignés.</p>'}</div></aside>
-        <div>
-          ${section('Préparation', recipe.sections['Préparation'])}
-          ${section('Cuisson', recipe.sections.Cuisson)}
-          ${section('Notes', recipe.sections.Notes)}
-          ${source ? `<a class="recipe-source" href="${escape(recipe.source)}">Source de la recette</a>` : ''}
-        </div>
-      </div>`;
-    detail.querySelector("#print-one").addEventListener("click", () => window.print());
+      ${recipeView(recipe)}`;
+    detail.querySelector("#print-one").addEventListener("click", printRecipes);
     document.title = `${recipe.name} — レシピノート`;
     detail.querySelector('h1').focus({preventScroll: true});
     window.scrollTo(0, 0);
@@ -212,6 +220,8 @@ async function start() {
     const next = Math.max(1, Math.min(100, current + Number(button.dataset.yield)));
     if (next === current) return;
     selectedYield.set(recipe.id, next);
+    const label = detail.querySelector('.portions');
+    if (label) label.textContent = next + ' ' + (next === 1 ? base.unit : base.plural);
     const panel = detail.querySelector('#recipe-budget');
     const expanded = panel.querySelector('details')?.open;
     panel.innerHTML = breakdown(recipe,next);

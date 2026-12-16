@@ -1,6 +1,4 @@
-import { scaleIngredient } from './portions.js';
-
-export function setupPrinting({ searchable, selectedYield, normalize, escape, inline, current, results }) {
+export function setupPrinting({ searchable, normalize, escape, render, current, results }) {
   const dialog = document.querySelector('#binder');
   const list = document.querySelector('#pick-list');
   const search = dialog.querySelector('input');
@@ -42,45 +40,62 @@ export function setupPrinting({ searchable, selectedYield, normalize, escape, in
     draw();
   });
   document.querySelector('#pick-none').addEventListener('click', () => { selected.clear(); draw(); });
-  submit.addEventListener('click', () => window.print());
-
-  function page(r) {
-    const base = r.yield;
-    const amount = selectedYield.get(r.id) ?? base?.base;
-    const portions = base ? `${base.estimate ? '≈ ' : ''}${amount} ${amount === 1 ? base.unit : base.plural}` : r.portions;
-    function block(title) {
-      const lines = r.sections[title];
-      if (!lines?.length) return '';
-      let number = 0;
-      return `<h3>${title}</h3>` + lines.map(({kind,text}) => {
-        const value = inline(kind === 'check' && base ? scaleIngredient(text, amount/base.base) : text, false);
-        if (kind === 'group') return `<strong>${value}</strong>`;
-        const marker = kind === 'step' ? ++number + '.' : kind === 'check' ? '□' : '';
-        return `<p><b>${marker}</b>${value}</p>`;
-      }).join('');
-    }
-    return `<article><div class="sheet-content">
-      <div class="imprint">Reshipinoto ✳ <span>${escape(r.category)}</span></div>
-      <h2>${escape(r.name)}</h2>
-      <strong>${escape([portions,status(r)].filter(Boolean).join(' · '))}</strong>
-      <div class="columns"><div>${block('Ingrédients')}</div>
-      <div>${block('Préparation')}${block('Cuisson')}${block('Notes')}</div></div>
-      </div><div class="pencil">Mes notes</div></article>`;
+  // Render the same component as the detail view at a stable desktop width.
+  function prepare() {
+    const batch = current() ? [current()] : dialog.open
+      ? recipes.filter(r => selected.has(r.id)) : results().map(item => item.recipe);
+    sheets.innerHTML = batch.map(recipe =>
+      `<article><div class="paper-frame"><div class="recipe-view">${render(recipe)}</div></div></article>`
+    ).join('');
   }
-  window.addEventListener('beforeprint', () => {
-    const batch = current() ? [current()] : dialog.open ? recipes.filter(r => selected.has(r.id)) : results().map(item => item.recipe);
-    sheets.innerHTML = batch.map(page).join('');
-    // Measure using physical page dimensions and shrink dense recipes only.
+
+  function fit() {
     for (const sheet of sheets.children) {
-      const content = sheet.firstElementChild;
-      const available = sheet.clientHeight - 2 * parseFloat(getComputedStyle(sheet).paddingTop);
-      for (let size = 12; size >= 7; size -= 0.25) {
-        content.style.fontSize = size + 'pt';
-        if (content.offsetHeight <= available) break;
+      const frame = sheet.firstElementChild;
+      const view = frame.firstElementChild;
+      const width = frame.clientWidth;
+      const height = frame.clientHeight - 3;
+      // Preserve the two columns and photo ratio. Only tighten long pages.
+      let layout = 940;
+      view.style.width = layout + 'px';
+      const fits = () => view.offsetHeight * width <= height * layout;
+      view.classList.toggle('dense', false);
+      if (!fits()) view.classList.add('dense');
+      while (!fits() && layout < 1800) {
+        layout += 40;
+        view.style.width = layout + 'px';
       }
-      sheet.lastElementChild.hidden = content.offsetHeight + 105 > available;
-      if (content.offsetHeight > available) content.style.zoom = (available - 2) / content.offsetHeight;
+      view.style.transform = 'scale(' + Math.min(width/layout, height/view.offsetHeight) + ')';
     }
+  }
+
+  let preparing = false;
+  async function printRecipes(event) {
+    if (preparing) return;
+    preparing = true;
+    const button = event.currentTarget;
+    const text = button.textContent;
+    button.disabled = true;
+    button.textContent = 'Préparation…';
+    try {
+      prepare();
+      // The print event itself cannot await network requests.
+      const images = Array.from(sheets.querySelectorAll('img'));
+      await Promise.allSettled(images.map(image => image.decode()));
+      if (document.fonts) await document.fonts.ready;
+      fit();
+      window.print();
+    } finally {
+      button.disabled = false;
+      button.textContent = text;
+      preparing = false;
+    }
+  }
+  submit.addEventListener('click', printRecipes);
+  window.addEventListener('beforeprint', () => {
+    if (!preparing) prepare();
+    fit();
   });
   window.addEventListener('afterprint', () => { sheets.replaceChildren(); });
+  return printRecipes;
 }
