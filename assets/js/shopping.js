@@ -1,0 +1,144 @@
+import { readCart, persist, shoppingList } from './cart.js';
+
+const el=id=>document.getElementById(id);
+const node=(tag,text)=>{
+  const n=document.createElement(tag);
+  n.textContent=text;
+  return n;
+};
+let cart=readCart();
+let lines=[];
+function save() {
+  const valid=new Set(shoppingList(cart.entries));
+  cart.checked=cart.checked.filter(text=>valid.has(text));
+  if(!persist(cart)) {
+    cart=readCart();
+    el('issue').textContent='Impossible de sauvegarder les modifications.';
+    draw();
+  }
+}
+function progress() {
+  const count=cart.checked.length;
+  el('remaining').textContent=count===lines.length?'Courses terminées !':(lines.length-count)+' sur '+lines.length+' à acheter';
+  el('progress').max=lines.length;
+  el('progress').value=count;
+}
+function draw() {
+  const empty=!cart.entries.length;
+  el('contents').hidden=empty;
+  el('empty-cart').hidden=empty;
+  el('no-cart').hidden=!empty;
+  if(empty)return;
+  el('source-count').textContent='Recettes et quantités · '+cart.entries.length;
+  el('portions').replaceChildren(...cart.entries.map(entry=>{
+    const row=node('div','');
+    const label=node('span',entry.name);
+    if(entry.source)label.append(node('small','Semaine du '+entry.source.split('.').pop()));
+    const stepper=node('div','');
+    function change(amount) {
+      entry.count+=amount;
+      if(!entry.count)cart.entries=cart.entries.filter(e=>e!==entry);
+      save();
+      draw();
+    }
+    function button(symbol,title,amount) {
+      const b=node('button',symbol);
+      b.setAttribute('aria-label',title+' · '+entry.name);
+      b.onclick=()=>change(amount);
+      return b;
+    }
+    const less=button('−','Diminuer',-1);
+    less.disabled=entry.count<=1;
+    stepper.append(less,node('span',entry.count+' '+(entry.count===1?entry.unit:entry.plural)),button('+','Augmenter',1),button('×','Retirer',-entry.count));
+    row.append(label,stepper);
+    return row;
+  }));
+  lines=shoppingList(cart.entries);
+  el('groceries').replaceChildren(...lines.map(text=>{
+    const label=node('label','');
+    const box=document.createElement('input');
+    box.type='checkbox';
+    box.checked=cart.checked.includes(text);
+    box.onchange=()=>{
+      cart.checked=cart.checked.filter(x=>x!==text);
+      if(box.checked)cart.checked.push(text);
+      save();
+      progress();
+    };
+    label.append(box,node('span',text));
+    return label;
+  }));
+  progress();
+}
+function updateShare() {
+  const list=lines.filter(text=>!el('pending').checked || !cart.checked.includes(text));
+  const text=list.join('\n');
+  el('plain').value=text;
+  el('wa').href='https://wa.me/?text='+encodeURIComponent(text);
+  el('mail').href='mailto:?subject=Liste%20de%20courses&body='+encodeURIComponent(text);
+  el('export-info').textContent=text?'':'Tout est coché. Décoche le filtre pour partager la liste complète.';
+  document.querySelector('.exports').hidden=!text;
+  el('native').hidden=!navigator.share;
+}
+el('export').onclick=()=>{
+  el('pending').checked=cart.checked.length<lines.length;
+  updateShare();
+  el('share').showModal();
+};
+el('pending').onchange=updateShare;
+el('native').onclick=async()=>{
+  try {await navigator.share({title:'Liste de courses',text:el('plain').value});}
+  catch(error) {if(error.name!=='AbortError') el('export-info').textContent='Partage indisponible. Essaie de copier la liste.';}
+};
+el('copy').onclick=async()=>{
+  try {
+    await navigator.clipboard.writeText(el('plain').value);
+    el('export-info').textContent='Liste copiée.';
+  } catch {
+    el('plain').select();
+    el('export-info').textContent='Utilise « Copier » sur le texte sélectionné.';
+  }
+};
+function download(blob,extension) {
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='courses-reshipinoto.'+extension;
+  a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+}
+el('txt').onclick=()=>download(new Blob([el('plain').value],{type:'text/plain;charset=utf-8'}),'txt');
+el('png').onclick=()=>{
+  const canvas=document.createElement('canvas');
+  canvas.width=1000;
+  const ctx=canvas.getContext('2d');
+  ctx.font='32px sans-serif';
+  const rows=[];
+  for(const item of el('plain').value.split('\n')) {
+    let line='□  ';
+    for(const word of item.split(/\s+/)) {
+      if(ctx.measureText(line+word).width>890) {rows.push(line);line='    ';}
+      line+=word+' ';
+    }
+    rows.push(line);
+  }
+  if(rows.length>285) {
+    el('export-info').textContent='Liste trop longue pour une image. Utilise le fichier texte.';
+    return;
+  }
+  canvas.height=180+rows.length*52;
+  ctx.fillStyle='#fcf7ef';ctx.fillRect(0,0,canvas.width,canvas.height);
+  ctx.fillStyle='#a63d27';ctx.font='bold 54px Georgia, serif';ctx.fillText('Mes courses',50,85);
+  ctx.fillStyle='#29211e';ctx.font='32px sans-serif';
+  rows.forEach((text,i)=>ctx.fillText(text,50,160+52*i,900));
+  canvas.toBlob(blob=>{
+    if(blob) download(blob,'png');
+    else el('export-info').textContent='Image indisponible. Utilise le fichier texte.';
+  });
+};
+el('empty-cart').onclick=()=>{
+  if(confirm('Vider le panier et sa liste de courses ?')){
+    cart={entries:[],checked:[]};save();draw();
+  }
+};
+for(const event of ['pageshow','storage']) window.addEventListener(event,()=>{cart=readCart();draw();});
+draw();

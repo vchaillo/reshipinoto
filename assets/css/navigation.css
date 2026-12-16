@@ -24,3 +24,10 @@
   body:has(#mobile-menu[open]) {overflow:hidden}
   .footer {padding-bottom:env(safe-area-inset-bottom)}
 }
+.basket {display:grid;place-items:center;position:relative;width:44px;height:44px;flex:none}
+.basket b:not(:empty) {position:absolute;top:0;right:0;border-radius:20px;min-width:18px;text-align:center;padding:1px 4px;color:white;background:var(--accent);font-size:11px}
+#add-cart {display:block;width:100%;margin:.5rem 0 1rem;border:none;border-radius:23px;background:var(--accent);font-weight:600;color:white;padding:.75rem}
+#basket-status:not(:empty) {margin-bottom:1rem;color:#406244;font-size:.94rem}
+#basket-status a {text-decoration:underline}
+@media(min-width:891px){.app-header nav {margin-left:auto}}
+@media(max-width:370px){.app-header .brand {gap:3px;font-size:.9rem}.app-header .mobile-add,.app-header .basket {min-width:39px;width:39px}}

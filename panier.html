@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Mon panier · Les carnets de Reshipinoto.">
+  <meta name="theme-color" content="#fcf7ef">
+  <title>Mon panier · Reshipinoto</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ctext y='54' font-size='56' fill='%23a63d27'%3E✷%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="assets/css/styles.css">
+  <link rel="stylesheet" href="assets/css/notebook.css?v=lex1">
+  <script type="module" src="assets/js/shopping.js"></script>
+  <link rel="stylesheet" href="assets/css/menu.css">
+  <link rel="stylesheet" href="assets/css/navigation.css?v=cart1">
+  <script type="module" src="assets/js/navigation.js?v=cart1"></script>
+  <link rel="stylesheet" href="assets/css/shopping.css">
+</head>
+<body>
+  <a class="skip" href="#main">Aller au contenu</a>
+  <header class="masthead">
+    <div class="shell masthead-inner">
+      <a class="brand" href="index.html" aria-label="レシピノート : accueil"><span class="brand-icon" aria-hidden="true">✷</span> <span lang="ja">レシピノート</span></a>
+      <nav aria-label="Carnet"><a href="semaine.html">Ma semaine</a><a href="idees.html">Découvrir</a><a href="saisons.html">De saison</a><a href="nutrition.html">Nutrition</a><a href="dictionnaire.html">Dictionnaire</a></nav>
+    </div>
+  </header>
+  <main class="shell book shopping" id="main">
+    <div class="topline"><span class="eyebrow">✷ Liste de courses</span><button id="empty-cart">Vider le panier</button></div>
+    <h1>Mon <em>panier</em></h1>
+    <p id="issue" role="alert"></p>
+    <section id="no-cart" hidden><p>Ton panier est vide. Choisis une recette ou prépare les courses de la semaine.</p>
+      <a class="primary-button" href="index.html#recettes">Les recettes</a> <a class="primary-button" href="semaine.html">Ma semaine</a>
+    </section>
+    <section id="contents" hidden>
+      <details id="sources"><summary id="source-count"></summary><div id="portions"></div></details>
+      <div class="topline"><strong id="remaining" role="status"></strong><button class="action" id="export">Partager la liste ↗</button></div>
+      <progress id="progress"></progress>
+      <div id="groceries"></div>
+      <p class="fine">Les quantités compatibles sont additionnées. Vérifie les indications sans quantité précise et les variantes. Le panier reste sur ce navigateur.</p>
+    </section>
+  </main>
+  <dialog class="plan-dialog" id="share" aria-labelledby="share-title">
+    <form method="dialog"><button class="filter">Fermer</button></form>
+    <h2 id="share-title">Partager la liste</h2>
+    <label><input id="pending" type="checkbox" checked> Uniquement ce qu’il reste à acheter</label>
+    <textarea id="plain" readonly rows="6" aria-label="Liste à partager"></textarea>
+    <div class="exports">
+      <button id="native" class="primary-button">Partager…</button>
+      <button id="copy" class="filter">Copier</button>
+      <a id="wa" class="filter" target="_blank" rel="noopener noreferrer">WhatsApp ↗</a>
+      <a id="mail" class="filter">E-mail ↗</a>
+      <button class="filter" id="png">Image PNG</button>
+      <button class="filter" id="txt">Fichier texte</button>
+    </div>
+    <p class="fine">Pour Rappels ou une autre app, copie la liste puis colle-la dans l’app. Pour une longue liste, privilégie le fichier texte.</p>
+    <p id="export-info" role="status"></p>
+  </dialog>
+</body>
+</html>

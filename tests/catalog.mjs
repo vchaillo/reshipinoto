@@ -122,3 +122,31 @@ assert.match(get('summary').innerHTML,/0\/14 repas/);
 get('previous').onclick();
 assert.match(get('days').innerHTML,/gratin-dauphinois/);
 assert.equal(storage.size,1);
+
+const {generate, extras, shoppingItems} = await import('../assets/js/plan.js');
+const {shoppingList,readCart,addItems} = await import('../assets/js/cart.js');
+const lookup = new Map(data.map(r=>[r.id,r]));
+const blank = Array.from({length:14},()=>[]);
+for(const veg of [true,false]) for(const period of ['0','1','both']) {
+  const {next,indices}=generate(blank,data,period,veg,false);
+  assert.equal(indices.length,period==='both'?14:7);
+  assert.equal(week(next).mean,3);
+  assert.equal(new Set(indices.map(i=>next[i][0])).size,indices.length);
+  for(const [index,ids] of next.entries()) {
+    if(!indices.includes(index))assert.equal(ids.length,0);
+    if(veg) for(const id of ids) if(lookup.has(id))assert.equal(lookup.get(id).vegetarian,true);
+  }
+  assert.ok(shoppingItems(next,lookup,2).every(e=>e.recipe.sections.Ingrédients.length));
+}
+const savedSlots=blank.slice();
+savedSlots[0]=['quiche-lorraine'];
+assert.deepEqual(generate(savedSlots,data,'0',true,false).next[0],savedSlots[0]);
+assert.equal(generate(savedSlots,data,'0',true,true).indices.length,7);
+assert.deepEqual(shoppingList([{lines:['1 kg de farine','200 g de farine','1 œuf','2 œufs','10 cl de lait','200 ml de lait'],base:1,count:1}]),['3 œufs','300 ml de lait','1,2 kg de farine'].sort((a,b)=>a.localeCompare(b,'fr',{numeric:true})));
+window.dispatchEvent=()=>{};
+const order=shoppingItems([['gratin-dauphinois','eggs']],lookup,3);
+assert.ok(addItems(order,'sample'));
+assert.ok(addItems(order,'sample'));
+assert.equal(readCart().entries.length,2);
+assert.equal(readCart().entries[0].count,3);
+assert.ok(shoppingList(readCart().entries).includes('0,5 kg de pommes de terre') || shoppingList(readCart().entries).includes('½ kg de pommes de terre'));
