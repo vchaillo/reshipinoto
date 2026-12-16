@@ -432,7 +432,8 @@
     "source": "https://www.marmiton.org/recettes/recette_boeuf-effiloche-a-la-mexicaine_537207.aspx",
     "incomplete": false,
     "review": true,
-    "vegetarian": false
+    "vegetarian": false,
+    "photo": "assets/images/boeuf-effiloche-a-la-mexicaine.webp?v=4"
   },
   {
     "id": "cake-aux-olives-et-au-jambon",
@@ -720,7 +721,7 @@
     "incomplete": false,
     "review": false,
     "vegetarian": true,
-    "photo": "assets/images/cake-citron-pavot.webp?v=3"
+    "photo": "assets/images/cake-citron-pavot.webp?v=4"
   },
   {
     "id": "carrot-cake",
@@ -1320,7 +1321,7 @@
   },
   {
     "id": "cremes-brulees",
-    "name": "Crèmes brûlées",
+    "name": "Crème brûlée",
     "category": "Desserts",
     "categories": [
       "Desserts"
@@ -3933,7 +3934,7 @@
     "incomplete": false,
     "review": true,
     "vegetarian": false,
-    "photo": "assets/images/pirouette-cacahuete.webp?v=2"
+    "photo": "assets/images/pirouette-cacahuete.webp?v=4"
   },
   {
     "id": "poulet-basquaise-a-l-huile-de-chorizo",
@@ -7036,7 +7037,7 @@
   },
   {
     "id": "buche-praline-pistache-chocolat",
-    "name": "Bûche roulée au praliné pistache et chocolat",
+    "name": "Bûche praliné pistache et chocolat",
     "category": "Desserts",
     "categories": [
       "Desserts"
@@ -7109,7 +7110,7 @@
         },
         {
           "kind": "check",
-          "text": "15 g de chocolat Nestlé Dessert Noir classique en petits carrés pour le décor"
+          "text": "15 g de chocolat Nestlé Dessert Noir classique pour les copeaux du décor"
         }
       ],
       "Préparation": [
@@ -7171,7 +7172,7 @@
         },
         {
           "kind": "step",
-          "text": "Déballer la bûche froide. Étaler la ganache à la spatule en laissant du relief, parsemer des pistaches réservées et planter quelques fins carrés de chocolat dans l’enrobage encore souple. Réfrigérer au moins 2 h avant de servir."
+          "text": "Prélever de fins copeaux sur la tranche de la tablette avec un économe. Déballer la bûche froide et étaler la ganache à la spatule en laissant du relief. Parsemer de pistaches réservées et de copeaux de chocolat. Réfrigérer au moins 2 h avant de servir."
         }
       ],
       "Cuisson": [
@@ -7196,6 +7197,6 @@
     "incomplete": false,
     "review": false,
     "vegetarian": false,
-    "photo": "assets/images/buche-praline-pistache-chocolat.webp?v=3"
+    "photo": "assets/images/buche-praline-pistache-chocolat.webp?v=4"
   }
 ]

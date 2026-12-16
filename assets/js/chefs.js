@@ -8,6 +8,7 @@ const credits = {
   'labne-poires-miel-zaatar':'Luna',
   'cake-citron-pavot':'Gwen Fesste',
   'bugnes-de-mamie':'Mamie Jeanine',
+  'cake-aux-olives-et-au-jambon':'Mamie Jeanine',
   mayonnaise:'Alain Ducasse',
   sofrito:'Roberta',
   'blanquette-de-veau':'Maman',
