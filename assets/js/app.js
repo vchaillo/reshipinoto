@@ -1,7 +1,8 @@
+import { featured, ingredientLinks } from './catalog.js';
 import { addItems } from './cart.js?v=basket2';
 import { chefFor, setChef, names } from './chefs.js';
 import { localRecipes } from './local-recipes.js?v=chef1';
-import { renderRecipe, section, cover, escape, byline } from './recipe-view.js?v=basket2';
+import { renderRecipe, section, cover, escape, byline } from './recipe-view.js?v=links1';
 import { budget, priceTag, breakdown } from './budget.js';
 import { setupPrinting } from "./printing.js?v=sheet2";
 import { dictionary } from './glossary.js';
@@ -37,6 +38,18 @@ async function start() {
   if (!response.ok) throw new Error('Recipe data could not be loaded');
   const recipes = [...await response.json(), ...localRecipes()];
   for(const recipe of recipes) if(!recipe.local) recipe.chef=chefFor(recipe.id);
+  const linkIngredient = ingredientLinks(recipes, escape);
+  const feature = document.querySelector('.feature');
+  let previous;
+  try { previous = sessionStorage.getItem('reshipinoto.feature'); } catch {}
+  const pick = featured(recipes, new Date().getMonth() + 1, previous);
+  if (pick.recipe) {
+    feature.href = '#recette/' + pick.recipe.id;
+    feature.innerHTML = `<img src="${escape(pick.recipe.photo || 'assets/images/' + pick.recipe.id + '.webp')}" alt="" fetchpriority="high">
+      <span class="feature-label">${pick.seasonal ? 'De saison' : 'À la une'}</span>
+      <span class="feature-title">${escape(pick.recipe.name)}</span>`;
+    try { sessionStorage.setItem('reshipinoto.feature', pick.recipe.id); } catch {}
+  } else feature.hidden = true;
   const chefFilter=document.querySelector('#chef-filter');
   function refreshChefs() {
     const current=chefFilter.value;
@@ -74,7 +87,7 @@ async function start() {
   let category = allCategory;
   let activeRecipe;
   let homePosition = 0;
-  const recipeView = (recipe, printing=false) => renderRecipe(recipe, {printing, checks, selectedYield});
+  const recipeView = (recipe, printing=false) => renderRecipe(recipe, {printing, checks, selectedYield, ingredient: printing ? escape : text => linkIngredient(text, recipe.id)});
   const printRecipes = setupPrinting({searchable, normalize, escape, render: recipe => recipeView(recipe,true), current: () => activeRecipe, results: getResults});
 
   function getResults() {
@@ -142,6 +155,21 @@ async function start() {
       ? 'Ajout effectué · <a href="panier.html">Voir le panier →</a>' : 'Enregistrement impossible sur ce navigateur.';
   });
 
+  let parent;
+  detail.addEventListener('click', event => {
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    if (event.target.closest('[data-harissa]')) {
+      event.preventDefault();
+      dialog.querySelector('#word-type').textContent = '✷ Couscous boulettes';
+      dialog.querySelector('#word-title').textContent = 'Sauce à la harissa';
+      dialog.querySelector('#word-meaning').textContent = 'Délayer 1 cuillère à café de harissa dans une louche de bouillon du couscous. Servir à part.';
+      dialog.querySelector('#word-link').hidden = true;
+      dialog.showModal();
+    } else if (event.target.closest('#ingredients-list a[href^="#recette/"]')) {
+      parent = activeRecipe;
+    }
+  });
+
   function route() {
     if(credit.open)credit.close();
     const prefix = '#recette/';
@@ -150,6 +178,7 @@ async function start() {
     home.hidden = Boolean(activeRecipe);
     detail.hidden = !activeRecipe;
     if (!activeRecipe) {
+      parent = undefined;
       document.title = 'レシピノート';
       const target = location.hash === '#recettes' ? document.querySelector('#recettes') : null;
       if (target) target.scrollIntoView();
@@ -159,9 +188,10 @@ async function start() {
     if (!wasOpen) homePosition = window.scrollY;
     const recipe = activeRecipe;
     detail.innerHTML = `
-      <a class="back-link" href="#recettes">Toutes les recettes</a>
+      ${parent ? `<a class="back-link" href="#recette/${escape(parent.id)}">${escape(parent.name)}</a>` : '<a class="back-link" href="#recettes">Toutes les recettes</a>'}
       <button class="filter" id="print-one">Imprimer / PDF</button>
       ${recipeView(recipe)}`;
+    parent = undefined;
     detail.querySelector("#print-one").addEventListener("click", printRecipes);
     document.title = `${recipe.name} — レシピノート`;
     detail.querySelector('h1').focus({preventScroll: true});
@@ -188,7 +218,7 @@ async function start() {
     detail.querySelector('#yield-output').textContent = `${next} ${next === 1 ? base.unit : base.plural}`;
     detail.querySelector('[data-yield="-1"]').disabled = next <= 1;
     detail.querySelector('[data-yield="1"]').disabled = next >= 100;
-    detail.querySelector('#ingredients-list').innerHTML = section('Ingrédients', recipe.sections['Ingrédients'], checks.get(recipe.id), next/base.base);
+    detail.querySelector('#ingredients-list').innerHTML = section('Ingrédients', recipe.sections['Ingrédients'], checks.get(recipe.id), next/base.base, text => linkIngredient(text, recipe.id));
   });
 
   detail.addEventListener('change', (event) => {
@@ -221,6 +251,7 @@ detail.addEventListener('click', event => {
   dialog.querySelector('#word-type').textContent = '✷ ' + entry.category;
   dialog.querySelector('#word-title').textContent = entry.name;
   dialog.querySelector('#word-meaning').textContent = entry.definition;
+  dialog.querySelector('#word-link').hidden = false;
   dialog.querySelector('#word-link').href = link.href;
   dialog.showModal();
 });
