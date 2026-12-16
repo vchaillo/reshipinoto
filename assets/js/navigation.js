@@ -17,11 +17,6 @@ toggle.innerHTML='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" st
 toggle.onclick=()=>{ menu.showModal(); toggle.setAttribute('aria-expanded','true'); };
 menu.onclose=()=>toggle.setAttribute('aria-expanded','false');
 menu.onclick=event=>{ if(event.target===menu || event.target.closest('a')) menu.close(); };
-const add=document.createElement('a');
-add.href='idees.html#import';
-add.className='mobile-add';
-add.setAttribute('aria-label','Importer une recette');
-add.textContent='＋';
 const basket=header.querySelector('.basket');
 function refreshBasket(){
   const n=readCart().entries.length;
@@ -30,6 +25,6 @@ function refreshBasket(){
 }
 for(const event of ['cartchange','storage','pageshow']) window.addEventListener(event,refreshBasket);
 refreshBasket();
-header.append(add,basket,toggle);
+header.append(basket,toggle);
 header.classList.add('app-header');
 matchMedia('(min-width: 891px)').addEventListener('change',e=>{if(e.matches)menu.close();});
