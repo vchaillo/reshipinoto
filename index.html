@@ -10,10 +10,11 @@
   <link rel="stylesheet" href="assets/css/styles.css?v=sheet2">
   <link rel="stylesheet" href="assets/css/notebook.css?v=lex1">
   <link rel="stylesheet" href="assets/css/print.css?v=sheet2">
-  <script type="module" src="assets/js/app.js?v=import1"></script>
+  <script type="module" src="assets/js/app.js?v=chef1"></script>
   <link rel="stylesheet" href="assets/css/menu.css">
   <link rel="stylesheet" href="assets/css/navigation.css">
   <script type="module" src="assets/js/navigation.js"></script>
+  <link rel="stylesheet" href="assets/css/chefs.css">
 </head>
 <body>
   <a class="skip" href="#main">Aller au contenu</a>
@@ -46,7 +47,7 @@
           </div>
           <label class="search">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.25"/><path d="m15 15 4.5 4.5"/></svg>
-            <input id="search" type="search" placeholder="Rechercher une recette" aria-label="Rechercher une recette ou un ingrédient">
+            <input id="search" type="search" placeholder="Recette, chef, ingrédient…" aria-label="Rechercher une recette, un chef ou un ingrédient">
           </label>
         </div>
         <div class="filters-row">
@@ -56,6 +57,7 @@
               <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 18C-1 5 15 7 21 2c1 16-6 21-16 16ZM3 22l12-12"/></svg>
               Végétarien
             </button>
+            <select class="filter" id="chef-filter" aria-label="Filtrer par chef"></select>
             <select class="filter" id="price-filter" aria-label="Budget par personne ou pièce">
               <option value="">Tous les budgets</option><option value="1">€ · Moins de 2 €</option><option value="2">€€ · 2 à moins de 4 €</option><option value="3">€€€ · 4 € et plus</option>
             </select>
@@ -83,6 +85,15 @@
       <a class="nav-link" href="#recettes">Les recettes</a>
     </div>
   </footer>
+  <dialog id="credit" aria-labelledby="credit-title">
+    <form id="credit-form">
+      <h2 id="credit-title">Qui a fait cette recette ?</h2>
+      <input id="credit-name" list="chef-names" maxlength="80" placeholder="Maman, Paul Bocuse…" aria-label="Chef" autofocus>
+      <p class="fine">Ta modification reste sur ce navigateur. Laisse le champ vide pour revenir à la fiche d’origine.</p>
+      <p role="alert" id="credit-error"></p>
+      <div><button type="button" class="filter" id="credit-cancel">Annuler</button><button class="primary-button">Enregistrer</button></div>
+    </form>
+  </dialog>
   <dialog id="binder" aria-labelledby="binder-title">
     <form method="dialog"><button aria-label="Fermer">×</button></form>
     <p class="eyebrow">Reshipinoto · A4</p><h2 id="binder-title">Mes fiches</h2>
@@ -93,5 +104,6 @@
     <button class="primary-button" id="print-now"></button>
   </dialog>
   <div id="sheets" aria-hidden="true"></div>
+<datalist id="chef-names"></datalist>
 </body>
 </html>

@@ -14,7 +14,7 @@ export function toRecipe(i) {
   const category = i.category || 'Mon carnet local';
   const base = Number(i.servings);
   return {
-    id:'local-'+i.id, name:i.name, local:true, category, categories:[...new Set(['Mon carnet local',category])],
+    id:'local-'+i.id, name:i.name, chef:typeof i.chef==='string'?i.chef:'', local:true, category, categories:[...new Set(['Mon carnet local',category])],
     photo:/^(assets\/images\/[a-z0-9-]+\.webp$|data:image\/jpeg;base64,)/.test(i.photo) ? i.photo : '',
     summary:i.summary || '', source:i.url, incomplete:false,
     portions:base ? base+' personne'+(base>1?'s':''):'',

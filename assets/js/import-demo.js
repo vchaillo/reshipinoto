@@ -1,3 +1,4 @@
+import { chefFor } from './chefs.js';
 import { budget, euros } from './budget.js';
 import { meal } from './balance.js';
 const get = id=>document.getElementById(id);
@@ -74,7 +75,7 @@ export function setupDemo(review) {
       }
       stop();
       const text=section=>r.sections[section]?.map(line=>line.text).join('\n')||'';
-      const item={url:url.href,name:r?.name||titleFrom(url),category:r?.category,stage:'done',
+      const item={chef:r?chefFor(r.id):"",url:url.href,name:r?.name||titleFrom(url),category:r?.category,stage:'done',
         servings:r?.yield?.unit==='personne'?r.yield.base:null,
         ingredients:r?text('Ingrédients'):'',notes:r?text('Préparation'):'',cooking:r?text('Cuisson'):'',tips:r?text('Notes'):'',summary:r?.summary};
       const price=r && budget(r);
