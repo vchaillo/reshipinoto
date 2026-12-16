@@ -1,7 +1,6 @@
-// Public attributions from the recipe database, followed by explicit recipe credits.
+// Public credits mirror the Chef property in Notion.
 const credits = {
   'beef-wellington-noel':'Maman',
-  'beef-wellington-classique':'Papilles et Pupilles',
   'ravioli-tomates-poivrons-epinards':'Emilie',
   'sauce-yaourt-tahini':'Maman',
   'muffins-schoko-bons':'Maman',
@@ -16,20 +15,12 @@ const credits = {
   'pate-a-choux':'Maman',
   'semoule-aux-herbes':'Maman',
   'pain-de-poisson':'Mamie Jeanine',
-  'empanadas-chorizo':'Damien',
+  'empanadas-chorizo':'Damien (frère à Gabriel)',
   'pate-a-pizza':'Gabriel',
   'oignons-rouges-confits':'Luna',
   'gateau-roule-de-maman':'Maman',
   gougeres:'Maman',
   'gratin-dauphinois':'Paul Bocuse',
-  'cake-chorizo-feta':'Isabelle Bonneau',
-  'el-pebre':'Cécilia',
-  houmous:'Florence Cailloux',
-  'huevos-rancheros':'Sommer Collier',
-  'sauce-ranchero':'Sommer Collier',
-  'pirouette-cacahuete':'Chef Philippe',
-  'poulet-basquaise-a-l-huile-de-chorizo':'Kak',
-  'tchoutchouka-aux-oeufs':'Stella'
 };
 const key = id => 'reshipinoto.chef.'+id;
 export function chefFor(id) {

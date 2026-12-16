@@ -58,7 +58,7 @@ function draw() {
   el('source-count').textContent='Recettes et quantités · '+cart.entries.length;
   el('portions').replaceChildren(...cart.entries.map(entry=>{
     if (['beef-wellington-classique','beef-wellington-noel'].includes(entry.id)) {
-      entry.name = entry.name.replace(/^Beef /,'Bœuf ');
+      entry.name = entry.id === 'beef-wellington-noel' ? 'Bœuf Wellington de Noël' : 'Bœuf Wellington';
     }
     const row=node('div','');
     const label=node('span',entry.name);
