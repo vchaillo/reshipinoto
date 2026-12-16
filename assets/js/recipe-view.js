@@ -1,7 +1,7 @@
 import { recipeBalance } from './balance.js';
 import { breakdown } from './budget.js';
 import { annotate } from './glossary.js';
-import { scaleIngredient } from './portions.js';
+import { scaleIngredient } from './portions.js?v=basket2';
 
 export const escape = (value) => String(value).replace(/[&<>"']/g, (char) => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
@@ -97,6 +97,7 @@ export function renderRecipe(recipe, {printing=false, preview=false, checks=new 
           ${byline(recipe,!printing && !preview && !recipe.local)}
           ${recipe.summary ? `<p class="hero-intro">${escape(recipe.summary)}</p>` : ''}
           ${portions}${review}
+          ${!printing && !preview && ingredients.some(i=>i.kind==='check') ? '<button type="button" class="cart-jump">Quantités et panier ↓</button>' : ''}
           ${recipe.local ? (printing || preview ? '' : '<a class="recipe-source" href="idees.html?edit='+recipe.id.slice(6)+'">Modifier ma fiche</a>') :
             `<div ${printing ? '' : 'id="recipe-budget"'}>${breakdown(recipe,currentYield)}</div>${recipeBalance(recipe)}`}
         </div>

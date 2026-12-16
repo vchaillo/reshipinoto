@@ -9,10 +9,14 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ctext y='54' font-size='56' fill='%23a63d27'%3E✷%3C/text%3E%3C/svg%3E">
   <link rel="stylesheet" href="assets/css/styles.css">
   <link rel="stylesheet" href="assets/css/notebook.css?v=lex1">
-  <script type="module" src="assets/js/week.js?v=cart1"></script>
+  <script type="module">
+    import('./assets/js/week.js?v=basket2').catch(() => {
+      document.getElementById('days').innerHTML = 'Le semainier n’a pas pu démarrer. <a href="semaine.html?v=basket2">Recharger ma semaine</a>';
+    });
+  </script>
   <link rel="stylesheet" href="assets/css/menu.css">
-  <link rel="stylesheet" href="assets/css/navigation.css?v=cart1">
-  <script type="module" src="assets/js/navigation.js?v=cart1"></script>
+  <link rel="stylesheet" href="assets/css/navigation.css?v=basket2">
+  <script type="module" src="assets/js/navigation.js?v=basket2"></script>
   <link rel="stylesheet" href="assets/css/shopping.css">
 </head>
 <body>
@@ -21,13 +25,14 @@
     <div class="shell masthead-inner">
       <a class="brand" href="index.html" aria-label="レシピノート : accueil"><span class="brand-icon" aria-hidden="true">✷</span> <span lang="ja">レシピノート</span></a>
       <nav aria-label="Carnet"><a href="semaine.html" aria-current="page">Ma semaine</a><a href="idees.html">Découvrir</a><a href="saisons.html">De saison</a><a href="nutrition.html">Nutrition</a><a href="dictionnaire.html">Dictionnaire</a></nav>
+      <a class="basket" href="panier.html" aria-label="Panier"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9h20l-3 11H5zM6 9l4-6m8 6-4-6M9 13v3m6-3v3"/></svg><b></b><span>Panier</span></a>
     </div>
   </header>
   <main id="main" class="shell book planner">
     <div class="topline"><span class="eyebrow">✷ Le menu du lundi au dimanche</span><button id="today">Cette semaine</button></div>
     <h1>Ma <em>semaine</em></h1>
     <div class="weekbar"><button id="previous" aria-label="Semaine précédente">←</button><strong id="dates"></strong><button id="next" aria-label="Semaine suivante">→</button></div>
-    <div class="plan-actions"><button class="action" id="generate">✷ Composer ma semaine</button><button id="week-cart" disabled>Ajouter la semaine au panier</button></div>
+    <div class="plan-actions"><button class="action" id="generate" disabled>✷ Composer ma semaine</button><button id="week-cart" disabled>Ajouter la semaine au panier</button></div>
     <p id="storage" class="fine">Enregistré sur ce navigateur.</p>
     <section id="summary" aria-live="polite"></section>
     <details id="guide"><summary>Comment lire l’indice ?</summary>

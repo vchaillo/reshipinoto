@@ -1,7 +1,7 @@
-import { addItems } from './cart.js';
+import { addItems } from './cart.js?v=basket2';
 import { chefFor, setChef, names } from './chefs.js';
 import { localRecipes } from './local-recipes.js?v=chef1';
-import { renderRecipe, section, cover, escape, byline } from './recipe-view.js?v=cart1';
+import { renderRecipe, section, cover, escape, byline } from './recipe-view.js?v=basket2';
 import { budget, priceTag, breakdown } from './budget.js';
 import { setupPrinting } from "./printing.js?v=sheet2";
 import { dictionary } from './glossary.js';
@@ -128,6 +128,12 @@ async function start() {
   });
 
   detail.addEventListener('click',event=>{
+    if (event.target.classList?.contains('cart-jump')) {
+      event.preventDefault();
+      detail.querySelector('#add-cart').scrollIntoView({block:'center'});
+      detail.querySelector('#add-cart').focus({preventScroll:true});
+      return;
+    }
     const button=event.target.id==='add-cart';
     if(!button || !activeRecipe)return;
     const count=selectedYield.get(activeRecipe.id) ?? activeRecipe.yield?.base ?? 1;
