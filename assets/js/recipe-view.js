@@ -1,5 +1,5 @@
-import { recipeBalance } from './balance.js';
-import { breakdown } from './budget.js';
+import { nutrition } from './nutrition.js';
+import { breakdown, budget, euros } from './budget.js';
 import { annotate } from './glossary.js';
 import { scaleIngredient } from './portions.js?v=basket2';
 
@@ -40,13 +40,13 @@ export function cover(recipe, lazy = false) {
   return `<img src="assets/images/${escape(recipe.id)}.webp" alt="${escape(recipe.name)}"${lazy ? ' loading="lazy" decoding="async"' : ''}>`;
 }
 
-export function section(name, lines, checked = new Set(), factor = 1, ingredient = escape) {
+export function section(name, lines, checked = new Set(), factor = 1, ingredient = escape, plain = false) {
   if (!lines?.length) return '';
   let content = '';
   let steps = 0;
   let listOpen = false;
   for (const [index, line] of lines.entries()) {
-    const value = inline(line.kind === 'check' ? scaleIngredient(line.text, factor) : line.text, name !== 'Ingrédients', ingredient);
+    const value = inline(line.kind === 'check' ? scaleIngredient(line.text, factor) : line.text, !plain && name !== 'Ingrédients', ingredient);
     if (line.kind === 'step') {
       if (!listOpen) {
         content += `<ol class="steps" start="${steps + 1}" style="--step-start:${steps}">`;
@@ -72,10 +72,24 @@ export function section(name, lines, checked = new Set(), factor = 1, ingredient
   return `<section class="recipe-section"><h2>${escape(name)}</h2>${content}</section>`;
 }
 
-export function renderRecipe(recipe, {printing=false, preview=false, checks=new Map(), selectedYield=new Map(), ingredient=escape} = {}) {
-    const source = recipe.source && linkAllowed(recipe.source)
+function paperPrice(recipe, count) {
+  const b = budget(recipe, count);
+  if (!b) return '';
+  const share = count > 1 ? ' · '+euros(b.amount)+' / '+escape(b.unit) : '';
+  return '<p class="paper-price">Budget estimé · '+euros(b.total)+share+'</p>';
+}
+
+export function renderRecipe(recipe, {printing=false, showPrice=false, showNutrition=false, preview=false, checks=new Map(), selectedYield=new Map(), ingredient=escape} = {}) {
+    const source = !printing && recipe.source && linkAllowed(recipe.source)
       && !recipe.sections.Notes?.some(({text}) => text.includes(recipe.source));
     const review = recipe.incomplete ? '<p class="review">Fiche incomplète dans Notion</p>' : recipe.review ? '<p class="review">Fiche à vérifier</p>' : '';
+    const block = (name, lines, marks, factor, link) => {
+      if (!printing) return section(name,lines,marks,factor,link);
+      const clean = lines?.filter(({text}) => name !== 'Notes' || !/^(?:\[?(?:recette source|source|photos? |couverture illustrative|adapté de)|\[.*?\]\(https?:)/i.test(text.trim()))
+        .map(line => ({...line,text:line.text.replace(/\[([^\]]+)\]\([^)]+\)/g,'$1').replace(/https?:\/\/\S+/g,'')}))
+        .filter(line => line.text.trim());
+      return section(name, clean, marks, factor, escape, true);
+    };
     const checked = printing ? new Set() : checks.get(recipe.id);
     const yieldData = recipe.yield;
     const currentYield = selectedYield.get(recipe.id) ?? yieldData?.base;
@@ -99,18 +113,20 @@ export function renderRecipe(recipe, {printing=false, preview=false, checks=new 
           ${portions}${review}
           ${!printing && !preview && ingredients.some(i=>i.kind==='check') ? '<button type="button" class="cart-jump">Quantités et panier ↓</button>' : ''}
           ${recipe.local ? (printing || preview ? '' : '<a class="recipe-source" href="idees.html?edit='+recipe.id.slice(6)+'">Modifier ma fiche</a>') :
-            `<div ${printing ? '' : 'id="recipe-budget"'}>${breakdown(recipe,currentYield)}</div>${recipeBalance(recipe)}`}
+            printing ? (showPrice ? paperPrice(recipe,currentYield) : '') + (showNutrition ? nutrition(recipe,true) : '') :
+            `<div id="recipe-budget">${breakdown(recipe,currentYield)}</div>${nutrition(recipe,false)}
+            ${recipe.incomplete || preview ? '' : '<a class="week-link" href="semaine.html?recipe='+encodeURIComponent(recipe.id)+'">Ajouter à ma semaine →</a>'}`}
         </div>
         ${cover(recipe)}
       </header>
       <div class="recipe-body">
         <aside class="ingredient-panel">${servingControls}
           ${!printing && !preview && ingredients.some(i=>i.kind==='check') ? '<button id="add-cart">＋ Ajouter au panier</button><div id="basket-status" role="status"></div>' : ''}
-          <div ${printing ? '' : 'id="ingredients-list"'}>${section('Ingrédients', ingredients, checked, yieldData ? currentYield/yieldData.base : 1, ingredient) || '<p>Les ingrédients ne sont pas encore renseignés.</p>'}</div></aside>
+          <div ${printing ? '' : 'id="ingredients-list"'}>${block('Ingrédients', ingredients, checked, yieldData ? currentYield/yieldData.base : 1, ingredient) || '<p>Les ingrédients ne sont pas encore renseignés.</p>'}</div></aside>
         <div>
-          ${section('Préparation', recipe.sections['Préparation'])}
-          ${section('Cuisson', recipe.sections.Cuisson)}
-          ${section('Notes', recipe.sections.Notes)}
+          ${block('Préparation', recipe.sections['Préparation'])}
+          ${block('Cuisson', recipe.sections.Cuisson)}
+          ${block('Notes', recipe.sections.Notes)}
           ${source ? `<a class="recipe-source" href="${escape(recipe.source)}">Source de la recette</a>` : ''}
         </div>
       </div>`;

@@ -16,6 +16,9 @@ with sync_playwright() as runtime:
         page.wait_for_function("window.readyForPdf")
         sheets = page.locator('#sheets article')
         assert sheets.count() == expected
+        assert sheets.locator('a, .word, [data-word], .recipe-source').count() == 0
+        assert bool(sheets.locator('.paper-price').count()) == page.is_checked('#include-price')
+        assert bool(sheets.locator('.nutrition-card').count()) == page.is_checked('#include-nutrition')
         fonts = page.evaluate("Array.from(document.fonts).filter(f => f.status === 'loaded').map(f => f.family)")
         print("Loaded web fonts", sorted(set(fonts)))
         assert {"Fraunces","DM Sans"} <= set(fonts)
@@ -33,19 +36,33 @@ with sync_playwright() as runtime:
         for i,sheet in enumerate(pdf):
             assert abs(sheet.rect.width-595)<2 and abs(sheet.rect.height-842)<2
             assert sheet.get_images(), i
+            assert not sheet.get_links(), i
+            assert 'Source de la recette' not in sheet.get_text()
             assert sheet.get_text().strip(), i
         print('Verified photos and text on all pages')
 
     page.click('#print-picker')
     page.click('#pick-all')
+    assert not page.is_checked('#include-price')
+    assert not page.is_checked('#include-nutrition')
+    page.check('#include-price')
+    page.check('#include-nutrition')
     check('#print-now', len(json.load(open('data/recipes.json'))))
     page.click('#pick-none')
     page.locator('#pick-list input').nth(0).check()
     page.locator('#pick-list input').nth(1).check()
+    page.uncheck('#include-price')
+    page.uncheck('#include-nutrition')
     check('#print-now', 2)
     page.keyboard.press('Escape')
     page.locator('a[href="#recette/gratin-dauphinois"]').first.click()
     page.click('[data-yield="1"]')
     page.set_viewport_size({'width':390,'height':844})
-    check('#print-one',1)
+    page.click('#print-one')
+    assert not page.is_visible('#pick-list')
+    page.check('#include-price')
+    check('#print-now',1)
+    page.uncheck('#include-price')
+    page.check('#include-nutrition')
+    check('#print-now',1)
     browser.close()

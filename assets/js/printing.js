@@ -1,9 +1,13 @@
 export function setupPrinting({ searchable, normalize, escape, render, current, results }) {
   const dialog = document.querySelector('#binder');
   const list = document.querySelector('#pick-list');
-  const search = dialog.querySelector('input');
+  const search = dialog.querySelector('input[type=search]');
   const submit = document.querySelector('#print-now');
   const sheets = document.querySelector('#sheets');
+  const selection = document.querySelector('#print-selection');
+  const title = document.querySelector('#binder-title');
+  const price = document.querySelector('#include-price');
+  const nutrition = document.querySelector('#include-nutrition');
   const selected = new Set();
   const recipes = searchable.map(item => item.recipe);
   const visible = () => searchable.filter(item => normalize(search.value).trim().split(/\s+/).every(word => item.text.includes(word)));
@@ -21,6 +25,8 @@ export function setupPrinting({ searchable, normalize, escape, render, current, 
     count();
   }
   document.querySelector('#print-picker').addEventListener('click', () => {
+    selection.hidden = false;
+    title.textContent = 'Mes fiches';
     search.value = '';
     selected.clear();
     const filtered = results();
@@ -45,7 +51,7 @@ export function setupPrinting({ searchable, normalize, escape, render, current, 
     const batch = current() ? [current()] : dialog.open
       ? recipes.filter(r => selected.has(r.id)) : results().map(item => item.recipe);
     sheets.innerHTML = batch.map(recipe =>
-      `<article><div class="paper-frame"><div class="recipe-view">${render(recipe)}</div></div></article>`
+      `<article><div class="paper-frame"><div class="recipe-view">${render(recipe, {showPrice: price.checked, showNutrition: nutrition.checked})}</div></div></article>`
     ).join('');
   }
 
@@ -97,5 +103,12 @@ export function setupPrinting({ searchable, normalize, escape, render, current, 
     fit();
   });
   window.addEventListener('afterprint', () => { sheets.replaceChildren(); });
-  return printRecipes;
+  return () => {
+    selected.clear();
+    selected.add(current().id);
+    selection.hidden = true;
+    title.textContent = current().name;
+    count();
+    dialog.showModal();
+  };
 }

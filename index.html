@@ -9,8 +9,8 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ctext y='54' font-size='56' fill='%23a63d27'%3E✷%3C/text%3E%3C/svg%3E">
   <link rel="stylesheet" href="assets/css/styles.css?v=sheet2">
   <link rel="stylesheet" href="assets/css/notebook.css?v=lex1">
-  <link rel="stylesheet" href="assets/css/print.css?v=sheet2">
-  <script type="module" src="assets/js/app.js?v=links1"></script>
+  <link rel="stylesheet" href="assets/css/print.css?v=nutrition1">
+  <script type="module" src="assets/js/app.js?v=nutrition1"></script>
   <link rel="stylesheet" href="assets/css/menu.css">
   <link rel="stylesheet" href="assets/css/navigation.css?v=guides1">
   <script type="module" src="assets/js/navigation.js?v=guides1"></script>
@@ -98,9 +98,16 @@
     <form method="dialog"><button aria-label="Fermer">×</button></form>
     <p class="eyebrow">Reshipinoto · A4</p><h2 id="binder-title">Mes fiches</h2>
     <p>Une recette par page, avec les quantités choisies. Pour un PDF, choisis « Enregistrer au format PDF » à l’impression.</p>
+    <fieldset class="print-options">
+      <legend>Inclure sur les fiches</legend>
+      <label><input id="include-price" type="checkbox"> Prix estimé</label>
+      <label><input id="include-nutrition" type="checkbox"> Repères nutritionnels</label>
+    </fieldset>
+    <div id="print-selection">
     <input type="search" aria-label="Chercher dans les fiches" placeholder="Recette ou ingrédient">
     <div><button id="pick-all">Tout sélectionner</button> · <button id="pick-none">Tout décocher</button></div>
     <div id="pick-list"></div>
+    </div>
     <button class="primary-button" id="print-now"></button>
   </dialog>
   <div id="sheets" aria-hidden="true"></div>

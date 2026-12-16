@@ -180,3 +180,17 @@ assert.match(planPrice(holiday,lookup,4),/€.*pers/);
 assert.match(priceLine(estimate([{recipe:{id:'local-test'},count:2}])),/indisponible/);
 assert.match(priceLine(estimate([...shoppingItems(holiday,lookup,2),{recipe:{id:'local-test'},count:2}])),/partiel/);
 for (const id of ['beef-wellington-noel','beef-wellington-classique']) assert.match(lookup.get(id).name,/^Bœuf Wellington/);
+
+for(const r of data) {
+  const clean = renderRecipe(r,{printing:true});
+  assert.doesNotMatch(clean, /<a |data-word|https?:|Source de la recette|paper-price|nutrition-card/);
+  const full = renderRecipe(r,{printing:true,showNutrition:true,showPrice:true});
+  assert.doesNotMatch(full, /<a |data-word|https?:|Source de la recette/);
+  if (!r.incomplete) {
+    assert.match(full, /paper-price/);
+    assert.match(full, /nutrition-card/);
+    assert.match(full, /strength|caution/);
+  }
+}
+assert.doesNotMatch(renderRecipe(lookup.get('saumon-gravlax')), /g de sucre ajouté/);
+assert.match(renderRecipe(lookup.get('beef-wellington-noel')), /150 g de viande crue/);
