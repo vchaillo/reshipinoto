@@ -1,7 +1,6 @@
 """Check GitHub Pages from an isolated browser. No external messages or user data."""
 from playwright.sync_api import sync_playwright, expect
 from pathlib import Path
-import sys
 import time
 
 base='https://vchaillo.github.io/reshipinoto/'
@@ -18,10 +17,6 @@ with sync_playwright() as runtime:
         version=str(int(time.time()))
         page.goto(base+'semaine.html?verify='+version)
         print('Cached legacy file:',cached,'Week:',page.locator('#days').inner_text()[:45], 'basket:',page.locator('.basket').count(),errors)
-        if 'diagnose' in sys.argv and cached:
-            page.goto(base+'index.html?verify='+version+'#recette/gratin-dauphinois')
-            print('Recipe button:',page.locator('#add-cart').count(), 'errors:',errors)
-            continue
         expect(page.locator('[data-slot]')).to_have_count(14)
         expect(page.locator('.basket')).to_be_visible()
         page.click('#generate')
@@ -29,6 +24,8 @@ with sync_playwright() as runtime:
         page.click('#confirm-week')
         expect(page.locator('#summary')).to_contain_text('14/14')
         page.goto(base+'index.html?verify='+version+'#recette/gratin-dauphinois')
+        page.click('.cart-jump')
+        expect(page.locator('#add-cart')).to_be_focused()
         page.click('#add-cart')
         expect(page.locator('.basket b')).to_have_text('1')
         page.click('.basket')
