@@ -101,7 +101,7 @@ with sync_playwright() as runtime:
             expect(page.locator('#yield-output')).to_have_text(str(portions+1)+' personnes')
             assert page.locator('#recipe .recipe-header img').evaluate('img => img.decode().then(() => img.naturalWidth > 1000)')
             print('Sauce passed:',slug)
-        for slug, portions in [('saumon-gravlax',6), ('beef-wellington-classique',6), ('beef-wellington-noel',8)]:
+        for slug, portions in [('buche-grand-marnier',8), ('pate-a-blinis',4), ('saumon-gravlax',6), ('beef-wellington-classique',6), ('beef-wellington-noel',8)]:
             page.goto(base+'index.html?verify='+version+'#recette/'+slug)
             expect(page.locator('#yield-output')).to_have_text(str(portions)+' personnes')
             assert page.locator('#recipe .recipe-header img').evaluate('img => img.decode().then(() => img.naturalWidth > 1000)')

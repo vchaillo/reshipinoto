@@ -16,6 +16,10 @@ with sync_playwright() as runtime:
         page.wait_for_function("window.readyForPdf")
         sheets = page.locator('#sheets article')
         assert sheets.count() == expected
+        if expected > 2:
+            titles = sheets.locator('h1').all_text_contents()
+            for title in ['Bûche de Noël au Grand Marnier', 'Pâte à blinis']:
+                assert titles.count(title) == 1, title
         assert sheets.locator('a, .word, [data-word], .recipe-source').count() == 0
         assert bool(sheets.locator('.paper-price').count()) == page.is_checked('#include-price')
         assert bool(sheets.locator('.nutrition-card').count()) == page.is_checked('#include-nutrition')
@@ -48,8 +52,6 @@ with sync_playwright() as runtime:
     page.check('#include-price')
     page.check('#include-nutrition')
     check('#print-now', len(json.load(open('data/recipes.json'))))
-    for title in ["Bûche de Noël au Grand Marnier", "Pâte à blinis"]:
-        assert page.locator("#sheets article h1").all_text_contents().count(title) == 1
     page.click('#pick-none')
     page.locator('#pick-list input').nth(0).check()
     page.locator('#pick-list input').nth(1).check()
