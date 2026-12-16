@@ -39,7 +39,7 @@ export function nutrition(recipe, printing) {
   if (strength) good.push(strength);
   if (!strength && m.legumes) good.push('Légumes secs · fibres et protéines végétales');
   if (!strength && m.fish) good.push('Poisson');
-  if (!strength && (b.walnuts || b.almond || b.hazelnuts)) good.push('Fruits à coque');
+  if (!strength && (b.pistachio || b.walnuts || b.almond || b.hazelnuts)) good.push('Fruits à coque');
   if (b.apple || b.pear || b.banana) good.push('Fruits');
   if (!good.length && !m.missing.includes('produce')) good.push('Légumes présents');
   if (!good.length && b.egg && recipe.category !== 'Desserts') good.push('Protéines des œufs');

@@ -6958,5 +6958,85 @@
     "incomplete": false,
     "review": true,
     "vegetarian": true
+  },
+  {
+    "id": "praline-pistache",
+    "name": "Praliné pistache maison",
+    "category": "Desserts",
+    "categories": [
+      "Desserts",
+      "Pâtes"
+    ],
+    "summary": "Une pâte onctueuse à 77 % de pistaches, avec un caramel blond et une pointe de fleur de sel.",
+    "portions": "1 pot de 250 à 260 g",
+    "yield": {
+      "base": 1,
+      "unit": "pot",
+      "plural": "pots",
+      "estimate": false
+    },
+    "sections": {
+      "Ingrédients": [
+        {
+          "kind": "check",
+          "text": "200 g de pistaches décortiquées, crues et non salées"
+        },
+        {
+          "kind": "check",
+          "text": "60 g de sucre"
+        },
+        {
+          "kind": "check",
+          "text": "1 pincée de fleur de sel"
+        },
+        {
+          "kind": "check",
+          "text": "1 gousse de vanille (facultatif)"
+        }
+      ],
+      "Préparation": [
+        {
+          "kind": "step",
+          "text": "Préchauffer le four à 160 °C. Étaler les pistaches sur une plaque recouverte de papier cuisson. Les torréfier 8 min, sans trop les colorer."
+        },
+        {
+          "kind": "step",
+          "text": "Faire fondre le sucre à sec dans une petite casserole à feu moyen. Quand le caramel est uniformément blond, le verser sur les pistaches. Laisser refroidir complètement."
+        },
+        {
+          "kind": "step",
+          "text": "Casser la plaque en petits morceaux. Les mettre dans un robot à lame avec le sel et, si souhaité, les graines de vanille."
+        },
+        {
+          "kind": "step",
+          "text": "Mixer par séquences en faisant des pauses. Racler les parois à l’arrêt. La poudre devient une pâte épaisse puis s’assouplit à mesure que les pistaches libèrent leur huile."
+        },
+        {
+          "kind": "step",
+          "text": "Quand le praliné est lisse et souple, le transvaser dans un pot propre et sec. Mélanger avant utilisation si l’huile remonte."
+        }
+      ],
+      "Cuisson": [
+        {
+          "kind": "text",
+          "text": "Préparation 20 min · torréfaction 8 min à 160 °C · prévoir le refroidissement du caramel."
+        }
+      ],
+      "Notes": [
+        {
+          "kind": "text",
+          "text": "Un pot donne environ 250 à 260 g selon les pertes au mixage. Pour une couleur plus verte, choisir des pistaches émondées. Utiliser un robot suffisamment puissant."
+        },
+        {
+          "kind": "text",
+          "text": "Adapté de Cuisine et Création sur Chef Simon."
+        }
+      ]
+    },
+    "source": "https://chefsimon.com/gourmets/cuisine-et-creation/recettes/praline-pistache-maison",
+    "image": true,
+    "incomplete": false,
+    "review": true,
+    "vegetarian": true
   }
 ]
