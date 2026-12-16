@@ -47,3 +47,13 @@
  #portions>div>div {margin-left:auto}
  #portions>div>span {overflow-wrap:anywhere}
 }
+
+.cost-band,.split,.cost-band label {display:flex;align-items:center;gap:.45rem;flex-wrap:wrap}
+.cost-band {justify-content:space-between;margin:1rem 0;padding:.85rem 1rem;border:1px solid var(--border);border-radius:14px;background:#fffcf8;font-size:.95rem}
+.cost-band small {flex-basis:100%;color:var(--muted)}
+.cost-band input,.split input {width:4.7rem;min-height:44px;padding:.4rem;border:1px solid var(--border);border-radius:10px;font:inherit;font-size:1rem;background:var(--paper);color:var(--ink);text-align:center}
+.split {margin:.75rem 0;color:var(--muted);font-size:.92rem}
+.split input::placeholder {color:inherit;opacity:1}
+#portions .estimate,.estimate,#week-budget,#cart-budget span {font-weight:600;color:#406244;font-variant-numeric:tabular-nums}
+.estimate {margin:.4rem 0;font-size:.9rem}
+.slot .estimate {padding-top:.55rem;border-top:1px dotted var(--border)}

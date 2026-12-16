@@ -9,11 +9,11 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ctext y='54' font-size='56' fill='%23a63d27'%3E✷%3C/text%3E%3C/svg%3E">
   <link rel="stylesheet" href="assets/css/styles.css">
   <link rel="stylesheet" href="assets/css/notebook.css?v=lex1">
-  <script type="module" src="assets/js/shopping.js?v=basket2"></script>
+  <script type="module" src="assets/js/shopping.js?v=prices1"></script>
   <link rel="stylesheet" href="assets/css/menu.css">
   <link rel="stylesheet" href="assets/css/navigation.css?v=guides1">
   <script type="module" src="assets/js/navigation.js?v=guides1"></script>
-  <link rel="stylesheet" href="assets/css/shopping.css">
+  <link rel="stylesheet" href="assets/css/shopping.css?v=prices1">
 </head>
 <body>
   <a class="skip" href="#main">Aller au contenu</a>
@@ -32,7 +32,8 @@
       <a class="primary-button" href="index.html#recettes">Les recettes</a> <a class="primary-button" href="semaine.html">Ma semaine</a>
     </section>
     <section id="contents" hidden>
-      <details id="sources"><summary id="source-count"></summary><div id="portions"></div></details>
+      <div class="cost-band" id="cart-budget" aria-live="polite"></div>
+      <details id="sources"><summary id="source-count"></summary><label class="split">Partager le budget entre <input id="split" type="number" min="1" max="100" placeholder="—"> personnes</label><div id="portions"></div></details>
       <div class="topline"><strong id="remaining" role="status"></strong><button class="action" id="export">Partager la liste ↗</button></div>
       <progress id="progress"></progress>
       <div id="groceries"></div>

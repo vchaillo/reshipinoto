@@ -44,7 +44,7 @@ export function shoppingList(entries) {
   });
   return [...sums.values()].map(s=>s.line).sort((a,b)=>a.localeCompare(b,'fr',{numeric:true}));
 }
-export function addItems(items,source='') {
+export function addItems(items,source='',people=null) {
   const cart=readCart();
   if(source) cart.entries=cart.entries.filter(e=>e.source!==source);
   for(const {recipe:r,count} of items) {
@@ -52,7 +52,7 @@ export function addItems(items,source='') {
     if(!lines.length)continue;
     const existing=cart.entries.find(e=>e.source===source && e.id===r.id && e.base===(r.yield?.base||1) && JSON.stringify(e.lines)===JSON.stringify(lines));
     if(existing)existing.count+=count;
-    else cart.entries.push({id:r.id,name:r.name,source,lines,count,base:r.yield?.base||1,
+    else cart.entries.push({id:r.id,name:r.name,source,people,lines,count,base:r.yield?.base||1,
       unit:r.yield?.unit||'recette',plural:r.yield?.plural||'recettes'});
   }
   const lines=new Set(shoppingList(cart.entries));

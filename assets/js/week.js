@@ -1,7 +1,8 @@
+import { planPrice } from './estimates.js';
 import { generate, extras, shoppingItems } from './plan.js';
-import { addItems } from './cart.js?v=basket2';
+import { addItems } from './cart.js?v=prices1';
 import { families, sides, meal, week, hint } from './balance.js?v=plan1';
-import { priceTag } from './budget.js';
+import { priceTag } from './budget.js?v=prices1';
 
 const el = id => document.getElementById(id);
 const shift = (date,days) => new Date(date.getFullYear(),date.getMonth(),date.getDate()+days,12);
@@ -26,7 +27,25 @@ async function init() {
   const requested = new URLSearchParams(location.search).get('recipe');
   pending = lookup.has(requested) ? requested : null;
 
+  let people = 2;
+  const price = (menu, size = people) => planPrice(menu, lookup, size);
+  function setPeople(size) {
+    people = size;
+    try { localStorage.setItem(key()+'.people', String(size)); } catch { storageError(); }
+    el('guests').value = size;
+    draw();
+  }
+  el('guests').oninput = e => {
+    if (e.target.validity.valid) setPeople(Number(e.target.value));
+  };
+  el('guests').onchange = () => { el('guests').value = people; };
   function load() {
+    people = 2;
+    try {
+      const size = Number(localStorage.getItem(key()+'.people'));
+      if (Number.isInteger(size) && size >= 1 && size <= 100) people = size;
+    } catch { storageError(); }
+    el('guests').value = people;
     let saved = memory.get(key());
     try { saved ??= JSON.parse(localStorage.getItem(key())); } catch { storageError(); }
     slots = Array.from({length:14},(_,i) => Array.isArray(saved?.[i]) ? saved[i].filter(valid) : []);
@@ -36,6 +55,7 @@ async function init() {
     const end = shift(start,6);
     el('dates').textContent = format(start,{day:'numeric',month:'short'})+' au '+format(end,{day:'numeric',month:'long',year:'numeric'});
     const w = week(slots);
+    el('week-budget').textContent = w.count ? 'Semaine ' + price(slots) : 'Budget à estimer';
     el('week-cart').disabled=!w.count;
     const average = w.count ? w.mean.toFixed(1).replace('.',',')+' / 3' : '— / 3';
     el('summary').innerHTML = `<div><strong>${average}</strong><br>Indice de la semaine · ${w.count}/14 repas</div>
@@ -47,7 +67,7 @@ async function init() {
         const index = i*2+j, ids = slots[index];
         return `<div class="slot"><button data-slot="${index}" aria-label="${title} · ${day}">${title} <span>${ids.length ? meal(ids).score+'/3 · Modifier' : '＋ Ajouter'}</span></button>
           ${ids.map(id => lookup.has(id) ? `<a href="index.html#recette/${encodeURIComponent(id)}"><img loading="lazy" alt="" src="assets/images/${encodeURIComponent(id)}.webp">${name(id)}</a>` : extras[id] ? `<details class="example"><summary>${name(id)} · Exemple</summary><p>${extras[id][1].join(', ')} par personne. ${extras[id][2]}</p></details>` : `<p>+ ${name(id)}</p>`).join('')}
-          ${ids.length ? `<small>${hint(ids)}</small>` : ''}</div>`;
+          ${ids.length ? `<div class="estimate">${price([ids])}</div><small>${hint(ids)}</small>` : ''}</div>`;
       }).join('')}</section>`;
     }).join('');
   }
@@ -61,7 +81,7 @@ async function init() {
   }
   function preview() {
     const ids = [...draft];
-    el('draft').innerHTML = `<p>${ids.length ? meal(ids).score+'/3 · '+hint(ids) : 'Repas vide'}</p><div>${Object.keys(sides).filter(id=>!extras[id] || draft.has(id)).map(choice).join('')}</div>`;
+    el('draft').innerHTML = `${ids.length ? '<div class="estimate">'+price([ids])+'</div>' : ''}<p>${ids.length ? meal(ids).score+'/3 · '+hint(ids) : 'Repas vide'}</p><div>${Object.keys(sides).filter(id=>!extras[id] || draft.has(id)).map(choice).join('')}</div>`;
     el('save').textContent = ids.length ? 'Enregistrer le repas' : 'Laisser le créneau vide';
   }
   el('days').onclick = e => {
@@ -99,7 +119,7 @@ async function init() {
     el('proposal').innerHTML=indices.map(i=>{
       const ids=next[i];
       return `<div><small>${dayName(shift(start,Math.floor(i/2)))} · ${periods[i%2]}</small>
-      <strong>${ids.map(name).join(' + ')}</strong>${extras[ids[0]]?'<em>Exemple</em>':''}</div>`;
+      <strong>${ids.map(name).join(' + ')}</strong><div class="estimate">${price([ids])}</div>${extras[ids[0]]?'<em>Exemple</em>':''}</div>`;
     }).join('') || '<p>Ces créneaux sont déjà remplis. Coche « Remplacer » pour les recomposer.</p>';
     el('proposal').scrollTop=0;
     el('proposal-count').textContent=indices.length+' repas proposés · '+(14-indices.length)+' créneaux inchangés';
@@ -118,12 +138,19 @@ async function init() {
   };
   el('week-cart').onclick=()=>{
     el('basket-error').textContent='';
+    el('people').value = people;
+    el('people').oninput();
     el('serving-dialog').showModal();
+  };
+  el('people').oninput = () => {
+    const input = el('people');
+    el('order-budget').textContent = input.validity.valid ? price(slots, Number(input.value)) : '';
   };
   el('week-order').onsubmit=event=>{
     event.preventDefault();
-    const items=shoppingItems(slots,lookup,Number(el('people').value));
-    if(addItems(items,key())) location.href='panier.html';
+    setPeople(Number(el('people').value));
+    const items=shoppingItems(slots,lookup,people);
+    if(addItems(items,key(),people)) location.href='panier.html';
     else el('basket-error').textContent='Stockage du panier indisponible.';
   };
   el('save').onclick = () => {
