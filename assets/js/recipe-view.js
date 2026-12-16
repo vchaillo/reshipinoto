@@ -103,7 +103,9 @@ export function renderRecipe(recipe, {printing=false, preview=false, checks=new 
         ${cover(recipe)}
       </header>
       <div class="recipe-body">
-        <aside class="ingredient-panel">${servingControls}<div ${printing ? '' : 'id="ingredients-list"'}>${section('Ingrédients', ingredients, checked, yieldData ? currentYield/yieldData.base : 1) || '<p>Les ingrédients ne sont pas encore renseignés.</p>'}</div></aside>
+        <aside class="ingredient-panel">${servingControls}
+          ${!printing && !preview && ingredients.some(i=>i.kind==='check') ? '<button id="add-cart">＋ Ajouter au panier</button><div id="basket-status" role="status"></div>' : ''}
+          <div ${printing ? '' : 'id="ingredients-list"'}>${section('Ingrédients', ingredients, checked, yieldData ? currentYield/yieldData.base : 1) || '<p>Les ingrédients ne sont pas encore renseignés.</p>'}</div></aside>
         <div>
           ${section('Préparation', recipe.sections['Préparation'])}
           ${section('Cuisson', recipe.sections.Cuisson)}

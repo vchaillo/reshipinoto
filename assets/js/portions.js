@@ -55,3 +55,13 @@ export function scaleIngredient(input, factor) {
   }
   return line;
 }
+
+// Return a leading amount without interpreting ranges as exact quantities.
+export function readQuantity(text) {
+  const match = text.match(new RegExp(`^(${numeric})(?![\\d%°])`,'u'));
+  if(!match) return null;
+  const amount = value(match[1]);
+  const rest = text.slice(match[0].length).trim();
+  if(!Number.isFinite(amount) || amount<=0 || /^(?:(?:kg|mg|g|ml|cl|dl|l)\s*)?(?:à\s|[-–—])/i.test(rest))return null;
+  return {amount,rest};
+}

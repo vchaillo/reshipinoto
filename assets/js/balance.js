@@ -2,6 +2,8 @@ import { groups } from '../../data/groups.js';
 
 export const families = {produce:'Fruits et légumes',protein:'Protéines',starch:'Féculents'};
 export const sides = {
+  tofu:['Tofu poêlé au brocoli','protein','produce'], beans:['Salade de haricots blancs et tomates','protein','produce','legumes'],
+  chickpea:['Pois chiches aux épinards','protein','produce','legumes'], squash:['Patate douce et champignons rôtis','produce','starch'],
   salad:['Légumes de saison','produce'], fruit:['Fruit frais','produce'],
   eggs:['Œufs','protein'], lentils:['Lentilles','protein','legumes'],
   grain:['Riz complet','starch'], bread:['Pain complet','starch']

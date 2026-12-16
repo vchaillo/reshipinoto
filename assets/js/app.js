@@ -1,6 +1,7 @@
+import { addItems } from './cart.js';
 import { chefFor, setChef, names } from './chefs.js';
 import { localRecipes } from './local-recipes.js?v=chef1';
-import { renderRecipe, section, cover, escape, byline } from './recipe-view.js?v=chef1';
+import { renderRecipe, section, cover, escape, byline } from './recipe-view.js?v=cart1';
 import { budget, priceTag, breakdown } from './budget.js';
 import { setupPrinting } from "./printing.js?v=sheet2";
 import { dictionary } from './glossary.js';
@@ -124,6 +125,15 @@ async function start() {
     detail.querySelector('#edit-chef').focus({preventScroll:true});
     refreshChefs();
     updateCatalog();
+  });
+
+  detail.addEventListener('click',event=>{
+    const button=event.target.id==='add-cart';
+    if(!button || !activeRecipe)return;
+    const count=selectedYield.get(activeRecipe.id) ?? activeRecipe.yield?.base ?? 1;
+    const ok=addItems([{recipe:activeRecipe,count}]);
+    detail.querySelector('#basket-status').innerHTML=ok
+      ? 'Ajout effectué · <a href="panier.html">Voir le panier →</a>' : 'Enregistrement impossible sur ce navigateur.';
   });
 
   function route() {
