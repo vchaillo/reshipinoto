@@ -49,6 +49,7 @@ with sync_playwright() as runtime:
     page.fill('#ingredients','1 pâte')
     page.click('#toggle-view')
     expect(page.locator('#preview')).to_contain_text('1 pâte')
+    print("Layout",page.evaluate("""[innerWidth, document.getElementById("editor").scrollWidth, ...Array.from(document.querySelectorAll("#editor *")).filter(e=>e.getBoundingClientRect().right>innerWidth).slice(0,10).map(e=>[e.tagName,e.className,e.getBoundingClientRect().right])]"""))
     assert page.evaluate("document.getElementById('editor').scrollWidth <= innerWidth")
     page.click('#draft .action')
     page.click('#success a')

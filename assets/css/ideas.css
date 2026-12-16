@@ -98,3 +98,13 @@ body:has(#editor[open]) {overflow:hidden}
  #editor .recipe-body>* {min-width:0}
  #editor .ingredient-panel {padding:18px}
 }
+#editor #draft {width:100%;margin:0;min-width:0}
+#editor .sheet-inner {overflow-wrap:anywhere}
+#editor .recipe-header>* {min-width:0;max-width:100%}
+#editor .recipe-header img {max-width:100%;min-width:0}
+#editor .recipe-section,.recipe-section .check-row span {min-width:0}
+@media(max-width:680px){
+ #editor .recipe-header,#editor .recipe-body {grid-template-columns:minmax(0,1fr)}
+ #editor .editor-actions {display:grid;grid-template-columns:auto auto auto}
+ #editor .editor-actions button {min-width:0;white-space:normal}
+}
