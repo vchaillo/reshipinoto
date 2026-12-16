@@ -107,7 +107,8 @@ with sync_playwright() as runtime:
             expect(image).to_have_attribute('src','assets/images/'+slug+'.webp?v=2')
             assert image.evaluate('img => img.decode().then(() => img.naturalWidth === 1536)')
             print('New photo passed', slug)
-        page.goto(base+'index.html?verify='+version+'#recette/praline-pistache')
+        page.goto(base+'index.html?verify='+version+'#recette/buche-praline-pistache-chocolat')
+        page.click('#ingredients-list a[href="#recette/praline-pistache"]')
         expect(page.locator('#recipe h1')).to_have_text('Praliné pistache maison')
         expect(page.locator('#yield-output')).to_have_text('1 pot')
         assert page.locator('#recipe .recipe-header img').evaluate('img => img.decode().then(() => img.naturalWidth > 1000)')
@@ -115,7 +116,7 @@ with sync_playwright() as runtime:
         expect(page.locator('#ingredients-list')).to_contain_text('400 g de pistaches')
         expect(page.locator('#recipe-budget')).to_contain_text('€')
         print('Pistachio praline passed')
-        for slug, portions in [('buche-grand-marnier',8), ('pate-a-blinis',4), ('saumon-gravlax',6), ('beef-wellington-classique',6), ('beef-wellington-noel',8)]:
+        for slug, portions in [('buche-praline-pistache-chocolat',8), ('buche-grand-marnier',8), ('pate-a-blinis',4), ('saumon-gravlax',6), ('beef-wellington-classique',6), ('beef-wellington-noel',8)]:
             page.goto(base+'index.html?verify='+version+'#recette/'+slug)
             expect(page.locator('#yield-output')).to_have_text(str(portions)+' personnes')
             assert page.locator('#recipe .recipe-header img').evaluate('img => img.decode().then(() => img.naturalWidth > 1000)')
