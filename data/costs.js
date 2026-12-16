@@ -125,7 +125,7 @@ export const references = {
   "misc": ["Autres ingrédients et assaisonnements", "cent", 0.01],
 };
 export const bills = {
-  "buche-praline-pistache-chocolat": {"egg":4,"sugar":98,"flour":75,"cream":460,"white":65,"pistachio":127,"chocolate":200,"misc":30},
+  "buche-praline-pistache-chocolat": {"egg":4,"sugar":98,"flour":75,"cream":460,"pistachio":127,"chocolate":295,"misc":30},
   "praline-pistache": {"pistachio":200,"sugar":60,"misc":1},
   "buche-grand-marnier": {"egg":6,"sugar":245,"butter":300,"flour":75,"grandMarnier":60,"misc":90},
   "pate-a-blinis": {"yogurt":150,"egg":1,"flour":100,"bakingPowder":5,"oil":5,"misc":1},
