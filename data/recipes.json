@@ -7040,5 +7040,164 @@
     "incomplete": false,
     "review": true,
     "vegetarian": true
+  },
+  {
+    "id": "buche-praline-pistache-chocolat",
+    "name": "Bûche roulée au praliné pistache et chocolat",
+    "category": "Desserts",
+    "categories": [
+      "Desserts"
+    ],
+    "summary": "Une génoise moelleuse roulée avec une ganache montée au praliné pistache et au chocolat blanc, sous un enrobage souple au chocolat noir et aux éclats de pistaches.",
+    "portions": "8 personnes",
+    "yield": {
+      "base": 8,
+      "unit": "personne",
+      "plural": "personnes",
+      "estimate": false
+    },
+    "sections": {
+      "Ingrédients": [
+        {
+          "kind": "group",
+          "text": "Génoise"
+        },
+        {
+          "kind": "check",
+          "text": "4 œufs"
+        },
+        {
+          "kind": "check",
+          "text": "75 g de sucre"
+        },
+        {
+          "kind": "check",
+          "text": "75 g de farine"
+        },
+        {
+          "kind": "check",
+          "text": "1 pincée de sel"
+        },
+        {
+          "kind": "group",
+          "text": "Ganache montée pistache"
+        },
+        {
+          "kind": "check",
+          "text": "300 g de crème liquide entière à 35 %"
+        },
+        {
+          "kind": "check",
+          "text": "65 g de chocolat blanc pâtissier"
+        },
+        {
+          "kind": "check",
+          "text": "100 g de praliné pistache maison"
+        },
+        {
+          "kind": "check",
+          "text": "2 g de gélatine en feuille"
+        },
+        {
+          "kind": "group",
+          "text": "Enrobage façon rocher"
+        },
+        {
+          "kind": "check",
+          "text": "200 g de chocolat noir à 55 %"
+        },
+        {
+          "kind": "check",
+          "text": "160 g de crème liquide entière"
+        },
+        {
+          "kind": "check",
+          "text": "50 g de pistaches torréfiées et concassées"
+        }
+      ],
+      "Préparation": [
+        {
+          "kind": "group",
+          "text": "La veille · ganache pistache"
+        },
+        {
+          "kind": "step",
+          "text": "Faire tremper la gélatine dans de l’eau froide. Faire fondre le chocolat blanc et y mélanger le praliné pistache préalablement remué."
+        },
+        {
+          "kind": "step",
+          "text": "Chauffer un tiers de la crème de la ganache. Hors du feu, y dissoudre la gélatine essorée. Verser en trois fois sur le chocolat au praliné, en mélangeant au centre pour obtenir une émulsion lisse."
+        },
+        {
+          "kind": "step",
+          "text": "Ajouter les deux tiers restants de crème froide. Mixer au mixeur plongeant sans incorporer d’air, filmer au contact et réfrigérer 12 h."
+        },
+        {
+          "kind": "group",
+          "text": "Le jour même · génoise"
+        },
+        {
+          "kind": "step",
+          "text": "Préchauffer le four à 180 °C. Fouetter les œufs avec le sucre et le sel jusqu’à ce que le mélange triple de volume et forme un ruban. Incorporer délicatement la farine tamisée à la spatule."
+        },
+        {
+          "kind": "step",
+          "text": "Étaler sur une plaque de 30 × 40 cm chemisée de papier cuisson. Enfourner environ 10 min. Sortir le biscuit dès qu’il est légèrement doré et encore souple."
+        },
+        {
+          "kind": "step",
+          "text": "Retourner sur un torchon propre à peine humide, retirer le papier et rouler avec le torchon en partant du petit côté. Laisser refroidir complètement."
+        },
+        {
+          "kind": "group",
+          "text": "Montage"
+        },
+        {
+          "kind": "step",
+          "text": "Fouetter la ganache bien froide à vitesse moyenne. Arrêter dès que le fouet laisse des sillons et que la crème forme un bec souple."
+        },
+        {
+          "kind": "step",
+          "text": "Dérouler la génoise, étaler la ganache en laissant 2 cm libres au bord opposé. Rouler sans écraser, filmer et placer 2 h au frais, jointure en dessous."
+        },
+        {
+          "kind": "group",
+          "text": "Enrobage chocolat"
+        },
+        {
+          "kind": "step",
+          "text": "Hacher le chocolat noir. Chauffer la crème de l’enrobage et la verser progressivement sur le chocolat en remuant jusqu’à obtenir une ganache lisse."
+        },
+        {
+          "kind": "step",
+          "text": "Ajouter 70 % des pistaches et réserver le reste pour le décor (35 g et 15 g pour 8 personnes). Laisser épaissir jusqu’à ce que la ganache s’étale sans couler."
+        },
+        {
+          "kind": "step",
+          "text": "Déballer la bûche froide. Étaler la ganache à la spatule en laissant du relief, parsemer des pistaches réservées et réfrigérer au moins 2 h avant de servir."
+        }
+      ],
+      "Cuisson": [
+        {
+          "kind": "text",
+          "text": "Préparation 1 h 15 · cuisson 10 min à 180 °C · repos 12 h pour la ganache, puis 2 h après roulage et 2 h après enrobage."
+        }
+      ],
+      "Notes": [
+        {
+          "kind": "text",
+          "text": "Pour 8 personnes, prévoir une plaque de 30 × 40 cm. La teinte de la crème dépend de la torréfaction des pistaches."
+        },
+        {
+          "kind": "text",
+          "text": "Adaptation maison inspirée de Titi la Toquée. Proportions à tester en cuisine."
+        }
+      ]
+    },
+    "source": "https://www.titilatoquee.fr/post/b%C3%BBche-roul%C3%A9e-chocolat-pralin%C3%A9",
+    "image": true,
+    "incomplete": false,
+    "review": false,
+    "vegetarian": false
   }
 ]
