@@ -16,6 +16,18 @@ with sync_playwright() as runtime:
             page.route('**/assets/js/portions.js',lambda route:route.fulfill(body=legacy,content_type='text/javascript'))
         version=str(int(time.time()))
         page.goto(base+'semaine.html?verify='+version)
+        expect(page.locator('.masthead nav a')).to_have_text(['Ma semaine', 'Découvrir'])
+        guides = page.locator('.footer nav a')
+        expect(guides).to_have_text(['Dictionnaire culinaire', 'Fruits et légumes de saison', 'Comprendre la nutrition'])
+        assert guides.evaluate_all('(links) => links.map(link => link.getAttribute("href"))') == ['dictionnaire.html','saisons.html','nutrition.html']
+        assert guides.evaluate_all('(links) => links.every(link => link.offsetHeight >= 44 && link.getBoundingClientRect().right <= innerWidth)')
+        if cached:
+            page.click('.mobile-toggle')
+            expect(page.locator('#mobile-menu nav a')).to_have_text(['Mon carnet','Ma semaine','Découvrir'])
+            page.keyboard.press('Escape')
+        else:
+            expect(page.locator('.masthead nav')).to_be_visible()
+        print('Header and footer passed.')
         print('Cached legacy file:',cached,'Week:',page.locator('#days').inner_text()[:45], 'basket:',page.locator('.basket').count(),errors)
         expect(page.locator('[data-slot]')).to_have_count(14)
         expect(page.locator('.basket')).to_be_visible()
