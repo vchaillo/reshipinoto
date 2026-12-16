@@ -1,9 +1,11 @@
-import { key, fields, readIdeas } from './local-recipes.js';
+import { key, readIdeas } from './local-recipes.js?v=3';
+import { setupDemo } from './import-demo.js';
+import { openEditor } from './editor.js';
 const get = id => document.getElementById(id);
 let targetId;
 const active = () => items.find(i=>i.id===targetId);
 let items = [];
-let editing;
+
 let request;
 let available = true;
 try {
@@ -40,38 +42,47 @@ function save(next) {
     return true;
   } catch { return false; }
 }
-function edit(item = {}, original = item) {
-  editing = items.indexOf(original);
-  get('stage').value = item.stage || (item.url ? 'try' : 'find');
-  get('heading').textContent = editing < 0 ? 'Créer une fiche' : 'Modifier ma fiche';
-  for (const field of fields) get(field).value = item[field] || '';
-  get('error').textContent = '';
-  get('editor').showModal();
+const tabs=[...document.querySelectorAll('[data-panel]')];
+const stop=setupDemo((item,id,stats)=>edit(item,items.find(i=>i.url===item.url) || item,{demo:true,id,stats}));
+function show(panel,remember=true) {
+  if(!tabs.some(t=>t.dataset.panel===panel))panel='import';
+  if(panel!=='import')stop();
+  tabs.forEach(tab=>{
+    const selected=tab.dataset.panel===panel;
+    tab.setAttribute('aria-pressed',String(selected));
+    get(tab.dataset.panel).hidden=!selected;
+  });
+  if(remember)history.replaceState(null,'','#'+panel);
 }
-get('draft').onsubmit = event => {
-  event.preventDefault();
-  const item = Object.fromEntries(fields.map(f => [f,get(f).value.trim()]));
-  if (!item.name) return get('name').focus();
-  item.id = items[editing]?.id || crypto.randomUUID();
-  item.stage = get('stage').value;
-  if (item.stage==='done' && !item.url && !item.notes && !item.ingredients) {
-    get('error').textContent='Ajoute un lien, des ingrédients ou des notes avant de classer cette fiche.';
-    return;
+tabs.forEach(t=>t.onclick=()=>show(t.dataset.panel));
+window.addEventListener('hashchange',()=>show(location.hash.slice(1),false));
+show(location.hash.slice(1),false);
+function edit(item={}, original=item, options={}) {
+  const editing=items.indexOf(original);
+  if(options.demo && editing>=0) {
+    if(!confirm('Une fiche existe déjà pour ce lien. Préparer une nouvelle copie ?')) return;
   }
-  const next = [...items];
-  if (editing < 0) next.unshift(item);
-  else next[editing] = item;
-  if (!save(next)) {
-    get('error').textContent = 'Enregistrement impossible. Vérifie le stockage de ce navigateur.';
-    return;
-  }
-  get('editor').close();
-  if (item.stage === 'done') get('finished').open = true;
-  get('list-title').scrollIntoView({block:'start'});
-};
-get('create').onclick = () => edit();
-get('cancel').onclick = () => get('editor').close();
-
+  const replace=editing>=0 && !options.demo;
+  openEditor(item,{...options,editing:replace},draft=>{
+    draft.id=replace?items[editing].id:crypto.randomUUID();
+    const next=[...items];
+    if(replace)next[editing]=draft;
+    else next.unshift(draft);
+    if(!save(next)) return false;
+    if(options.demo && draft.stage==='done') {
+      get('start-import').hidden=true;
+      get('success').hidden=false;
+      get('success').querySelector('h2').textContent=draft.name;
+      get('success').querySelector('a').href='index.html#recette/local-'+draft.id;
+    } else {
+      show('wishes');
+      if(draft.stage==='done')get('finished').open=true;
+    }
+    window.scrollTo(0,0);
+    return true;
+  });
+}
+get('create').onclick=()=>edit({stage:'done'});
 function download(item) {
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([JSON.stringify(item,null,2)],{type:'application/json'}));
@@ -123,6 +134,7 @@ function task(item) {
   const commands=element('div','');
   commands.className='commands';
   if (!done) commands.append(action('Rechercher ↗',()=>{
+    show('explore');
     targetId=item.id;
     get('mode').value='title';
     get('term').value=item.name.slice(0,100);
@@ -219,11 +231,12 @@ async function search() {
 get('searchIdeas').onsubmit = event => {event.preventDefault();search();};
 render();
 const ingredient = new URLSearchParams(location.search).get('ingredient');
-if (ingredient) {
+if (ingredient && !location.hash) {
+  show('explore',false);
   get('term').value=ingredient.slice(0,100);
   get('mode').value='ingredient';
   search();
 }
 const editId=new URLSearchParams(location.search).get('edit');
 const requested=items.find(i=>i.id===editId);
-if (requested) edit(requested);
+if (requested) {history.replaceState(null,'',location.pathname);show('wishes');edit(requested);}

@@ -9,16 +9,23 @@ export function readIdeas() {
       item.notes || item.ingredients ? 'refine' : item.url ? 'try' : 'find'
   }));
 }
+export function toRecipe(i) {
+  const lines = (text,kind) => (text || '').split(/\r?\n/).map(s=>s.trim()).filter(Boolean).map(text=>({text,kind}));
+  const category = i.category || 'Mon carnet local';
+  const base = Number(i.servings);
+  return {
+    id:'local-'+i.id, name:i.name, local:true, category, categories:[...new Set(['Mon carnet local',category])],
+    photo:/^(assets\/images\/[a-z0-9-]+\.webp$|data:image\/jpeg;base64,)/.test(i.photo) ? i.photo : '',
+    summary:i.summary || '', source:i.url, incomplete:false,
+    portions:base ? base+' personne'+(base>1?'s':''):'',
+    yield:base ? {base,unit:'personne',plural:'personnes'} : null,
+    sections:{'Ingrédients':lines(i.ingredients,'check'),'Préparation':lines(i.notes,'step'),
+      Cuisson:lines(i.cooking,'text'),Notes:lines(i.tips,'text')}
+  };
+}
 export function localRecipes() {
-  const lines = (text,kind) => text.split(/\r?\n/).map(s=>s.trim()).filter(Boolean).map(text=>({text,kind}));
-  try {
-    return readIdeas().filter(i=>i.stage==='done').map(i=>({
-      id:'local-'+i.id, name:i.name, local:true, category:'Mon carnet local', categories:['Mon carnet local'],
-      source:i.url, incomplete:false, sections:{
-        'Ingrédients':lines(i.ingredients,'check'), 'Préparation':lines(i.notes,'step'), Cuisson:[], Notes:[]
-      }
-    }));
-  } catch { return []; }
+  try { return readIdeas().filter(i=>i.stage==='done').map(toRecipe); }
+  catch { return []; }
 }
 
 // Refresh stale views when returning via the browser back/forward cache.

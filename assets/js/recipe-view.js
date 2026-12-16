@@ -1,0 +1,105 @@
+import { recipeBalance } from './balance.js';
+import { breakdown } from './budget.js';
+import { annotate } from './glossary.js';
+import { scaleIngredient } from './portions.js';
+
+export const escape = (value) => String(value).replace(/[&<>"']/g, (char) => ({
+  '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+})[char]);
+
+function linkAllowed(url) {
+  return /^#recette\/[a-z\d-]+$/.test(url) || /^https?:\/\//i.test(url);
+}
+
+function inline(value, enabled) {
+  const renderText = text => enabled ? annotate(text, escape) : escape(text);
+  const pattern = /\[([^\]]+)\]\(([^\s)]+)\)/g;
+  let html = '';
+  let offset = 0;
+  for (const match of value.matchAll(pattern)) {
+    const [full, label, url] = match;
+    html += renderText(value.slice(offset, match.index));
+    html += linkAllowed(url) ? `<a href="${escape(url)}">${escape(label)}</a>` : escape(label);
+    offset = match.index + full.length;
+  }
+  return html + renderText(value.slice(offset));
+}
+
+export function cover(recipe, lazy = false) {
+  if(recipe.photo) return `<img src="${escape(recipe.photo)}" alt="${escape(recipe.name)}">`;
+  if (recipe.local) return '<div class="no-cover"><span aria-hidden="true">✷</span></div>';
+  return `<img src="assets/images/${escape(recipe.id)}.webp" alt="${escape(recipe.name)}"${lazy ? ' loading="lazy" decoding="async"' : ''}>`;
+}
+
+export function section(name, lines, checked = new Set(), factor = 1) {
+  if (!lines?.length) return '';
+  let content = '';
+  let steps = 0;
+  let listOpen = false;
+  for (const [index, line] of lines.entries()) {
+    const value = inline(line.kind === 'check' ? scaleIngredient(line.text, factor) : line.text, name !== 'Ingrédients');
+    if (line.kind === 'step') {
+      if (!listOpen) {
+        content += `<ol class="steps" start="${steps + 1}" style="--step-start:${steps}">`;
+        listOpen = true;
+      }
+      content += `<li>${value}</li>`;
+      steps += 1;
+      continue;
+    }
+    if (listOpen) {
+      content += '</ol>';
+      listOpen = false;
+    }
+    if (line.kind === 'check') {
+      content += `<label class="check-row"><input type="checkbox" data-ingredient="${index}"${checked.has(index) ? ' checked' : ''}><span>${value}</span></label>`;
+    } else if (line.kind === 'group') {
+      content += `<h3>${value}</h3>`;
+    } else {
+      content += `<p>${value}</p>`;
+    }
+  }
+  if (listOpen) content += '</ol>';
+  return `<section class="recipe-section"><h2>${escape(name)}</h2>${content}</section>`;
+}
+
+export function renderRecipe(recipe, {printing=false, preview=false, checks=new Map(), selectedYield=new Map()} = {}) {
+    const source = recipe.source && linkAllowed(recipe.source)
+      && !recipe.sections.Notes?.some(({text}) => text.includes(recipe.source));
+    const review = recipe.incomplete ? '<p class="review">Fiche incomplète dans Notion</p>' : recipe.review ? '<p class="review">Fiche à vérifier</p>' : '';
+    const checked = printing ? new Set() : checks.get(recipe.id);
+    const yieldData = recipe.yield;
+    const currentYield = selectedYield.get(recipe.id) ?? yieldData?.base;
+    const portionLabel = yieldData && (printing || currentYield !== yieldData.base)
+      ? currentYield + ' ' + (currentYield === 1 ? yieldData.unit : yieldData.plural)
+      : recipe.portions;
+    const portions = portionLabel ? `<p class="portions">${escape(portionLabel)}</p>` : '';
+    const ingredients = recipe.sections['Ingrédients'];
+    const servingControls = printing ? '' : yieldData ? `<div class="portion-picker" role="group" aria-label="Adapter les quantités">
+      <button type="button" data-yield="-1" aria-label="Diminuer la quantité" ${currentYield <= 1 ? 'disabled' : ''}>−</button>
+      <output id="yield-output" aria-live="polite">${currentYield} ${escape(currentYield === 1 ? yieldData.unit : yieldData.plural)}</output>
+      <button type="button" data-yield="1" aria-label="Augmenter la quantité" ${currentYield >= 100 ? 'disabled' : ''}>+</button>
+      </div>${yieldData.estimate ? `<p class="portion-help">Calcul sur une base d’environ ${yieldData.base} ${escape(yieldData.plural)}.</p>` : ''}` : ingredients.length && !recipe.local ? '<p class="portion-help">Le rendement de départ n’est pas chiffré : les quantités Notion sont conservées.</p>' : '';
+    return `
+      <header class="recipe-header">
+        <div>
+          <p class="eyebrow">${escape(recipe.category)}</p>
+          <h1 tabindex="-1">${escape(recipe.name)}</h1>
+          ${recipe.summary ? `<p class="hero-intro">${escape(recipe.summary)}</p>` : ''}
+          ${portions}${review}
+          ${recipe.local ? (printing || preview ? '' : '<a class="recipe-source" href="idees.html?edit='+recipe.id.slice(6)+'">Modifier ma fiche</a>') :
+            `<div ${printing ? '' : 'id="recipe-budget"'}>${breakdown(recipe,currentYield)}</div>${recipeBalance(recipe)}`}
+        </div>
+        ${cover(recipe)}
+      </header>
+      <div class="recipe-body">
+        <aside class="ingredient-panel">${servingControls}<div ${printing ? '' : 'id="ingredients-list"'}>${section('Ingrédients', ingredients, checked, yieldData ? currentYield/yieldData.base : 1) || '<p>Les ingrédients ne sont pas encore renseignés.</p>'}</div></aside>
+        <div>
+          ${section('Préparation', recipe.sections['Préparation'])}
+          ${section('Cuisson', recipe.sections.Cuisson)}
+          ${section('Notes', recipe.sections.Notes)}
+          ${source ? `<a class="recipe-source" href="${escape(recipe.source)}">Source de la recette</a>` : ''}
+        </div>
+      </div>`;
+  }
+
