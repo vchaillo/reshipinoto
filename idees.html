@@ -9,8 +9,10 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ctext y='54' font-size='56' fill='%23a63d27'%3E✷%3C/text%3E%3C/svg%3E">
   <link rel="stylesheet" href="assets/css/styles.css">
   <link rel="stylesheet" href="assets/css/notebook.css?v=lex1">
-  <script type="module" src="assets/js/ideas.js?v=2"></script>
-  <link rel="stylesheet" href="assets/css/ideas.css">
+  <script type="module" src="assets/js/ideas.js?v=import1"></script>
+  <link rel="stylesheet" href="assets/css/ideas.css?v=import1">
+  <link rel="stylesheet" href="assets/css/navigation.css">
+  <script type="module" src="assets/js/navigation.js"></script>
 </head>
 <body>
   <a class="skip" href="#main">Aller au contenu</a>
@@ -21,9 +23,24 @@
     </div>
   </header>
   <main class="shell book ideas" id="main">
-<div class="topline"><p class="eyebrow">✷ Le carnet d’essais</p><button class="action" id="create">+ Créer une fiche</button></div>
-<h1>Découvrir</h1>
-<section class="wishlist" aria-labelledby="list-title">
+<div class="topline"><h1>Découvrir</h1><button id="create">＋ Écrire</button></div>
+<div class="switcher" role="group" aria-label="Découvrir">
+  <button data-panel="import">Importer</button><button data-panel="wishes">Mes envies</button><button data-panel="explore">Rechercher</button>
+</div>
+<section id="import">
+  <div id="start-import">
+    <p class="eyebrow">✷ Import IA · Démo</p>
+    <h2>Du Web au carnet</h2>
+    <form id="url-form"><input id="recipe-url" required type="url" inputmode="url" autocomplete="url" maxlength="2048" placeholder="Colle le lien d’une recette…" aria-label="Lien à importer"><button class="action">Préparer la fiche →</button></form>
+    <p class="fine">Simulation locale. Essaie un exemple pour voir la fiche complète. Les autres liens sont conservés sans consulter le site.</p>
+    <p id="import-error" role="alert"></p>
+    <div id="processing" hidden role="status"><progress max="3"></progress><p></p><button id="stop">Annuler</button></div>
+    <h3>Un exemple pour essayer</h3>
+    <div id="examples"></div>
+  </div>
+  <div id="success" hidden role="status"><p class="hand">Dans ton carnet !</p><h2></h2><a class="action">Ouvrir la recette →</a><button id="again">Nouvel import</button><p class="fine">Enregistrée uniquement dans ce navigateur.</p></div>
+</section>
+<section id="wishes" class="wishlist" hidden aria-labelledby="list-title">
   <div class="topline"><h2 id="list-title">Mes envies</h2><span id="count" class="hand"></span></div>
   <form id="quick"><input id="wish" required maxlength="160" placeholder="Une recette à essayer…" aria-label="Nom de la recette à essayer"><button class="action">+ Ajouter</button></form>
   <p id="feedback" role="status"></p>
@@ -31,7 +48,7 @@
   <details id="finished"><summary id="done-count"></summary><div id="done"></div></details>
   <p class="fine">Ta liste et tes ajouts au carnet restent sur ce navigateur. Tu peux exporter chaque fiche.</p>
 </section>
-<section id="explore"><h2>Trouver une recette</h2>
+<section hidden id="explore"><h2>Trouver une recette</h2>
 <div id="target" hidden><strong id="target-name"></strong><button id="attach">Coller un lien</button><button id="detach">Détacher</button></div>
 <form id="searchIdeas"><select aria-label="Recherche par" id="mode"><option value="title">Par nom</option><option value="ingredient">Par ingrédient</option></select>
 <input type="search" required maxlength="100" placeholder="Tarte tatin, citron, poireau…" aria-label="Recherche de recettes" id="term">
@@ -39,16 +56,31 @@
 <p class="fine">Recherche en ligne dans le livre de cuisine de Wikilivres. Utilise les liens pour élargir ta recherche avec Google.</p>
 <nav id="web"></nav><p role="status" id="status"></p><div id="results"></div>
 </section>
-<dialog id="editor" aria-labelledby="heading"><form id="draft">
-<h2 id="heading">Ma fiche</h2>
-<label>Nom<input id="name" required maxlength="160"></label>
-<label>Lien de la recette<input id="url" type="url" pattern="https?://.+" placeholder="https://…"></label>
-<label>Ingrédients<textarea id="ingredients" rows="3"></textarea></label>
-<label>Préparation et notes<textarea id="notes" rows="4"></textarea></label>
-<label>Étape<select id="stage"><option value="find">À chercher</option><option value="try">À tester</option><option value="refine">À peaufiner</option><option value="done">Au carnet local</option></select></label>
+</main>
+<dialog id="editor" aria-label="Fiche recette"><form id="draft">
+<div class="editor-actions"><button type="button" id="cancel">Annuler</button><button type="button" id="toggle-view">Aperçu</button><button class="action">Enregistrer</button></div>
+<div class="sheet-inner">
+<div class="edit-meta"><strong class="eyebrow" id="heading"></strong><label id="stage-label">Étape<select id="stage"><option value="find">À chercher</option><option value="try">À tester</option><option value="refine">À peaufiner</option><option value="done">Au carnet local</option></select></label>
+</div>
+<div id="mock" hidden><p id="mock-info"></p><strong id="mock-stats"></strong></div>
 <p id="error" role="alert"></p>
-<div class="topline"><button type="button" id="cancel">Annuler</button><button class="action">Enregistrer</button></div>
-</form></dialog></main>
+<article id="preview" hidden></article>
+<div id="form-view">
+<header class="recipe-header"><div><select aria-label="Catégorie" id="category"><option>Autres</option><option>Apéritifs</option><option>Entrées</option><option>Plats</option><option>Desserts</option><option>Sauces</option><option>Condiments</option><option>Pâtes</option></select>
+<h1><textarea id="name" rows="1" required maxlength="160" placeholder="Nom de la recette" aria-label="Nom de la recette"></textarea></h1>
+<textarea id="summary" class="hero-intro" rows="1" placeholder="Ajouter une description…" aria-label="Description"></textarea>
+<label class="portions"><input id="servings" type="number" min="1" max="100" placeholder="—"> personnes</label>
+</div>
+<div class="picture"><img id="photo" hidden alt="Aperçu de la recette"><label>＋ Photo<input type="file" id="upload" accept="image/*"></label><button type="button" id="remove-photo" hidden>Retirer</button></div>
+</header>
+<div class="recipe-body">
+<aside class="ingredient-panel"><section class="recipe-section"><h2>Ingrédients</h2><div id="ingredient-rows"></div><button type="button" id="add-ingredient">＋ Ingrédient</button></section></aside>
+<div>
+<section class="recipe-section"><h2>Préparation</h2><ol class="steps" id="step-rows"></ol><button type="button" id="add-step">＋ Étape</button></section>
+<section class="recipe-section"><h2>Cuisson</h2><textarea id="cooking" rows="1" placeholder="Temps, température…" aria-label="Cuisson"></textarea></section>
+<section class="recipe-section"><h2>Notes</h2><textarea id="tips" rows="1" placeholder="Tes astuces…" aria-label="Notes"></textarea></section>
+<label class="source-field">Source<input id="url" type="url" pattern="https?://.+" placeholder="https://…"></label>
+</div></div></div></div></form></dialog>
 <footer class="footer">
     <div class="shell footer-inner">
       <small>Visuels d’illustration générés par IA</small>
