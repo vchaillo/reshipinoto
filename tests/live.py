@@ -101,15 +101,23 @@ with sync_playwright() as runtime:
             expect(page.locator('#yield-output')).to_have_text(str(portions+1)+' personnes')
             assert page.locator('#recipe .recipe-header img').evaluate('img => img.decode().then(() => img.naturalWidth > 1000)')
             print('Sauce passed:',slug)
-        updated = ["buche-praline-pistache-chocolat","cake-citron-pavot","labne-poires-miel-zaatar","saumon-gravlax","sofrito","aioli"]
-        for slug in ['pirouette-cacahuete','gateau-roule-de-maman'] + updated:
-            revision = '3' if slug in updated else '2'
+        for slug, revision in {
+            'gateau-roule-de-maman': '2',
+            'labne-poires-miel-zaatar': '3', 'saumon-gravlax': '3', 'sofrito': '3', 'aioli': '3',
+            'buche-praline-pistache-chocolat': '4', 'cake-citron-pavot': '4',
+            'pirouette-cacahuete': '4', 'boeuf-effiloche-a-la-mexicaine': '4',
+        }.items():
             page.goto(base+'index.html?verify='+version+'#recette/'+slug)
             image = page.locator('#recipe .recipe-header img')
             expect(image).to_have_attribute('src','assets/images/'+slug+'.webp?v='+revision)
             assert image.evaluate('img => img.decode().then(() => img.naturalWidth >= 1200)')
             print('New photo passed', slug)
+        page.goto(base+'index.html?verify='+version+'#recette/cremes-brulees')
+        expect(page.locator('#recipe h1')).to_have_text('Crème brûlée')
+        page.goto(base+'index.html?verify='+version+'#recette/cake-aux-olives-et-au-jambon')
+        expect(page.locator('#edit-chef')).to_contain_text('Mamie Jeanine')
         page.goto(base+'index.html?verify='+version+'#recette/buche-praline-pistache-chocolat')
+        expect(page.locator('#recipe h1')).to_have_text('Bûche praliné pistache et chocolat')
         expect(page.locator('#ingredients-list')).to_contain_text('80 g de chocolat Nestlé Dessert Noir classique')
         expect(page.locator('#recipe')).not_to_contain_text('chocolat blanc')
         expect(page.locator('#chef-filter')).not_to_contain_text('Papilles et Pupilles')
