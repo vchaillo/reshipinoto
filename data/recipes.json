@@ -3942,7 +3942,8 @@
     "source": "https://www.meilleurduchef.com/fr/recette/entremets-de-noel.html",
     "incomplete": false,
     "review": true,
-    "vegetarian": false
+    "vegetarian": false,
+    "photo": "assets/images/pirouette-cacahuete.webp?v=2"
   },
   {
     "id": "poulet-basquaise-a-l-huile-de-chorizo",
@@ -6005,7 +6006,8 @@
     "source": "",
     "incomplete": true,
     "review": false,
-    "vegetarian": null
+    "vegetarian": null,
+    "photo": "assets/images/gateau-roule-de-maman.webp?v=2"
   },
   {
     "id": "labne-poires-miel-zaatar",
