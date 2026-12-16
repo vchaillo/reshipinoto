@@ -1,19 +1,6 @@
-import { scaleIngredient, readQuantity } from './portions.js';
-const key='reshipinoto.cart.v1';
-export function readCart() {
-  try {
-    const saved=JSON.parse(localStorage.getItem(key));
-    if(Array.isArray(saved?.entries) && Array.isArray(saved.checked)) return saved;
-  } catch {}
-  return {entries:[],checked:[]};
-}
-export function persist(cart) {
-  try {
-    localStorage.setItem(key,JSON.stringify(cart));
-    window.dispatchEvent(new Event('cartchange'));
-    return true;
-  } catch {return false;}
-}
+import { scaleIngredient, readQuantity } from './portions.js?v=basket2';
+import { readCart, persist } from './basket-store.js';
+export { readCart, persist };
 const units={kg:['g',1000],g:['g',1],mg:['g',.001],l:['ml',1000],dl:['ml',100],cl:['ml',10],ml:['ml',1]};
 const clean=text=>text.replace(/\[([^\]]+)\]\([^)]+\)/g,'$1').replace(/\s+/g,' ').trim();
 function parse(text) {

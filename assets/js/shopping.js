@@ -1,4 +1,4 @@
-import { readCart, persist, shoppingList } from './cart.js';
+import { readCart, persist, shoppingList } from './cart.js?v=basket2';
 
 const el=id=>document.getElementById(id);
 const node=(tag,text)=>{

@@ -1,5 +1,5 @@
 import { generate, extras, shoppingItems } from './plan.js';
-import { addItems } from './cart.js';
+import { addItems } from './cart.js?v=basket2';
 import { families, sides, meal, week, hint } from './balance.js?v=plan1';
 import { priceTag } from './budget.js';
 
@@ -138,5 +138,6 @@ async function init() {
   el('next').onclick = () => { start = shift(start,7); load(); };
   el('today').onclick = () => { start = monday(new Date()); load(); };
   load();
+  el('generate').disabled=false;
 }
 init().catch(() => { el('days').textContent = 'Impossible de charger le carnet. Recharge la page.'; });

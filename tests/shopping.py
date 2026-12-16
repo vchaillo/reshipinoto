@@ -9,6 +9,7 @@ with sync_playwright() as runtime:
     errors=[]
     page.on('pageerror',lambda error: errors.append(str(error)))
     root='http://127.0.0.1:8123/'
+    page.route('**/assets/js/portions.js',lambda route:route.fulfill(body='export function scaleIngredient(text){return text}',content_type='text/javascript'))
     page.goto(root+'semaine.html')
     page.click('#generate')
     page.select_option('#period','1')
@@ -35,6 +36,8 @@ with sync_playwright() as runtime:
     page.on('dialog',lambda dialog:dialog.accept())
     page.click('#empty-cart')
     page.goto(root+'index.html#recette/gratin-dauphinois')
+    page.click('.cart-jump')
+    expect(page.locator('#add-cart')).to_be_focused()
     page.click('[data-yield="1"]')
     page.click('#add-cart')
     page.click('#basket-status a')
