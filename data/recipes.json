@@ -6403,5 +6403,330 @@
     "incomplete": false,
     "review": true,
     "vegetarian": false
+  },
+  {
+    "id": "saumon-gravlax",
+    "name": "Saumon gravlax à l’aneth et aux baies roses",
+    "category": "Entrées",
+    "categories": [
+      "Entrées"
+    ],
+    "summary": "De fines tranches de saumon mariné 24 heures à l’aneth, aux baies roses et au citron.",
+    "portions": "6 personnes",
+    "yield": {
+      "base": 6,
+      "unit": "personne",
+      "plural": "personnes",
+      "estimate": false
+    },
+    "sections": {
+      "Ingrédients": [
+        {
+          "kind": "check",
+          "text": "600 g de filet de saumon avec peau, adapté à une consommation crue"
+        },
+        {
+          "kind": "check",
+          "text": "200 g de gros sel"
+        },
+        {
+          "kind": "check",
+          "text": "150 g de sucre"
+        },
+        {
+          "kind": "check",
+          "text": "1 bouquet d’aneth frais"
+        },
+        {
+          "kind": "check",
+          "text": "1 càs de baies roses"
+        },
+        {
+          "kind": "check",
+          "text": "1 càc de poivre noir en grains"
+        },
+        {
+          "kind": "check",
+          "text": "1 citron jaune bio (zeste, facultatif)"
+        }
+      ],
+      "Préparation": [
+        {
+          "kind": "step",
+          "text": "Avant de commencer, prévoir la congélation indiquée en notes. Décongeler au réfrigérateur. Retirer les arêtes et éponger le filet."
+        },
+        {
+          "kind": "step",
+          "text": "Concasser les baies et le poivre. Ciseler l’aneth et en réserver un quart pour le service. Mélanger le reste avec le sel, le sucre, les épices et éventuellement le zeste."
+        },
+        {
+          "kind": "step",
+          "text": "Étaler le mélange dans un plat. Poser le saumon chair contre le sel et ramener le mélange sur les côtés du filet."
+        },
+        {
+          "kind": "step",
+          "text": "Filmer, poser un petit plat lesté sur le poisson et laisser mariner 24 h au réfrigérateur entre 0 et 4 °C."
+        },
+        {
+          "kind": "step",
+          "text": "Enlever le sel, rincer brièvement le filet à l’eau froide et le sécher aussitôt. Parsemer du reste d’aneth. Trancher finement en biais, sans la peau, juste avant le service."
+        }
+      ],
+      "Cuisson": [
+        {
+          "kind": "text",
+          "text": "15 min de préparation et 24 h au frais. Sans cuisson."
+        }
+      ],
+      "Notes": [
+        {
+          "kind": "text",
+          "text": "Le gravlax reste cru. Pour limiter le risque parasitaire, l’Anses recommande au moins 7 jours de congélation à −18 °C avant la préparation. Servir sur du pain de seigle grillé."
+        },
+        {
+          "kind": "text",
+          "text": "Adapté de La Toque d’Or."
+        }
+      ]
+    },
+    "source": "https://www.latoquedor.com/recettes/recettes-poissons/2483-gravlax-de-saumon.html",
+    "image": true,
+    "incomplete": false,
+    "review": false,
+    "vegetarian": false
+  },
+  {
+    "id": "beef-wellington-noel",
+    "name": "Beef Wellington de Noël au foie gras",
+    "category": "Plats",
+    "categories": [
+      "Plats"
+    ],
+    "summary": "Le filet farci au foie gras de Maman, en croûte feuilletée avec champignons, châtaignes et persil.",
+    "portions": "8 personnes",
+    "yield": {
+      "base": 8,
+      "unit": "personne",
+      "plural": "personnes",
+      "estimate": false
+    },
+    "sections": {
+      "Ingrédients": [
+        {
+          "kind": "check",
+          "text": "1,2 kg de filet de bœuf (partie centrale)"
+        },
+        {
+          "kind": "check",
+          "text": "150 g de purée de foie gras"
+        },
+        {
+          "kind": "check",
+          "text": "200 g de champignons de Paris"
+        },
+        {
+          "kind": "check",
+          "text": "1 petit oignon"
+        },
+        {
+          "kind": "check",
+          "text": "1 gousse d’ail"
+        },
+        {
+          "kind": "check",
+          "text": "100 g de châtaignes cuites et pelées"
+        },
+        {
+          "kind": "check",
+          "text": "2 càs de persil plat ciselé"
+        },
+        {
+          "kind": "check",
+          "text": "20 g de beurre"
+        },
+        {
+          "kind": "check",
+          "text": "1 càs d’huile neutre"
+        },
+        {
+          "kind": "check",
+          "text": "600 g de pâte feuilletée"
+        },
+        {
+          "kind": "check",
+          "text": "1 jaune d’œuf"
+        },
+        {
+          "kind": "check",
+          "text": "1 càc d’eau"
+        },
+        {
+          "kind": "check",
+          "text": "25 cl de sauce madère"
+        },
+        {
+          "kind": "check",
+          "text": "Sel et poivre"
+        }
+      ],
+      "Préparation": [
+        {
+          "kind": "step",
+          "text": "Ciseler l’oignon et hacher séparément les champignons et l’ail. Faire suer l’oignon dans la moitié du beurre. Ajouter les champignons et cuire jusqu’à évaporation de leur eau."
+        },
+        {
+          "kind": "step",
+          "text": "Incorporer l’ail et les châtaignes émiettées. Remuer 2 minutes, puis ajouter le persil hors du feu. Assaisonner et étaler la farce sur un plat pour la refroidir."
+        },
+        {
+          "kind": "step",
+          "text": "Ouvrir le filet en portefeuille dans la longueur. Aplatir légèrement, saler et poivrer. Répartir le foie gras au centre, refermer puis ficeler."
+        },
+        {
+          "kind": "step",
+          "text": "Dorer le filet de tous côtés dans l’huile et le beurre restant, environ 10 min. Laisser tiédir et retirer la ficelle. Préchauffer le four à 180 °C."
+        },
+        {
+          "kind": "step",
+          "text": "Abaisser la pâte sur 4 mm. Déposer le filet, le couvrir de la farce aux champignons et refermer la pâte. Souder et placer la jointure dessous. Décorer avec les chutes et dorer au jaune délayé dans l’eau."
+        },
+        {
+          "kind": "step",
+          "text": "Enfourner 15 min à 180 °C puis baisser à 150 °C. Vérifier après 15 min supplémentaires et prolonger si nécessaire. Pour ce rôti farci, contrôler à la sonde que le centre atteint 70 °C pendant 2 min."
+        },
+        {
+          "kind": "step",
+          "text": "Laisser reposer 10 min avant de trancher. Servir la sauce madère chaude à part pour garder le feuilletage croustillant."
+        }
+      ],
+      "Cuisson": [
+        {
+          "kind": "text",
+          "text": "Environ 40 min de préparation. Prévoir 10 min à la poêle pour le filet, puis 30 min ou plus au four selon son épaisseur. Repos de 10 min."
+        }
+      ],
+      "Notes": [
+        {
+          "kind": "text",
+          "text": "Adaptation de la recette familiale. L’oignon, l’ail, le persil et les châtaignes enrichissent la garniture de champignons de la version originale."
+        }
+      ]
+    },
+    "source": "",
+    "image": true,
+    "incomplete": false,
+    "review": true,
+    "vegetarian": false
+  },
+  {
+    "id": "beef-wellington-classique",
+    "name": "Beef Wellington classique",
+    "category": "Plats",
+    "categories": [
+      "Plats"
+    ],
+    "summary": "Un filet de bœuf à la moutarde, entouré de champignons au thym et de jambon cru, sous une pâte feuilletée dorée.",
+    "portions": "6 personnes",
+    "yield": {
+      "base": 6,
+      "unit": "personne",
+      "plural": "personnes",
+      "estimate": false
+    },
+    "sections": {
+      "Ingrédients": [
+        {
+          "kind": "check",
+          "text": "800 g de filet de bœuf en rôti"
+        },
+        {
+          "kind": "check",
+          "text": "1 kg de champignons de Paris"
+        },
+        {
+          "kind": "check",
+          "text": "4 gousses d’ail"
+        },
+        {
+          "kind": "check",
+          "text": "2 pincées de sel"
+        },
+        {
+          "kind": "check",
+          "text": "1 brin de thym"
+        },
+        {
+          "kind": "check",
+          "text": "2 càs de moutarde de Dijon"
+        },
+        {
+          "kind": "check",
+          "text": "6 tranches fines de jambon cru"
+        },
+        {
+          "kind": "check",
+          "text": "3 càs d’huile d’olive"
+        },
+        {
+          "kind": "check",
+          "text": "1 pâte feuilletée rectangulaire"
+        },
+        {
+          "kind": "check",
+          "text": "1 jaune d’œuf"
+        },
+        {
+          "kind": "check",
+          "text": "1 càs d’eau"
+        }
+      ],
+      "Préparation": [
+        {
+          "kind": "step",
+          "text": "Hacher finement champignons et ail. Les cuire avec le thym, une pincée de sel et une partie de l’huile jusqu’à obtenir une duxelles sèche. Laisser refroidir."
+        },
+        {
+          "kind": "step",
+          "text": "Saler le filet. Le saisir sur toutes ses faces dans le reste d’huile, puis le badigeonner de moutarde et laisser refroidir."
+        },
+        {
+          "kind": "step",
+          "text": "Sur du film alimentaire, superposer légèrement les tranches de jambon. Les couvrir de duxelles puis enrouler le tout autour du filet à l’aide du film. Serrer et réfrigérer 30 min."
+        },
+        {
+          "kind": "step",
+          "text": "Ôter le film, envelopper le rôti dans la pâte et souder les bords. Filmer à nouveau et remettre au frais 30 min."
+        },
+        {
+          "kind": "step",
+          "text": "Préchauffer le four à 200 °C en chaleur tournante. Déballer le rôti et le placer sur une plaque chemisée, jointure dessous. Dorer au jaune battu avec l’eau. Dessiner des motifs sans percer la pâte."
+        },
+        {
+          "kind": "step",
+          "text": "Enfourner 25 à 30 min pour ce format de filet, selon la cuisson souhaitée. Attendre 10 min avant de découper."
+        }
+      ],
+      "Cuisson": [
+        {
+          "kind": "text",
+          "text": "Préparation 1 h, cuisson environ 45 min en tout, dont 25 à 30 min au four. Deux passages de 30 min au froid et 10 min de repos final."
+        }
+      ],
+      "Notes": [
+        {
+          "kind": "text",
+          "text": "La recette originale prévoit 6 à 8 convives. Les quantités du carnet sont réglées sur 6 portions généreuses."
+        },
+        {
+          "kind": "text",
+          "text": "Adapté de Papilles et Pupilles."
+        }
+      ]
+    },
+    "source": "https://www.papillesetpupilles.fr/2022/12/boeuf-wellington-une-recette-originale-et-delicieuse.html/",
+    "image": true,
+    "incomplete": false,
+    "review": true,
+    "vegetarian": false
   }
 ]
