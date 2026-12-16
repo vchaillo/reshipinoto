@@ -11,8 +11,8 @@ function linkAllowed(url) {
   return /^#recette\/[a-z\d-]+$/.test(url) || /^https?:\/\//i.test(url);
 }
 
-function inline(value, enabled) {
-  const renderText = text => enabled ? annotate(text, escape) : escape(text);
+function inline(value, enabled, ingredient) {
+  const renderText = text => enabled ? annotate(text, escape) : ingredient(text);
   const pattern = /\[([^\]]+)\]\(([^\s)]+)\)/g;
   let html = '';
   let offset = 0;
@@ -40,13 +40,13 @@ export function cover(recipe, lazy = false) {
   return `<img src="assets/images/${escape(recipe.id)}.webp" alt="${escape(recipe.name)}"${lazy ? ' loading="lazy" decoding="async"' : ''}>`;
 }
 
-export function section(name, lines, checked = new Set(), factor = 1) {
+export function section(name, lines, checked = new Set(), factor = 1, ingredient = escape) {
   if (!lines?.length) return '';
   let content = '';
   let steps = 0;
   let listOpen = false;
   for (const [index, line] of lines.entries()) {
-    const value = inline(line.kind === 'check' ? scaleIngredient(line.text, factor) : line.text, name !== 'Ingrédients');
+    const value = inline(line.kind === 'check' ? scaleIngredient(line.text, factor) : line.text, name !== 'Ingrédients', ingredient);
     if (line.kind === 'step') {
       if (!listOpen) {
         content += `<ol class="steps" start="${steps + 1}" style="--step-start:${steps}">`;
@@ -72,7 +72,7 @@ export function section(name, lines, checked = new Set(), factor = 1) {
   return `<section class="recipe-section"><h2>${escape(name)}</h2>${content}</section>`;
 }
 
-export function renderRecipe(recipe, {printing=false, preview=false, checks=new Map(), selectedYield=new Map()} = {}) {
+export function renderRecipe(recipe, {printing=false, preview=false, checks=new Map(), selectedYield=new Map(), ingredient=escape} = {}) {
     const source = recipe.source && linkAllowed(recipe.source)
       && !recipe.sections.Notes?.some(({text}) => text.includes(recipe.source));
     const review = recipe.incomplete ? '<p class="review">Fiche incomplète dans Notion</p>' : recipe.review ? '<p class="review">Fiche à vérifier</p>' : '';
@@ -106,7 +106,7 @@ export function renderRecipe(recipe, {printing=false, preview=false, checks=new 
       <div class="recipe-body">
         <aside class="ingredient-panel">${servingControls}
           ${!printing && !preview && ingredients.some(i=>i.kind==='check') ? '<button id="add-cart">＋ Ajouter au panier</button><div id="basket-status" role="status"></div>' : ''}
-          <div ${printing ? '' : 'id="ingredients-list"'}>${section('Ingrédients', ingredients, checked, yieldData ? currentYield/yieldData.base : 1) || '<p>Les ingrédients ne sont pas encore renseignés.</p>'}</div></aside>
+          <div ${printing ? '' : 'id="ingredients-list"'}>${section('Ingrédients', ingredients, checked, yieldData ? currentYield/yieldData.base : 1, ingredient) || '<p>Les ingrédients ne sont pas encore renseignés.</p>'}</div></aside>
         <div>
           ${section('Préparation', recipe.sections['Préparation'])}
           ${section('Cuisson', recipe.sections.Cuisson)}

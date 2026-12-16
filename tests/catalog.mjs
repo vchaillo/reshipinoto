@@ -9,7 +9,7 @@ get('#search').value='couscous';get('#search').input();console.log(get('#result-
 for(const r of data){
  location.hash='#recette/'+r.id;window.hashchange();assert(document.title.includes(r.name))
  if(r.yield){
- get('#recipe').click({target:{closest:()=>({dataset:{yield:1}})}})
+ get('#recipe').click({target:{closest:selector=>selector==="[data-yield]" ? {dataset:{yield:1}} : null}})
  assert.equal(parseInt(get('#yield-output').textContent),r.yield.base+1)
  }
 }
@@ -150,3 +150,23 @@ assert.ok(addItems(order,'sample'));
 assert.equal(readCart().entries.length,2);
 assert.equal(readCart().entries[0].count,3);
 assert.ok(shoppingList(readCart().entries).includes('0,5 kg de pommes de terre') || shoppingList(readCart().entries).includes('½ kg de pommes de terre'));
+
+const {featured, ingredientLinks} = await import('../assets/js/catalog.js');
+const {escape, renderRecipe} = await import('../assets/js/recipe-view.js');
+const link = ingredientLinks(data,escape);
+for (let month=1;month<=12;month++) {
+  const first = featured(data, month);
+  const next = featured(data, month, first.recipe.id);
+  assert(first.seasonal && next.seasonal);
+  assert.notEqual(first.recipe.id, next.recipe.id);
+}
+assert.equal(link("PATE brisée", "quiche"), '<a href="#recette/pate-brisee">PATE brisée</a>');
+assert.equal(link("riz à risotto", "risotto"), "riz à risotto");
+assert.equal(link("mayonnaises", "x"), "mayonnaises");
+for (const recipe of data) {
+  const html = renderRecipe(recipe,{ingredient: text=>link(text,recipe.id)});
+  const ids = [...html.matchAll(/href="#recette\/([^"]+)"/g)].map(m=>m[1]);
+  if (ids.length) console.log(recipe.id,ids);
+  if (recipe.id==='huevos-rancheros') assert(ids.includes('sauce-ranchero'));
+  if (recipe.id==='couscous-boulettes') assert.deepEqual(ids,['sauce-yaourt-tahini','semoule-aux-herbes']);
+}
