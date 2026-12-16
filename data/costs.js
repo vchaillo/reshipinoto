@@ -1,4 +1,11 @@
 export const references = {
+  "salmon": ["Filet de saumon", "g", 30],
+  "fillet": ["Filet de bœuf", "g", 50],
+  "foie": ["Purée de foie gras", "g", 95],
+  "chestnuts": ["Châtaignes cuites", "g", 15],
+  "puff": ["Pâte feuilletée", "g", 9],
+  "madeiraSauce": ["Sauce madère", "ml", 5],
+  "curedHam": ["Jambon cru", "g", 32],
   "madeira": ["Madère", "ml", 15.0],
   "potato": ["Pomme de terre", "g", 2.0],
   "onion": ["Oignon", "g", 2.4],
@@ -107,6 +114,9 @@ export const references = {
   "misc": ["Autres ingrédients et assaisonnements", "cent", 0.01],
 };
 export const bills = {
+  "saumon-gravlax": {"salmon":600,"sugar":150,"herbs":30,"lemon":120,"misc":90},
+  "beef-wellington-noel": {"fillet":1200,"foie":150,"mushroom":200,"onion":80,"garlic":5,"chestnuts":100,"herbs":10,"butter":20,"oil":15,"puff":600,"egg":1,"madeiraSauce":250},
+  "beef-wellington-classique": {"fillet":800,"mushroom":1000,"garlic":20,"herbs":2,"mustard":30,"curedHam":120,"olive":45,"pastry":1,"egg":1},
   "sauce-gravy": {"butter":58,"flour":32,"stock":710},
   "sauce-madere": {"shallot":60,"carrot":100,"butter":30,"madeira":100,"stock":500,"herbs":4},
   "aioli": {"egg": 1.0, "garlic": 16.0, "olive": 200.0, "lemon": 30.0, "misc": 5.0},

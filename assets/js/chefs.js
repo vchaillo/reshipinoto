@@ -1,5 +1,7 @@
 // Public attributions from the recipe database, followed by explicit recipe credits.
 const credits = {
+  'beef-wellington-noel':'Maman',
+  'beef-wellington-classique':'Papilles et Pupilles',
   'ravioli-tomates-poivrons-epinards':'Emilie',
   'sauce-yaourt-tahini':'Maman',
   'muffins-schoko-bons':'Maman',
