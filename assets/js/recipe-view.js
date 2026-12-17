@@ -36,7 +36,7 @@ export function byline(recipe, editable=false) {
 
 export function cover(recipe, lazy = false) {
   if(recipe.photo) return `<img src="${escape(recipe.photo)}" alt="${escape(recipe.name)}">`;
-  if (recipe.local) return '<div class="no-cover"><span aria-hidden="true">✷</span></div>';
+  if (recipe.local || recipe.noPhoto) return '<div class="no-cover"><span aria-hidden="true">✷</span></div>';
   return `<img src="assets/images/${escape(recipe.id)}.webp" alt="${escape(recipe.name)}"${lazy ? ' loading="lazy" decoding="async"' : ''}>`;
 }
 
@@ -108,7 +108,7 @@ export function renderRecipe(recipe, {printing=false, showPrice=false, showNutri
         <div>
           <p class="eyebrow">${escape(recipe.category)}</p>
           <h1 tabindex="-1">${escape(recipe.name)}</h1>
-          ${byline(recipe,!printing && !preview && !recipe.local)}
+          ${byline(recipe,!recipe.managed && !printing && !preview && !recipe.local)}
           ${recipe.summary ? `<p class="hero-intro">${escape(recipe.summary)}</p>` : ''}
           ${portions}${review}
           ${!printing && !preview && ingredients.some(i=>i.kind==='check') ? '<button type="button" class="cart-jump">Quantités et panier ↓</button>' : ''}

@@ -1,7 +1,9 @@
+import { account,ready,cloud } from './account.js';
+import { studio } from './studio.js';
 import { ask } from './dialogs.js';
 import { key, readIdeas } from './local-recipes.js?v=chef1';
-import { setupDemo } from './import-demo.js?v=chef1';
-import { openEditor } from './editor.js?v=chef1';
+import { setupDemo } from './import-demo.js?v=account1';
+import { openEditor } from './editor.js?v=account1';
 const get = id => document.getElementById(id);
 let targetId;
 const active = () => items.find(i=>i.id===targetId);
@@ -46,10 +48,20 @@ function save(next) {
     return true;
   } catch { return false; }
 }
-const tabs=[...document.querySelectorAll('[data-panel]')];
+await ready;
+let manage;
+const owner=account.owner&&!account.error;
+const reader=cloud&&!owner;
+document.querySelector('[data-panel="studio"]').hidden=!owner;
+document.querySelector('[data-panel="wishes"]').hidden=cloud;
+document.querySelector('[data-panel="import"]').hidden=reader;
+get('create').hidden=reader;
+get('import').hidden=reader;
+const tabs=[...document.querySelectorAll('[data-panel]')].filter(tab=>!tab.hidden);
+const initial=owner?'studio':reader?'explore':'import';
 const stop=setupDemo((item,id,stats)=>edit(item,items.find(i=>i.url===item.url) || item,{demo:true,id,stats}));
 function show(panel,remember=true) {
-  if(!tabs.some(t=>t.dataset.panel===panel))panel='import';
+  if(!tabs.some(t=>t.dataset.panel===panel))panel=initial;
   if(panel!=='import')stop();
   tabs.forEach(tab=>{
     const selected=tab.dataset.panel===panel;
@@ -62,6 +74,9 @@ tabs.forEach(t=>t.onclick=()=>show(t.dataset.panel));
 window.addEventListener('hashchange',()=>show(location.hash.slice(1),false));
 show(location.hash.slice(1),false);
 async function edit(item={}, original=item, options={}) {
+  if(reader)return;
+  if(owner && (options.demo||cloud||!item.id))return manage?.({...item,photo:options.id?'assets/images/'+options.id+'.webp':item.photo});
+  get('stage').innerHTML=localStages;
   const editing=items.indexOf(original);
   if(options.demo && editing>=0) {
     if(!await ask('Une fiche existe déjà pour ce lien. Préparer une nouvelle copie ?', 'Créer une copie')) return;
@@ -86,7 +101,15 @@ async function edit(item={}, original=item, options={}) {
     return true;
   });
 }
-get('create').onclick=()=>edit({stage:'done'});
+const localStages=get('stage').innerHTML;
+if(!owner&&!reader)get('create').onclick=()=>edit({stage:'done'});
+if(owner){
+  get('create').disabled=true;
+  try{
+    manage=await studio(show);
+    get('create').disabled=!manage;
+  }catch{get('studio-status').textContent='Catalogue indisponible.';}
+}
 function download(item) {
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([JSON.stringify(item,null,2)],{type:'application/json'}));
@@ -129,6 +152,7 @@ function task(item) {
   div.append(check,label);
   if (!done) {
     const select=get('stage').cloneNode(true);
+    select.innerHTML=localStages;
     select.removeAttribute('id');
     select.setAttribute('aria-label','Étape · '+item.name);
     select.value=item.stage;
@@ -163,7 +187,7 @@ function result(item) {
   const target=active();
   div.append(link(item.name,item.url));
   if (target) div.append(action('Associer à mon idée',()=>edit({...target,url:item.url,stage:target.stage==='find'?'try':target.stage},target)));
-  div.append(action(existing?'Voir ma fiche':'+ Nouvelle fiche',()=>edit(existing || item)));
+  if(!reader)div.append(action(existing?'Voir ma fiche':'+ Nouvelle fiche',()=>edit(existing || item)));
   return div;
 }
 function render() {
@@ -247,4 +271,4 @@ if (ingredient && !location.hash) {
 }
 const editId=new URLSearchParams(location.search).get('edit');
 const requested=items.find(i=>i.id===editId);
-if (requested) {history.replaceState(null,'',location.pathname);show('wishes');edit(requested);}
+if (!cloud && requested) {history.replaceState(null,'',location.pathname);show('wishes');edit(requested);}

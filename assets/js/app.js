@@ -2,8 +2,13 @@ import { seasonalRecipes, ingredientLinks } from './catalog.js?v=season2';
 import { carousel } from './carousel.js?v=glide';
 import { addItems } from './cart.js?v=groceries1';
 import { chefFor, setChef, names } from './chefs.js';
-import { localRecipes } from './local-recipes.js?v=dates1';
-import { renderRecipe, section, cover, escape, byline } from './recipe-view.js?v=nutrition1';
+import { catalog,account,profile,saveProfile } from './account.js';
+import { warning } from './preferences.js';
+function notice(recipe){
+  const found=warning(recipe,profile);
+  return found?'<span class="food-warning">⚠ '+escape(found)+'</span>':'';
+}
+import { renderRecipe, section, cover, escape, byline } from './recipe-view.js?v=account1';
 import { budget, priceTag, breakdown } from './budget.js';
 import { setupPrinting } from "./printing.js?v=nutrition1";
 import { dictionary } from './glossary.js';
@@ -26,7 +31,7 @@ function card(recipe) {
     <div class="card-copy">
       <span class="card-category">${escape(recipe.category)}</span>
       <h3 class="card-title">${escape(recipe.name)}</h3>
-      ${byline(recipe)}
+      ${byline(recipe)}${notice(recipe)}
       ${priceTag(recipe)}
       ${recipe.summary ? `<p class="card-summary">${escape(recipe.summary)}</p>` : ''}
       ${recipe.incomplete ? '<span class="card-status">Fiche incomplète</span>' : recipe.review ? '<span class="card-status">À vérifier</span>' : ''}
@@ -35,12 +40,9 @@ function card(recipe) {
 }
 
 async function start() {
-  const response = await fetch('data/recipes.json');
-  if (!response.ok) throw new Error('Recipe data could not be loaded');
-  const recipes = [...await response.json(), ...localRecipes()];
-  for(const recipe of recipes) if(!recipe.local) recipe.chef=chefFor(recipe.id);
+  const recipes=await catalog();
   const linkIngredient = ingredientLinks(recipes, escape);
-  carousel(seasonalRecipes(recipes,new Date().getMonth()+1));
+  carousel(seasonalRecipes(recipes.filter(r=>(!profile.vegetarian || r.vegetarian) && !warning(r,profile)),new Date().getMonth()+1));
   const order=document.querySelector('#sort');
   order.addEventListener('change',updateCatalog);
   const types=['Apéritifs','Entrées','Plats','Desserts','Sauces','Condiments','Pâtes'];
@@ -70,7 +72,8 @@ async function start() {
   const vegetarian = document.querySelector('#vegetarian');
   const priceFilter = document.querySelector('#price-filter');
   priceFilter.addEventListener('change', updateCatalog);
-  let vegetarianOnly = false;
+  let vegetarianOnly=profile.vegetarian;
+  if(vegetarianOnly)vegetarian.setAttribute('aria-pressed','true');
   vegetarian.addEventListener('click', () => {
     vegetarianOnly = !vegetarianOnly;
     vegetarian.setAttribute('aria-pressed', String(vegetarianOnly));
@@ -194,7 +197,26 @@ async function start() {
     detail.innerHTML = `
       ${parent ? `<a class="back-link" href="#recette/${escape(parent.id)}">${escape(parent.name)}</a>` : '<a class="back-link" href="#recettes">Toutes les recettes</a>'}
       <button class="filter" id="print-one">Imprimer / PDF</button>
-      ${recipeView(recipe)}`;
+      ${!recipe.local?'<button class="filter" id="bookmark"></button>':''}
+      ${notice(recipe)}${recipeView(recipe)}`;
+    if(!recipe.local){
+      const button=detail.querySelector('#bookmark');
+      const saved=()=>profile.saved.includes(recipe.id);
+      function label(){
+        button.textContent=saved()?'★ Sauvegardée':'☆ Sauvegarder';
+        button.setAttribute?.('aria-pressed',String(saved()));
+      }
+      label();
+      button.onclick=async()=>{
+        if(!account.user){location.href='profil.html';return;}
+        button.disabled=true;
+        try{
+          await saveProfile({saved:saved()?profile.saved.filter(id=>id!==recipe.id):[...profile.saved,recipe.id]});
+          label();
+        }catch{button.textContent='Échec · Réessayer';}
+        finally{button.disabled=false;}
+      };
+    }
     parent = undefined;
     detail.querySelector("#print-one").addEventListener("click", printRecipes);
     document.title = `${recipe.name} — レシピノート`;

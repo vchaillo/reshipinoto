@@ -105,6 +105,8 @@ get('cancel').onclick=()=>get('editor').close();
 form.noValidate=true;
 export function openEditor(item, options, commit) {
   session++;
+  get('veg-label').hidden=!options.managed;
+  get('recipe-veg').checked=!!item.vegetarian;
   try { suggestChefs(readIdeas()); } catch { suggestChefs([]); }
   pending=false;
   for(const id of inputs) get(id).value=item[id] || '';
@@ -124,9 +126,10 @@ export function openEditor(item, options, commit) {
   function label(){ submit.textContent=options.demo && get('stage').value==='done'?'Ajouter au carnet':'Enregistrer'; }
   get('stage').onchange=label;
   label();
-  form.onsubmit=e=>{
+  form.onsubmit=async e=>{
     e.preventDefault();
     const item=values();
+    item.vegetarian=get("recipe-veg").checked;
     const message=get('error');
     message.textContent='';
     if(!form.checkValidity() || !item.name) {
@@ -138,8 +141,14 @@ export function openEditor(item, options, commit) {
     if(pending) message.textContent='La photo est en cours de chargement.';
     else if(item.stage==='done' && !item.ingredients && !item.notes && (!item.url || options.demo))
       message.textContent='Ajoute des ingrédients ou une étape, ou garde cette idée à tester.';
-    else if(commit(item)) {get('editor').close();return;}
-    else message.textContent='Enregistrement impossible. Vérifie le stockage local ou retire la photo.';
+    else {
+      submit.disabled=true;
+      try{
+        if(await commit(item)){get('editor').close();return;}
+        message.textContent='Enregistrement impossible. Vérifie le stockage local ou retire la photo.';
+      }catch(error){message.textContent=error.message.startsWith('Ajoute')?error.message:'Enregistrement impossible. Vérifie la connexion ou réduis la taille de la photo.';}
+      finally{submit.disabled=false;}
+    }
     get('editor').scrollTop=0;
   };
 }

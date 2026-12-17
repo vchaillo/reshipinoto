@@ -36,15 +36,18 @@ function shuffle(values) {
   }
   return copy;
 }
-export function generate(slots,recipes,period,veg,replace) {
+export function generate(slots,recipes,period,veg,replace,allowed=()=>true) {
   const indices=slots.map((_,i)=>i).filter(i=>(period==='both'||i%2===Number(period)) && (replace||!slots[i].length));
   const kept=new Set(slots.flatMap((ids,i)=>indices.includes(i)?[]:ids));
   const valid=new Set(recipes.filter(r=>!r.incomplete && (!veg||r.vegetarian===true)).map(r=>r.id));
   const pool=veg?vegetarian:[...vegetarian,...mixed,...shuffle(cured).slice(0,2)];
-  const options=shuffle(pool.filter(ids=>valid.has(ids[0]) && meal(ids).score===3));
+  const options=shuffle(pool.filter(ids=>ids.every(id=>allowed(id) && (valid.has(id)||Object.hasOwn(sides,id))) && meal(ids).score===3));
   const fresh=options.filter(([id])=>!kept.has(id));
-  const reserve=shuffle(examples.filter(([id])=>!kept.has(id)));
-  const sequence=[...fresh,...reserve,...options,...examples];
+  const compatible=examples.filter(ids=>ids.every(allowed));
+  const reserve=shuffle(compatible.filter(([id])=>!kept.has(id)));
+  const sequence=[...fresh,...reserve,...options,...compatible];
+  if(!sequence.length && indices.length)return {next:slots,indices:[],blocked:true};
+  if(sequence.length)while(sequence.length<indices.length)sequence.push(...shuffle(sequence));
   const next=slots.map(ids=>ids.slice());
   // Spread vegetable-based meals through the week and avoid two meat dishes in a day when possible.
   const plant=ids=>vegetarian.includes(ids)||examples.includes(ids);

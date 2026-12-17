@@ -10,7 +10,7 @@ const art = name => {
 const button = name => `<button data-food="${name}">${art(name)}<span>${name}</span></button>`;
 const norm = s => s.toLowerCase().normalize('NFD').replace(/\p{Diacritic}/gu,'');
 const calendar = Object.assign({},...produce);
-const recipes = fetch('data/recipes.json').then(r=>r.json()).catch(()=>null);
+const recipes = typeof window==='undefined'?Promise.resolve([]):import('./account.js').then(m=>m.catalog()).catch(()=>null);
 get('month-jump').onclick=e=>{
   e.preventDefault();
   get('monthly').scrollIntoView({block:'start'});

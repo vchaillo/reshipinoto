@@ -1,28 +1,3 @@
-.mobile-toggle {display:none}
-#mobile-menu {margin:0 auto;width:100%;max-width:100%;max-height:92dvh;border:0;border-radius:0 0 26px 26px;padding:calc(12px + env(safe-area-inset-top)) 24px 24px;background:var(--paper);color:var(--ink)}
-#mobile-menu::backdrop {background:#271e1866;backdrop-filter:blur(4px)}
-#mobile-menu form,#mobile-menu nav a {display:flex;justify-content:space-between;align-items:center}
-#mobile-menu form {font:650 1.4rem var(--serif);margin-bottom:10px}
-#mobile-menu button,.mobile-toggle {border:none;background:none;color:inherit;font-size:28px;width:44px;height:44px}
-#mobile-menu nav a {min-height:54px;border-top:1px solid var(--border);font-weight:600}
-#mobile-menu nav a::after {content:'›';font-size:1.4rem;color:var(--muted)}
-#mobile-menu [aria-current=page] {color:var(--accent)}
-.menu-import {display:block;text-align:center;margin-top:12px;padding:13px;border-radius:28px;background:var(--accent);color:white;font-weight:600}
-@media (prefers-reduced-motion:no-preference) {
-  #mobile-menu[open] {animation:open-menu .23s ease-out}
-  @keyframes open-menu {from {transform:translateY(-100%)}}
-}
-@media screen and (max-width:890px) {
-  .masthead {position:sticky;top:0;z-index:5;background:#fcf7eff2;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);padding-top:env(safe-area-inset-top)}
-  .masthead .app-header {flex-flow:row nowrap;justify-content:space-between;min-height:58px;padding:0;gap:4px}
-  .app-header .brand {margin-right:auto;font-size:1rem}
-  .app-header nav {display:none}
-  .mobile-toggle {display:grid;place-items:center;min-width:44px;height:44px}
-  .mobile-toggle {margin-right:-8px}
-  html {scroll-padding-top:72px}
-  body:has(#mobile-menu[open]) {overflow:hidden}
-  .footer {padding-bottom:env(safe-area-inset-bottom)}
-}
 .basket {display:grid;place-items:center;position:relative;width:44px;height:44px;flex:none}
 .basket b:not(:empty) {position:absolute;top:0;right:0;border-radius:20px;min-width:18px;text-align:center;padding:1px 4px;color:white;background:var(--accent);font-size:11px}
 #add-cart {display:block;width:100%;margin:.5rem 0 1rem;border:none;border-radius:23px;background:var(--accent);font-weight:600;color:white;padding:.75rem}
@@ -55,3 +30,58 @@
 .confirmation::backdrop {background:#30271c88;backdrop-filter:blur(4px)}
 .confirmation form {display:flex;justify-content:flex-end;flex-wrap:wrap;gap:12px;margin-top:20px}
 .confirmation button {margin:0;min-height:44px}
+.masthead .app-header nav {display:flex;align-items:center;margin-left:auto;gap:1.55rem}
+.app-header nav a {display:flex;align-items:center;justify-content:center;gap:.45rem;min-height:44px;width:auto;padding:0;font-size:.95rem;font-weight:600}
+.app-header nav a span {display:inline}
+.app-header nav .basket b:not(:empty) {left:12px;right:auto}
+.footer .footer-inner {padding-block:2.5rem}
+.footer nav {gap:1.5rem;flex-wrap:wrap}
+.footer nav a:first-child {color:var(--accent)}
+.footer nav a:first-child::before {content:'✷';margin-right:.45rem}
+@media(max-width:1100px){
+  .footer .footer-inner {flex-direction:column;align-items:stretch}
+  .footer nav {display:grid;grid-template-columns:repeat(2,1fr);gap:0 2rem}
+  .footer nav a {border-top:1px solid var(--border);justify-content:flex-start}
+  .footer nav a::after {margin-left:auto}
+}
+@media(max-width:760px){
+  .masthead {position:sticky;top:0;z-index:5;background:#fcf7eff5;backdrop-filter:blur(16px);padding-top:env(safe-area-inset-top)}
+  .masthead .app-header {flex-flow:row nowrap;min-height:58px;padding:0;gap:0}
+  .masthead .app-header nav {gap:0}
+  .app-header nav a {width:44px}
+  .app-header nav a span {display:none}
+  .app-header .brand {font-size:clamp(.87rem,4vw,1.1rem);gap:4px}
+  .app-header nav .basket b:not(:empty) {left:22px}
+  html {scroll-padding-top:72px}
+}
+@media(max-width:570px){.footer nav {grid-template-columns:1fr}}
+.account-page {max-width:780px;padding-block:clamp(2rem,6vw,5rem);min-height:65vh;overflow-wrap:anywhere}
+.account-page h1 {font:650 clamp(2.8rem,7vw,5rem)/1.1 var(--serif);letter-spacing:-.05em;margin:.4rem 0 2rem}
+.account-page h2,#studio h2 {font:650 1.65rem var(--serif);margin-bottom:.55rem}
+.account-page .fine,.account-page small,#preferences p {color:var(--muted);font-size:.92rem}
+.account-page .fine {margin-top:1rem}
+.identity,.profile-stats {display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+.profile-stats {margin:2rem 0;gap:1px;background:var(--border);border:1px solid var(--border);border-radius:16px;overflow:hidden}
+.profile-stats a {flex:1;background:var(--cream);padding:1.5rem .3rem;text-align:center;font-size:clamp(.73rem,2.4vw,.95rem)}
+.profile-stats strong {display:block;font:650 2rem var(--serif);color:var(--accent)}
+#preferences {display:grid;gap:1rem}
+#preferences label {font-weight:600}
+#preferences input:not([type=checkbox]),#studio input,#studio select {display:block;width:100%;margin-top:6px;border:1px solid var(--border);background:#fffaf4;font-weight:400;font-family:inherit;font-size:16px;color:inherit;padding:.75rem;border-radius:10px}
+#preferences input[type=checkbox] {width:19px;height:19px;vertical-align:middle;accent-color:var(--accent)}
+#preferences .primary-button {margin:0;justify-self:start}
+#favorites {margin-top:2rem;padding-top:2rem;border-top:1px solid var(--border)}
+#bookmarks a {display:block;padding:.8rem 0;color:var(--accent)}
+.food-warning {display:block;font-size:.88rem;color:#963819;margin-block:.6rem;overflow-wrap:anywhere}
+.ideas .switcher {grid-template-columns:repeat(auto-fit,minmax(112px,1fr))}
+#studio .record-tools {display:grid;grid-template-columns:minmax(0,2fr) minmax(140px,1fr);gap:.6rem}
+#studio .record-tools>* {min-width:0}
+#studio-status {color:var(--muted);padding:1rem 0;font-size:.94rem}
+#records article {display:flex;align-items:center;gap:.6rem 1rem;flex-wrap:wrap;justify-content:space-between;border-top:1px solid var(--border);padding:.9rem 0}
+#records h3 {font:650 1.24rem var(--serif);overflow-wrap:anywhere}
+#records small {color:var(--leaf);font-weight:600}
+#records [data-id] {display:flex;gap:1rem;flex-wrap:wrap}
+#records button {min-height:44px;font-size:.9rem}
+#records [data-op=toggle] {color:var(--accent);font-weight:600}
+#records [data-op=delete] {color:var(--muted)}
+#editor #recipe-veg {width:18px;height:18px;vertical-align:middle}
+@media(max-width:600px){.ideas .topline h1 {font-size:2rem}.ideas #create {flex:none}}
