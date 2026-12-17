@@ -22,6 +22,7 @@ with sync_playwright() as runtime:
             const auth=await import('https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js');
             return auth.getAuth().app.options.projectId==='reshipinoto';
         }''')
+        print('Cloud catalogue status',page.evaluate("""async()=>{const m=await import('./assets/js/account.js');await m.ready;const rows=await m.catalog();return [m.account.seeded,rows.length,new Set(rows.map(r=>r.ownerId).filter(Boolean)).size,rows.every(r=>r.status==='published')];}"""))
         print('Firebase Auth initialised. Firestore:',page.locator('#account-status').inner_text() or 'reachable')
         page.goto(base+'semaine.html?verify='+version)
         expect(page.locator('.masthead nav a')).to_have_text(['Menu','Panier','Connexion'])
