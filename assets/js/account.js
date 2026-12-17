@@ -7,13 +7,14 @@ const demoKey='reshipinoto.demo';
 const changesKey=demoKey+'.changes';
 const profileKey=demoKey+'.profile';
 export const account={user:null,owner:false,seeded:false,error:false};
-export const profile={vegetarian:false,allergies:'',intolerances:'',dislikes:'',saved:[]};
+export const profile={diet:"all",vegetarian:false,allergies:'',intolerances:'',dislikes:'',saved:[]};
 let db,auth,identity,api,profileRef,marker;
 function restore(data){
   if(!data)return;
   for(const field of Object.keys(profile)){
     if(typeof data[field]==='string' && typeof profile[field]==='string')profile[field]=data[field];
   }
+  profile.diet=data.diet|| (data.vegetarian?'vegetarian':'all');
   profile.vegetarian=data.vegetarian===true;
   profile.saved=Array.isArray(data.saved)?data.saved.filter(s=>typeof s==='string'):[];
 }
@@ -33,10 +34,10 @@ async function initialize(){
   db=api.getFirestore(instance);
   auth=identity.getAuth(instance);
   await auth.authStateReady();
-  account.user=auth.currentUser;
-  identity.onAuthStateChanged(auth,user=>{
-    if(user?.uid!==account.user?.uid)location.reload();
-  });
+  const user=auth.currentUser;
+  if(!user){
+    try{restore({saved:JSON.parse(localStorage.getItem('reshipinoto.favorites')||'[]')});}catch{}
+  }
   marker=api.doc(db,'system/catalog');
   // Stay on the public snapshot until the atomic import has committed.
   const snapshot=await Promise.race([
@@ -44,8 +45,8 @@ async function initialize(){
     new Promise((_,reject)=>setTimeout(()=>reject(Error('Firestore timeout')),5000))
   ]);
   account.seeded=snapshot.exists();
-  if(!account.user)return;
-  profileRef=api.doc(db,'users',account.user.uid);
+  if(!user)return;
+  profileRef=api.doc(db,'users',user.uid);
   // A deliberately forbidden read must fail, even for the owner. Block test mode.
   try{
     await api.getDocFromServer(api.doc(db,'system/forbidden'));
@@ -53,14 +54,27 @@ async function initialize(){
   }catch(error){if(error.code!=='permission-denied')throw error;}
   try{
     await api.getDocFromServer(api.doc(db,'system/owner'));
-    account.owner=true;
-  }catch(error){if(error.code!=='permission-denied')throw error;}
+  }catch(error){
+    if(error.code!=='permission-denied')throw error;
+    account.denied=true;
+    await identity.signOut(auth);
+    return;
+  }
   restore((await api.getDocFromServer(profileRef)).data());
+  account.user=user;
+  account.owner=true;
+  identity.onAuthStateChanged(auth,next=>{
+    if(next?.uid!==user.uid)location.reload();
+  });
 }
 export const ready=initialize().catch(()=>{account.error=true;});
 export async function connect(){
   if(cloud && !auth)throw Error("Unavailable");
-  if(cloud)await identity.signInWithPopup(auth,new identity.GoogleAuthProvider());
+  if(cloud){
+    const provider=new identity.GoogleAuthProvider();
+    provider.setCustomParameters({prompt:'select_account'});
+    await identity.signInWithPopup(auth,provider);
+  }
   else localStorage.setItem(demoKey,'1');
   location.reload();
 }
@@ -70,9 +84,22 @@ export async function disconnect(){
   location.reload();
 }
 export async function saveProfile(changes){
-  if(!account.user || account.error)throw Error('Profile unavailable');
+  if(!account.user && Object.keys(changes).length===1 && Array.isArray(changes.saved)){
+    localStorage.setItem('reshipinoto.favorites',JSON.stringify(changes.saved));
+    profile.saved=changes.saved;
+    return;
+  }
+  if(!account.owner || account.error)throw Error('Profile unavailable');
   const next={...profile,...changes};
-  if(cloud)await api.setDoc(profileRef,next);
+  if(cloud){
+    try{await api.setDoc(profileRef,next);}
+    catch(error){
+      // Stay compatible with the previous rules during the deployment.
+      if(error.code!=='permission-denied'||!['all','vegetarian'].includes(next.diet))throw error;
+      const {diet,...legacy}=next;
+      await api.setDoc(profileRef,legacy);
+    }
+  }
   else localStorage.setItem(profileKey,JSON.stringify(next));
   Object.assign(profile,next);
 }
@@ -110,7 +137,7 @@ function readRecipe(snapshot){
 export function mine(r){return !!account.user && (!cloud||r.ownerId===account.user.uid);}
 export async function catalog(manage=false){
   await ready;
-  if(manage && !account.user)throw Error('Sign in first');
+  if(manage && !account.owner)throw Error('Sign in first');
   if(cloud){
     const ref=api.collection(db,'recipes');
     const load=async constraint=>(await api.getDocsFromServer(api.query(ref,constraint))).docs.map(readRecipe).filter(Boolean);
@@ -128,12 +155,12 @@ export async function catalog(manage=false){
   return manage?items:[...items,...localRecipes()];
 }
 export async function privateRecipe(id){
-  if(!account.user||!cloud||!/^[a-z0-9-]+$/.test(id))return null;
+  if(!account.owner||!cloud||!/^[a-z0-9-]+$/.test(id))return null;
   const doc=await api.getDocFromServer(api.doc(db,'recipes',id));
   return doc.exists()?readRecipe(doc):null;
 }
 export async function writeRecipe(recipe,remove=false){
-  if(!account.user||account.error||(cloud&&!account.seeded))throw Error('Sign in first');
+  if(!account.owner||account.error||(cloud&&!account.seeded))throw Error('Sign in first');
   const {managed,allergens,...record}=recipe;
   if(record.ownerId && !mine(record))throw Error('Not your recipe');
   record.ownerId=account.user.uid;
@@ -143,11 +170,6 @@ export async function writeRecipe(recipe,remove=false){
     else await api.setDoc(ref,record);
   }else localStorage.setItem(changesKey,JSON.stringify({...changes(),[record.id]:remove?null:record}));
   recipe.ownerId=record.ownerId;
-}
-export async function importRecipe(recipe){
-  const photo=recipe.noPhoto?'':recipe.photo||'assets/images/'+recipe.id+'.webp';
-  await writeRecipe({...recipe,id:'recipe-'+crypto.randomUUID(),photo,ownerId:account.user.uid,
-    status:'private',review:false,incomplete:false,addedAt:new Date().toISOString()});
 }
 export async function moderate(record,status){
   if(!account.owner || !cloud)throw Error('Owner only');

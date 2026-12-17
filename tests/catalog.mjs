@@ -20,7 +20,8 @@ assert.equal(parseInt(get('#result-count').textContent),data.filter(r=>r.categor
 console.log(get('#result-count').textContent)
 const veg=get('#vegetarian')
 veg.setAttribute=()=>{}
-veg.click()
+veg.value='vegetarian'
+veg.change()
 for(const category of ['Tout','Plats','Desserts']){
  get('#filters').value=category;get('#filters').change()
  const matches=data.filter(r=>r.vegetarian && (category==='Tout'||r.categories.includes(category)))
@@ -255,3 +256,16 @@ const example=(id,name,text)=>({id,name,sections:{Ingrédients:[{text,kind:'chec
 const nested=[example('one','Roulé','Sauce vanillée'),example('two','Sauce vanillée','Roulé, 3 œufs et lait')];
 attachAllergens(nested,ingredientLinks(nested,escape));
 assert.ok(nested.every(r=>r.allergens.includes('Œufs') && r.allergens.includes('Lait')));
+
+const {dietFilter}=await import('../assets/js/diet.js');
+const dietRow=(id,text,vegetarian=true)=>({id,name:id,vegetarian,sections:{Ingrédients:[{text}]}});
+const accepts=dietFilter([
+  dietRow('cream','Beurre, œufs et crème fraîche'),
+  dietRow('fish','Saumon',false),dietRow('beef','Bœuf',false),
+  dietRow('lentils','Lentilles et lait de coco'),dietRow('sweet','Miel'),
+  dietRow('cake','1 portion de sweet'),dietRow('combo','Poulet et saumon',false)
+],id=>id==='eggs'?['2 œufs']:[]);
+assert.ok(accepts('cream','vegetarian')&&!accepts('cream','vegan'));
+assert.ok(accepts('fish','fish')&&!accepts('fish','vegetarian')&&!accepts('fish','noFish'));
+assert.ok(accepts('beef','noFish')&&!accepts('beef','fish')&&!accepts('combo','fish'));
+assert.ok(accepts('lentils','vegan')&&!accepts('eggs','vegan')&&!accepts('cake','vegan'));

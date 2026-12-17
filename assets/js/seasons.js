@@ -14,7 +14,8 @@ const art = name => {
 const button = name => `<button data-food="${name}">${art(name)}<span>${name}</span></button>`;
 const norm = s => s.toLowerCase().normalize('NFD').replace(/\p{Diacritic}/gu,'');
 const calendar = Object.assign({},...produce);
-const recipes = import('./account.js').then(m=>m.catalog()).then(rows=>{
+let admin=false;
+const recipes = import('./account.js?v=admin1').then(async m=>{await m.ready;admin=m.account.owner||!m.cloud;return m.catalog();}).then(rows=>{
   attachAllergens(rows,ingredientLinks(rows,escape));
   return rows;
 }).catch(()=>null);
@@ -31,7 +32,7 @@ function importButton(name){
   const a=document.createElement('a');
   a.href='idees.html'+(name?'?ingredient='+encodeURIComponent(name):'')+'#import';
   a.className='action import-recipe';
-  a.textContent='Importer une recette';
+  a.textContent=admin?'Importer une recette':'Rechercher sur le Web';
   return a;
 }
 let revision=0;

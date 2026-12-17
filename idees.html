@@ -9,10 +9,10 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ctext y='54' font-size='56' fill='%23a63d27'%3E✷%3C/text%3E%3C/svg%3E">
   <link rel="stylesheet" href="assets/css/styles.css">
   <link rel="stylesheet" href="assets/css/notebook.css?v=lex1">
-  <script type="module" src="assets/js/ideas.js?v=month2"></script>
+  <script type="module" src="assets/js/ideas.js?v=admin1"></script>
   <link rel="stylesheet" href="assets/css/ideas.css?v=month2">
-  <link rel="stylesheet" href="assets/css/navigation.css?v=account1">
-  <script type="module" src="assets/js/navigation.js?v=account1"></script>
+  <link rel="stylesheet" href="assets/css/navigation.css?v=admin1">
+  <script type="module" src="assets/js/navigation.js?v=admin1"></script>
   <link rel="stylesheet" href="assets/css/chefs.css">
 </head>
 <body>
@@ -25,13 +25,12 @@
     </div>
   </header>
   <main class="shell book ideas" id="main">
-<div class="topline"><h1>Rechercher des recettes</h1><button id="create">＋ Écrire</button></div>
+<div class="topline"><h1>Rechercher des recettes</h1><button id="create" hidden>＋ Écrire</button></div>
 <div class="switcher" role="group" aria-label="Rechercher des recettes">
   <button data-panel="studio" hidden>Mes fiches</button><button data-panel="import">Importer</button><button data-panel="wishes">Mes envies</button>
 </div>
 <section id="studio" hidden>
   <h2>Mes fiches</h2>
-  <div id="studio-login" hidden><p>Connecte-toi pour retrouver tes fiches.</p><button id="login-studio" class="action">Connexion Google</button></div>
   <div id="studio-content">
   <div class="record-tools"><input id="studio-search" type="search" aria-label="Filtrer mes fiches" placeholder="Nom de la recette…">
   <select id="workflow" aria-label="Statut"><option value="pending">En attente</option><option value="all">Toutes</option></select></div>
@@ -42,7 +41,6 @@
   </div>
 </section>
 <section id="import" hidden>
-  <div id="import-login" hidden><p>Connecte-toi pour importer une recette dans ton carnet.</p><button class="action" id="login-import">Connexion Google</button></div>
   <div class="import-columns">
   <section id="explore"><h2>Rechercher sur le Web</h2>
 <div id="target" hidden><strong id="target-name"></strong><button id="attach">Coller un lien</button><button id="detach">Détacher</button></div>
@@ -53,7 +51,7 @@
 <nav id="web"></nav><p role="status" id="status"></p><div id="results"></div>
 </section>
 
-  <div id="start-import">
+  <div id="start-import" hidden>
     <h2>Importer un lien</h2>
     <form id="url-form"><input id="recipe-url" required type="url" inputmode="url" autocomplete="url" maxlength="2048" placeholder="Colle le lien d’une recette…" aria-label="Lien à importer"><button class="action">Préparer la fiche →</button></form>
     <p class="fine">Simulation locale. Essaie un exemple pour voir la fiche complète. Les autres liens sont conservés sans consulter le site.</p>
@@ -102,11 +100,14 @@
 <footer class="footer">
     <div class="shell footer-inner">
       <a class="brand" href="index.html" aria-label="Reshipinoto, accueil"><span class="brand-icon" aria-hidden="true">✷</span> <span lang="ja">レシピノート</span></a>
-      <nav aria-label="Guides de cuisine">
+      <nav aria-label="Pied de page">
+        <div><strong>Carnet</strong>
         <a href="idees.html" aria-current="page">Rechercher des recettes</a>
+        <a class="account-link" href="profil.html">Administrateur</a></div>
+        <div><strong>Guides de cuisine</strong>
         <a href="dictionnaire.html">Dictionnaire culinaire</a>
         <a href="saisons.html">Fruits et légumes de saison</a>
-        <a href="nutrition.html">Comprendre la nutrition</a>
+        <a href="nutrition.html">Comprendre la nutrition</a></div>
       </nav>
     </div>
   </footer>

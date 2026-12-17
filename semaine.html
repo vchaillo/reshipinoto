@@ -10,13 +10,13 @@
   <link rel="stylesheet" href="assets/css/styles.css">
   <link rel="stylesheet" href="assets/css/notebook.css?v=lex1">
   <script type="module">
-    import('./assets/js/week.js?v=single').catch(() => {
+    import('./assets/js/week.js?v=admin1').catch(() => {
       document.getElementById('days').innerHTML = 'Le semainier n’a pas pu démarrer. <a href="semaine.html?v=basket2">Recharger ma semaine</a>';
     });
   </script>
   <link rel="stylesheet" href="assets/css/menu.css?v=single">
-  <link rel="stylesheet" href="assets/css/navigation.css?v=account1">
-  <script type="module" src="assets/js/navigation.js?v=account1"></script>
+  <link rel="stylesheet" href="assets/css/navigation.css?v=admin1">
+  <script type="module" src="assets/js/navigation.js?v=admin1"></script>
   <link rel="stylesheet" href="assets/css/shopping.css?v=prices1">
 </head>
 <body>
@@ -46,11 +46,14 @@
   <footer class="footer">
     <div class="shell footer-inner">
       <a class="brand" href="index.html" aria-label="Reshipinoto, accueil"><span class="brand-icon" aria-hidden="true">✷</span> <span lang="ja">レシピノート</span></a>
-      <nav aria-label="Guides de cuisine">
+      <nav aria-label="Pied de page">
+        <div><strong>Carnet</strong>
         <a href="idees.html">Rechercher des recettes</a>
+        <a class="account-link" href="profil.html">Administrateur</a></div>
+        <div><strong>Guides de cuisine</strong>
         <a href="dictionnaire.html">Dictionnaire culinaire</a>
         <a href="saisons.html">Fruits et légumes de saison</a>
-        <a href="nutrition.html">Comprendre la nutrition</a>
+        <a href="nutrition.html">Comprendre la nutrition</a></div>
       </nav>
     </div>
   </footer>
@@ -58,7 +61,7 @@
     <form method="dialog"><button class="filter">Fermer</button></form>
     <p class="eyebrow" id="single-date"></p>
     <h2 id="single-heading">Composer le repas</h2>
-    <label><input id="single-veg" type="checkbox"> Menu végétarien</label>
+    <label>Régime <select class="filter diet-select" aria-label="Régime du menu" id="single-veg"><option value="all">Tous régimes</option><option value="noFish">Sans poisson</option><option value="fish">Pescétarien</option><option value="vegetarian">Végétarien</option><option value="vegan">Végan</option></select></label>
     <div id="single-courses"></div>
     <p id="single-info" role="status"></p>
     <p class="fine" id="single-note"></p>
@@ -68,7 +71,7 @@
     <form method="dialog"><button class="filter">Fermer</button></form>
     <h2 id="plan-heading">Composer ma semaine</h2>
     <select id="period" aria-label="Repas à composer"><option value="both">Déjeuners et dîners</option><option value="0">Déjeuners uniquement</option><option value="1">Dîners uniquement</option></select>
-    <label><input id="veg-week" type="checkbox"> Propositions végétariennes</label>
+    <label>Régime <select class="filter diet-select" aria-label="Régime du menu" id="veg-week"><option value="all">Tous régimes</option><option value="noFish">Sans poisson</option><option value="fish">Pescétarien</option><option value="vegetarian">Végétarien</option><option value="vegan">Végan</option></select></label>
     <label><input id="replace-week" type="checkbox"> Remplacer les repas déjà prévus sur ces créneaux</label>
     <p class="fine">Chaque proposition réunit les trois familles du carnet. Les exemples complètent les recettes disponibles.</p>
     <p id="proposal-count" role="status"></p><div id="proposal"></div>

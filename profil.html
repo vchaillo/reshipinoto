@@ -10,10 +10,10 @@
   <link rel="stylesheet" href="assets/css/styles.css?v=sheet2">
   <link rel="stylesheet" href="assets/css/notebook.css?v=lex1">
   <link rel="stylesheet" href="assets/css/print.css?v=nutrition1">
-  <script type="module" src="assets/js/profile.js?v=tags1"></script>
+  <script type="module" src="assets/js/profile.js?v=admin1"></script>
   <link rel="stylesheet" href="assets/css/menu.css">
-  <link rel="stylesheet" href="assets/css/navigation.css?v=tags1">
-  <script type="module" src="assets/js/navigation.js?v=account1"></script>
+  <link rel="stylesheet" href="assets/css/navigation.css?v=admin1">
+  <script type="module" src="assets/js/navigation.js?v=admin1"></script>
   <link rel="stylesheet" href="assets/css/chefs.css">
   <link rel="stylesheet" href="assets/css/seasonal.css?v=glide">
 </head>
@@ -27,10 +27,10 @@
     </div>
   </header>
 <main id="main" class="shell account-page">
-  <p class="eyebrow">✷ Mon carnet</p><h1>Mon profil</h1>
+  <p class="eyebrow">✷ Mon carnet</p><h1>Administrateur</h1>
   <p id="account-status" role="status">Chargement…</p>
-  <section id="guest" hidden><h2>Un carnet à ton goût</h2>
-    <p>Retrouve tes recettes sauvegardées et personnalise tes suggestions de menus.</p>
+  <section id="guest" hidden><h2>Connexion</h2>
+    <p>L’accès au carnet est réservé à son administrateur.</p>
     <button id="login" class="primary-button">Se connecter avec Google</button>
     <p class="fine" id="demo-note" hidden>Simulation sur ce navigateur. Les modifications restent locales. Utilise des données fictives pour tester le profil.</p>
   </section>
@@ -46,7 +46,8 @@
     </div>
     <form id="preferences">
       <div><h2>Préférences alimentaires</h2><p>Valide chaque aliment avec Entrée. Utilise la croix pour le retirer.</p></div>
-      <label class="diet"><input type="checkbox" id="plant"> Végétarien par défaut</label>
+      <div class="diet"><label for="plant">Régime par défaut</label> <select class="filter diet-select" aria-label="Régime par défaut" id="plant"><option value="all">Tous régimes</option><option value="noFish">Sans poisson</option><option value="fish">Pescétarien</option><option value="vegetarian">Végétarien</option><option value="vegan">Végan</option></select>
+      <p id="diet-info" aria-live="polite"></p><p>Le filtre se base sur les ingrédients renseignés. Vérifie les produits composés et les variantes.</p></div>
       <div><label for="allergies">Allergies</label><div class="tag-field"><input id="allergies" maxlength="240" enterkeyhint="done" placeholder="Ex. Arachides" autocomplete="off"></div></div>
       <div><label for="intolerances">Intolérances</label><div class="tag-field"><input id="intolerances" maxlength="240" enterkeyhint="done" placeholder="Ex. Lactose" autocomplete="off"></div></div>
       <div><label for="dislikes">Aliments que je n’aime pas</label><div class="tag-field"><input id="dislikes" maxlength="240" enterkeyhint="done" placeholder="Ex. Olives" autocomplete="off"></div></div>
@@ -59,11 +60,14 @@
   <footer class="footer">
     <div class="shell footer-inner">
       <a class="brand" href="index.html" aria-label="Reshipinoto, accueil"><span class="brand-icon" aria-hidden="true">✷</span> <span lang="ja">レシピノート</span></a>
-      <nav aria-label="Guides de cuisine">
+      <nav aria-label="Pied de page">
+        <div><strong>Carnet</strong>
         <a href="idees.html">Rechercher des recettes</a>
+        <a class="account-link" href="profil.html" aria-current="page">Administrateur</a></div>
+        <div><strong>Guides de cuisine</strong>
         <a href="dictionnaire.html">Dictionnaire culinaire</a>
         <a href="saisons.html">Fruits et légumes de saison</a>
-        <a href="nutrition.html">Comprendre la nutrition</a>
+        <a href="nutrition.html">Comprendre la nutrition</a></div>
       </nav>
     </div>
   </footer>

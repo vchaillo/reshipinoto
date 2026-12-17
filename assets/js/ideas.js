@@ -1,8 +1,8 @@
-import { account,ready,cloud,connect } from './account.js';
-import { studio } from './studio.js?v=month2';
+import { account,ready,cloud } from './account.js?v=admin1';
+import { studio } from './studio.js?v=admin1';
 import { ask } from './dialogs.js';
 import { key, readIdeas } from './local-recipes.js?v=chef1';
-import { setupDemo } from './import-demo.js?v=account1';
+import { setupDemo } from './import-demo.js?v=admin1';
 import { openEditor } from './editor.js?v=account1';
 const get = id => document.getElementById(id);
 let targetId;
@@ -50,22 +50,19 @@ function save(next) {
 }
 await ready;
 let manage;
-const owner=!!account.user&&!account.error;
+const owner=account.owner&&!account.error;
 const reader=cloud&&!owner;
-document.querySelector('[data-panel="studio"]').hidden=!owner&&!cloud;
-get('studio-login').hidden=get('import-login').hidden=!reader;
-get('studio-content').hidden=reader;
-for(const id of ['login-import','login-studio'])get(id).onclick=async()=>{
-  try{await connect();}
-  catch{get(id).textContent='Réessayer la connexion';}
-};
+document.querySelector('[data-panel="studio"]').hidden=!owner;
+get('start-import').hidden=reader;
+document.querySelector('.switcher').hidden=reader;
+if(reader)get('explore').style.gridColumn='1/-1';
 document.querySelector('[data-panel="wishes"]').hidden=cloud;
 
 get('create').hidden=reader;
 
 const tabs=[...document.querySelectorAll('[data-panel]')].filter(tab=>!tab.hidden);
 const initial=owner?'studio':'import';
-const stop=setupDemo((item,id,stats)=>edit(item,items.find(i=>i.url===item.url) || item,{demo:true,id,stats}));
+const stop=reader?()=>{}:setupDemo((item,id,stats)=>edit(item,items.find(i=>i.url===item.url) || item,{demo:true,id,stats}));
 function show(panel,remember=true) {
   if(panel==='explore')panel='import';
   if(!tabs.some(t=>t.dataset.panel===panel))panel=initial;
@@ -81,11 +78,7 @@ tabs.forEach(t=>t.onclick=()=>show(t.dataset.panel));
 window.addEventListener('hashchange',()=>show(location.hash.slice(1),false));
 show(location.hash.slice(1),false);
 async function edit(item={}, original=item, options={}) {
-  if(reader){
-    get('import-login').scrollIntoView({block:'center'});
-    get('login-import').focus();
-    return;
-  }
+  if(reader)return;
   if(owner && (options.demo||cloud||!item.id))return manage?.({...item,photo:options.id?'assets/images/'+options.id+'.webp':item.photo});
   get('stage').innerHTML=localStages;
   const editing=items.indexOf(original);
@@ -287,7 +280,7 @@ if (!cloud && requested) {history.replaceState(null,'',location.pathname);show('
 
 if(cloud && account.owner){
   get('rules-panel').hidden=false;
-  const rules=fetch('firestore.rules?v=members1').then(async response=>{
+  const rules=fetch('firestore.rules?v=admin1').then(async response=>{
     if(!response.ok)return '';
     const source=await response.text();
     return source.includes('REMPLACER_PAR_MON_UID')?source.replace('REMPLACER_PAR_MON_UID',account.user.uid):'';
