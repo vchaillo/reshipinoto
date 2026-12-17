@@ -9,8 +9,8 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ctext y='54' font-size='56' fill='%23a63d27'%3E✷%3C/text%3E%3C/svg%3E">
   <link rel="stylesheet" href="assets/css/styles.css?v=sheet2">
   <link rel="stylesheet" href="assets/css/notebook.css?v=lex1">
-  <link rel="stylesheet" href="assets/css/print.css?v=share3">
-  <script type="module" src="assets/js/app.js?v=share3"></script>
+  <link rel="stylesheet" href="assets/css/print.css?v=a4">
+  <script type="module" src="assets/js/app.js?v=a4"></script>
   <link rel="stylesheet" href="assets/css/menu.css">
   <link rel="stylesheet" href="assets/css/navigation.css?v=account1">
   <script type="module" src="assets/js/navigation.js?v=account1"></script>
@@ -127,9 +127,9 @@
     <div id="pick-list"></div>
     </div>
     <div id="recipe-sharing" hidden>
-      <div class="format-switch"><button id="as-image" aria-pressed="true">Image</button><button id="as-text" aria-pressed="false">Texte</button></div>
-      <img id="image-preview" alt="Aperçu de la fiche" hidden>
-      <textarea id="text-preview" readonly rows="7" aria-label="Texte à partager" hidden></textarea>
+      <div class="format-switch"><button id="as-image" aria-pressed="true">Image A4</button><button id="as-text" aria-pressed="false">Texte</button></div>
+      <div class="preview-stage"><img id="image-preview" alt="Aperçu de la fiche" hidden>
+      <textarea id="text-preview" readonly rows="7" aria-label="Texte à partager" hidden></textarea></div>
       <p role="status" id="share-state"></p>
       <div class="send-row"><button id="send-recipe" class="primary-button" hidden>Partager…</button>
       <a id="download-recipe" class="filter" hidden>Télécharger le PNG</a>

@@ -11,7 +11,7 @@ function notice(recipe){
 }
 import { renderRecipe, section, cover, escape, byline } from './recipe-view.js?v=share3';
 import { budget, priceTag, breakdown } from './budget.js';
-import { setupPrinting } from "./printing.js?v=share3";
+import { setupPrinting } from "./printing.js?v=a4";
 import { dictionary } from './glossary.js';
 
 
@@ -202,8 +202,7 @@ async function start() {
     detail.innerHTML = `
       <div class="recipe-actions">
         ${parent ? `<a class="back-link" href="#recette/${escape(parent.id)}">${escape(parent.name)}</a>` : ''}
-        <button class="filter" id="print-one">Imprimer / PDF</button>
-        <button class="filter" id="share-one">Partager</button>
+        <button class="filter" id="share-one"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V2m-5 5 5-5 5 5M7 10H4v11h16V10h-3"/></svg>Partager</button>
         ${recipe!==preview && !recipe.local?'<button class="filter" id="bookmark"></button>':''}
       </div>
       ${recipe===preview?'<p class="eyebrow">Aperçu privé · <a href="idees.html#studio">Mes fiches ↗</a></p>':''}
@@ -243,7 +242,6 @@ async function start() {
       };
     }
     parent = undefined;
-    detail.querySelector("#print-one").addEventListener("click", printRecipes);
     document.title = `${recipe.name} — レシピノート`;
     detail.querySelector('h1').focus({preventScroll: true});
     window.scrollTo(0, 0);

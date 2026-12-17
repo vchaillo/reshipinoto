@@ -80,9 +80,10 @@ with sync_playwright() as runtime:
         page.click('#download-recipe')
     image=downloaded.value.path().read_bytes()
     assert image.startswith(b'\x89PNG') and len(image)>100000
-    assert int.from_bytes(image[16:20],'big')==2080
+    assert int.from_bytes(image[16:20],'big')==2100
+    assert int.from_bytes(image[20:24],"big")==2970
     page.keyboard.press('Escape')
-    page.click('#print-one')
+    page.click('#share-one')
     page.fill('#export-count','9')
     page.evaluate('window.print=()=>window.previewReady=true')
     page.click('#print-now')

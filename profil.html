@@ -10,9 +10,9 @@
   <link rel="stylesheet" href="assets/css/styles.css?v=sheet2">
   <link rel="stylesheet" href="assets/css/notebook.css?v=lex1">
   <link rel="stylesheet" href="assets/css/print.css?v=nutrition1">
-  <script type="module" src="assets/js/profile.js?v=share3"></script>
+  <script type="module" src="assets/js/profile.js?v=tags1"></script>
   <link rel="stylesheet" href="assets/css/menu.css">
-  <link rel="stylesheet" href="assets/css/navigation.css?v=account1">
+  <link rel="stylesheet" href="assets/css/navigation.css?v=tags1">
   <script type="module" src="assets/js/navigation.js?v=account1"></script>
   <link rel="stylesheet" href="assets/css/chefs.css">
   <link rel="stylesheet" href="assets/css/seasonal.css?v=glide">
@@ -45,11 +45,11 @@
       <a href="idees.html#studio" id="waiting-link" hidden><strong id="waiting-count">—</strong>En attente ↗</a>
     </div>
     <form id="preferences">
-      <div><h2>À ma table</h2><p>Une préférence par virgule. Tu peux toujours désactiver le filtre végétarien.</p></div>
+      <div><h2>Préférences alimentaires</h2><p>Valide chaque aliment avec Entrée. Utilise la croix pour le retirer.</p></div>
       <label class="diet"><input type="checkbox" id="plant"> Végétarien par défaut</label>
-      <label>Allergies<input id="allergies" maxlength="240" placeholder="Arachides, œufs…"></label>
-      <label>Intolérances<input id="intolerances" maxlength="240" placeholder="Lactose, gluten…"></label>
-      <label>Aliments que je n’aime pas<input id="dislikes" maxlength="240" placeholder="Olives, coriandre…"></label>
+      <div><label for="allergies">Allergies</label><div class="tag-field"><input id="allergies" maxlength="240" enterkeyhint="done" placeholder="Ex. Arachides" autocomplete="off"></div></div>
+      <div><label for="intolerances">Intolérances</label><div class="tag-field"><input id="intolerances" maxlength="240" enterkeyhint="done" placeholder="Ex. Lactose" autocomplete="off"></div></div>
+      <div><label for="dislikes">Aliments que je n’aime pas</label><div class="tag-field"><input id="dislikes" maxlength="240" enterkeyhint="done" placeholder="Ex. Olives" autocomplete="off"></div></div>
       <p class="fine">Les mentions et les suggestions reposent sur les mots repérés dans les ingrédients. Vérifie chaque composition et les traces éventuelles en cas d’allergie.</p>
       <button class="primary-button">Enregistrer mes préférences</button><output id="saved-message" role="status"></output>
     </form>

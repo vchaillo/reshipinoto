@@ -1,4 +1,4 @@
-import { sharing } from './recipe-share.js';
+import { sharing } from './recipe-share.js?v=a4';
 export function setupPrinting({ selectedYield, searchable, normalize, escape, render, current, results, batchTitle }) {
   const dialog = document.querySelector('#binder');
   const list = document.querySelector('#pick-list');
@@ -20,7 +20,9 @@ export function setupPrinting({ selectedYield, searchable, normalize, escape, re
   let share,sharingMode=false;
   function showOptions(mode){
     sharingMode=mode;
-    submit.hidden=document.querySelector('#print-help').hidden=mode;
+    dialog.classList?.toggle('sharing',mode);
+    if(sharingPanel && dialog.append) (mode?sharingPanel.querySelector('.send-row'):dialog).append(submit);
+    document.querySelector('#print-help').hidden=mode;
     if(sharingPanel)sharingPanel.hidden=!mode;
     document.querySelector('#export-title').textContent=mode?'Partager la recette':'Reshipinoto · A4';
     const unit=current()?.yield;
@@ -47,7 +49,7 @@ export function setupPrinting({ selectedYield, searchable, normalize, escape, re
   dialog.onclose=()=>{share?.reset();sharingMode=false;};
   function count() {
     submit.disabled = !selected.size || (quantity.checkValidity && !quantity.checkValidity());
-    submit.textContent = `Imprimer / PDF · ${selected.size} fiche${selected.size > 1 ? 's' : ''}`;
+    submit.textContent = sharingMode ? "Imprimer / PDF" : `Imprimer / PDF · ${selected.size} fiche${selected.size > 1 ? 's' : ''}`;
   }
   function draw() {
     const items = visible();

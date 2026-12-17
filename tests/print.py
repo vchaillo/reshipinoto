@@ -64,7 +64,7 @@ with sync_playwright() as runtime:
     page.locator('a[href="#recette/gratin-dauphinois"]').first.click()
     page.click('[data-yield="1"]')
     page.set_viewport_size({'width':390,'height':844})
-    page.click('#print-one')
+    page.click('#share-one')
     assert not page.is_visible('#pick-list')
     page.check('#include-price')
     check('#print-now',1)
