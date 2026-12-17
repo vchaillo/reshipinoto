@@ -2,8 +2,21 @@ import { produce } from '../../data/produce.js';
 
 // Use the defining produce, so a clove of garlic cannot qualify a summer dish in winter.
 const highlights = {
+  'lemon-curd-creme-au-citron':['Citron'],
+  'carrot-cake':['Carotte'],
+  'tarte-aux-noix':['Noix'],
+  'gateau-banane-noisette':['Noisette'],
+  'oignons-rouges-confits':['Oignon'],
+  'rougail-saucisses':['Tomate'],
+  'empanadas-chorizo':['Tomate'],
+  'pasta-al-ragu':['Tomate'],
+  'couscous-boulettes':['Courgette','Poivron'],
+  'sofrito':['Carotte','Céleri'],
+  'beef-wellington-noel':['Châtaigne'],
+  'blinis-avocat-citron-aneth':['Citron'],
+  'blinis-saumon-citron-aneth':['Citron'],
   'gaspacho-de-pasteque': ['Pastèque'],
-  'soupe-froide-aux-poivrons-et-chevre': ['Concombre', 'Poivron'],
+  'soupe-froide-aux-poivrons-et-chevre': ['Concombre'],
   'veloute-de-potimarron': ['Potimarron'],
   'tarte-tatin': ['Pomme'],
   'tarte-chocolat-poire-frangipane': ['Poire'],
@@ -18,13 +31,37 @@ const highlights = {
   salmorejo: ['Tomate']
 };
 
-export function featured(recipes, month, previous) {
-  const calendar = Object.assign({}, ...produce);
-  const ready = recipes.filter(r => !r.incomplete && !r.review && (!r.local || r.photo));
-  const seasonal = ready.filter(r => highlights[r.id]?.every(item => calendar[item]?.includes(month)));
-  const pool = seasonal.length ? seasonal : ready;
-  const choices = pool.length > 1 ? pool.filter(r => r.id !== previous) : pool;
-  return { recipe: choices[Math.floor(Math.random() * choices.length)], seasonal: !!seasonal.length };
+const calendar=Object.assign({},...produce);
+// Detect fresh produce in new recipes without treating seasoning or preserves as seasonal.
+const matchers=Object.keys(calendar).map(name=>{
+  const term=name==='Petit pois'?'petits? pois':name==='Champignon de Paris'?'champignons?(?: de paris)?':keyName(name)+'[sx]?';
+  return [name,new RegExp('(?:^|[^a-z])'+term+'(?![a-z])'+(name==='Pomme'?'(?! de terre)':''))];
+});
+function keyName(text){
+  return text.toLowerCase().normalize('NFD').replace(/\p{Diacritic}/gu,'');
+}
+function freshIngredients(recipe){
+  const found=new Set();
+  for(const line of recipe.sections.Ingrédients){
+    if(line.kind!=='check')continue;
+    const text=keyName(line.text).replace(/\]\([^)]+\)/g,'');
+    if(/sech[eé]|boite|conserve|confit|concentre|en poudre|jus de|huile|vinaigre|coulis|bouillon|puree de|sauce |pelees|zeste|noix de |muscade|fecule|meringue|facultatif|optionnel/.test(text))continue;
+    for(const [name,pattern] of matchers){
+      if(['Ail','Échalote','Oignon','Citron','Orange','Salade'].includes(name) && !pattern.test(keyName(recipe.name)))continue;
+      if(name==='Chou' && /chou[- ](fleur|chinois|de bruxelles)/.test(text))continue;
+      if(pattern.test(text))found.add(name);
+    }
+  }
+  return [...found];
+}
+export function seasonalRecipes(recipes,month) {
+  return recipes.filter(r=>!r.incomplete && !r.review && (!r.local || r.photo)).map(recipe=>{
+    const ingredients=highlights[recipe.id] || freshIngredients(recipe);
+    const inSeason=ingredients.filter(name=>calendar[name]?.includes(month));
+    return {recipe,inSeason,complete:inSeason.length===ingredients.length};
+  }).filter(item=>item.inSeason.length)
+    .sort((a,b)=>Number(b.complete)-Number(a.complete) || b.inSeason.length-a.inSeason.length ||
+      a.recipe.name.localeCompare(b.recipe.name,'fr'));
 }
 
 const key = s => s.toLowerCase().normalize('NFD').replace(/\p{Diacritic}/gu,'').replaceAll('œ','oe');

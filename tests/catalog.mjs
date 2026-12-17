@@ -15,14 +15,14 @@ for(const r of data){
 }
 console.log('All passed')
 get('#search').value='';get('#filters').children=[]
-get('#filters').click({target:{closest:()=>({textContent:'Sauces'})}})
+get('#filters').value='Sauces';get('#filters').change()
 assert.equal(parseInt(get('#result-count').textContent),data.filter(r=>r.categories.includes('Sauces')).length)
 console.log(get('#result-count').textContent)
 const veg=get('#vegetarian')
 veg.setAttribute=()=>{}
 veg.click()
 for(const category of ['Tout','Plats','Desserts']){
- get('#filters').click({target:{closest:()=>({textContent:category})}})
+ get('#filters').value=category;get('#filters').change()
  const matches=data.filter(r=>r.vegetarian && (category==='Tout'||r.categories.includes(category)))
  assert.equal(parseInt(get('#result-count').textContent),matches.length)
  console.log(category,matches.length)
@@ -151,14 +151,13 @@ assert.equal(readCart().entries.length,2);
 assert.equal(readCart().entries[0].count,3);
 assert.ok(shoppingList(readCart().entries).includes('500 g de pommes de terre'));
 
-const {featured, ingredientLinks} = await import('../assets/js/catalog.js');
+const {seasonalRecipes, ingredientLinks} = await import('../assets/js/catalog.js');
 const {escape, renderRecipe} = await import('../assets/js/recipe-view.js');
 const link = ingredientLinks(data,escape);
 for (let month=1;month<=12;month++) {
-  const first = featured(data, month);
-  const next = featured(data, month, first.recipe.id);
-  assert(first.seasonal && next.seasonal);
-  assert.notEqual(first.recipe.id, next.recipe.id);
+  const matches=seasonalRecipes(data,month);
+  assert(matches.length>=2);
+  assert(matches.every(item=>item.inSeason.every(name=>products[name].includes(month))));
 }
 assert.equal(link("PATE brisée", "quiche"), '<a href="#recette/pate-brisee">PATE brisée</a>');
 assert.equal(link("riz à risotto", "risotto"), "riz à risotto");

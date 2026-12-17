@@ -37,6 +37,9 @@ function action(label, run) {
 function save(next) {
   try {
     if (!available) return false;
+    const dates=new Map(items.map(item=>[item.id,item.addedAt]));
+    next=next.map(item=>({...item,addedAt:dates.get(item.id)||item.addedAt||
+      (item.stage==='done'?new Date().toISOString():undefined)}));
     localStorage.setItem(key,JSON.stringify(next));
     items = next;
     render();

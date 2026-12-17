@@ -1,7 +1,8 @@
-import { featured, ingredientLinks } from './catalog.js';
+import { seasonalRecipes, ingredientLinks } from './catalog.js?v=season2';
+import { carousel } from './carousel.js';
 import { addItems } from './cart.js?v=groceries1';
 import { chefFor, setChef, names } from './chefs.js';
-import { localRecipes } from './local-recipes.js?v=chef1';
+import { localRecipes } from './local-recipes.js?v=dates1';
 import { renderRecipe, section, cover, escape, byline } from './recipe-view.js?v=nutrition1';
 import { budget, priceTag, breakdown } from './budget.js';
 import { setupPrinting } from "./printing.js?v=nutrition1";
@@ -39,17 +40,23 @@ async function start() {
   const recipes = [...await response.json(), ...localRecipes()];
   for(const recipe of recipes) if(!recipe.local) recipe.chef=chefFor(recipe.id);
   const linkIngredient = ingredientLinks(recipes, escape);
-  const feature = document.querySelector('.feature');
-  let previous;
-  try { previous = sessionStorage.getItem('reshipinoto.feature'); } catch {}
-  const pick = featured(recipes, new Date().getMonth() + 1, previous);
-  if (pick.recipe) {
-    feature.href = '#recette/' + pick.recipe.id;
-    feature.innerHTML = `<img src="${escape(pick.recipe.photo || 'assets/images/' + pick.recipe.id + '.webp')}" alt="" fetchpriority="high">
-      <span class="feature-label">${pick.seasonal ? 'De saison' : 'À la une'}</span>
-      <span class="feature-title">${escape(pick.recipe.name)}</span>`;
-    try { sessionStorage.setItem('reshipinoto.feature', pick.recipe.id); } catch {}
-  } else feature.hidden = true;
+  carousel(seasonalRecipes(recipes,new Date().getMonth()+1));
+  const order=document.querySelector('#sort');
+  order.addEventListener('change',updateCatalog);
+  const types=['Apéritifs','Entrées','Plats','Desserts','Sauces','Condiments','Pâtes'];
+  const rank=r=>types.includes(r.category)?types.indexOf(r.category):types.length;
+  const cost=r=>budget(r)?.amount ?? Infinity;
+  function compare({recipe:a},{recipe:b}) {
+    const byName=a.name.localeCompare(b.name,'fr');
+    switch(order.value){
+      case 'name': return byName;
+      case 'chef': return Number(!a.chef)-Number(!b.chef) || (a.chef||'').localeCompare(b.chef||'','fr') || byName;
+      case 'type': return rank(a)-rank(b) || byName;
+      case 'budget': return cost(a)-cost(b) || byName;
+      case 'oldest': return (a.addedAt||'z').localeCompare(b.addedAt||'z') || byName;
+      default: return (b.addedAt||'').localeCompare(a.addedAt||'') || byName;
+    }
+  }
   const chefFilter=document.querySelector('#chef-filter');
   function refreshChefs() {
     const current=chefFilter.value;
@@ -78,7 +85,7 @@ async function start() {
   const checks = new Map();
   const selectedYield = new Map();
   const allCategory = 'Tout';
-  const categories = [allCategory, ...new Set(recipes.flatMap((recipe) => recipe.categories))];
+  const categories = [allCategory, ...new Set([...types,...recipes.flatMap((recipe) => recipe.categories)])];
   const searchable = recipes.slice().sort((a,b) => Number(a.incomplete) - Number(b.incomplete) || a.name.localeCompare(b.name, "fr")).map((recipe) => ({
     recipe,
     text: normalize([recipe.name, recipe.summary, ...recipe.categories,
@@ -96,7 +103,7 @@ async function start() {
       (!chefFilter.value || (recipe.chef || ':none')===chefFilter.value) &&
       (!priceFilter.value || budget(recipe)?.level === Number(priceFilter.value)) &&
       (!vegetarianOnly || recipe.vegetarian === true) &&
-      (category === allCategory || recipe.categories.includes(category)) && words.every((word) => text.includes(word) || normalize(recipe.chef || "").includes(word)));
+      (category === allCategory || recipe.categories.includes(category)) && words.every((word) => text.includes(word) || normalize(recipe.chef || "").includes(word))).sort(compare);
   }
 
   function updateCatalog() {
@@ -107,13 +114,10 @@ async function start() {
     empty.hidden = results.length > 0;
   }
 
-  filters.innerHTML = categories.map((item) =>
-    `<button class="filter" type="button" aria-pressed="${item === category}">${escape(item)}</button>`).join('');
-  filters.addEventListener('click', (event) => {
-    const button = event.target.closest('button');
-    if (!button) return;
-    category = button.textContent;
-    for (const item of filters.children) item.setAttribute('aria-pressed', item === button);
+  filters.innerHTML = categories.map(item =>
+    `<option value="${escape(item)}">${item===allCategory?'Tous les types':escape(item)}</option>`).join('');
+  filters.addEventListener('change', () => {
+    category = filters.value;
     updateCatalog();
   });
   search.addEventListener('input', updateCatalog);

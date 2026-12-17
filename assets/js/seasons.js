@@ -1,4 +1,5 @@
 import { produce, icons } from '../../data/produce.js';
+import { seasonalRecipes } from './catalog.js?v=season2';
 const months = 'Janvier Février Mars Avril Mai Juin Juillet Août Septembre Octobre Novembre Décembre'.split(' ');
 const current = new Date().getMonth()+1;
 const get = id => document.getElementById(id);
@@ -10,9 +11,36 @@ const button = name => `<button data-food="${name}">${art(name)}<span>${name}</s
 const norm = s => s.toLowerCase().normalize('NFD').replace(/\p{Diacritic}/gu,'');
 const calendar = Object.assign({},...produce);
 const recipes = fetch('data/recipes.json').then(r=>r.json()).catch(()=>null);
+get('month-jump').onclick=e=>{
+  e.preventDefault();
+  get('monthly').scrollIntoView({block:'start'});
+};
+let revision=0;
+async function showRecipes(month,annual){
+  const version=++revision;
+  get('monthly').hidden=get('month-jump').hidden=true;
+  if(annual)return;
+  const data=await recipes;
+  if(!data || !data.length || version!==revision)return;
+  const matches=seasonalRecipes(data,month);
+  if(!matches.length)return;
+  get('month-heading').textContent='Recettes de saison · '+months[month-1].toLowerCase();
+  get('month-jump').textContent='Voir les '+matches.length+' recettes de saison ↓';
+  get('month-cards').replaceChildren(...matches.map(({recipe,inSeason})=>{
+    const a=document.createElement('a'),img=document.createElement('img'),label=document.createElement('span');
+    a.href='index.html#recette/'+recipe.id;
+    img.src=recipe.photo||'assets/images/'+recipe.id+'.webp';
+    img.alt='';img.loading='lazy';
+    label.textContent=inSeason.join(' · ');
+    a.append(img,label,recipe.name);
+    return a;
+  }));
+  get('monthly').hidden=get('month-jump').hidden=false;
+}
 function draw(){
   const annual = location.hash === '#annee';
   const m = months[Number(location.hash.slice(1))-1] ? Number(location.hash.slice(1)) : current;
+  showRecipes(m,annual);
   get('title').textContent = annual ? 'Toute l’année' : months[m-1];
   get('season').textContent = annual ? Object.keys(calendar).length+' produits' : ['Hiver','Printemps','Été','Automne'][Math.floor(m%12/3)];
   get('month').innerHTML = months.map((label,i)=>'<a aria-label="'+label+'" href="#'+(i+1)+'" '+(!annual && m===i+1?'aria-current="date"':'')+'>'+(i===5?'Juin':i===6?'Juil':label.slice(0,3))+'</a>').join('');

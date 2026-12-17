@@ -1,7 +1,7 @@
 const vm=require('vm'),fs=require('fs'),assert=require('assert');
 let nodes={},get=id=>nodes[id]??={value:'',classList:{toggle(){}},setAttribute(){}}
 let context={location:{hash:''},window:{addEventListener(){}},document:{getElementById:get,addEventListener(){}},fetch:async()=>({json:()=>[]})};
-vm.runInNewContext(fs.readFileSync('data/produce.js','utf8').replaceAll('export ','')+fs.readFileSync('assets/js/seasons.js','utf8').split('\n').slice(1).join('\n'),context)
+vm.runInNewContext(fs.readFileSync('data/produce.js','utf8').replaceAll('export ','')+fs.readFileSync('assets/js/seasons.js','utf8').split('\n').slice(2).join('\n'),context)
 for(let i=1;i<=12;i++){
  context.location.hash='#'+i;context.draw()
  assert(get('lists').innerHTML.includes('button'))
