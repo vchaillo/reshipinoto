@@ -1,8 +1,14 @@
 # Reshipinoto · レシピノート
 
-[Carnet](https://vchaillo.github.io/reshipinoto/) · [Rechercher des recettes](https://vchaillo.github.io/reshipinoto/idees.html) · [Saisons](https://vchaillo.github.io/reshipinoto/saisons.html) · [Nutrition](https://vchaillo.github.io/reshipinoto/nutrition.html)
+[Accueil](https://vchaillo.github.io/reshipinoto/) · [Menu](https://vchaillo.github.io/reshipinoto/menu/) · [Panier](https://vchaillo.github.io/reshipinoto/panier/) · [Saisons](https://vchaillo.github.io/reshipinoto/saisons/) · [Profil](https://vchaillo.github.io/reshipinoto/profil/)
 
-Site statique en français. Le navigateur charge les fiches publiques depuis un instantané JSON. Aucune clé Notion ni synchronisation en arrière-plan.
+Application monopage en français, hébergée sur GitHub Pages. Le navigateur charge les recettes publiées depuis Firestore. Le panier et les menus restent locaux.
+
+## Navigation
+
+Le routeur utilise l’API History. Les pages partagent un en-tête, un pied de page et les modèles HTML de `index.html`. Chaque module de vue expose `mount(signal, navigate)`. À chaque changement de vue, le routeur annule le signal pour libérer les écouteurs et les ressources de la vue précédente.
+
+Les répertoires comme `menu/` et `profil/` contiennent les points d’entrée requis pour les accès directs et les rechargements sur GitHub Pages. Les anciens fichiers HTML restent accessibles et l’adresse est normalisée en conservant les paramètres et les fragments. Pour ajouter une vue, déclarer la route dans `assets/js/router.js`, ajouter son modèle dans `index.html`, puis créer un point d’entrée sur le modèle de `menu/index.html`.
 
 ## Développement
 
@@ -19,12 +25,13 @@ Ouvrir http://127.0.0.1:8000. Aucun paquet à installer. Les modules et les requ
 
 | Chemin | Responsabilité |
 | --- | --- |
-| `*.html` | Points d’entrée publics et navigation |
+| `index.html` | Structure commune et modèles de vue |
+| `*/index.html` | Accès directs aux routes |
 | `assets/css/` | Thème et mise en page responsive |
 | `assets/js/` | Catalogue, portions, découverte, calendrier et exercices |
 | `assets/images/` | Une illustration WebP par identifiant de recette |
 | `assets/produce/` | Planches de 3 colonnes et 4 rangées pour les produits |
-| `data/recipes.json` | Données publiques des recettes |
+| `data/recipes.json` | Instantané pour les tests locaux |
 | `data/produce.js` | Mois de saison et coordonnées des icônes |
 | `tests/` | Contrôles de données et simulations des interactions |
 
@@ -34,7 +41,7 @@ Pour ajouter une recette, garder un identifiant unique et stable, puis ajouter s
 
 Le calendrier suit les repères français de l’ADEME complétés par Manger Bouger. Les mois vont de 1 à 12. Chaque icône est définie par le numéro de planche, la colonne et la ligne, tous indexés à partir de zéro.
 
-La liste Découvrir conserve les envies, les liens, les notes et les fiches du carnet local dans ce navigateur. La recherche interroge Wikilivres en français via MediaWiki et propose une recherche Google par site. Les brouillons restent dans le stockage local du navigateur sous `reshipinoto.ideas.v1`. Les exports JSON permettent de les reprendre avant publication manuelle. Effacer les données du site supprime les brouillons locaux. Les polices sont chargées depuis Google Fonts.
+La page Importer une recette est réservée au compte administrateur. Elle permet de rechercher une recette sur Wikilivres et de simuler un import depuis un lien.
 
 ## Publication
 
@@ -42,7 +49,7 @@ GitHub Pages sert la racine de la branche `gh-pages`. Les sources vivent sur `ma
 
 ## Dictionnaire culinaire
 
-Les définitions et les variantes se trouvent dans `data/glossary.js`. Les fiches sont accessibles via `dictionnaire.html#emincer`. Conserver les noms existants pour préserver les liens. Les liens de préparation ouvrent une définition sur place et les ingrédients à cocher restent indépendants.
+Les définitions et les variantes se trouvent dans `data/glossary.js`. Les fiches sont accessibles via `dictionnaire/#emincer`. Conserver les noms existants pour préserver les liens. Les liens de préparation ouvrent une définition sur place et les ingrédients à cocher restent indépendants.
 
 ## Grocery costs and weekly menus
 

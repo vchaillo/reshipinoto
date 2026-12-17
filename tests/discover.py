@@ -88,6 +88,8 @@ with sync_playwright() as runtime:
     page.fill('#studio-search','')
     assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
     page.click('#create')
+    expect(page.locator('#editor')).to_be_visible()
+    expect(page.locator('#chef-names option').first).to_be_attached()
     page.fill('#name','Test carottes')
     page.fill('#ingredients','1 carotte')
     page.fill('#notes','Râper')

@@ -361,6 +361,17 @@
 <label class="portions"><input id="servings" type="number" min="1" max="100" placeholder="—"> personnes</label>
 </div>
 <div class="picture"><img id="photo" hidden alt="Aperçu de la recette"><label>＋ Photo<input type="file" id="upload" accept="image/*"></label><button type="button" id="remove-photo" hidden>Retirer</button></div>
+</header>
+<div class="recipe-body">
+<aside class="ingredient-panel"><section class="recipe-section"><h2>Ingrédients</h2><div id="ingredient-rows"></div><button type="button" id="add-ingredient">＋ Ingrédient</button></section></aside>
+<div>
+<section class="recipe-section"><h2>Préparation</h2><ol class="steps" id="step-rows"></ol><button type="button" id="add-step">＋ Étape</button></section>
+<section class="recipe-section"><h2>Cuisson</h2><textarea id="cooking" rows="1" placeholder="Temps, température…" aria-label="Cuisson"></textarea></section>
+<section class="recipe-section"><h2>Notes</h2><textarea id="tips" rows="1" placeholder="Tes astuces…" aria-label="Notes"></textarea></section>
+<label class="source-field">Source<input id="url" type="url" pattern="https?://.+" placeholder="https://…"></label>
+</div></div></div></div></form></dialog>
+
+<datalist id="chef-names"></datalist>
 </template>
 
 <template id="view-carnet" data-title="Mon carnet · Reshipinoto" data-description="Mon carnet · Les carnets de Reshipinoto.">
@@ -401,6 +412,17 @@
 <label class="portions"><input id="servings" type="number" min="1" max="100" placeholder="—"> personnes</label>
 </div>
 <div class="picture"><img id="photo" hidden alt="Aperçu de la recette"><label>＋ Photo<input type="file" id="upload" accept="image/*"></label><button type="button" id="remove-photo" hidden>Retirer</button></div>
+</header>
+<div class="recipe-body">
+<aside class="ingredient-panel"><section class="recipe-section"><h2>Ingrédients</h2><div id="ingredient-rows"></div><button type="button" id="add-ingredient">＋ Ingrédient</button></section></aside>
+<div>
+<section class="recipe-section"><h2>Préparation</h2><ol class="steps" id="step-rows"></ol><button type="button" id="add-step">＋ Étape</button></section>
+<section class="recipe-section"><h2>Cuisson</h2><textarea id="cooking" rows="1" placeholder="Temps, température…" aria-label="Cuisson"></textarea></section>
+<section class="recipe-section"><h2>Notes</h2><textarea id="tips" rows="1" placeholder="Tes astuces…" aria-label="Notes"></textarea></section>
+<label class="source-field">Source<input id="url" type="url" pattern="https?://.+" placeholder="https://…"></label>
+</div></div></div></div></form></dialog>
+
+<datalist id="chef-names"></datalist>
 </template>
 
 <template id="view-saisons" data-title="Recettes, fruits et légumes de saison · Reshipinoto" data-description="Recettes, fruits et légumes de saison · Les carnets de Reshipinoto.">
