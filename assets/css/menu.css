@@ -57,3 +57,35 @@
   #compose {padding:1rem}
   .planner .weekbar {font-size:.93rem;justify-content:space-between}
 }
+
+/* Meal cards and per-recipe course selectors */
+.slot {display:flex;flex-direction:column}
+.slot .course h3,.meal-fields h3 {margin:.5rem 0 .25rem;font:600 .75rem/1.35 "DM Sans",sans-serif;text-transform:uppercase;letter-spacing:.11em;color:#406244}
+.slot .course img {object-fit:cover}
+.slot .course p {margin:.2rem 0}
+.slot .course a {overflow-wrap:anywhere}
+.slot .estimate {margin-top:.65rem}
+.meal-actions {margin-top:auto;display:flex;gap:.5rem;padding-top:.45rem}
+.planner .slot .meal-actions button {color:var(--accent);justify-content:center;flex:1;background:var(--paper);border-radius:11px;font-size:.9rem}
+.planner .slot .meal-actions button:last-child {color:#35513a;background:#edf0e6}
+.meal-actions button:hover {filter:brightness(.96)}
+#compose #draft {max-height:36dvh;overflow:auto;flex-shrink:0;overscroll-behavior:contain}
+.meal-fields {padding:.4rem 0}
+#compose .meal-field {border:0;border-bottom:1px dotted var(--border);border-radius:0;padding:4px 0;font-size:.87rem;justify-content:space-between}
+.meal-field span {overflow-wrap:anywhere;min-width:0}
+.meal-field select {font:inherit;font-weight:500;max-width:49%;min-height:40px;border-radius:10px;padding:0 .4rem;color:var(--ink);background:#fffaf5;border:1px solid var(--border)}
+#compose #save {position:sticky;bottom:0}
+#meal-share {overflow-y:auto;align-items:stretch}
+#meal-share>* {flex-shrink:0}
+.menu-preview {max-height:52dvh;overflow:auto;overscroll-behavior:contain;background:#e8e7dd;border-radius:14px;padding:14px;text-align:center}
+#menu-card {display:block;width:min(100%,360px);margin:auto;box-shadow:0 3px 12px #31251520}
+#menu-text {width:100%}
+#meal-share .plan-actions {justify-content:center}
+#meal-share .filter {text-align:center}
+.menu-links {display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:0 1rem;border-top:1px solid var(--border);font-size:.88rem;color:var(--muted)}
+.menu-links a,.menu-links button {display:inline-flex;align-items:center;min-height:44px;color:var(--accent);font-weight:600}
+#menu-status:empty {display:none}
+@media (max-height:570px){
+  #compose #draft {max-height:26dvh}
+  #compose[open] {gap:.4rem}
+}

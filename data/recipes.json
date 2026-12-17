@@ -89,7 +89,8 @@
     "incomplete": false,
     "review": false,
     "vegetarian": true,
-    "photo": "assets/images/aioli.webp?v=3"
+    "photo": "assets/images/aioli.webp?v=3",
+    "addedAt": "2023-08-20T16:52:40Z"
   },
   {
     "id": "blanquette-de-veau",
@@ -184,7 +185,8 @@
     "source": "",
     "incomplete": false,
     "review": false,
-    "vegetarian": false
+    "vegetarian": false,
+    "addedAt": "2023-12-11T16:52:26Z"
   },
   {
     "id": "boeuf-bourguignon",
@@ -298,7 +300,8 @@
     "source": "",
     "incomplete": false,
     "review": false,
-    "vegetarian": false
+    "vegetarian": false,
+    "addedAt": "2025-03-20T15:19:00Z"
   },
   {
     "id": "boeuf-effiloche-a-la-mexicaine",
@@ -433,7 +436,8 @@
     "incomplete": false,
     "review": true,
     "vegetarian": false,
-    "photo": "assets/images/boeuf-effiloche-a-la-mexicaine.webp?v=4"
+    "photo": "assets/images/boeuf-effiloche-a-la-mexicaine.webp?v=4",
+    "addedAt": "2026-11-03T18:43:40Z"
   },
   {
     "id": "cake-aux-olives-et-au-jambon",
@@ -510,7 +514,8 @@
     "source": "https://www.marmiton.org/recettes/recette_cake-aux-olives-et-au-jambon_15693.aspx",
     "incomplete": false,
     "review": false,
-    "vegetarian": false
+    "vegetarian": false,
+    "addedAt": "2025-02-12T21:20:14Z"
   },
   {
     "id": "cake-chorizo-feta",
@@ -617,7 +622,8 @@
     "source": "https://cuisine.journaldesfemmes.fr/recette/336292-cake-chorizo-feta-tomates-sechees-origan",
     "incomplete": false,
     "review": false,
-    "vegetarian": false
+    "vegetarian": false,
+    "addedAt": "2023-08-20T16:52:40Z"
   },
   {
     "id": "cake-citron-pavot",
@@ -721,7 +727,8 @@
     "incomplete": false,
     "review": false,
     "vegetarian": true,
-    "photo": "assets/images/cake-citron-pavot.webp?v=4"
+    "photo": "assets/images/cake-citron-pavot.webp?v=4",
+    "addedAt": "2026-05-25T21:06:09Z"
   },
   {
     "id": "carrot-cake",
@@ -844,7 +851,8 @@
     "source": "https://www.marmiton.org/recettes/recette_veritable-carrot-cake-recette-usa_83584.aspx",
     "incomplete": false,
     "review": true,
-    "vegetarian": true
+    "vegetarian": true,
+    "addedAt": "2026-10-26T20:56:41Z"
   },
   {
     "id": "coleslaw",
@@ -925,7 +933,8 @@
     "source": "https://cuisine.journaldesfemmes.fr/recette/313003-salade-de-chou-coleslaw",
     "incomplete": false,
     "review": false,
-    "vegetarian": true
+    "vegetarian": true,
+    "addedAt": "2023-08-20T16:52:40Z"
   },
   {
     "id": "cookies-au-chocolat",
@@ -1024,7 +1033,8 @@
     "source": "",
     "incomplete": false,
     "review": false,
-    "vegetarian": true
+    "vegetarian": true,
+    "addedAt": "2023-12-11T17:21:00Z"
   },
   {
     "id": "couscous-boulettes",
@@ -1223,7 +1233,8 @@
     "source": "",
     "incomplete": false,
     "review": false,
-    "vegetarian": false
+    "vegetarian": false,
+    "addedAt": "2024-02-02T14:42:39Z"
   },
   {
     "id": "creme-vichyssoise",
@@ -1317,7 +1328,8 @@
     "source": "https://www.marmiton.org/recettes/recette_creme-vichyssoise_12288.aspx",
     "incomplete": false,
     "review": false,
-    "vegetarian": false
+    "vegetarian": false,
+    "addedAt": "2023-12-12T13:03:43Z"
   },
   {
     "id": "cremes-brulees",
@@ -1391,7 +1403,8 @@
     "source": "https://www.chefclub.tv/fr/recettes/daily/f067855b-35f7-421e-98bc-7b7a024111e4/cr%C3%A8me-br%C3%BBl%C3%A9e-de-nos-grands-m%C3%A8res-le-dessert-facile-qui-sait-nous-faire-craquer/",
     "incomplete": false,
     "review": false,
-    "vegetarian": true
+    "vegetarian": true,
+    "addedAt": "2025-03-22T18:41:56Z"
   },
   {
     "id": "el-pebre",
@@ -1486,7 +1499,8 @@
     "source": "https://faimdevoyages.com/specialites-culinaires/le-pebre-aperitif-chilien",
     "incomplete": false,
     "review": false,
-    "vegetarian": true
+    "vegetarian": true,
+    "addedAt": "2023-08-20T16:52:40Z"
   },
   {
     "id": "empanadas-chorizo",
@@ -1580,7 +1594,8 @@
     "source": "",
     "incomplete": false,
     "review": false,
-    "vegetarian": false
+    "vegetarian": false,
+    "addedAt": "2023-12-11T16:48:00Z"
   },
   {
     "id": "filets-de-cabillaud-a-la-moutarde",
@@ -1683,7 +1698,8 @@
     "source": "",
     "incomplete": false,
     "review": true,
-    "vegetarian": false
+    "vegetarian": false,
+    "addedAt": "2023-12-11T16:52:47Z"
   },
   {
     "id": "fondant-au-chocolat",
@@ -1761,7 +1777,8 @@
     "source": "",
     "incomplete": false,
     "review": false,
-    "vegetarian": true
+    "vegetarian": true,
+    "addedAt": "2023-12-18T18:47:47Z"
   },
   {
     "id": "fondue-savoyarde",
@@ -1879,7 +1896,8 @@
     "source": "",
     "incomplete": false,
     "review": false,
-    "vegetarian": true
+    "vegetarian": true,
+    "addedAt": "2023-12-09T16:42:11Z"
   },
   {
     "id": "gateau-au-yaourt",
@@ -1957,7 +1975,8 @@
     "source": "",
     "incomplete": false,
     "review": false,
-    "vegetarian": true
+    "vegetarian": true,
+    "addedAt": "2023-12-11T17:20:46Z"
   },
   {
     "id": "gateau-banane-noisette",
@@ -2068,7 +2087,8 @@
     "source": "https://www.marmiton.org/recettes/recette_gateau-banane-de-steph_31190.aspx",
     "incomplete": false,
     "review": false,
-    "vegetarian": true
+    "vegetarian": true,
+    "addedAt": "2024-02-13T14:21:14Z"
   },
   {
     "id": "gateau-michoko-petits-beurres",
@@ -2153,7 +2173,8 @@
     "source": "https://www.femina.fr/recette/gateau-au-chocolat-michoko-petits-beurres",
     "incomplete": false,
     "review": false,
-    "vegetarian": true
+    "vegetarian": true,
+    "addedAt": "2025-03-08T15:06:36Z"
   },
   {
     "id": "gougeres",
@@ -2247,7 +2268,8 @@
     "source": "",
     "incomplete": false,
     "review": false,
-    "vegetarian": true
+    "vegetarian": true,
+    "addedAt": "2023-12-20T13:35:12Z"
   },
   {
     "id": "houmous",
@@ -2338,7 +2360,8 @@
     "source": "https://cuisine.journaldesfemmes.fr/recette/309902-houmous",
     "incomplete": false,
     "review": false,
-    "vegetarian": true
+    "vegetarian": true,
+    "addedAt": "2023-08-20T16:52:40Z"
   },
   {
     "id": "huevos-rancheros",
@@ -2445,7 +2468,8 @@
     "source": "https://www.aspicyperspective.com/best-huevos-rancheros-recipe/",
     "incomplete": false,
     "review": false,
-    "vegetarian": false
+    "vegetarian": false,
+    "addedAt": "2023-08-20T16:52:40Z"
   },
   {
     "id": "lemon-curd-creme-au-citron",
@@ -2519,7 +2543,8 @@
     "source": "https://odelices.ouest-france.fr/recette/lemon-curd-creme-au-citron-r426/",
     "incomplete": false,
     "review": false,
-    "vegetarian": true
+    "vegetarian": true,
+    "addedAt": "2026-07-22T10:52:46Z"
   },
   {
     "id": "marinade-mexicaine",
@@ -2626,7 +2651,8 @@
     "source": "https://chefcuisto.com/recette/marinade-mexicaine-pour-le-poulet/",
     "incomplete": false,
     "review": false,
-    "vegetarian": false
+    "vegetarian": false,
+    "addedAt": "2023-08-20T16:52:40Z"
   },
   {
     "id": "mayonnaise",
@@ -2709,7 +2735,8 @@
     "source": "https://www.academiedugout.fr/recettes/mayonnaise_7625_2",
     "incomplete": false,
     "review": false,
-    "vegetarian": true
+    "vegetarian": true,
+    "addedAt": "2026-05-25T21:08:37Z"
   },
   {
     "id": "melange-d-epices-fajitas",
@@ -2777,7 +2804,8 @@
     "source": "https://danslacuisinedenathalie.com/melange-epices-a-fajitas/",
     "incomplete": false,
     "review": false,
-    "vegetarian": true
+    "vegetarian": true,
+    "addedAt": "2023-08-20T16:52:40Z"
   },
   {
     "id": "melange-depices-guacamole",
@@ -2838,7 +2866,8 @@
     "source": "https://ileauxepices.com/blog/2019/04/11/recette-epices-guacamole-maison/wpid17732/",
     "incomplete": false,
     "review": false,
-    "vegetarian": true
+    "vegetarian": true,
+    "addedAt": "2023-08-20T16:52:40Z"
   },
   {
     "id": "muffins-chorizo-parmesan",
@@ -2928,7 +2957,8 @@
     "source": "",
     "incomplete": false,
     "review": false,
-    "vegetarian": false
+    "vegetarian": false,
+    "addedAt": "2026-05-24T13:45:15Z"
   },
   {
     "id": "muffins-schoko-bons",
@@ -3018,7 +3048,8 @@
     "source": "",
     "incomplete": false,
     "review": false,
-    "vegetarian": true
+    "vegetarian": true,
+    "addedAt": "2025-02-24T19:47:35Z"
   },
   {
     "id": "oignons-rouges-confits",
@@ -3083,7 +3114,8 @@
     "source": "",
     "incomplete": false,
     "review": false,
-    "vegetarian": true
+    "vegetarian": true,
+    "addedAt": "2023-12-11T15:30:36Z"
   },
   {
     "id": "pain-de-poisson",
@@ -3177,7 +3209,8 @@
     "source": "",
     "incomplete": false,
     "review": false,
-    "vegetarian": false
+    "vegetarian": false,
+    "addedAt": "2023-12-20T13:33:31Z"
   },
   {
     "id": "pasta-al-ragu",
@@ -3266,7 +3299,8 @@
     "source": "",
     "incomplete": false,
     "review": false,
-    "vegetarian": false
+    "vegetarian": false,
+    "addedAt": "2023-12-15T13:22:38Z"
   },
   {
     "id": "pasta-alla-carbonara",
@@ -3335,7 +3369,8 @@
     "source": "",
     "incomplete": false,
     "review": false,
-    "vegetarian": false
+    "vegetarian": false,
+    "addedAt": "2023-12-15T13:22:41Z"
   },
   {
     "id": "pate-a-choux",
@@ -3425,7 +3460,8 @@
     "source": "",
     "incomplete": false,
     "review": false,
-    "vegetarian": true
+    "vegetarian": true,
+    "addedAt": "2023-12-22T18:09:21Z"
   },
   {
     "id": "pate-a-crepes",
@@ -3512,7 +3548,8 @@
     "source": "https://www.marmiton.org/recettes/recette_pate-a-crepes_12372.aspx",
     "incomplete": false,
     "review": false,
-    "vegetarian": true
+    "vegetarian": true,
+    "addedAt": "2024-02-02T15:42:02Z"
   },
   {
     "id": "pate-a-pizza",
@@ -3586,7 +3623,8 @@
     "source": "",
     "incomplete": false,
     "review": false,
-    "vegetarian": true
+    "vegetarian": true,
+    "addedAt": "2024-02-05T16:24:25Z"
   },
   {
     "id": "pate-brisee",
@@ -3652,7 +3690,8 @@
     "source": "",
     "incomplete": false,
     "review": false,
-    "vegetarian": true
+    "vegetarian": true,
+    "addedAt": "2023-12-21T00:00:58Z"
   },
   {
     "id": "pate-galettes-sarrasin",
@@ -3714,7 +3753,8 @@
     "source": "https://www.marmiton.org/recettes/recette_la-pate-a-galettes-de-ble-noir-traditionnelle_35351.aspx",
     "incomplete": false,
     "review": false,
-    "vegetarian": true
+    "vegetarian": true,
+    "addedAt": "2025-03-04T16:21:05Z"
   },
   {
     "id": "pirouette-cacahuete",
@@ -3930,7 +3970,8 @@
     "incomplete": false,
     "review": true,
     "vegetarian": false,
-    "photo": "assets/images/pirouette-cacahuete.webp?v=4"
+    "photo": "assets/images/pirouette-cacahuete.webp?v=4",
+    "addedAt": "2023-08-20T16:52:40Z"
   },
   {
     "id": "poulet-basquaise-a-l-huile-de-chorizo",
@@ -4037,7 +4078,8 @@
     "source": "https://www.cuisineaz.com/recettes/mandala-de-poulet-basquaise-cuit-a-l-huile-de-chorizo-59499.aspx",
     "incomplete": false,
     "review": false,
-    "vegetarian": false
+    "vegetarian": false,
+    "addedAt": "2023-08-20T16:52:40Z"
   },
   {
     "id": "quiche-lorraine",
@@ -4127,7 +4169,8 @@
     "source": "https://www.marmiton.org/recettes/recette_quiche-lorraine_30283.aspx",
     "incomplete": false,
     "review": false,
-    "vegetarian": false
+    "vegetarian": false,
+    "addedAt": "2024-02-18T13:20:34Z"
   },
   {
     "id": "ravioli-tomates-poivrons-epinards",
@@ -4222,7 +4265,8 @@
     "source": "",
     "incomplete": false,
     "review": false,
-    "vegetarian": true
+    "vegetarian": true,
+    "addedAt": "2023-12-12T19:24:08Z"
   },
   {
     "id": "risotto",
@@ -4353,7 +4397,8 @@
     "source": "",
     "incomplete": false,
     "review": false,
-    "vegetarian": false
+    "vegetarian": false,
+    "addedAt": "2025-05-26T16:57:25Z"
   },
   {
     "id": "rougail-saucisses",
@@ -4442,7 +4487,8 @@
     "source": "",
     "incomplete": false,
     "review": false,
-    "vegetarian": false
+    "vegetarian": false,
+    "addedAt": "2025-03-12T13:07:23Z"
   },
   {
     "id": "rumstecks-flambes-au-poivre",
@@ -4520,7 +4566,8 @@
     "source": "",
     "incomplete": false,
     "review": false,
-    "vegetarian": false
+    "vegetarian": false,
+    "addedAt": "2025-02-22T22:58:52Z"
   },
   {
     "id": "salmorejo",
@@ -4597,7 +4644,8 @@
     "source": "",
     "incomplete": false,
     "review": false,
-    "vegetarian": false
+    "vegetarian": false,
+    "addedAt": "2023-12-11T10:09:55Z"
   },
   {
     "id": "sauce-burger",
@@ -4678,7 +4726,8 @@
     "source": "",
     "incomplete": false,
     "review": false,
-    "vegetarian": false
+    "vegetarian": false,
+    "addedAt": "2023-12-15T12:46:34Z"
   },
   {
     "id": "sauce-ranchero",
@@ -4784,7 +4833,8 @@
     "source": "https://www.aspicyperspective.com/best-ranchero-sauce-recipe/",
     "incomplete": false,
     "review": false,
-    "vegetarian": false
+    "vegetarian": false,
+    "addedAt": "2023-08-20T16:52:40Z"
   },
   {
     "id": "sauce-yaourt-tahini",
@@ -4850,7 +4900,8 @@
     "source": "",
     "incomplete": false,
     "review": false,
-    "vegetarian": true
+    "vegetarian": true,
+    "addedAt": "2024-02-02T14:31:15Z"
   },
   {
     "id": "semoule-aux-herbes",
@@ -4920,7 +4971,8 @@
     "source": "",
     "incomplete": false,
     "review": false,
-    "vegetarian": true
+    "vegetarian": true,
+    "addedAt": "2024-02-02T11:36:26Z"
   },
   {
     "id": "shepherd-s-pie",
@@ -5047,7 +5099,8 @@
     "source": "",
     "incomplete": false,
     "review": false,
-    "vegetarian": false
+    "vegetarian": false,
+    "addedAt": "2023-12-11T16:53:47Z"
   },
   {
     "id": "sofrito",
@@ -5096,7 +5149,8 @@
     "incomplete": false,
     "review": false,
     "vegetarian": true,
-    "photo": "assets/images/sofrito.webp?v=3"
+    "photo": "assets/images/sofrito.webp?v=3",
+    "addedAt": "2026-05-26T15:12:57Z"
   },
   {
     "id": "soupe-de-courgettes",
@@ -5166,7 +5220,8 @@
     "source": "",
     "incomplete": false,
     "review": false,
-    "vegetarian": true
+    "vegetarian": true,
+    "addedAt": "2023-12-11T16:53:04Z"
   },
   {
     "id": "tarte-au-sucre",
@@ -5281,7 +5336,8 @@
     "source": "https://cuisine.journaldesfemmes.fr/recette/312639-tarte-au-sucre-facile",
     "incomplete": false,
     "review": false,
-    "vegetarian": true
+    "vegetarian": true,
+    "addedAt": "2024-02-09T10:33:09Z"
   },
   {
     "id": "tarte-aux-noix",
@@ -5383,7 +5439,8 @@
     "source": "https://www.marmiton.org/recettes/recette_tarte-aux-noix-du-perigord-par-laurent-mariotte_528070.aspx",
     "incomplete": false,
     "review": false,
-    "vegetarian": true
+    "vegetarian": true,
+    "addedAt": "2024-02-13T14:09:44Z"
   },
   {
     "id": "tarte-chocolat-poire-frangipane",
@@ -5473,7 +5530,8 @@
     "source": "https://www.marmiton.org/recettes/recette_tarte-frangipane-aux-poires-et-au-chocolat_15765.aspx",
     "incomplete": false,
     "review": false,
-    "vegetarian": true
+    "vegetarian": true,
+    "addedAt": "2024-02-05T12:18:09Z"
   },
   {
     "id": "tarte-tatin",
@@ -5584,7 +5642,8 @@
     "source": "",
     "incomplete": false,
     "review": false,
-    "vegetarian": true
+    "vegetarian": true,
+    "addedAt": "2023-12-20T13:34:44Z"
   },
   {
     "id": "tchoutchouka-aux-oeufs",
@@ -5691,7 +5750,8 @@
     "source": "http://www.stellacuisine.com/tchoutchouka-aux-oeufs/",
     "incomplete": false,
     "review": false,
-    "vegetarian": true
+    "vegetarian": true,
+    "addedAt": "2023-08-20T16:52:40Z"
   },
   {
     "id": "oeufs-cocotte",
@@ -5798,7 +5858,8 @@
     "source": "",
     "incomplete": false,
     "review": true,
-    "vegetarian": true
+    "vegetarian": true,
+    "addedAt": "2023-12-11T16:53:29Z"
   },
   {
     "id": "veloute-de-potimarron",
@@ -5856,7 +5917,8 @@
     "source": "https://cuisine.journaldesfemmes.fr/recette/208275-soupe-au-potiron",
     "incomplete": false,
     "review": false,
-    "vegetarian": true
+    "vegetarian": true,
+    "addedAt": "2023-08-20T16:52:40Z"
   },
   {
     "id": "welsh-rarebit",
@@ -5950,7 +6012,8 @@
     "source": "https://www.marmiton.org/recettes/recette_welsh-rarebit-anglais_41793.aspx",
     "incomplete": false,
     "review": false,
-    "vegetarian": false
+    "vegetarian": false,
+    "addedAt": "2026-05-25T22:24:49Z"
   },
   {
     "id": "bugnes-de-mamie",
@@ -5972,7 +6035,8 @@
     "source": "",
     "incomplete": true,
     "review": false,
-    "vegetarian": null
+    "vegetarian": null,
+    "addedAt": "2026-05-25T22:18:47Z"
   },
   {
     "id": "gateau-roule-de-maman",
@@ -5995,7 +6059,8 @@
     "incomplete": true,
     "review": false,
     "vegetarian": null,
-    "photo": "assets/images/gateau-roule-de-maman.webp?v=2"
+    "photo": "assets/images/gateau-roule-de-maman.webp?v=2",
+    "addedAt": "2023-12-11T17:10:42Z"
   },
   {
     "id": "labne-poires-miel-zaatar",
@@ -6018,7 +6083,8 @@
     "incomplete": true,
     "review": false,
     "vegetarian": null,
-    "photo": "assets/images/labne-poires-miel-zaatar.webp?v=3"
+    "photo": "assets/images/labne-poires-miel-zaatar.webp?v=3",
+    "addedAt": "2026-05-25T22:05:55Z"
   },
   {
     "id": "oeufs-meurette",
@@ -6040,7 +6106,8 @@
     "source": "",
     "incomplete": true,
     "review": false,
-    "vegetarian": null
+    "vegetarian": null,
+    "addedAt": "2026-05-25T22:11:34Z"
   },
   {
     "id": "oeufs-mimosa",
@@ -6062,7 +6129,8 @@
     "source": "",
     "incomplete": true,
     "review": false,
-    "vegetarian": null
+    "vegetarian": null,
+    "addedAt": "2026-05-27T14:55:45Z"
   },
   {
     "id": "salade-folle-aux-lardons",
@@ -6084,7 +6152,8 @@
     "source": "",
     "incomplete": true,
     "review": false,
-    "vegetarian": null
+    "vegetarian": null,
+    "addedAt": "2026-05-25T22:23:59Z"
   },
   {
     "id": "tarte-soleil",
@@ -6106,7 +6175,8 @@
     "source": "",
     "incomplete": true,
     "review": false,
-    "vegetarian": null
+    "vegetarian": null,
+    "addedAt": "2026-05-25T22:05:40Z"
   },
   {
     "id": "variantes-risotto",
@@ -6128,7 +6198,8 @@
     "source": "",
     "incomplete": true,
     "review": false,
-    "vegetarian": null
+    "vegetarian": null,
+    "addedAt": "2026-05-27T14:58:56Z"
   },
   {
     "id": "gratin-dauphinois",
@@ -6227,7 +6298,8 @@
     "image": true,
     "incomplete": false,
     "review": true,
-    "vegetarian": true
+    "vegetarian": true,
+    "addedAt": "2026-12-15T15:20:30Z"
   },
   {
     "id": "sauce-gravy",
@@ -6302,7 +6374,8 @@
     "image": true,
     "incomplete": false,
     "review": true,
-    "vegetarian": false
+    "vegetarian": false,
+    "addedAt": "2026-12-16T20:01:44Z"
   },
   {
     "id": "sauce-madere",
@@ -6393,7 +6466,8 @@
     "image": true,
     "incomplete": false,
     "review": true,
-    "vegetarian": false
+    "vegetarian": false,
+    "addedAt": "2026-12-16T20:01:44Z"
   },
   {
     "id": "saumon-gravlax",
@@ -6485,7 +6559,8 @@
     "incomplete": false,
     "review": false,
     "vegetarian": false,
-    "photo": "assets/images/saumon-gravlax.webp?v=3"
+    "photo": "assets/images/saumon-gravlax.webp?v=3",
+    "addedAt": "2026-12-16T20:20:50Z"
   },
   {
     "id": "beef-wellington-noel",
@@ -6608,7 +6683,8 @@
     "image": true,
     "incomplete": false,
     "review": true,
-    "vegetarian": false
+    "vegetarian": false,
+    "addedAt": "2026-12-16T20:20:50Z"
   },
   {
     "id": "beef-wellington-classique",
@@ -6719,7 +6795,8 @@
     "image": true,
     "incomplete": false,
     "review": true,
-    "vegetarian": false
+    "vegetarian": false,
+    "addedAt": "2026-12-16T20:20:50Z"
   },
   {
     "id": "buche-grand-marnier",
@@ -6866,7 +6943,8 @@
     "image": true,
     "incomplete": false,
     "review": false,
-    "vegetarian": true
+    "vegetarian": true,
+    "addedAt": "2026-12-16T21:33:46Z"
   },
   {
     "id": "pate-a-blinis",
@@ -6949,7 +7027,8 @@
     "image": true,
     "incomplete": false,
     "review": true,
-    "vegetarian": true
+    "vegetarian": true,
+    "addedAt": "2026-12-16T21:33:46Z"
   },
   {
     "id": "praline-pistache",
@@ -7029,7 +7108,8 @@
     "image": true,
     "incomplete": false,
     "review": true,
-    "vegetarian": true
+    "vegetarian": true,
+    "addedAt": "2026-12-16T22:16:27Z"
   },
   {
     "id": "buche-praline-pistache-chocolat",
@@ -7193,7 +7273,8 @@
     "incomplete": false,
     "review": false,
     "vegetarian": false,
-    "photo": "assets/images/buche-praline-pistache-chocolat.webp?v=4"
+    "photo": "assets/images/buche-praline-pistache-chocolat.webp?v=4",
+    "addedAt": "2026-12-16T22:26:33Z"
   },
   {
     "id": "blinis-saumon-citron-aneth",
@@ -7324,7 +7405,8 @@
     "image": true,
     "incomplete": false,
     "review": false,
-    "vegetarian": false
+    "vegetarian": false,
+    "addedAt": "2026-12-17T13:03:30Z"
   },
   {
     "id": "blinis-avocat-citron-aneth",
@@ -7459,7 +7541,8 @@
     "image": true,
     "incomplete": false,
     "review": false,
-    "vegetarian": true
+    "vegetarian": true,
+    "addedAt": "2026-12-17T13:03:30Z"
   },
   {
     "id": "gaspacho-de-pasteque",
@@ -7542,7 +7625,8 @@
     "image": true,
     "incomplete": false,
     "review": false,
-    "vegetarian": false
+    "vegetarian": false,
+    "addedAt": "2026-12-17T14:55:54Z"
   },
   {
     "id": "soupe-froide-aux-poivrons-et-chevre",
@@ -7625,7 +7709,8 @@
     "image": true,
     "incomplete": false,
     "review": false,
-    "vegetarian": true
+    "vegetarian": true,
+    "addedAt": "2026-12-17T14:55:54Z"
   },
   {
     "id": "crostinis-au-boeuf-et-aux-olives",
@@ -7708,6 +7793,7 @@
     "image": true,
     "incomplete": false,
     "review": false,
-    "vegetarian": false
+    "vegetarian": false,
+    "addedAt": "2026-12-17T14:55:54Z"
   }
 ]

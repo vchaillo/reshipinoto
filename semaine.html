@@ -10,11 +10,11 @@
   <link rel="stylesheet" href="assets/css/styles.css">
   <link rel="stylesheet" href="assets/css/notebook.css?v=lex1">
   <script type="module">
-    import('./assets/js/week.js?v=groceries1').catch(() => {
+    import('./assets/js/week.js?v=menu1').catch(() => {
       document.getElementById('days').innerHTML = 'Le semainier n’a pas pu démarrer. <a href="semaine.html?v=basket2">Recharger ma semaine</a>';
     });
   </script>
-  <link rel="stylesheet" href="assets/css/menu.css">
+  <link rel="stylesheet" href="assets/css/menu.css?v=meal1">
   <link rel="stylesheet" href="assets/css/navigation.css?v=share2">
   <script type="module" src="assets/js/navigation.js?v=share2"></script>
   <link rel="stylesheet" href="assets/css/shopping.css?v=prices1">
@@ -35,7 +35,7 @@
     <div class="plan-actions"><button class="action" id="generate" disabled>✷ Composer ma semaine</button><button id="week-cart" disabled>Ajouter la semaine au panier</button></div>
     <p id="storage" class="fine">Enregistré sur ce navigateur.</p>
     <section id="summary" aria-live="polite"></section>
-    <div class="cost-band"><label>Personnes par repas <input id="guests" type="number" min="1" max="100" value="2" required></label><div id="week-budget" aria-live="polite"></div></div>
+    <div class="cost-band"><label><span id="party-label">Personnes par repas</span> <input id="guests" type="number" min="1" max="100" value="2" required></label><div id="week-budget" aria-live="polite"></div></div>
     <details id="guide"><summary>Comment lire l’indice ?</summary>
       <p>Un point par famille présente dans le repas, même avec plusieurs recettes. Les trois familles sont les fruits et légumes, les sources de protéines et les féculents. La moyenne des repas renseignés donne l’indice de la semaine. Les garnitures décoratives et les desserts seuls ne remplissent aucune famille.</p>
       <p>Ces repères du carnet sont indicatifs. Un 3/3 signale la présence des trois familles. Les quantités, le sel, les sucres et les matières grasses restent à prendre en compte. Pense à varier les protéines et à privilégier les céréales complètes.</p>
@@ -67,12 +67,29 @@
     <form method="dialog"><button class="filter">Fermer</button></form>
     <h2 id="order-title">Courses de la semaine</h2>
     <form id="week-order">
-      <label>Personnes par repas <input type="number" id="people" min="1" max="100" required value="2"></label>
+      <label><span id="party-label">Personnes par repas</span> <input type="number" id="people" min="1" max="100" required value="2"></label>
       <div class="estimate" id="order-budget"></div>
-      <p class="fine">Cet ajout remplace les courses de cette semaine. Les autres ajouts restent dans le panier. Les accompagnements sont estimés. Les recettes sans nombre de personnes gardent leur quantité de départ, sauf les galettes (deux par personne).</p>
+      <p class="fine"><span id="order-scope">Cet ajout remplace les courses de cette semaine.</span> Les autres ajouts restent dans le panier. Les accompagnements sont estimés. Les recettes sans nombre de personnes gardent leur quantité de départ, sauf les galettes (deux par personne).</p>
       <p id="basket-error" role="alert"></p>
       <button class="primary-button">Ajouter au panier</button>
     </form>
+  </dialog>
+  <dialog id="meal-share" class="plan-dialog" aria-labelledby="menu-heading">
+    <form method="dialog"><button class="filter">Fermer</button></form>
+    <h2 id="menu-heading">Partager le repas</h2>
+    <div class="menu-preview">
+      <canvas id="menu-card" role="img" aria-label="Carte du menu"></canvas>
+      <textarea id="menu-text" rows="8" readonly hidden aria-label="Texte du menu"></textarea>
+    </div>
+    <div class="plan-actions">
+      <button id="menu-send" class="primary-button" hidden>Partager l’image…</button>
+      <a class="filter" id="menu-download" download="menu-reshipinoto.png" hidden>Télécharger le PNG</a>
+    </div>
+    <div class="menu-links"><span>En texte</span>
+      <a id="menu-wa" target="_blank" rel="noopener noreferrer">WhatsApp ↗</a>
+      <a id="menu-mail">E-mail ↗</a><button id="menu-copy">Copier</button>
+    </div>
+    <p id="menu-status" class="fine" role="status"></p>
   </dialog>
   <dialog id="compose" aria-labelledby="slot-title">
     <form method="dialog"><button class="filter">Fermer</button></form>

@@ -10,11 +10,12 @@
   <link rel="stylesheet" href="assets/css/styles.css?v=sheet2">
   <link rel="stylesheet" href="assets/css/notebook.css?v=lex1">
   <link rel="stylesheet" href="assets/css/print.css?v=nutrition1">
-  <script type="module" src="assets/js/app.js?v=groceries1"></script>
+  <script type="module" src="assets/js/app.js?v=season2"></script>
   <link rel="stylesheet" href="assets/css/menu.css">
   <link rel="stylesheet" href="assets/css/navigation.css?v=share2">
   <script type="module" src="assets/js/navigation.js?v=share2"></script>
   <link rel="stylesheet" href="assets/css/chefs.css">
+  <link rel="stylesheet" href="assets/css/seasonal.css">
 </head>
 <body>
   <a class="skip" href="#main">Aller au contenu</a>
@@ -34,7 +35,15 @@
           <p class="hero-intro">Reshipinoto</p>
           <button class="surprise" type="button">Au hasard ↗</button>
         </div>
-        <a class="feature"></a>
+        <div id="season-carousel" role="region" aria-roledescription="carrousel" aria-label="Recettes de saison">
+          <a class="feature"></a>
+          <div id="slide-controls" hidden>
+            <button id="slide-back" aria-label="Recette précédente">←</button>
+            <span id="slide-number"></span>
+            <button id="slide-next" aria-label="Recette suivante">→</button>
+            <button id="slide-auto" aria-label="Suspendre le défilement">Ⅱ</button>
+          </div>
+        </div>
       </section>
       <section class="catalog shell" id="recettes" aria-labelledby="catalog-title">
         <div class="catalog-heading">
@@ -49,7 +58,7 @@
         </div>
         <div class="filters-row">
           <div class="filter-options">
-            <div class="filters" id="filters" aria-label="Catégories"></div>
+            <select class="filter" id="filters" aria-label="Filtrer par type"></select>
             <button type="button" class="filter" id="vegetarian" aria-pressed="false">
               <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 18C-1 5 15 7 21 2c1 16-6 21-16 16ZM3 22l12-12"/></svg>
               Végétarien
@@ -57,6 +66,11 @@
             <select class="filter" id="chef-filter" aria-label="Filtrer par chef"></select>
             <select class="filter" id="price-filter" aria-label="Budget par personne ou pièce">
               <option value="">Tous les budgets</option><option value="1">€ · Moins de 2 €</option><option value="2">€€ · 2 à moins de 4 €</option><option value="3">€€€ · 4 € et plus</option>
+            </select>
+            <select class="filter" id="sort" aria-label="Trier les recettes">
+              <option value="recent">Plus récentes</option><option value="oldest">Plus anciennes</option>
+              <option value="type">Type de recette</option><option value="budget">Budget croissant</option>
+              <option value="chef">Chef · A à Z</option><option value="name">Nom · A à Z</option>
             </select>
           </div>
           <button class="filter" id="print-picker">Imprimer / PDF</button>
