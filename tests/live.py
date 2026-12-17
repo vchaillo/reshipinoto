@@ -140,7 +140,7 @@ with sync_playwright() as runtime:
         expect(page.locator('#ingredients-list')).to_contain_text('400 g de pistaches')
         expect(page.locator('#recipe-budget')).to_contain_text('€')
         print('Pistachio praline passed')
-        for slug, portions in [('buche-praline-pistache-chocolat',8), ('buche-grand-marnier',8), ('pate-a-blinis',4), ('saumon-gravlax',6), ('beef-wellington-classique',6), ('beef-wellington-noel',8)]:
+        for slug, portions in [('blinis-saumon-citron-aneth',4), ('blinis-avocat-citron-aneth',4), ('buche-praline-pistache-chocolat',8), ('buche-grand-marnier',8), ('pate-a-blinis',4), ('saumon-gravlax',6), ('beef-wellington-classique',6), ('beef-wellington-noel',8)]:
             page.goto(base+'index.html?verify='+version+'#recette/'+slug)
             expect(page.locator('#yield-output')).to_have_text(str(portions)+' personnes')
             assert page.locator('#recipe .recipe-header img').evaluate('img => img.decode().then(() => img.naturalWidth > 1000)')
