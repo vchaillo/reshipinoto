@@ -3,16 +3,16 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Découvrir · Les carnets de Reshipinoto.">
+  <meta name="description" content="Rechercher des recettes · Les carnets de Reshipinoto.">
   <meta name="theme-color" content="#fcf7ef">
-  <title>Découvrir · Reshipinoto</title>
+  <title>Rechercher des recettes · Reshipinoto</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ctext y='54' font-size='56' fill='%23a63d27'%3E✷%3C/text%3E%3C/svg%3E">
   <link rel="stylesheet" href="assets/css/styles.css">
   <link rel="stylesheet" href="assets/css/notebook.css?v=lex1">
-  <script type="module" src="assets/js/ideas.js?v=dates1"></script>
+  <script type="module" src="assets/js/ideas.js?v=account1"></script>
   <link rel="stylesheet" href="assets/css/ideas.css?v=import1">
-  <link rel="stylesheet" href="assets/css/navigation.css?v=share2">
-  <script type="module" src="assets/js/navigation.js?v=share2"></script>
+  <link rel="stylesheet" href="assets/css/navigation.css?v=account1">
+  <script type="module" src="assets/js/navigation.js?v=account1"></script>
   <link rel="stylesheet" href="assets/css/chefs.css">
 </head>
 <body>
@@ -20,15 +20,22 @@
   <header class="masthead">
     <div class="shell masthead-inner">
       <a class="brand" href="index.html" aria-label="レシピノート : accueil"><span class="brand-icon" aria-hidden="true">✷</span> <span lang="ja">レシピノート</span></a>
-      <nav aria-label="Carnet"><a href="semaine.html">Ma semaine</a><a href="idees.html" aria-current="page">Découvrir</a></nav>
+      <nav aria-label="Carnet"><a href="semaine.html"><svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M3 16a9 9 0 0 1 18 0H3Zm-1 4h20M12 7V4m-1 0h2"/></svg><span>Menu</span></a></nav>
       <a class="basket" href="panier.html" aria-label="Panier"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9h20l-3 11H5zM6 9l4-6m8 6-4-6M9 13v3m6-3v3"/></svg><b></b><span>Panier</span></a>
     </div>
   </header>
   <main class="shell book ideas" id="main">
-<div class="topline"><h1>Découvrir</h1><button id="create">＋ Écrire</button></div>
-<div class="switcher" role="group" aria-label="Découvrir">
-  <button data-panel="import">Importer</button><button data-panel="wishes">Mes envies</button><button data-panel="explore">Rechercher</button>
+<div class="topline"><h1>Rechercher des recettes</h1><button id="create">＋ Écrire</button></div>
+<div class="switcher" role="group" aria-label="Rechercher des recettes">
+  <button data-panel="studio" hidden>Mes fiches</button><button data-panel="import">Importer</button><button data-panel="wishes">Mes envies</button><button data-panel="explore">Rechercher</button>
 </div>
+<section id="studio" hidden>
+  <h2>Mes fiches</h2>
+  <div class="record-tools"><input id="studio-search" type="search" aria-label="Filtrer mes fiches" placeholder="Nom de la recette…">
+  <select id="workflow" aria-label="Statut"><option value="pending">En attente</option><option value="all">Toutes</option></select></div>
+  <p id="studio-status" role="status">Chargement…</p>
+  <div id="records"></div>
+</section>
 <section id="import">
   <div id="start-import">
     <p class="eyebrow">✷ Import IA · Démo</p>
@@ -70,7 +77,7 @@
 <div id="form-view">
 <header class="recipe-header"><div><select aria-label="Catégorie" id="category"><option>Autres</option><option>Apéritifs</option><option>Entrées</option><option>Plats</option><option>Desserts</option><option>Sauces</option><option>Condiments</option><option>Pâtes</option></select>
 <h1><textarea id="name" rows="1" required maxlength="160" placeholder="Nom de la recette" aria-label="Nom de la recette"></textarea></h1>
-<label class="chef-field">Chef<input id="chef" list="chef-names" maxlength="80" placeholder="Maman, Paul Bocuse…"></label>
+<label id="veg-label" hidden><input type="checkbox" id="recipe-veg"> Végétarienne</label><label class="chef-field">Chef<input id="chef" list="chef-names" maxlength="80" placeholder="Maman, Paul Bocuse…"></label>
 <textarea id="summary" class="hero-intro" rows="1" placeholder="Ajouter une description…" aria-label="Description"></textarea>
 <label class="portions"><input id="servings" type="number" min="1" max="100" placeholder="—"> personnes</label>
 </div>
@@ -88,6 +95,7 @@
     <div class="shell footer-inner">
       <a class="brand" href="index.html" aria-label="Reshipinoto, accueil"><span class="brand-icon" aria-hidden="true">✷</span> <span lang="ja">レシピノート</span></a>
       <nav aria-label="Guides de cuisine">
+        <a href="idees.html" aria-current="page">Rechercher des recettes</a>
         <a href="dictionnaire.html">Dictionnaire culinaire</a>
         <a href="saisons.html">Fruits et légumes de saison</a>
         <a href="nutrition.html">Comprendre la nutrition</a>

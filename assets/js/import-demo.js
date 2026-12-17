@@ -1,3 +1,4 @@
+import { catalog as published } from './account.js';
 import { chefFor } from './chefs.js';
 import { budget, euros } from './budget.js';
 import { meal } from './balance.js';
@@ -15,7 +16,7 @@ export function setupDemo(review) {
   const form=get('url-form');
   const input=get('recipe-url');
   const busy=get('processing');
-  const catalog=fetch('data/recipes.json').then(response=>response.json()).then(data=>{
+  const catalog=published().then(data=>{
     recipes=data.filter(r=>r.source?.startsWith('http') && !r.incomplete);
     for(const id of examples) {
       const recipe=recipes.find(r=>r.id===id);

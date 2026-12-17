@@ -1,0 +1,30 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function owner() {
+      return request.auth != null && request.auth.uid == 'REMPLACER_PAR_MON_UID';
+    }
+    function validRecipe() {
+      let r = request.resource.data;
+      return r.ownerId == request.auth.uid && r.name is string && r.name.size() > 0
+        && r.status in ['published','private','incomplete','review','find','try','refine'];
+    }
+    match /recipes/{id} {
+      allow read: if owner() || resource.data.status == 'published';
+      allow create: if owner() && validRecipe();
+      allow update: if owner() && validRecipe() && request.resource.data.ownerId == resource.data.ownerId;
+      allow delete: if owner();
+    }
+    match /users/{uid} {
+      allow get, delete: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['vegetarian','allergies','intolerances','dislikes','saved'])
+        && request.resource.data.vegetarian is bool && request.resource.data.saved is list
+        && request.resource.data.allergies is string && request.resource.data.intolerances is string
+        && request.resource.data.dislikes is string;
+    }
+    match /system/catalog {
+      allow get, create: if owner();
+    }
+  }
+}

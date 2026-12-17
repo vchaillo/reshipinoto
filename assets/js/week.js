@@ -1,6 +1,8 @@
+import { catalog,profile } from './account.js';
+import { conflicts,warning } from './preferences.js';
 import { courses, courseFor, sections, openMenu } from './meal-menu.js?v=ink';
 import { planPrice } from './estimates.js';
-import { generate, extras, shoppingItems } from './plan.js';
+import { generate, extras, shoppingItems, sideAmounts } from './plan.js?v=account1';
 import { addItems, readCart } from './cart.js?v=meal1';
 import { families, sides, meal, week, hint } from './balance.js?v=plan1';
 import { priceTag } from './budget.js?v=prices1';
@@ -19,11 +21,12 @@ const key = () => 'reshipinoto.week.'+format(start,{year:'numeric',month:'2-digi
 const storageError = () => el('storage').textContent = 'Stockage indisponible. Les changements seront perdus en fermant cette page.';
 
 async function init() {
-  const response = await fetch('data/recipes.json');
-  if (!response.ok) throw Error('Catalog unavailable');
-  const recipes = (await response.json()).filter(r => !r.incomplete);
+  const recipes=(await catalog()).filter(r=>!r.incomplete);
+  el('veg-week').checked=profile.vegetarian;
   const lookup = new Map(recipes.map(r => [r.id,r]));
   const titleOf = id => lookup.get(id)?.name ?? sides[id][0];
+  const conflict=id=>lookup.has(id)?warning(lookup.get(id),profile):conflicts(extras[id]?.[1]||sideAmounts[id]||[],profile);
+  const flag=id=>conflict(id)?'<small class="food-warning">⚠ '+escape(conflict(id))+'</small>':'';
   const name = id => escape(titleOf(id));
   let assignments, draftCourses, orderSlot=null;
   const courseKey=()=>key()+'.courses';
@@ -76,7 +79,7 @@ async function init() {
       return `<section class="day"><h2>${day}</h2>${periods.map((title,j) => {
         const index = i*2+j, ids = slots[index];
         return `<div class="slot"><button data-slot="${index}" aria-label="${title} · ${day}">${title} <span>${ids.length ? meal(ids).score+'/3 · Modifier' : '＋ Ajouter'}</span></button>
-          ${groupsAt(index).map(({title,ids})=>`<div class="course"><h3>${title}</h3>${ids.map(id => lookup.has(id) ? `<a href="index.html#recette/${encodeURIComponent(id)}"><img loading="lazy" alt="" src="assets/images/${encodeURIComponent(id)}.webp">${name(id)}</a>` : extras[id] ? `<details class="example"><summary>${name(id)} · Exemple</summary><p>${extras[id][1].join(', ')} par personne. ${extras[id][2]}</p></details>` : `<p>+ ${name(id)}</p>`).join('')}</div>`).join('')}
+          ${groupsAt(index).map(({title,ids})=>`<div class="course"><h3>${title}</h3>${ids.map(id => lookup.has(id) ? `<a href="index.html#recette/${encodeURIComponent(id)}">${lookup.get(id).noPhoto?'':'<img loading="lazy" alt="" src="'+escape(lookup.get(id).photo||'assets/images/'+id+'.webp')+'">'}${name(id)}${flag(id)}</a>` : extras[id] ? `<details class="example"><summary>${name(id)} · Exemple</summary><p>${extras[id][1].join(', ')} par personne. ${extras[id][2]}</p></details>` : `<p>+ ${name(id)}</p>`).join('')}</div>`).join('')}
           ${ids.length ? `<div class="estimate">${price([ids])}</div><small>${hint(ids)}</small>
             <div class="meal-actions">
               <button data-share="${index}" aria-label="Partager le repas · ${title} · ${day}">Partager ↗</button>
@@ -86,7 +89,7 @@ async function init() {
     }).join('');
   }
   function choice(id) {
-    return `<label><input type="checkbox" value="${encodeURIComponent(id)}" ${draft.has(id)?'checked':''}><span>${name(id)}</span></label>`;
+    return `<label><input type="checkbox" value="${encodeURIComponent(id)}" ${draft.has(id)?'checked':''}><span>${name(id)}${flag(id)}</span></label>`;
   }
   function choices() {
     const query = clean(el('find').value);
@@ -150,7 +153,7 @@ async function init() {
   function suggest() {
     const period=el('period').value;
     const veg=el('veg-week').checked;
-    suggestion=generate(slots,recipes,period,veg,el('replace-week').checked);
+    suggestion=generate(slots,recipes,period,veg,el('replace-week').checked,id=>!conflict(id));
     const {indices,next}=suggestion;
     el('confirm-week').disabled=!indices.length;
     el('proposal').innerHTML=indices.map(i=>{
@@ -158,6 +161,8 @@ async function init() {
       return `<div><small>${dayName(shift(start,Math.floor(i/2)))} · ${periods[i%2]}</small>
       <strong>${ids.map(name).join(' + ')}</strong><div class="estimate">${price([ids])}</div>${extras[ids[0]]?'<em>Exemple</em>':''}</div>`;
     }).join('') || '<p>Ces créneaux sont déjà remplis. Coche « Remplacer » pour les recomposer.</p>';
+    if(suggestion.blocked)el('proposal').textContent='Aucune suggestion compatible trouvée. Compose les repas manuellement.';
+    else if(profile.allergies||profile.intolerances)el('proposal').insertAdjacentHTML('afterbegin','<p>Vérifie les ingrédients et les traces éventuelles avant de valider.</p>');
     el('proposal').scrollTop=0;
     el('proposal-count').textContent=indices.length+' repas proposés · '+(14-indices.length)+' créneaux inchangés';
   }
