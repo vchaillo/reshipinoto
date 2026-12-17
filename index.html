@@ -285,12 +285,54 @@
 
 <template id="view-profil" data-title="Profil · Reshipinoto · レシピノート" data-description="Un carnet de recettes, de l’entrée au dessert.">
 <main id="main" class="shell account-page">
-  <p class="eyebrow">✷ Mon carnet</p><h1 id="profile-heading">Connexion</h1>
+  <h1 id="profile-heading">Connexion</h1>
   <p id="account-status" role="status">Chargement…</p>
   <section id="guest" hidden>
-    <p>L’accès au carnet est réservé à son administrateur.</p>
-    <button id="login" class="primary-button">Se connecter avec Google</button>
+    <p class="welcome-copy">De la première idée à la liste de courses, retrouve toute ta cuisine au même endroit.</p>
+    <button id="login" class="primary-button"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3h6v18h-6M3 12h12m-5-5 5 5-5 5"/></svg>Se connecter avec Google</button>
+    <p class="fine">Connexion réservée pour le moment à l’administrateur.</p>
     <p class="fine" id="demo-note" hidden>Simulation sur ce navigateur. Les modifications restent locales. Utilise des données fictives pour tester le profil.</p>
+    <div class="welcome-tools">
+      <article>
+        <svg aria-hidden="true" viewBox="0 0 80 80">
+          <circle cx="40" cy="40" r="36" fill="#fae2cf" stroke="none"/>
+          <g transform="rotate(-11 40 40)"><rect x="19" y="13" width="44" height="55" rx="5" fill="#bd5139"/>
+          <path d="M60 57H25a5 5 0 0 0 0 10h35Z" fill="#fffaf2"/><path d="M26 14v43m23 4v12l5-4 4 4V61" fill="#eab83c"/>
+          <path d="M44 46C22 31 39 22 44 31c7-10 21 2 0 15Z" fill="#fff7ec"/></g>
+        </svg>
+        <div><h2>Mon carnet</h2><p>Crée tes fiches, garde tes recettes préférées et retrouve-les par ingrédient ou par chef.</p></div>
+      </article>
+      <article>
+        <svg aria-hidden="true" viewBox="0 0 80 80">
+          <circle cx="40" cy="40" r="36" fill="#e6ebd6" stroke="none"/>
+          <g transform="rotate(7 40 40)"><rect x="13" y="18" width="54" height="46" rx="5" fill="#fffaf1"/>
+          <path d="M13 31V23q0-5 5-5h44q5 0 5 5v8Z" fill="#91aa86"/><path d="M26 12v11m27-11v11M21 41h6m9 0h6M21 52h6m9 0h6"/>
+          <circle cx="56" cy="50" r="13" fill="#ffda86"/><path d="m49 50 5 5 10-12"/></g>
+        </svg>
+        <div><h2>Au menu</h2><p>Compose un dîner ou toute ta semaine. Donne un nom au repas et envoie le menu à tes invités.</p></div>
+      </article>
+      <article>
+        <svg aria-hidden="true" viewBox="0 0 80 80">
+          <circle cx="40" cy="40" r="36" fill="#faecc9" stroke="none"/>
+          <path d="M35 46Q42 1 60 10T46 52Z" fill="#e6a959"/><path d="m49 17 7 6m-12 3 7 6m-27-5q-5-15 10-11-3 10-10 11"/>
+          <path d="M20 49Q3 25 25 29q18-6 14 18" fill="#d2694c"/>
+          <path d="M46 46q7-24 23-22-1 16-23 22Z" fill="#8da981"/>
+          <path d="M11 39h58l-7 24q-1 4-6 4H24q-5 0-6-4Z" fill="#ffd275"/>
+          <path d="M12 44h55m-41 6 2 10m12-10v10m14-10-2 10"/>
+        </svg>
+        <div><h2>Mon panier</h2><p>Ajoute un repas, ajuste les portions et exporte ta liste de courses avec les quantités regroupées.</p></div>
+      </article>
+      <article>
+        <svg aria-hidden="true" viewBox="0 0 80 80">
+          <circle cx="40" cy="40" r="36" fill="#f3e0df" stroke="none"/>
+          <g transform="rotate(-7 40 40)"><path d="M11 31h58v32H11Z" fill="#e68c70"/>
+          <path d="M20 46V14h40v32L39 58Z" fill="#fffbef"/><path d="M28 24h24m-24 8h19m-19 8h11"/>
+          <path d="M11 31 40 52 69 31v32H11Z" fill="#f8b49b"/><path d="m11 63 22-16m36 16L47 47"/>
+          <circle cx="40" cy="51" r="7" fill="#be4c35"/></g>
+        </svg>
+        <div><h2>À partager</h2><p>Envoie une recette en texte ou en image, ou imprime-la au format A4. Le partage est aussi ouvert aux visiteurs.</p></div>
+      </article>
+    </div>
   </section>
   <div id="member" hidden>
     <section class="identity"><div><h2 id="display-name"></h2><p id="email"></p></div>

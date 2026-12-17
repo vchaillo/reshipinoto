@@ -12,6 +12,14 @@ with sync_playwright() as runtime:
     root='http://127.0.0.1:8123/'
     page.route('**/assets/js/portions.js',lambda route:route.fulfill(body='export function scaleIngredient(text){return text}',content_type='text/javascript'))
     page.route('**/firebase-config.js',lambda route:route.fulfill(body='export const firebaseConfig=null;',content_type='text/javascript'))
+    # Publish the reviewed fixtures used in the test dinner in this isolated catalogue.
+    def dinner_catalog(route):
+        rows = route.fetch().json()
+        for row in rows:
+            if row['id'] in ['gratin-dauphinois','cremes-brulees','houmous','gaspacho-de-pasteque']:
+                row['review'] = False
+        route.fulfill(json=rows)
+    page.route('**/data/recipes.json', dinner_catalog)
     page.add_init_script("localStorage.setItem('reshipinoto.demo','1')")
     page.goto(root+'semaine.html')
     expect(page.locator('[data-single]')).to_have_count(14)

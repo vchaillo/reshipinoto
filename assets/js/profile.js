@@ -21,6 +21,10 @@ function action(id,run){
 await ready;
 if(signal.aborted)return;
 const user=account.user;
+if(!user){
+  document.title='Connexion · Reshipinoto';
+  get('main').classList.add('welcome');
+}
 get('account-status').textContent=account.denied?'Accès réservé à l’administrateur. Ce compte a été déconnecté.':account.error?'Firestore indisponible. Vérifie la création de la base et ses règles.':cloud&&user&&!account.seeded?'Catalogue en cours de configuration.':'';
 get('guest').hidden=!!user;
 get('member').hidden=!user;
