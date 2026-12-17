@@ -1,6 +1,6 @@
-import {account,ready,cloud} from './account.js?v=spa1';
-import {studio} from './studio.js?v=spa1';
-import {setupDemo} from './import-demo.js?v=spa1';
+import {account,ready,cloud} from './account.js?v=gate1';
+import {studio} from './studio.js?v=gate1';
+import {setupDemo} from './import-demo.js?v=gate1';
 
 export async function mount(signal,navigate) {
 const get=id=>document.getElementById(id);
@@ -94,7 +94,7 @@ async function search() {
 function configureRules(){
   if(!cloud)return;
   get('rules-panel').hidden=false;
-  const rules=fetch('firestore.rules?v=book2').then(async response=>{
+  const rules=fetch('firestore.rules?v=gate1').then(async response=>{
     if(!response.ok)return '';
     const source=await response.text();
     return source.includes('REMPLACER_PAR_MON_UID')?source.replace('REMPLACER_PAR_MON_UID',account.user.uid):'';

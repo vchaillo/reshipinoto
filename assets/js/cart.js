@@ -1,6 +1,6 @@
 import { shoppingList } from './groceries.js';
 export { shoppingList };
-import { readCart, persist } from './basket-store.js';
+import { readCart, persist } from './basket-store.js?v=gate1';
 export { readCart, persist };
 export function addItems(items,source='',people=null,replaceSlot=null) {
   const cart=readCart();

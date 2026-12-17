@@ -60,6 +60,7 @@ async function initialize(){
   restore((await api.getDocFromServer(profileRef)).data());
   account.user=user;
   account.owner=true;
+  await openPlanner(user.uid);
   identity.onAuthStateChanged(auth,next=>{
     if(next?.uid!==user.uid)location.reload();
   });
@@ -190,4 +191,55 @@ export async function moderate(record,status){
     transaction.update(ref,{status});
   });
   snapshot=null;
+}
+
+// One account document per week and one for the shopping list.
+const plans=new Map();
+let plannerRef;
+function plannerWarning(){
+  const notice=document.getElementById('planner-notice');
+  if(notice)notice.hidden=false;
+}
+async function openPlanner(uid){
+  const ref=api.collection(db,'users',uid,'planner');
+  await new Promise(resolve=>{
+    const timeout=setTimeout(()=>{
+      stop();
+      plannerWarning();
+      resolve();
+    },6500);
+    const stop=api.onSnapshot(ref,{includeMetadataChanges:true},snapshot=>{
+      if(snapshot.metadata.fromCache)return;
+      clearTimeout(timeout);
+      plannerRef=ref;
+      for(const change of snapshot.docChanges()){
+        const {id}=change.doc;
+        if(change.doc.metadata.hasPendingWrites)continue;
+        const json=change.type==='removed'?undefined:change.doc.data().json;
+        if(plans.get(id)===json)continue;
+        if(json===undefined)plans.delete(id);
+        else plans.set(id,json);
+        window.dispatchEvent(new CustomEvent('plan-update',{detail:id}));
+      }
+      resolve();
+    },()=>{
+      clearTimeout(timeout);
+      plannerRef=null;
+      plannerWarning();
+      resolve();
+    });
+  });
+}
+export function readPlan(id){
+  if(!cloud)return JSON.parse(localStorage.getItem('demo.'+id)||'null');
+  if(!account.user)return null;
+  return JSON.parse(plans.get(id)||'null');
+}
+export function savePlan(id,value){
+  const json=JSON.stringify(value);
+  if(!cloud){localStorage.setItem('demo.'+id,json);return;}
+  if(!account.user)throw Error('Sign in first');
+  plans.set(id,json);
+  if(!plannerRef){plannerWarning();return;}
+  api.setDoc(api.doc(plannerRef,id),{json}).catch(plannerWarning);
 }

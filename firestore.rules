@@ -26,6 +26,17 @@ service cloud.firestore {
         && request.resource.data.allergies is string && request.resource.data.intolerances is string
         && request.resource.data.dislikes is string;
     }
+    match /users/{uid}/planner/{item} {
+      function ownPlanner() {
+        return owner() && request.auth.uid == uid;
+      }
+      allow read: if ownPlanner();
+      allow create, update: if ownPlanner()
+        && (item == 'basket' || item.matches('week-[0-9]{4}-[0-9]{2}-[0-9]{2}'))
+        && request.resource.data.keys().hasOnly(['json'])
+        && request.resource.data.json is string
+        && request.resource.data.json.size() <= 800000;
+    }
     match /system/catalog {
       allow get: if true;
       allow create: if owner() && request.resource.data.keys().hasOnly(['count','createdAt']);

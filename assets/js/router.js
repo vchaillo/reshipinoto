@@ -1,11 +1,11 @@
 const root=new URL('../../',import.meta.url);
 const pages=new Map(Object.entries({
-  home:'app',menu:'week',panier:'shopping',profil:'profile',carnet:'ideas',importer:'ideas',
+  missing:'missing',home:'app',menu:'week',panier:'shopping',profil:'profile',carnet:'ideas',importer:'ideas',
   dictionnaire:'dictionary',saisons:'seasons',nutrition:'learn',nutriments:'learn',
   assiette:'learn',etiquettes:'learn'
 }));
 const aliases={index:'',semaine:'menu',idees:'importer'};
-const load=name=>import('./'+pages.get(name)+'.js?v=spa1');
+const load=name=>import('./'+pages.get(name)+'.js?v=gate1');
 const base=document.querySelector('base');
 base.href=root.href;
 let current,controller,progress,outlet;
@@ -13,7 +13,9 @@ function identify(url){
   if(url.origin!==root.origin||!url.pathname.startsWith(root.pathname))return;
   const slug=url.pathname.slice(root.pathname.length).replace(/\/index\.html$|\/$|\.html$/,'');
   const name=Object.hasOwn(aliases,slug)?aliases[slug]:slug;
-  if(!pages.has(name||'home'))return;
+  if(!pages.has(name||'home')){
+    return {name:'missing',path:url.pathname,key:url.pathname+url.search,href:url.pathname+url.search+url.hash};
+  }
   const path=root.pathname+(name?name+'/':'');
   return {name:name||'home',path,key:path+url.search,href:path+url.search+url.hash};
 }
@@ -39,6 +41,12 @@ async function render(route){
   outlet.inert=true;
   activeLinks();
   try{
+    if(['menu','panier','importer','carnet'].includes(route.name)){
+      const {account,ready}=await import('./account.js?v=gate1');
+      await ready;
+      if(signal.aborted)return;
+      if(!account.user||(route.name==='importer'&&!account.owner))return navigate('profil/',true);
+    }
     const {mount}=await load(route.name);
     if(signal.aborted)return;
     const template=document.getElementById('view-'+route.name);
@@ -84,7 +92,7 @@ async function boot(){
   const route=identify(new URL(location.href));
   history.replaceState(null,'',route.href);
   if(!document.getElementById('outlet')){
-    const response=await fetch(new URL('index.html?v=spa1',root));
+    const response=await fetch(new URL('index.html?v=gate1',root));
     if(!response.ok)throw Error('Missing application shell');
     const shell=new DOMParser().parseFromString(await response.text(),'text/html');
     for(const node of shell.head.querySelectorAll('meta[name=description],link')){
@@ -95,7 +103,7 @@ async function boot(){
   }
   progress=document.getElementById('route-progress');
   outlet=document.getElementById('outlet');
-  import('./navigation.js?v=spa1').then(activeLinks).catch(console.error);
+  import('./navigation.js?v=gate1').then(activeLinks).catch(console.error);
   document.addEventListener('click',event=>{
     if(event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
     const anchor=event.target.closest?.('a[href]');
@@ -110,13 +118,13 @@ async function boot(){
       return;
     }
     const target=internal(event);
-    if(!target)return;
+    if(!target||target.name==='missing')return;
     event.preventDefault();
     navigate(target.href);
   });
   document.addEventListener('pointerover',event=>{
     const route=internal(event);
-    if(route&&route.key!==current)load(route.name).catch(()=>{});
+    if(route&&route.name!=='missing'&&route.key!==current)load(route.name).catch(()=>{});
   });
   window.addEventListener('popstate',()=>{
     const route=identify(new URL(location.href));

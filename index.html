@@ -8,36 +8,44 @@
   <meta name="theme-color" content="#fcf7ef">
   <title>Reshipinoto · レシピノート</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ctext y='54' font-size='56' fill='%23a63d27'%3E✷%3C/text%3E%3C/svg%3E">
-  <link rel="stylesheet" href="assets/css/styles.css?v=spa1">
-  <link rel="stylesheet" href="assets/css/notebook.css?v=spa1">
-  <link rel="stylesheet" href="assets/css/print.css?v=spa1" data-pages="home profil saisons" media="not all">
-  <link rel="stylesheet" href="assets/css/menu.css?v=spa1" data-pages="home menu panier profil" media="not all">
-  <link rel="stylesheet" href="assets/css/ideas.css?v=spa1" data-pages="importer carnet" media="not all">
-  <link rel="stylesheet" href="assets/css/navigation.css?v=spa1">
-  <link rel="stylesheet" href="assets/css/chefs.css?v=spa1" data-pages="home profil importer carnet saisons" media="not all">
-  <link rel="stylesheet" href="assets/css/seasonal.css?v=spa1" data-pages="home profil saisons" media="not all">
-  <link rel="stylesheet" href="assets/css/shopping.css?v=spa1" data-pages="menu panier" media="not all">
-  <script type="module" src="assets/js/router.js?v=spa1"></script>
+  <link rel="stylesheet" href="assets/css/styles.css?v=gate1">
+  <link rel="stylesheet" href="assets/css/notebook.css?v=gate1">
+  <link rel="stylesheet" href="assets/css/print.css?v=gate1" data-pages="home profil saisons" media="not all">
+  <link rel="stylesheet" href="assets/css/menu.css?v=gate1" data-pages="home menu panier profil" media="not all">
+  <link rel="stylesheet" href="assets/css/ideas.css?v=gate1" data-pages="importer carnet" media="not all">
+  <link rel="stylesheet" href="assets/css/navigation.css?v=gate1">
+  <link rel="stylesheet" href="assets/css/chefs.css?v=gate1" data-pages="home profil importer carnet saisons" media="not all">
+  <link rel="stylesheet" href="assets/css/seasonal.css?v=gate1" data-pages="home profil saisons" media="not all">
+  <link rel="stylesheet" href="assets/css/shopping.css?v=gate1" data-pages="menu panier" media="not all">
+  <script type="module" src="assets/js/router.js?v=gate1"></script>
 </head>
 <body>
   <a class="skip" href="#main">Aller au contenu</a>
   <header class="masthead">
     <div class="shell masthead-inner">
       <a class="brand" href="./" aria-label="レシピノート : accueil"><span class="brand-icon" aria-hidden="true">✷</span> <span lang="ja">レシピノート</span></a>
-      <nav aria-label="Carnet"><a href="menu/"><svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M3 16a9 9 0 0 1 18 0H3Zm-1 4h20M12 7V4m-1 0h2"/></svg><span>Menu</span></a></nav>
-      <a class="basket" href="panier/" aria-label="Panier"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9h20l-3 11H5zM6 9l4-6m8 6-4-6M9 13v3m6-3v3"/></svg><b></b><span>Panier</span></a>
+      <nav aria-label="Carnet"><a hidden href="menu/"><svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M3 16a9 9 0 0 1 18 0H3Zm-1 4h20M12 7V4m-1 0h2"/></svg><span>Menu</span></a></nav>
+      <a class="basket" hidden href="panier/" aria-label="Panier"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9h20l-3 11H5zM6 9l4-6m8 6-4-6M9 13v3m6-3v3"/></svg><b></b><span>Panier</span></a>
     </div>
   </header>
 
+  <p class="shell" role="alert" id="planner-notice" hidden>Panier et menu en mémoire temporaire. Synchronisation indisponible. Vérifie la connexion et les <a href="carnet/">règles Firestore dans Mon carnet</a>.</p>
   <div id="route-progress" role="status" aria-label="Chargement" hidden></div>
   <div id="outlet"></div>
   <footer class="footer">
     <div class="shell footer-inner">
       <a class="brand" href="./" aria-label="Reshipinoto, accueil"><span class="brand-icon" aria-hidden="true">✷</span> <span lang="ja">レシピノート</span></a>
       <nav aria-label="Guides de cuisine">
-        <a href="dictionnaire/">Dictionnaire culinaire</a>
-        <a href="saisons/">Fruits et légumes de saison</a>
-        <a href="nutrition/">Comprendre la nutrition</a>
+        <a href="dictionnaire/"><svg aria-hidden="true" viewBox="0 0 72 68" width="72" height="68" fill="none" stroke="#573d2e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path fill="#f3bd71" d="M12 19 34 15l4 36-22 4z"/><path fill="#fffaf0" d="M11 14q13-5 24 2 10-9 24-7l2 36q-12-2-23 6-12-6-24-2Z"/>
+<path d="m35 16 3 35M17 23q6-2 12 0m-11 6q6-2 12 0m-11 6q4-1 8 0"/>
+<path fill="#ca5639" d="m47 12 2 20 3-4 4 3-2-21Z"/><path d="M45 37q5-3 10-3"/></svg><span>Dictionnaire culinaire</span></a>
+        <a href="saisons/"><svg aria-hidden="true" viewBox="0 0 72 68" width="72" height="68" fill="none" stroke="#573d2e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path fill="#aabd80" d="M37 24Q35 8 54 7q-2 16-17 17ZM35 22Q20 21 18 10q14-3 17 12Z"/>
+<path d="M33 29q4-9 0-19"/><path fill="#e9805b" d="M34 25Q13 17 9 37c-3 20 18 26 26 22 17 5 31-9 26-25Q54 18 34 25Z"/>
+<path d="m24 28 10 5 11-7m-11 7 3 7"/><path stroke="#ffe0ad" stroke-width="4" d="M17 40q0-5 4-7"/></svg><span>Fruits et légumes de saison</span></a>
+        <a href="nutrition/"><svg aria-hidden="true" viewBox="0 0 72 68" width="72" height="68" fill="none" stroke="#573d2e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path fill="#f7c266" d="M12 35q2-13 12-10c2-13 23-14 26 2q10-2 10 9Z"/>
+<path fill="#8fa86e" d="M36 35Q28 21 16 22q4 13 20 13Zm1-3q3-15 17-17-1 13-17 17Z"/>
+<path fill="#fff8e6" d="M6 34h59q-4 22-29 22T6 34Z"/><path fill="#e98160" d="M25 55h21v5H25Z"/>
+<path d="M10 41h51"/><path stroke="#b94b32" d="M16 45q5 6 11 0 5 6 11 0 5 6 11 0"/></svg><span>Comprendre la nutrition</span></a>
       </nav>
     </div>
   </footer>
@@ -78,7 +86,9 @@
         <div class="filters-row">
           <div class="filter-options">
             <select class="filter" id="filters" aria-label="Filtrer par type"></select>
-            <select class="filter diet-select" aria-label="Régime alimentaire" id="vegetarian"><option value="all">Tous régimes</option><option value="noFish">Sans poisson</option><option value="fish">Pescétarien</option><option value="vegetarian">Végétarien</option><option value="vegan">Végan</option></select>
+            <button type="button" class="filter food-icon" id="vegetarian" aria-label="Végétarien" aria-pressed="false" title="Végétarien"><svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 18C-1 5 15 7 21 2c1 16-6 21-16 16ZM3 22l12-12"/></svg></button>
+            <button type="button" class="filter food-icon" id="vegan" aria-label="Végan" aria-pressed="false" title="Végan"><svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 7 8 14 7-13M11 20l1-8C9 5 16 2 22 2c0 6-3 10-10 10"/></svg></button>
+            <button type="button" class="filter" id="preferred" aria-pressed="false" hidden>Mes préférences ×</button>
             <button type="button" class="filter" id="saved-only" hidden aria-pressed="false" aria-label="Recettes sauvegardées" title="Recettes sauvegardées">☆</button>
             <select class="filter" id="chef-filter" aria-label="Filtrer par chef"></select>
             <select class="filter" id="price-filter" aria-label="Budget par personne ou pièce">
@@ -275,12 +285,54 @@
 
 <template id="view-profil" data-title="Profil · Reshipinoto · レシピノート" data-description="Un carnet de recettes, de l’entrée au dessert.">
 <main id="main" class="shell account-page">
-  <p class="eyebrow">✷ Mon carnet</p><h1 id="profile-heading">Connexion</h1>
+  <h1 id="profile-heading">Connexion</h1>
   <p id="account-status" role="status">Chargement…</p>
   <section id="guest" hidden>
-    <p>L’accès au carnet est réservé à son administrateur.</p>
-    <button id="login" class="primary-button">Se connecter avec Google</button>
+    <p class="welcome-copy">De la première idée à la liste de courses, retrouve toute ta cuisine au même endroit.</p>
+    <button id="login" class="primary-button"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3h6v18h-6M3 12h12m-5-5 5 5-5 5"/></svg>Se connecter avec Google</button>
+    <p class="fine">Connexion réservée pour le moment à l’administrateur.</p>
     <p class="fine" id="demo-note" hidden>Simulation sur ce navigateur. Les modifications restent locales. Utilise des données fictives pour tester le profil.</p>
+    <div class="welcome-tools">
+      <article>
+        <svg aria-hidden="true" viewBox="0 0 80 80">
+          <circle cx="40" cy="40" r="36" fill="#fae2cf" stroke="none"/>
+          <g transform="rotate(-11 40 40)"><rect x="19" y="13" width="44" height="55" rx="5" fill="#bd5139"/>
+          <path d="M60 57H25a5 5 0 0 0 0 10h35Z" fill="#fffaf2"/><path d="M26 14v43m23 4v12l5-4 4 4V61" fill="#eab83c"/>
+          <path d="M44 46C22 31 39 22 44 31c7-10 21 2 0 15Z" fill="#fff7ec"/></g>
+        </svg>
+        <div><h2>Mon carnet</h2><p>Crée tes fiches, garde tes recettes préférées et retrouve-les par ingrédient ou par chef.</p></div>
+      </article>
+      <article>
+        <svg aria-hidden="true" viewBox="0 0 80 80">
+          <circle cx="40" cy="40" r="36" fill="#e6ebd6" stroke="none"/>
+          <g transform="rotate(7 40 40)"><rect x="13" y="18" width="54" height="46" rx="5" fill="#fffaf1"/>
+          <path d="M13 31V23q0-5 5-5h44q5 0 5 5v8Z" fill="#91aa86"/><path d="M26 12v11m27-11v11M21 41h6m9 0h6M21 52h6m9 0h6"/>
+          <circle cx="56" cy="50" r="13" fill="#ffda86"/><path d="m49 50 5 5 10-12"/></g>
+        </svg>
+        <div><h2>Au menu</h2><p>Compose un dîner ou toute ta semaine. Donne un nom au repas et envoie le menu à tes invités.</p></div>
+      </article>
+      <article>
+        <svg aria-hidden="true" viewBox="0 0 80 80">
+          <circle cx="40" cy="40" r="36" fill="#faecc9" stroke="none"/>
+          <path d="M35 46Q42 1 60 10T46 52Z" fill="#e6a959"/><path d="m49 17 7 6m-12 3 7 6m-27-5q-5-15 10-11-3 10-10 11"/>
+          <path d="M20 49Q3 25 25 29q18-6 14 18" fill="#d2694c"/>
+          <path d="M46 46q7-24 23-22-1 16-23 22Z" fill="#8da981"/>
+          <path d="M11 39h58l-7 24q-1 4-6 4H24q-5 0-6-4Z" fill="#ffd275"/>
+          <path d="M12 44h55m-41 6 2 10m12-10v10m14-10-2 10"/>
+        </svg>
+        <div><h2>Mon panier</h2><p>Ajoute un repas, ajuste les portions et exporte ta liste de courses avec les quantités regroupées.</p></div>
+      </article>
+      <article>
+        <svg aria-hidden="true" viewBox="0 0 80 80">
+          <circle cx="40" cy="40" r="36" fill="#f3e0df" stroke="none"/>
+          <g transform="rotate(-7 40 40)"><path d="M11 31h58v32H11Z" fill="#e68c70"/>
+          <path d="M20 46V14h40v32L39 58Z" fill="#fffbef"/><path d="M28 24h24m-24 8h19m-19 8h11"/>
+          <path d="M11 31 40 52 69 31v32H11Z" fill="#f8b49b"/><path d="m11 63 22-16m36 16L47 47"/>
+          <circle cx="40" cy="51" r="7" fill="#be4c35"/></g>
+        </svg>
+        <div><h2>À partager</h2><p>Envoie une recette en texte ou en image, ou imprime-la au format A4. Le partage est aussi ouvert aux visiteurs.</p></div>
+      </article>
+    </div>
   </section>
   <div id="member" hidden>
     <section class="identity"><div><h2 id="display-name"></h2><p id="email"></p></div>
@@ -517,6 +569,23 @@
 <article><h2>Le goûter à la loupe</h2><p>Exemple fictif de biscuits. Change le poids de la portion pour lire les deux colonnes.</p><label class="portion">Ma portion <output id="grams"></output><input aria-label="Poids en grammes" type="range" min="10" max="150" step="5" value="30"></label><table><thead><tr><th>Sur le paquet</th><th>100 g</th><th>Ma portion</th></tr></thead><tbody id="labelRows"></tbody></table><details><summary>« Dont sucres » signifie-t-il « sucres ajoutés » ?</summary><p>Cette ligne inclut les sucres naturellement présents, comme le lactose du lait, et ceux ajoutés. Ils font déjà partie des glucides. Ne les additionne pas une seconde fois.</p></details><details><summary>Par où commencer ?</summary><p>Les ingrédients sont généralement classés du plus lourd au plus léger au moment de la fabrication. Compare ensuite les fibres, les sucres, les acides gras saturés et le sel pour 100 g ou 100 ml.</p></details><details><summary>À quoi sert le Nutri-Score ?</summary><p>Les lettres de A à E résument plusieurs caractéristiques nutritionnelles. Ce repère aide surtout à comparer des produits similaires. Il ne renseigne ni sur les allergènes ni sur la quantité que tu vas consommer.</p></details><details><summary>Petit défi • 30 g de biscuits</summary><p>Si les biscuits contiennent 20 g de sucres pour 100 g, combien dans 30 g ? Multiplie 20 par 30 puis divise par 100. Tu obtiens 6 g de sucres.</p></details>
 <a class="next" href="nutrition/">Revenir au début · Les calories →</a>
 <p class="sources">Pour aller plus loin · <a href="https://www.ameli.fr/node/3549">Assurance Maladie</a> · <a href="https://ciqual.anses.fr/">Anses, Ciqual</a> · <a href="https://www.anses.fr/fr/system/files/NUT2019-SA-0118-rapport.pdf">Anses, alimentation végétarienne</a> · <a href="https://www.economie.gouv.fr/dgccrf/les-fiches-pratiques/etiquetage-des-denrees-alimentaires-les-regles-connaitre">DGCCRF, étiquetage</a></p></article></main>
+</template>
+<template id="view-missing" data-title="Page introuvable · Reshipinoto" data-description="Retrouve les recettes de Reshipinoto."><main id="main" class="shell"></main></template>
+<template id="missing-content">
+  <div class="lost-page">
+    <div class="lost-code" aria-label="Erreur 404">4<svg aria-hidden="true" viewBox="0 0 168 160" fill="none" stroke="#503828" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="85" cy="82" r="72" fill="#e6d2b2" stroke="none"/>
+      <circle cx="82" cy="78" r="71" fill="#f8e9cf"/><circle cx="82" cy="78" r="60" stroke="#d67b55"/>
+      <path d="M40 77C33 50 54 22 83 35s49 0 54 31-21 56-46 54-45 19-59-5 13-19 8-38Z" fill="#fffdf5"/>
+      <circle cx="85" cy="79" r="29" fill="#faba3a"/><path d="M66 70q2-6 9-9" stroke="#fff4b7" stroke-width="5"/>
+      <path d="M76 78v3m18-3v3m-13 10q4-5 9 0" stroke-width="3.6"/>
+      <path d="m119 64 3 2M52 99l5-3m51 9 2-4" stroke="#59825e" stroke-width="4"/>
+    </svg>4</div>
+    <h1>Cette page s’est fait la malle.</h1>
+    <p>Le lien a peut-être changé. On se retrouve en cuisine ?</p>
+    <div class="lost-actions"><a class="primary-button" href="./">Voir les recettes</a><a href="saisons/">De saison ↗</a></div>
+    <section hidden><h2>Et si on cuisinait plutôt…</h2><div class="lost-recipes"></div></section>
+  </div>
 </template>
 </body>
 </html>
