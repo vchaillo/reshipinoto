@@ -153,7 +153,11 @@ async function copyList(text){
   }
 };
 el('copy').onclick=()=>copyList(el('plain').value);
-el('copy-raw').onclick=()=>copyList(rawText);
+function help(show){
+  el('shortcut-help').hidden=!show;
+  el('reminder-help').setAttribute('aria-expanded',String(show));
+}
+el('reminder-help').onclick=()=>help(el('shortcut-help').hidden);
 function releaseFiles() {
   revision++;
   for (const id of ['txt','png']) {
@@ -162,7 +166,7 @@ function releaseFiles() {
     link.removeAttribute('href');
   }
 }
-el('share').onclose=()=>{releaseFiles();el('reminders').open=false;};
+el('share').onclose=()=>{releaseFiles();help(false);};
 let revision=0;
 function prepareImage(items) {
   const request=++revision;

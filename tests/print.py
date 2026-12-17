@@ -7,6 +7,7 @@ with sync_playwright() as runtime:
     browser = runtime.chromium.launch(channel="chrome")
     page = browser.new_page()
     page.on("pageerror", lambda error: print(error))
+    page.route('**/firebase-config.js',lambda route:route.fulfill(body='export const firebaseConfig=null;',content_type='text/javascript'))
     page.goto("http://127.0.0.1:8123")
     page.evaluate("window.print = () => { window.readyForPdf = true }")
 

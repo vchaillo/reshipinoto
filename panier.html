@@ -9,11 +9,11 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ctext y='54' font-size='56' fill='%23a63d27'%3E✷%3C/text%3E%3C/svg%3E">
   <link rel="stylesheet" href="assets/css/styles.css">
   <link rel="stylesheet" href="assets/css/notebook.css?v=lex1">
-  <script type="module" src="assets/js/shopping.js?v=meal1"></script>
+  <script type="module" src="assets/js/shopping.js?v=apple"></script>
   <link rel="stylesheet" href="assets/css/menu.css">
   <link rel="stylesheet" href="assets/css/navigation.css?v=account1">
   <script type="module" src="assets/js/navigation.js?v=account1"></script>
-  <link rel="stylesheet" href="assets/css/shopping.css?v=share2">
+  <link rel="stylesheet" href="assets/css/shopping.css?v=apple">
 </head>
 <body>
   <a class="skip" href="#main">Aller au contenu</a>
@@ -63,10 +63,12 @@
       <a id="mail" class="filter">E-mail ↗</a>
       <a class="filter" id="png" download="courses-reshipinoto.png">Image PNG</a>
       <a class="filter" id="txt" download="courses-reshipinoto.txt">Fichier texte</a>
-    </div>
-    <details id="reminders">
-      <summary>Rappels Apple <span>Un rappel par ingrédient</span></summary>
-      <p>« Partager… » envoie un seul texte. Pour créer des rappels séparés, prépare ce raccourci une seule fois dans l’app Raccourcis.</p>
+      <div id="reminders">
+        <a class="filter" id="run-reminders">Rappels Apple</a>
+        <button id="reminder-help" aria-label="Configurer Rappels Apple" aria-expanded="false" aria-controls="shortcut-help">?</button>
+      </div>
+      <div id="shortcut-help" hidden>
+      <p>Pour créer un rappel par ingrédient, configure une fois l’app Raccourcis.</p>
       <ol>
         <li>Crée un raccourci nommé <strong>Courses Reshipinoto</strong>.</li>
         <li>Ajoute <strong>Scinder le texte</strong>. Choisis « Entrée du raccourci » et le séparateur « Nouvelles lignes ».</li>
@@ -74,9 +76,8 @@
         <li>Dans la boucle, ajoute <strong>Ajouter un nouveau rappel</strong>. Utilise l’élément répété comme titre, sélectionne ta liste et désactive la demande de confirmation pour chaque ajout si elle est proposée.</li>
       </ol>
       <p id="reminder-count"></p>
-      <a class="filter" id="run-reminders">Ouvrir dans Raccourcis ↗</a>
-      <button class="filter" id="copy-raw">Copier sans cases</button>
-    </details>
+      </div>
+    </div>
     <p id="export-info" role="status"></p>
   </dialog>
 </body>

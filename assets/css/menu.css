@@ -93,3 +93,9 @@
 #menu-name {width:100%;min-width:0;background:#fffdf9;border:1px solid var(--border);border-radius:10px;padding:10px 12px;font:400 16px "DM Sans",sans-serif;color:var(--ink)}
 #meal-share .menu-preview {background:#e8e4db}
 #menu-card {width:auto;max-width:100%;max-height:calc(52dvh - 28px)}
+.planner .slot [data-single] {width:fit-content;font-size:.9rem;min-height:40px;color:var(--leaf);margin-top:-.25rem}
+.planner .slot [data-single]:hover {text-decoration:underline;text-underline-offset:4px}
+#single-courses label {display:grid;gap:5px;color:var(--leaf);font-weight:600;margin-bottom:12px}
+#single-courses select {min-width:0;width:100%;font-size:16px;background:#fffcf8;color:var(--ink);border-radius:11px;padding:.65rem;border:1px solid var(--border);text-overflow:ellipsis}
+#single-info {font-weight:600}
+#single .plan-actions {margin-top:0}

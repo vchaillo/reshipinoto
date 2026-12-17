@@ -11,7 +11,23 @@ with sync_playwright() as runtime:
     page.on('pageerror',lambda error: errors.append(str(error)))
     root='http://127.0.0.1:8123/'
     page.route('**/assets/js/portions.js',lambda route:route.fulfill(body='export function scaleIngredient(text){return text}',content_type='text/javascript'))
+    page.route('**/firebase-config.js',lambda route:route.fulfill(body='export const firebaseConfig=null;',content_type='text/javascript'))
     page.goto(root+'semaine.html')
+    expect(page.locator('[data-single]')).to_have_count(14)
+    page.click('[data-single="1"]')
+    page.check('#single-veg')
+    expect(page.locator('#single-courses select')).to_have_count(3)
+    page.click('#reshuffle')
+    page.click('#apply-single')
+    expect(page.locator('.course h3')).to_have_text(['Entrée','Plat','Dessert'])
+    page.reload()
+    expect(page.locator('[data-share]')).to_have_count(1)
+    first=page.locator('.course a').all_text_contents()
+    page.click('[data-single="1"]')
+    page.keyboard.press('Escape')
+    assert first==page.locator('.course a').all_text_contents()
+    page.evaluate('localStorage.clear()')
+    page.reload()
     page.click('#generate')
     page.select_option('#period','1')
     page.check('#veg-week')
@@ -82,14 +98,15 @@ with sync_playwright() as runtime:
     assert text.count('☑ ')==1 and text.count('☐ ')==9
     for target,key in [('#wa','text'),('#mail','body')]:
         assert parse_qs(urlparse(page.get_attribute(target,'href')).query)[key]==[text]
-    page.click('#reminders summary')
+    page.click('#reminder-help')
+    expect(page.locator('#shortcut-help')).to_be_visible()
     shortcut=urlparse(page.get_attribute('#run-reminders','href'))
     assert shortcut.scheme=='shortcuts' and shortcut.netloc=='run-shortcut'
     params=parse_qs(shortcut.query)
     assert params['name']==['Courses Reshipinoto']
     assert params['text'][0].splitlines()==[line[2:] for line in text.splitlines()]
     assert page.locator('#share').evaluate('el => el.scrollWidth <= el.clientWidth')
-    page.click('#reminders summary')
+    page.click('#reminder-help')
     for selector in ('#png','#txt'):
         if selector=='#txt':
             page.reload()

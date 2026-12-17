@@ -63,12 +63,13 @@
 #share {overflow-y:auto}
 #share > * {flex-shrink:0}
 #plain {line-height:1.55;white-space:pre-wrap}
-#reminders {border-top:1px solid var(--border);padding-top:12px}
-#reminders summary {cursor:pointer;font-weight:600}
-#reminders summary span {color:var(--muted);font-size:.84rem;font-weight:400;margin-left:.4rem}
-#reminders p,#reminders ol {font-size:.92rem;line-height:1.5;margin:12px 0}
-#reminders ol {padding-left:1.4rem}
-#reminders li {margin:6px 0}
-#reminders .filter {margin:0 0 6px}
-#run-reminders {color:var(--accent)}
+#reminders {display:flex;align-items:center;gap:3px}
+#reminder-help {display:grid;place-items:center;min-height:44px;width:40px;color:var(--accent);font-weight:600;background:transparent;border:none}
+#reminder-help::before {content:'';position:absolute;border:1px solid currentColor;width:23px;height:23px;border-radius:50%}
+#reminder-help[aria-expanded=true] {color:var(--leaf)}
+#run-reminders {color:var(--accent);white-space:nowrap}
+#shortcut-help {flex:1 0 100%;grid-column:1/-1;font-size:.92rem;line-height:1.55;border-top:1px solid var(--border);padding-top:1rem}
+#shortcut-help ol {padding-left:1.4rem}
+#shortcut-help li {margin:6px 0}
+
 #export-info:empty {display:none}

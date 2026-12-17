@@ -238,3 +238,13 @@ assert.ok(!conflicts(['laitue'],{intolerances:'lactose'}));
 assert.ok(conflicts(['des cacahuètes'],{allergies:'arachides'}));
 assert.ok(!conflicts(['travail'],{dislikes:'ail'}));
 assert.ok(generate(Array.from({length:14},()=>[]),data,'both',false,true,()=>false).blocked);
+const {suggestMeal}=await import('../assets/js/single-meal.js');
+for(const veg of [true,false]){
+  for(let month=1;month<=12;month++){
+    const result=suggestMeal(data,{veg,month,used:new Set(),allowed:id=>id!=='tarte-tatin'});
+    const chosen=result.ids.map(id=>data.find(r=>r.id===id));
+    assert.deepEqual(chosen.map(r=>r.category),['Entrées','Plats','Desserts']);
+    assert.ok(chosen.every(r=>!r.incomplete&&!r.review&&(!veg||r.vegetarian)&&r.id!=='tarte-tatin'));
+  }
+}
+assert.deepEqual(suggestMeal(data,{allowed:()=>false}).missing,['Entrée','Plat','Dessert']);
