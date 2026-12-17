@@ -1,5 +1,5 @@
 import { featured, ingredientLinks } from './catalog.js';
-import { addItems } from './cart.js?v=basket2';
+import { addItems } from './cart.js?v=groceries1';
 import { chefFor, setChef, names } from './chefs.js';
 import { localRecipes } from './local-recipes.js?v=chef1';
 import { renderRecipe, section, cover, escape, byline } from './recipe-view.js?v=nutrition1';

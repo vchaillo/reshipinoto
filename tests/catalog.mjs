@@ -149,7 +149,7 @@ assert.ok(addItems(order,'sample'));
 assert.ok(addItems(order,'sample'));
 assert.equal(readCart().entries.length,2);
 assert.equal(readCart().entries[0].count,3);
-assert.ok(shoppingList(readCart().entries).includes('0,5 kg de pommes de terre') || shoppingList(readCart().entries).includes('½ kg de pommes de terre'));
+assert.ok(shoppingList(readCart().entries).includes('500 g de pommes de terre'));
 
 const {featured, ingredientLinks} = await import('../assets/js/catalog.js');
 const {escape, renderRecipe} = await import('../assets/js/recipe-view.js');
@@ -194,3 +194,27 @@ for(const r of data) {
 }
 assert.doesNotMatch(renderRecipe(lookup.get('saumon-gravlax')), /g de sucre ajouté/);
 assert.match(renderRecipe(lookup.get('beef-wellington-noel')), /150 g de viande crue/);
+
+const {groceries}=await import('../assets/js/groceries.js');
+const listOf=(...lines)=>groceries([{lines,count:1,base:1}]);
+const butter=listOf('10 g de beurre','deux cuillères à soupe de beurre','Beurre pour le plat');
+assert.equal(butter.length,1);
+assert.equal(butter[0].text,'40 g de beurre + un peu');
+assert.ok(butter[0].cost>0);
+assert.equal(listOf('Sel','Sel, poivre','1 pincée de sel','Poivre du moulin','Sel et poivre noir').length,2);
+assert.equal(listOf('Sel','sel','Sel')[0].text,'Sel');
+assert.equal(listOf('2 c. à s. d’huile d’olive',"10 cl d'huile d'olive",'1 càc d’huile d’olive')[0].text,'135 ml d’huile d’olive');
+assert.equal(listOf('1 càs d’huile d’olive','1 càs d’huile de sésame','1 càs d’huile de tournesol').length,3);
+assert.equal(listOf('Sucre glace','130 g de sucre','Cassonade').length,3);
+assert.equal(listOf('10 g de beurre','25 g de beurre salé','1 g de beurre de cacao').length,3);
+assert.equal(listOf('2,5 dl de lait','125 ml de lait tiède')[0].text,'375 ml de lait');
+assert.equal(listOf('3 à 4 œufs','1 œuf')[0].text,'4 à 5 œufs');
+assert.equal(listOf('200 g à 300 g de semoule moyenne')[0].text,'200 à 300 g de semoule moyenne');
+assert.equal(listOf('1 g de sel','1 g de gros sel','1 g de fleur de sel').length,3);
+assert.equal(listOf('Poivre')[0].cost,null);
+assert.equal(groceries([{lines:['1 càs de beurre'],count:2,base:1}])[0].cost,listOf('30 g de beurre')[0].cost);
+for(const recipe of data){
+  const lines=recipe.sections.Ingrédients.filter(x=>x.kind==='check').map(x=>x.text);
+  assert.ok(lines.every(line=>!/^\p{Ll}/u.test(line)));
+  for(const row of listOf(...lines))assert.ok(row.cost===null || Number.isFinite(row.cost) && row.cost>=0);
+}

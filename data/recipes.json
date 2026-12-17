@@ -134,7 +134,7 @@
         },
         {
           "kind": "check",
-          "text": "Pour la sauce : 50 g de beurre, 4 cuillères de farine, sel , poivre"
+          "text": "Pour la sauce : 50 g de beurre, 4 cuillères de farine, sel, poivre"
         }
       ],
       "Préparation": [
@@ -457,7 +457,7 @@
         },
         {
           "kind": "check",
-          "text": "100g de fromage rapé"
+          "text": "100 g de fromage râpé"
         },
         {
           "kind": "check",
@@ -481,7 +481,7 @@
         },
         {
           "kind": "check",
-          "text": "4 oeufs"
+          "text": "4 œufs"
         }
       ],
       "Préparation": [
@@ -778,11 +778,11 @@
         },
         {
           "kind": "check",
-          "text": "1 cas rase de gingembre moulu"
+          "text": "1 càs rase de gingembre moulu"
         },
         {
           "kind": "check",
-          "text": "1 cas rase de cardamone"
+          "text": "1 càs rase de cardamome"
         },
         {
           "kind": "check",
@@ -1053,11 +1053,11 @@
         },
         {
           "kind": "check",
-          "text": "500g de bœuf haché"
+          "text": "500 g de bœuf haché"
         },
         {
           "kind": "check",
-          "text": "250g de merguez"
+          "text": "250 g de merguez"
         },
         {
           "kind": "check",
@@ -1065,7 +1065,7 @@
         },
         {
           "kind": "check",
-          "text": "1 cas de chapelure de pain"
+          "text": "1 càs de chapelure de pain"
         },
         {
           "kind": "check",
@@ -1081,27 +1081,27 @@
         },
         {
           "kind": "check",
-          "text": "1 cac de cumin"
+          "text": "1 càc de cumin"
         },
         {
           "kind": "check",
-          "text": "1 cac de paprika"
+          "text": "1 càc de paprika"
         },
         {
           "kind": "check",
-          "text": "1 cac de coriandre en poudre"
+          "text": "1 càc de coriandre en poudre"
         },
         {
           "kind": "check",
-          "text": "1 cas d’épices pour couscous"
+          "text": "1 càs d’épices pour couscous"
         },
         {
           "kind": "check",
-          "text": "1 cas de concentré de tomates"
+          "text": "1 càs de concentré de tomates"
         },
         {
           "kind": "check",
-          "text": "400g de tomates pelées"
+          "text": "400 g de tomates pelées"
         },
         {
           "kind": "check",
@@ -1129,7 +1129,7 @@
         },
         {
           "kind": "check",
-          "text": "200g de pois chiches"
+          "text": "200 g de pois chiches"
         },
         {
           "kind": "check",
@@ -1264,27 +1264,27 @@
         },
         {
           "kind": "check",
-          "text": "1 cuillère à soupe de beurre"
+          "text": "1 càs de beurre"
         },
         {
           "kind": "check",
-          "text": "2.5 dl de lait"
+          "text": "2,5 dl de lait"
         },
         {
           "kind": "check",
-          "text": "ciboulette hachée"
+          "text": "Ciboulette hachée"
         },
         {
           "kind": "check",
-          "text": "muscade"
+          "text": "Muscade"
         },
         {
           "kind": "check",
-          "text": "sel"
+          "text": "Sel"
         },
         {
           "kind": "check",
-          "text": "poivre du moulin"
+          "text": "Poivre du moulin"
         }
       ],
       "Préparation": [
@@ -1346,7 +1346,7 @@
         },
         {
           "kind": "check",
-          "text": "6 jaunes d’oeufs"
+          "text": "6 jaunes d’œufs"
         },
         {
           "kind": "check",
@@ -1511,11 +1511,11 @@
         },
         {
           "kind": "check",
-          "text": "250g de ricotta"
+          "text": "250 g de ricotta"
         },
         {
           "kind": "check",
-          "text": "250g de mozzarella égouttée"
+          "text": "250 g de mozzarella égouttée"
         },
         {
           "kind": "check",
@@ -1704,19 +1704,19 @@
       "Ingrédients": [
         {
           "kind": "check",
-          "text": "200g de beurre"
+          "text": "200 g de beurre"
         },
         {
           "kind": "check",
-          "text": "200g de chocolat noir"
+          "text": "200 g de chocolat noir"
         },
         {
           "kind": "check",
-          "text": "200g de sucre en poudre"
+          "text": "200 g de sucre en poudre"
         },
         {
           "kind": "check",
-          "text": "5 oeufs"
+          "text": "5 œufs"
         },
         {
           "kind": "check",
@@ -1782,23 +1782,23 @@
       "Ingrédients": [
         {
           "kind": "check",
-          "text": "250g de Comté"
+          "text": "250 g de Comté"
         },
         {
           "kind": "check",
-          "text": "250g de Beaufort"
+          "text": "250 g de Beaufort"
         },
         {
           "kind": "check",
-          "text": "250g d’Emmental"
+          "text": "250 g d’Emmental"
         },
         {
           "kind": "check",
-          "text": "250g d’Appenzeller"
+          "text": "250 g d’Appenzeller"
         },
         {
           "kind": "check",
-          "text": "30cl de vin blanc sec"
+          "text": "30 cl de vin blanc sec"
         },
         {
           "kind": "check",
@@ -1814,7 +1814,7 @@
         },
         {
           "kind": "check",
-          "text": "1 cas de maïzena"
+          "text": "1 càs de maïzena"
         },
         {
           "kind": "check",
@@ -1912,7 +1912,7 @@
         },
         {
           "kind": "check",
-          "text": "3 oeufs"
+          "text": "3 œufs"
         },
         {
           "kind": "check",
@@ -2002,7 +2002,7 @@
         },
         {
           "kind": "check",
-          "text": "100 à 150g de noisettes"
+          "text": "100 à 150 g de noisettes"
         },
         {
           "kind": "check",
@@ -2190,7 +2190,7 @@
         },
         {
           "kind": "check",
-          "text": "3 à 4 oeufs"
+          "text": "3 à 4 œufs"
         },
         {
           "kind": "check",
@@ -2483,7 +2483,7 @@
         },
         {
           "kind": "check",
-          "text": "1 cuillerée à soupe de fécule de maïs (Maïzena)"
+          "text": "1 càs de fécule de maïs (Maïzena)"
         }
       ],
       "Préparation": [
@@ -2725,43 +2725,39 @@
       "Ingrédients": [
         {
           "kind": "check",
-          "text": "2 c. à soupe de chili en poudre"
+          "text": "2 càs de chili en poudre"
         },
         {
           "kind": "check",
-          "text": "2 c. à thé de sel"
+          "text": "2 càc de sel"
         },
         {
           "kind": "check",
-          "text": "2 c. à thé de sucre"
+          "text": "2 càc de sucre"
         },
         {
           "kind": "check",
-          "text": "1 c. à thé de paprika"
+          "text": "1 càc de paprika"
         },
         {
           "kind": "check",
-          "text": "1 c. à thé de poivre noir"
+          "text": "1 càc de poivre noir"
         },
         {
           "kind": "check",
-          "text": "1/2 c. à thé d’oignon en poudre"
+          "text": "1/2 càc d’oignon en poudre"
         },
         {
           "kind": "check",
-          "text": "1/2 c. à thé d’ail en poudre"
+          "text": "1/2 càc d’ail en poudre"
         },
         {
           "kind": "check",
-          "text": "1/4 c. à thé de cumin"
+          "text": "1/4 càc de cumin"
         },
         {
           "kind": "check",
-          "text": "1/4 c. à thé de flocons de piments de Cayenne"
-        },
-        {
-          "kind": "check",
-          "text": "Mélanger toutes les épices ensemble et conserver dans un bocal hermétique à température ambiante."
+          "text": "1/4 càc de flocons de piments de Cayenne"
         }
       ],
       "Préparation": [
@@ -2797,31 +2793,31 @@
       "Ingrédients": [
         {
           "kind": "check",
-          "text": "1 cuillère à café de [piment fort de Cayenne](https://ileauxepices.com/piments/98-piment-fort.html)"
+          "text": "1 càc de [piment fort de Cayenne](https://ileauxepices.com/piments/98-piment-fort.html)"
         },
         {
           "kind": "check",
-          "text": "1 cuillère à café de [coriandre en poudre](https://ileauxepices.com/epices/21-coriandre.html)"
+          "text": "1 càc de [coriandre en poudre](https://ileauxepices.com/epices/21-coriandre.html)"
         },
         {
           "kind": "check",
-          "text": "1 cuillère à café d’[ail en poudre](https://ileauxepices.com/epices/227-ail-seche.html)"
+          "text": "1 càc d’[ail en poudre](https://ileauxepices.com/epices/227-ail-seche.html)"
         },
         {
           "kind": "check",
-          "text": "1 cuillère à café de [persil séché](https://ileauxepices.com/herbes-et-aromates/230-persil.html)"
+          "text": "1 càc de [persil séché](https://ileauxepices.com/herbes-et-aromates/230-persil.html)"
         },
         {
           "kind": "check",
-          "text": "1 cuillère à café de [muscade en poudre](https://ileauxepices.com/epices/44-muscade.html)"
+          "text": "1 càc de [muscade en poudre](https://ileauxepices.com/epices/44-muscade.html)"
         },
         {
           "kind": "check",
-          "text": "1 cuillère à café de [cumin en poudre](https://ileauxepices.com/epices/23-cumin.html)"
+          "text": "1 càc de [cumin en poudre](https://ileauxepices.com/epices/23-cumin.html)"
         },
         {
           "kind": "check",
-          "text": "1/2 cuillère à café de sel"
+          "text": "1/2 càc de sel"
         }
       ],
       "Préparation": [
@@ -2863,7 +2859,7 @@
       "Ingrédients": [
         {
           "kind": "check",
-          "text": "3 oeufs"
+          "text": "3 œufs"
         },
         {
           "kind": "check",
@@ -2883,7 +2879,7 @@
         },
         {
           "kind": "check",
-          "text": "125 ml lait"
+          "text": "125 ml de lait"
         },
         {
           "kind": "check",
@@ -2891,11 +2887,11 @@
         },
         {
           "kind": "check",
-          "text": "50 g poivrons rouge (optionnel)"
+          "text": "50 g de poivron rouge (optionnel)"
         },
         {
           "kind": "check",
-          "text": "50 g Oignons rouges confits"
+          "text": "50 g d’oignons rouges confits"
         }
       ],
       "Préparation": [
@@ -3103,19 +3099,19 @@
       "Ingrédients": [
         {
           "kind": "check",
-          "text": "500g de lieu noir ou cabillaud"
+          "text": "500 g de lieu noir ou cabillaud"
         },
         {
           "kind": "check",
-          "text": "500g de saumonette"
+          "text": "500 g de saumonette"
         },
         {
           "kind": "check",
-          "text": "4 oeufs"
+          "text": "4 œufs"
         },
         {
           "kind": "check",
-          "text": "150g de pain rassi"
+          "text": "150 g de pain rassi"
         },
         {
           "kind": "check",
@@ -3202,11 +3198,11 @@
       "Ingrédients": [
         {
           "kind": "check",
-          "text": "500g de boeuf haché"
+          "text": "500 g de bœuf haché"
         },
         {
           "kind": "check",
-          "text": "200g de Sofrito"
+          "text": "200 g de Sofrito"
         },
         {
           "kind": "check",
@@ -3214,7 +3210,7 @@
         },
         {
           "kind": "check",
-          "text": "750ml de pulpe ou coulis de tomate"
+          "text": "750 ml de pulpe ou coulis de tomate"
         },
         {
           "kind": "check",
@@ -3291,15 +3287,15 @@
       "Ingrédients": [
         {
           "kind": "check",
-          "text": "250g de lardons ou de guanciale"
+          "text": "250 g de lardons ou de guanciale"
         },
         {
           "kind": "check",
-          "text": "100g de parmesan ou pecorino"
+          "text": "100 g de parmesan ou pecorino"
         },
         {
           "kind": "check",
-          "text": "4 oeufs"
+          "text": "4 œufs"
         },
         {
           "kind": "check",
@@ -3307,7 +3303,7 @@
         },
         {
           "kind": "check",
-          "text": "205g de pâtes"
+          "text": "205 g de pâtes"
         }
       ],
       "Préparation": [
@@ -3380,7 +3376,7 @@
         },
         {
           "kind": "check",
-          "text": "3 à 4 oeufs"
+          "text": "3 à 4 œufs"
         }
       ],
       "Préparation": [
@@ -3450,19 +3446,19 @@
       "Ingrédients": [
         {
           "kind": "check",
-          "text": "85 g de beurre fondu"
+          "text": "85 g de beurre fondu"
         },
         {
           "kind": "check",
-          "text": "500 g de farine"
+          "text": "500 g de farine"
         },
         {
           "kind": "check",
-          "text": "3 càs d’huile"
+          "text": "3 càs d’huile"
         },
         {
           "kind": "check",
-          "text": "5 càs de sucre"
+          "text": "5 càs de sucre"
         },
         {
           "kind": "check",
@@ -3474,7 +3470,7 @@
         },
         {
           "kind": "check",
-          "text": "8 cl de rhum"
+          "text": "8 cl de rhum"
         }
       ],
       "Préparation": [
@@ -3537,19 +3533,19 @@
       "Ingrédients": [
         {
           "kind": "check",
-          "text": "5g de levure"
+          "text": "5 g de levure"
         },
         {
           "kind": "check",
-          "text": "250g de farine"
+          "text": "250 g de farine"
         },
         {
           "kind": "check",
-          "text": "150cl d’eau"
+          "text": "150 cl d’eau"
         },
         {
           "kind": "check",
-          "text": "1 cas d’huile d’olive"
+          "text": "1 càs d’huile d’olive"
         },
         {
           "kind": "check",
@@ -3611,11 +3607,11 @@
       "Ingrédients": [
         {
           "kind": "check",
-          "text": "200g de farine"
+          "text": "200 g de farine"
         },
         {
           "kind": "check",
-          "text": "100g de beurre"
+          "text": "100 g de beurre"
         },
         {
           "kind": "check",
@@ -3627,7 +3623,7 @@
         },
         {
           "kind": "check",
-          "text": "6cl d’eau"
+          "text": "6 cl d’eau"
         }
       ],
       "Préparation": [
@@ -3689,7 +3685,7 @@
         },
         {
           "kind": "check",
-          "text": "1 oeuf"
+          "text": "1 œuf"
         }
       ],
       "Préparation": [
@@ -4062,7 +4058,7 @@
       "Ingrédients": [
         {
           "kind": "check",
-          "text": "1 pâte feuilletée ou 1 Pâte brisée"
+          "text": "1 pâte feuilletée ou 1 pâte brisée"
         },
         {
           "kind": "check",
@@ -4247,11 +4243,11 @@
       "Ingrédients": [
         {
           "kind": "check",
-          "text": "500g de riz à risotto"
+          "text": "500 g de riz à risotto"
         },
         {
           "kind": "check",
-          "text": "25cl de vin blanc cuisine"
+          "text": "25 cl de vin blanc cuisine"
         },
         {
           "kind": "check",
@@ -4267,15 +4263,15 @@
         },
         {
           "kind": "check",
-          "text": "20g de beurre"
+          "text": "20 g de beurre"
         },
         {
           "kind": "check",
-          "text": "150g de parmesan (ou plus selon les gouts)"
+          "text": "150 g de parmesan (ou plus selon les gouts)"
         },
         {
           "kind": "check",
-          "text": "4l de bouillon de légumes"
+          "text": "4 l de bouillon de légumes"
         }
       ],
       "Préparation": [
@@ -4545,7 +4541,7 @@
       "Ingrédients": [
         {
           "kind": "check",
-          "text": "1kg de tomates"
+          "text": "1 kg de tomates"
         },
         {
           "kind": "check",
@@ -4553,15 +4549,15 @@
         },
         {
           "kind": "check",
-          "text": "3 cas d’huile d’olive"
+          "text": "3 càs d’huile d’olive"
         },
         {
           "kind": "check",
-          "text": "2 cas de vinaigre"
+          "text": "2 càs de vinaigre"
         },
         {
           "kind": "check",
-          "text": "200g de pain"
+          "text": "200 g de pain"
         },
         {
           "kind": "check",
@@ -4813,19 +4809,19 @@
         },
         {
           "kind": "check",
-          "text": "1 c. à s. de tahini"
+          "text": "1 càs de tahini"
         },
         {
           "kind": "check",
-          "text": "1 gousse d'ail pilée"
+          "text": "1 gousse d’ail pilée"
         },
         {
           "kind": "check",
-          "text": "½ c. à s. de jus de citron"
+          "text": "½ càs de jus de citron"
         },
         {
           "kind": "check",
-          "text": "1 c. à s. d'huile d'olive vierge extra"
+          "text": "1 càs d’huile d’olive vierge extra"
         },
         {
           "kind": "check",
@@ -4875,11 +4871,11 @@
       "Ingrédients": [
         {
           "kind": "check",
-          "text": "200g  à 300g de semoule moyenne"
+          "text": "200 g à 300 g de semoule moyenne"
         },
         {
           "kind": "check",
-          "text": "450ml de bouillon de légumes"
+          "text": "450 ml de bouillon de légumes"
         },
         {
           "kind": "check",
@@ -5075,7 +5071,7 @@
         },
         {
           "kind": "check",
-          "text": "2 branches de celeri"
+          "text": "2 branches de céleri"
         }
       ],
       "Préparation": [
@@ -5129,7 +5125,7 @@
         },
         {
           "kind": "check",
-          "text": "2 gousses d'ail ou 2 oignons"
+          "text": "2 gousses d’ail ou 2 oignons"
         },
         {
           "kind": "check",
@@ -5195,19 +5191,19 @@
         },
         {
           "kind": "check",
-          "text": "250g de farine"
+          "text": "250 g de farine"
         },
         {
           "kind": "check",
-          "text": "25g de sucre en poudre"
+          "text": "25 g de sucre en poudre"
         },
         {
           "kind": "check",
-          "text": "100g de beurre"
+          "text": "100 g de beurre"
         },
         {
           "kind": "check",
-          "text": "25g de lait"
+          "text": "25 g de lait"
         },
         {
           "kind": "check",
@@ -5223,11 +5219,11 @@
         },
         {
           "kind": "check",
-          "text": "125g de sucre en poudre"
+          "text": "125 g de sucre en poudre"
         },
         {
           "kind": "check",
-          "text": "25g de lait"
+          "text": "25 g de lait"
         },
         {
           "kind": "check",
@@ -5310,23 +5306,23 @@
         },
         {
           "kind": "check",
-          "text": "30g de miel"
+          "text": "30 g de miel"
         },
         {
           "kind": "check",
-          "text": "200g de noix"
+          "text": "200 g de noix"
         },
         {
           "kind": "check",
-          "text": "200g de sucre"
+          "text": "200 g de sucre"
         },
         {
           "kind": "check",
-          "text": "30g de beurre"
+          "text": "30 g de beurre"
         },
         {
           "kind": "check",
-          "text": "20cl de crème fleurette"
+          "text": "20 cl de crème fleurette"
         },
         {
           "kind": "check",
@@ -5334,7 +5330,7 @@
         },
         {
           "kind": "check",
-          "text": "1dl d’eau"
+          "text": "1 dl d’eau"
         }
       ],
       "Préparation": [
@@ -5408,11 +5404,11 @@
       "Ingrédients": [
         {
           "kind": "check",
-          "text": "125 g de sucre en poudre"
+          "text": "125 g de sucre en poudre"
         },
         {
           "kind": "check",
-          "text": "100 g de beurre tendre"
+          "text": "100 g de beurre tendre"
         },
         {
           "kind": "check",
@@ -5420,11 +5416,11 @@
         },
         {
           "kind": "check",
-          "text": "2 à 3 poires conférences bien mûres"
+          "text": "2 à 3 poires conférences bien mûres"
         },
         {
           "kind": "check",
-          "text": "100 g de chocolat spécial dessert"
+          "text": "100 g de chocolat spécial dessert"
         },
         {
           "kind": "check",
@@ -5432,7 +5428,7 @@
         },
         {
           "kind": "check",
-          "text": "100 g de poudre d’amandes"
+          "text": "100 g de poudre d’amandes"
         },
         {
           "kind": "check",
@@ -5498,7 +5494,7 @@
       "Ingrédients": [
         {
           "kind": "check",
-          "text": "1 Pâte brisée"
+          "text": "1 pâte brisée"
         },
         {
           "kind": "check",
@@ -5518,7 +5514,7 @@
         },
         {
           "kind": "check",
-          "text": "1/2 cuillère à café de cannelle en poudre"
+          "text": "1/2 càc de cannelle en poudre"
         },
         {
           "kind": "check",
@@ -5881,7 +5877,7 @@
       "Ingrédients": [
         {
           "kind": "check",
-          "text": "200g de cheddar"
+          "text": "200 g de cheddar"
         },
         {
           "kind": "check",
@@ -5889,11 +5885,11 @@
         },
         {
           "kind": "check",
-          "text": "4cl de bière blonde"
+          "text": "4 cl de bière blonde"
         },
         {
           "kind": "check",
-          "text": "1 oeuf"
+          "text": "1 œuf"
         },
         {
           "kind": "check",

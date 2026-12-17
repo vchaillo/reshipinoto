@@ -1,5 +1,7 @@
+import { groceries } from './groceries.js';
+import { euros } from './budget.js?v=prices1';
 import { estimate, priceLine } from './estimates.js';
-import { readCart, persist, shoppingList } from './cart.js?v=basket2';
+import { readCart, persist, shoppingList } from './cart.js?v=groceries1';
 
 const el=id=>document.getElementById(id);
 const node=(tag,text)=>{
@@ -86,8 +88,10 @@ function draw() {
     row.append(label,stepper);
     return row;
   }));
-  lines=shoppingList(cart.entries);
-  el('groceries').replaceChildren(...lines.map(text=>{
+  const rows=groceries(cart.entries);
+  lines=rows.map(row=>row.text);
+  cart.checked=cart.checked.filter(text=>lines.includes(text));
+  el('groceries').replaceChildren(...rows.map(({text,cost})=>{
     const label=node('label','');
     const box=document.createElement('input');
     box.type='checkbox';
@@ -98,7 +102,9 @@ function draw() {
       save();
       progress();
     };
-    label.append(box,node('span',text));
+    const price=node('small',cost===null?'—':cost<.005?'< 0,01 €':'≈ '+euros(cost));
+    price.title=cost===null?'Quantité ou tarif indisponible':'Coût estimé de la quantité indiquée';
+    label.append(box,node('span',text),price);
     return label;
   }));
   progress();

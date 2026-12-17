@@ -59,6 +59,7 @@ with sync_playwright() as runtime:
     assert page.locator('#cart-budget span').inner_text() != page.locator('#portions .estimate').inner_text()
     expect(page.locator('#portions')).to_contain_text('6 personnes')
     expect(page.locator('#groceries')).to_contain_text('1 kg de pommes de terre')
+    expect(page.locator('#groceries label').filter(has_text='pommes de terre').locator('small')).to_contain_text('€')
     page.locator('#groceries input').first.check()
     page.reload()
     expect(page.locator('#groceries input').first).to_be_checked()

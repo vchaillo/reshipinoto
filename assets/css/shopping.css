@@ -57,3 +57,6 @@
 #portions .estimate,.estimate,#week-budget,#cart-budget span {font-weight:600;color:#406244;font-variant-numeric:tabular-nums}
 .estimate {margin:.4rem 0;font-size:.9rem}
 .slot .estimate {padding-top:.55rem;border-top:1px dotted var(--border)}
+#groceries small {margin-left:auto;white-space:nowrap;color:var(--muted);font-size:.84rem;font-variant-numeric:tabular-nums;line-height:1.65}
+#groceries span {min-width:0}
+#groceries input:checked ~ small {opacity:.65}
