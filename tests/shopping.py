@@ -1,6 +1,7 @@
 """Test the mobile meal planner, basket and exports without contacting recipients."""
 from playwright.sync_api import sync_playwright,expect
 import os
+from urllib.parse import urlparse, parse_qs
 
 with sync_playwright() as runtime:
     browser=runtime.chromium.launch(channel='chrome')
@@ -41,8 +42,8 @@ with sync_playwright() as runtime:
     expect(page.locator('#cart-budget span')).to_have_text(expected)
     expect(page.locator('#groceries label').first).to_be_visible()
     assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
-    page.on('dialog',lambda dialog:dialog.accept())
     page.click('#empty-cart')
+    page.click('.confirmation button[value=ok]')
     page.goto(root+'index.html#recette/gratin-dauphinois')
     page.click('.cart-jump')
     expect(page.locator('#add-cart')).to_be_focused()
@@ -65,10 +66,28 @@ with sync_playwright() as runtime:
     expect(page.locator('#groceries input').first).to_be_checked()
     page.click('#export')
     assert len(page.input_value('#plain').splitlines())==9
+    assert all(line.startswith('☐ ') for line in page.input_value('#plain').splitlines())
+    page.click('#share-title')
+    expect(page.locator('#share')).to_be_visible()
+    page.mouse.click(2,2)
+    expect(page.locator('#share')).not_to_be_visible()
+    page.click('#export')
     page.uncheck('#pending')
     assert len(page.input_value('#plain').splitlines())==10
     assert page.get_attribute('#wa','href').startswith('https://wa.me/?text=')
     assert page.get_attribute('#mail','href').startswith('mailto:')
+    text=page.input_value('#plain')
+    assert text.count('☑ ')==1 and text.count('☐ ')==9
+    for target,key in [('#wa','text'),('#mail','body')]:
+        assert parse_qs(urlparse(page.get_attribute(target,'href')).query)[key]==[text]
+    page.click('#reminders summary')
+    shortcut=urlparse(page.get_attribute('#run-reminders','href'))
+    assert shortcut.scheme=='shortcuts' and shortcut.netloc=='run-shortcut'
+    params=parse_qs(shortcut.query)
+    assert params['name']==['Courses Reshipinoto']
+    assert params['text'][0].splitlines()==[line[2:] for line in text.splitlines()]
+    assert page.locator('#share').evaluate('el => el.scrollWidth <= el.clientWidth')
+    page.click('#reminders summary')
     for selector in ('#png','#txt'):
         if selector=='#txt':
             page.reload()
@@ -78,5 +97,7 @@ with sync_playwright() as runtime:
         with page.expect_download(timeout=12000) as downloaded:
             page.click(selector)
         assert os.path.getsize(downloaded.value.path())>100
+        if selector=='#txt':
+            assert downloaded.value.path().read_text()==page.input_value('#plain')
     assert not errors,errors
     browser.close()

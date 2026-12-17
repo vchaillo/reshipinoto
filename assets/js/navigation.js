@@ -1,3 +1,4 @@
+import './dialogs.js';
 import { readCart } from './basket-store.js';
 const header = document.querySelector('.masthead-inner');
 const links = header.querySelector('nav');
@@ -16,7 +17,7 @@ toggle.setAttribute('aria-expanded','false');
 toggle.innerHTML='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 8h18M3 16h18"/></svg>';
 toggle.onclick=()=>{ menu.showModal(); toggle.setAttribute('aria-expanded','true'); };
 menu.onclose=()=>toggle.setAttribute('aria-expanded','false');
-menu.onclick=event=>{ if(event.target===menu || event.target.closest('a')) menu.close(); };
+menu.onclick=event=>{ if(event.target.closest('a')) menu.close(); };
 const basket=header.querySelector('.basket');
 function refreshBasket(){
   const n=readCart().entries.length;

@@ -9,11 +9,11 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ctext y='54' font-size='56' fill='%23a63d27'%3E✷%3C/text%3E%3C/svg%3E">
   <link rel="stylesheet" href="assets/css/styles.css">
   <link rel="stylesheet" href="assets/css/notebook.css?v=lex1">
-  <script type="module" src="assets/js/shopping.js?v=groceries1"></script>
+  <script type="module" src="assets/js/shopping.js?v=share2"></script>
   <link rel="stylesheet" href="assets/css/menu.css">
-  <link rel="stylesheet" href="assets/css/navigation.css?v=guides1">
-  <script type="module" src="assets/js/navigation.js?v=guides1"></script>
-  <link rel="stylesheet" href="assets/css/shopping.css?v=groceries1">
+  <link rel="stylesheet" href="assets/css/navigation.css?v=share2">
+  <script type="module" src="assets/js/navigation.js?v=share2"></script>
+  <link rel="stylesheet" href="assets/css/shopping.css?v=share2">
 </head>
 <body>
   <a class="skip" href="#main">Aller au contenu</a>
@@ -63,7 +63,19 @@
       <a class="filter" id="png" download="courses-reshipinoto.png">Image PNG</a>
       <a class="filter" id="txt" download="courses-reshipinoto.txt">Fichier texte</a>
     </div>
-    <p class="fine">Pour Rappels ou une autre app, copie la liste puis colle-la dans l’app. Pour une longue liste, privilégie le fichier texte.</p>
+    <details id="reminders">
+      <summary>Rappels Apple <span>Un rappel par ingrédient</span></summary>
+      <p>« Partager… » envoie un seul texte. Pour créer des rappels séparés, prépare ce raccourci une seule fois dans l’app Raccourcis.</p>
+      <ol>
+        <li>Crée un raccourci nommé <strong>Courses Reshipinoto</strong>.</li>
+        <li>Ajoute <strong>Scinder le texte</strong>. Choisis « Entrée du raccourci » et le séparateur « Nouvelles lignes ».</li>
+        <li>Ajoute <strong>Répéter pour chaque élément</strong> sur le résultat.</li>
+        <li>Dans la boucle, ajoute <strong>Ajouter un nouveau rappel</strong>. Utilise l’élément répété comme titre, sélectionne ta liste et désactive la demande de confirmation pour chaque ajout si elle est proposée.</li>
+      </ol>
+      <p id="reminder-count"></p>
+      <a class="filter" id="run-reminders">Ouvrir dans Raccourcis ↗</a>
+      <button class="filter" id="copy-raw">Copier sans cases</button>
+    </details>
     <p id="export-info" role="status"></p>
   </dialog>
 </body>
