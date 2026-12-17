@@ -75,7 +75,7 @@ window.addEventListener('hashchange',()=>show(location.hash.slice(1),false));
 show(location.hash.slice(1),false);
 async function edit(item={}, original=item, options={}) {
   if(reader)return;
-  if(owner && (options.demo||cloud))return manage?.({...item,photo:options.id?'assets/images/'+options.id+'.webp':item.photo});
+  if(owner && (options.demo||cloud||!item.id))return manage?.({...item,photo:options.id?'assets/images/'+options.id+'.webp':item.photo});
   get('stage').innerHTML=localStages;
   const editing=items.indexOf(original);
   if(options.demo && editing>=0) {
@@ -187,7 +187,7 @@ function result(item) {
   const target=active();
   div.append(link(item.name,item.url));
   if (target) div.append(action('Associer à mon idée',()=>edit({...target,url:item.url,stage:target.stage==='find'?'try':target.stage},target)));
-  div.append(action(existing?'Voir ma fiche':'+ Nouvelle fiche',()=>edit(existing || item)));
+  if(!reader)div.append(action(existing?'Voir ma fiche':'+ Nouvelle fiche',()=>edit(existing || item)));
   return div;
 }
 function render() {
