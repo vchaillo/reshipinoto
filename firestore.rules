@@ -24,7 +24,11 @@ service cloud.firestore {
         && request.resource.data.dislikes is string;
     }
     match /system/catalog {
-      allow get, create: if owner();
+      allow get: if true;
+      allow create: if owner() && request.resource.data.keys().hasOnly(['count','createdAt']);
+    }
+    match /system/owner {
+      allow get: if owner();
     }
   }
 }

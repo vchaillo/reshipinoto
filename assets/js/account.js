@@ -2,7 +2,7 @@ import { firebaseConfig } from './firebase-config.js';
 import { chefFor } from './chefs.js';
 import { localRecipes } from './local-recipes.js?v=dates1';
 
-export const cloud=Boolean(firebaseConfig);
+export const cloud=Boolean(firebaseConfig && typeof window!=='undefined' && window.document);
 const demoKey='reshipinoto.demo';
 const changesKey=demoKey+'.changes';
 const profileKey=demoKey+'.profile';
@@ -25,7 +25,7 @@ async function initialize(){
     restore(JSON.parse(localStorage.getItem(profileKey)));
     return;
   }
-  const base='https://www.gstatic.com/firebasejs/13.5.1/firebase-';
+  const base='https://www.gstatic.com/firebasejs/11.10.0/firebase-';
   const [app,authModule,store]=await Promise.all(['app','auth','firestore'].map(name=>import(base+name+'.js')));
   api=store;
   identity=authModule;
@@ -37,18 +37,29 @@ async function initialize(){
   identity.onAuthStateChanged(auth,user=>{
     if(user?.uid!==account.user?.uid)location.reload();
   });
-  if(!account.user)return;
   marker=api.doc(db,'system/catalog');
+  // Stay on the public snapshot until the atomic import has committed.
+  const snapshot=await Promise.race([
+    api.getDocFromServer(marker),
+    new Promise((_,reject)=>setTimeout(()=>reject(Error('Firestore timeout')),5000))
+  ]);
+  account.seeded=snapshot.exists();
+  if(!account.user)return;
   profileRef=api.doc(db,'users',account.user.uid);
+  // A deliberately forbidden read must fail, even for the owner. Block test mode.
   try{
-    const snapshot=await api.getDocFromServer(marker);
+    await api.getDocFromServer(api.doc(db,'system/forbidden'));
+    throw Error('Open database');
+  }catch(error){if(error.code!=='permission-denied')throw error;}
+  try{
+    await api.getDocFromServer(api.doc(db,'system/owner'));
     account.owner=true;
-    account.seeded=snapshot.exists();
   }catch(error){if(error.code!=='permission-denied')throw error;}
   restore((await api.getDocFromServer(profileRef)).data());
 }
 export const ready=initialize().catch(()=>{account.error=true;});
 export async function connect(){
+  if(cloud && !auth)throw Error("Unavailable");
   if(cloud)await identity.signInWithPopup(auth,new identity.GoogleAuthProvider());
   else localStorage.setItem(demoKey,'1');
   location.reload();
@@ -87,6 +98,10 @@ function changes(){return JSON.parse(localStorage.getItem(changesKey)||'{}');}
 export async function catalog(manage=false){
   await ready;
   if(manage && !account.owner)throw Error('Owner only');
+  if(cloud && !account.seeded){
+    if(manage)return [];
+    return (await originals()).map(r=>({...r,managed:true}));
+  }
   if(cloud){
     const ref=api.collection(db,'recipes');
     const result=await api.getDocsFromServer(manage?ref:api.query(ref,api.where('status','==','published')));

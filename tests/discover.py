@@ -3,7 +3,9 @@ from playwright.sync_api import sync_playwright, expect
 
 with sync_playwright() as runtime:
     browser = runtime.chromium.launch(channel='chrome')
-    page = browser.new_page(viewport={'width':390,'height':844})
+    context = browser.new_context(viewport={'width':390,'height':844})
+    context.route('**/firebase-config.js',lambda route:route.fulfill(body='export const firebaseConfig=null;',content_type='text/javascript'))
+    page = context.new_page()
     page.set_default_timeout(6000)
     page.on('pageerror', lambda error: print(error))
     page.route('https://fr.wikibooks.org/**',lambda route:route.fulfill(

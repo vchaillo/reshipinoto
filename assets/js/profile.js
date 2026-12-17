@@ -6,13 +6,20 @@ function action(id,run){
   button.onclick=async()=>{
     button.disabled=true;
     try{await run();}
-    catch{get('account-status').textContent='Action impossible. Vérifie ta connexion et les autorisations Firebase.';}
+    catch(error){
+      get('account-status').textContent=({
+        'auth/unauthorized-domain':'Ajoute vchaillo.github.io dans les domaines autorisés de Firebase.',
+        'auth/operation-not-allowed':'Active Google dans Firebase Authentication.',
+        'auth/popup-blocked':'Autorise les fenêtres de connexion pour ce site.',
+        'auth/popup-closed-by-user':'Connexion annulée.'
+      })[error.code]||'Action impossible. Vérifie ta connexion et les règles Firebase. '+(error.code||'');
+    }
     finally{button.disabled=false;}
   };
 }
 await ready;
 const user=account.user;
-get('account-status').textContent=account.error?'Compte indisponible. Vérifie la configuration et les règles Firestore.':'';
+get('account-status').textContent=account.error?'Firestore indisponible. Vérifie la création de la base et ses règles.':cloud&&user&&!account.seeded?'Catalogue en cours de configuration.':'';
 get('guest').hidden=!!user;
 get('member').hidden=!user;
 if(!cloud){
