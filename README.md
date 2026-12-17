@@ -2,7 +2,7 @@
 
 [Accueil](https://vchaillo.github.io/reshipinoto/) · [Menu](https://vchaillo.github.io/reshipinoto/menu/) · [Panier](https://vchaillo.github.io/reshipinoto/panier/) · [Saisons](https://vchaillo.github.io/reshipinoto/saisons/) · [Profil](https://vchaillo.github.io/reshipinoto/profil/)
 
-Application monopage en français, hébergée sur GitHub Pages. Le navigateur charge les recettes publiées depuis Firestore. Le panier et les menus restent locaux.
+Application monopage en français, hébergée sur GitHub Pages. Le navigateur charge les recettes publiées depuis Firestore. Une fois connecté, le panier et les menus sont enregistrés dans la sous-collection Firestore `users/{uid}/planner`. Un document contient le panier et chaque semaine utilise un document distinct. Les anciennes données locales restent sur leur appareil et ne sont pas importées automatiquement.
 
 ## Navigation
 
@@ -61,7 +61,7 @@ Maintain the editorial component lists in data/groups.js when adding recipes. A 
 
 ## Profils et publication
 
-La configuration Web est intégrée. Le mode de démonstration est réservé aux tests sans configuration Firebase. Les anciennes envies locales restent distinctes des données du compte. Le panier et les menus restent locaux.
+La configuration Web est intégrée. Le mode de démonstration est réservé aux tests sans configuration Firebase. Les anciennes envies locales restent distinctes des données du compte. Une fois connecté, le panier et les menus sont enregistrés dans la sous-collection Firestore `users/{uid}/planner`. Un document contient le panier et chaque semaine utilise un document distinct. Les anciennes données locales restent sur leur appareil et ne sont pas importées automatiquement.
 
 ### Accès au catalogue
 

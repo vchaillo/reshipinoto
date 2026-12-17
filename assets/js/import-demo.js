@@ -1,4 +1,4 @@
-import { catalog as published } from './account.js?v=spa1';
+import { catalog as published } from './account.js?v=gate1';
 import { chefFor } from './chefs.js';
 import { budget, euros } from './budget.js';
 import { meal } from './balance.js';

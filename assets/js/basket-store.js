@@ -1,15 +1,15 @@
-const key='reshipinoto.cart.v1';
-export function readCart() {
-  try {
-    const saved=JSON.parse(localStorage.getItem(key));
-    if(Array.isArray(saved?.entries) && Array.isArray(saved.checked)) return saved;
-  } catch {}
+import {readPlan,savePlan} from './account.js?v=gate1';
+export function readCart(){
+  try{
+    const saved=readPlan('basket');
+    if(Array.isArray(saved?.entries)&&Array.isArray(saved.checked))return saved;
+  }catch{}
   return {entries:[],checked:[]};
 }
-export function persist(cart) {
-  try {
-    localStorage.setItem(key,JSON.stringify(cart));
+export function persist(cart){
+  try{
+    savePlan('basket',cart);
     window.dispatchEvent(new Event('cartchange'));
     return true;
-  } catch {return false;}
+  }catch{return false;}
 }

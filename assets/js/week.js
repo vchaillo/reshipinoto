@@ -1,12 +1,12 @@
 import { dietFilter,preferredDiet } from './diet.js?v=book2';
 import { suggestMeal,sequence } from './single-meal.js';
-import { catalog,profile,account } from './account.js?v=spa1';
+import { catalog,profile,account,readPlan,savePlan } from './account.js?v=gate1';
 import { conflicts,warning } from './preferences.js';
 import { courses, courseFor, sections, openMenu } from './meal-menu.js?v=ink';
 import { planPrice } from './estimates.js';
 import { generate, extras, shoppingItems, sideAmounts } from './plan.js?v=account1';
-import { addItems, readCart } from './cart.js?v=meal1';
-import { families, sides, meal, week, hint } from './balance.js?v=spa1';
+import { addItems, readCart } from './cart.js?v=gate1';
+import { families, sides, meal, week, hint } from './balance.js?v=gate1';
 import { priceTag } from './budget.js?v=prices1';
 
 export async function mount(signal,navigate) {
@@ -18,7 +18,7 @@ const dayName = date => format(date,{weekday:'long',day:'numeric',month:'short'}
 const clean = str => str.toLowerCase().normalize('NFD').replace(/\p{Diacritic}/gu,'').replaceAll('œ','oe');
 const escape = text => text.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
 const periods = ['Déjeuner','Dîner'];
-const memory = new Map();
+
 let start = monday(new Date()), slots, active, draft, pending;
 const key = () => 'reshipinoto.week.'+format(start,{year:'numeric',month:'2-digit',day:'2-digit'});
 const storageError = () => el('storage').textContent = 'Stockage indisponible. Les changements seront perdus en fermant cette page.';
@@ -35,7 +35,10 @@ async function init() {
   const flag=id=>conflict(id)?'<small class="food-warning">⚠ '+escape(conflict(id))+'</small>':'';
   const name = id => escape(titleOf(id));
   let assignments, draftCourses, orderSlot=null;
-  const courseKey=()=>key()+'.courses';
+  const weekId=()=> 'week-'+format(start,{year:'numeric',month:'2-digit',day:'2-digit'}).split('/').reverse().join('-');
+  function persistWeek(){
+    try{savePlan(weekId(),{slots,assignments,people});}catch{storageError();}
+  }
   const dateOf=index=>format(shift(start,Math.floor(index/2)),{weekday:'long',day:'numeric',month:'long',year:'numeric'});
   const labelOf=index=>periods[index%2]+' · '+dateOf(index);
   const groupsAt=index=>sections(slots[index],lookup,assignments[index]);
@@ -47,7 +50,7 @@ async function init() {
   const price = (menu, size = people) => planPrice(menu, lookup, size);
   function setPeople(size) {
     people = size;
-    try { localStorage.setItem(key()+'.people', String(size)); } catch { storageError(); }
+    persistWeek();
     el('guests').value = size;
     draw();
   }
@@ -56,16 +59,12 @@ async function init() {
   };
   el('guests').onchange = () => { el('guests').value = people; };
   function load() {
-    people = 2;
-    try {
-      const size = Number(localStorage.getItem(key()+'.people'));
-      if (Number.isInteger(size) && size >= 1 && size <= 100) people = size;
-    } catch { storageError(); }
-    el('guests').value = people;
-    let saved = memory.get(key());
-    try { saved ??= JSON.parse(localStorage.getItem(key())); } catch { storageError(); }
-    let custom=memory.get(courseKey());
-    try { custom ??= JSON.parse(localStorage.getItem(courseKey())); } catch { storageError(); }
+    let state;
+    try{state=readPlan(weekId());}catch{storageError();}
+    const size=state?.people;
+    people=Number.isInteger(size)&&size>=1&&size<=100?size:2;
+    el('guests').value=people;
+    const saved=state?.slots,custom=state?.assignments;
     assignments=Array.from({length:14},(_,i)=>({...custom?.[i]}));
     slots = Array.from({length:14},(_,i) => Array.isArray(saved?.[i]) ? saved[i].filter(valid) : []);
     draw();
@@ -195,13 +194,7 @@ async function init() {
   };
   el('find').oninput = choices;
   function storeWeek() {
-    memory.set(key(),slots);
-    memory.set(courseKey(),assignments);
-    try {
-      if(assignments.some(map=>Object.keys(map).length)) localStorage.setItem(courseKey(),JSON.stringify(assignments));
-      else if(localStorage.getItem(courseKey())) localStorage.removeItem(courseKey());
-    } catch { storageError(); }
-    try { localStorage.setItem(key(),JSON.stringify(slots)); } catch { storageError(); }
+    persistWeek();
     draw();
   }
   let suggestion;
@@ -271,6 +264,7 @@ async function init() {
     storeWeek();
     el('days').querySelector('[data-slot="'+active+'"]').focus({preventScroll:true});
   };
+  window.addEventListener('plan-update',event=>{if(event.detail===weekId())load();},{signal});
   el('previous').onclick = () => { start = shift(start,-7); load(); };
   el('next').onclick = () => { start = shift(start,7); load(); };
   el('today').onclick = () => { start = monday(new Date()); load(); };

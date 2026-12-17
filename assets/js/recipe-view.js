@@ -1,7 +1,7 @@
 import { allergens } from './allergens.js';
-import { nutrition } from './nutrition.js?v=spa1';
+import { nutrition } from './nutrition.js?v=gate1';
 import { breakdown, budget, euros } from './budget.js';
-import { annotate } from './glossary.js?v=spa1';
+import { annotate } from './glossary.js?v=gate1';
 import { scaleIngredient } from './portions.js?v=basket2';
 
 export const escape = (value) => String(value).replace(/[&<>"']/g, (char) => ({
@@ -80,7 +80,7 @@ function paperPrice(recipe, count) {
   return '<p class="paper-price">Budget estimé · '+euros(b.total)+share+'</p>';
 }
 
-export function renderRecipe(recipe, {printing=false, showPrice=false, showNutrition=false, preview=false, checks=new Map(), selectedYield=new Map(), ingredient=escape} = {}) {
+export function renderRecipe(recipe, {member=false, printing=false, showPrice=false, showNutrition=false, preview=false, checks=new Map(), selectedYield=new Map(), ingredient=escape} = {}) {
     const source = !printing && recipe.source && linkAllowed(recipe.source)
       && !recipe.sections.Notes?.some(({text}) => text.includes(recipe.source));
     const review = recipe.incomplete ? '<p class="review">Fiche incomplète dans Notion</p>' : recipe.review ? '<p class="review">Fiche à vérifier</p>' : '';
@@ -116,13 +116,13 @@ export function renderRecipe(recipe, {printing=false, showPrice=false, showNutri
           ${recipe.local ? (printing || preview ? '' : '<a class="recipe-source" href="importer/?edit='+recipe.id.slice(6)+'">Modifier ma fiche</a>') :
             printing ? (showPrice ? paperPrice(recipe,currentYield) : '') + (showNutrition ? nutrition(recipe,true) : '') :
             `<div id="recipe-budget">${breakdown(recipe,currentYield)}</div>${nutrition(recipe,false)}
-            ${recipe.incomplete || preview || (recipe.managed && recipe.status!=='published') ? '' : '<a class="week-link" href="menu/?recipe='+encodeURIComponent(recipe.id)+'">Ajouter à ma semaine →</a>'}`}
+            ${!member || recipe.incomplete || preview || (recipe.managed && recipe.status!=='published') ? '' : '<a class="week-link" href="menu/?recipe='+encodeURIComponent(recipe.id)+'">Ajouter à ma semaine →</a>'}`}
         </div>
         ${cover(recipe)}
       </header>
       <div class="recipe-body">
         <aside class="ingredient-panel">${servingControls}
-          ${!printing && !preview && ingredients.some(i=>i.kind==='check') ? '<button id="add-cart">＋ Ajouter au panier</button><div id="basket-status" role="status"></div>' : ''}
+          ${member && !printing && !preview && ingredients.some(i=>i.kind==='check') ? '<button id="add-cart">＋ Ajouter au panier</button><div id="basket-status" role="status"></div>' : ''}
           <div ${printing ? '' : 'id="ingredients-list"'}>${block('Ingrédients', ingredients, checked, yieldData ? currentYield/yieldData.base : 1, ingredient) || '<p>Les ingrédients ne sont pas encore renseignés.</p>'}</div>
           <div class="allergen-note"><strong>Allergènes possibles</strong>
           <p>${risks.length?risks.map(escape).join(' · '):'Aucun repéré automatiquement'}</p>

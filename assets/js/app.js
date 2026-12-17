@@ -1,16 +1,17 @@
-import { recipeScreen } from './screen.js?v=spa1';
+import { suggest } from './missing.js';
+import { recipeScreen } from './screen.js?v=gate1';
 import { dietFilter,preferredDiet } from './diet.js?v=book2';
 import { attachAllergens } from './allergens.js';
 import { seasonalRecipes, ingredientLinks } from './catalog.js?v=season2';
-import { carousel } from './carousel.js?v=spa1';
-import { addItems } from './cart.js?v=groceries1';
+import { carousel } from './carousel.js?v=gate1';
+import { addItems } from './cart.js?v=gate1';
 import { chefFor, setChef, names } from './chefs.js';
-import { catalog,account,profile,saveProfile,privateRecipe } from './account.js?v=spa1';
+import { catalog,account,profile,saveProfile,privateRecipe } from './account.js?v=gate1';
 import { warning } from './preferences.js';
-import { renderRecipe, section, cover, escape, byline } from './recipe-view.js?v=spa1';
+import { renderRecipe, section, cover, escape, byline } from './recipe-view.js?v=gate1';
 import { budget, priceTag, breakdown } from './budget.js';
-import { setupPrinting } from "./printing.js?v=spa1";
-import { dictionary } from './glossary.js?v=spa1';
+import { setupPrinting } from "./printing.js?v=gate1";
+import { dictionary } from './glossary.js?v=gate1';
 
 export async function mount(signal,navigate) {
 function notice(recipe){
@@ -59,7 +60,7 @@ async function start() {
   const linkIngredient = ingredientLinks(recipes, escape);
   attachAllergens(preview?[...recipes,preview]:recipes,linkIngredient);
   const accepts=dietFilter(recipes,undefined,{...account.food,base:profile.diet});
-  const preferred=preferredDiet(account,profile,document.querySelector('#vegetarian'));
+  const preferred=preferredDiet(account,profile);
   if(account.owner && empty.querySelector('a'))empty.querySelector('a').hidden=false;
   carousel(seasonalRecipes(recipes.filter(r=>accepts(r.id,preferred) && !warning(r,profile)),new Date().getMonth()+1),signal);
   const order=document.querySelector('#sort');
@@ -88,11 +89,25 @@ async function start() {
   }
   refreshChefs();
   chefFilter.addEventListener('change',updateCatalog);
-  const vegetarian = document.querySelector('#vegetarian');
+  const dietButtons=['vegetarian','vegan','preferred'].map(id=>document.querySelector('#'+id));
+  let diet=preferred;
+  function paintDiet(){
+    for(const [index,value] of ['vegetarian','vegan',preferred].entries()){
+      const button=dietButtons[index];
+      button.setAttribute?.('aria-pressed',String(diet===value&&diet!=='all'));
+      if(index===2)button.hidden=['all','vegetarian','vegan'].includes(preferred);
+    }
+  }
+  dietButtons.forEach((button,index)=>button.addEventListener('click',()=>{
+    const choice=['vegetarian','vegan',preferred][index];
+    diet=diet===choice?'all':choice;
+    paintDiet();
+    updateCatalog();
+  }));
+  paintDiet();
   const priceFilter = document.querySelector('#price-filter');
   priceFilter.addEventListener('change', updateCatalog);
-  vegetarian.value=preferred;
-  vegetarian.addEventListener('change',updateCatalog);
+
   const favoriteFilter=document.querySelector('#saved-only');
   favoriteFilter.hidden=!account.user;
   let savedOnly=false;
@@ -121,7 +136,7 @@ async function start() {
   let category = allCategory;
   let activeRecipe;
   let homePosition = 0;
-  const recipeView = (recipe, printing=false) => renderRecipe(recipe, {printing, checks, selectedYield, ingredient: printing ? escape : text => linkIngredient(text, recipe.id)});
+  const recipeView = (recipe, printing=false) => renderRecipe(recipe, {member:!!account.user,printing, checks, selectedYield, ingredient: printing ? escape : text => linkIngredient(text, recipe.id)});
   const printRecipes = setupPrinting({signal,selectedYield,searchable, normalize, escape, render: (recipe, options) => renderRecipe(recipe,{printing:true,selectedYield,...options}), current: () => activeRecipe, results: getResults});
 
   function getResults() {
@@ -129,7 +144,7 @@ async function start() {
     return searchable.filter(({recipe, text}) =>
       (!chefFilter.value || (recipe.chef || ':none')===chefFilter.value) &&
       (!priceFilter.value || budget(recipe)?.level === Number(priceFilter.value)) &&
-      accepts(recipe.id,vegetarian.value) && (!savedOnly || profile.saved.includes(recipe.id)) &&
+      accepts(recipe.id,diet) && (!savedOnly || profile.saved.includes(recipe.id)) &&
       (category === allCategory || recipe.categories.includes(category)) && words.every((word) => text.includes(word) || normalize(recipe.chef || "").includes(word))).sort(compare);
   }
 
@@ -173,7 +188,7 @@ async function start() {
 
   detail.addEventListener('click',event=>{
     const button=event.target.id==='add-cart';
-    if(!button || !activeRecipe)return;
+    if(!account.user || !button || !activeRecipe)return;
     const count=selectedYield.get(activeRecipe.id) ?? activeRecipe.yield?.base ?? 1;
     const ok=addItems([{recipe:activeRecipe,count}]);
     detail.querySelector('#basket-status').innerHTML=ok
@@ -204,6 +219,15 @@ async function start() {
     keepAwake(Boolean(activeRecipe));
     home.hidden = Boolean(activeRecipe);
     detail.hidden = !activeRecipe;
+    if(!activeRecipe&&location.hash.startsWith(prefix)){
+      home.hidden=true;
+      detail.hidden=false;
+      document.title='Recette introuvable · Reshipinoto';
+      detail.replaceChildren(document.getElementById('missing-content').content.cloneNode(true));
+      suggest(detail,recipes);
+      window.scrollTo(0,0);
+      return;
+    }
     if (!activeRecipe) {
       parent = undefined;
       document.title = 'レシピノート';

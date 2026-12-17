@@ -1,7 +1,7 @@
-import { account,profile,cloud,catalog,writeRecipe,mine,moderate } from './account.js?v=spa1';
+import { account,profile,cloud,catalog,writeRecipe,mine,moderate } from './account.js?v=gate1';
 import { ask } from './dialogs.js';
-import { createEditor } from './editor.js?v=spa1';
-import { escape,cover } from './recipe-view.js?v=spa1';
+import { createEditor } from './editor.js?v=gate1';
+import { escape,cover } from './recipe-view.js?v=gate1';
 
 const get=id=>document.getElementById(id);
 const labels={submitted:'Soumise',rejected:'Refusée',find:'À rechercher',try:'À tester',refine:'À peaufiner',incomplete:'Incomplète',review:'À vérifier',private:'Privée',published:'Publiée'};

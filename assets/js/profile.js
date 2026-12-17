@@ -1,4 +1,4 @@
-import { account,cloud,ready,connect,disconnect,profile,saveProfile,catalog,mine } from './account.js?v=spa1';
+import { account,cloud,ready,connect,disconnect,profile,saveProfile,catalog,mine } from './account.js?v=gate1';
 
 export async function mount(signal,navigate) {
 const get=id=>document.getElementById(id);

@@ -2,7 +2,7 @@ import { ask } from './dialogs.js';
 import { groceries } from './groceries.js';
 import { euros } from './budget.js?v=prices1';
 import { estimate, priceLine } from './estimates.js';
-import { readCart, persist, shoppingList } from './cart.js?v=groceries1';
+import { readCart, persist, shoppingList } from './cart.js?v=gate1';
 
 export async function mount(signal,navigate) {
 const el=id=>document.getElementById(id);
@@ -224,7 +224,8 @@ el('empty-cart').onclick=async()=>{
     cart={entries:[],checked:[]};save();draw();
   }
 };
-for(const event of ['pageshow','storage']) window.addEventListener(event,()=>{cart=readCart();draw();},{signal});
+window.addEventListener('plan-update',event=>{if(event.detail==='basket'){cart=readCart();draw();}},{signal});
+for(const event of ['pageshow']) window.addEventListener(event,()=>{cart=readCart();draw();},{signal});
 draw();
 
 signal.addEventListener('abort',releaseFiles,{once:true});

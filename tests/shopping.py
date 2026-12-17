@@ -12,6 +12,7 @@ with sync_playwright() as runtime:
     root='http://127.0.0.1:8123/'
     page.route('**/assets/js/portions.js',lambda route:route.fulfill(body='export function scaleIngredient(text){return text}',content_type='text/javascript'))
     page.route('**/firebase-config.js',lambda route:route.fulfill(body='export const firebaseConfig=null;',content_type='text/javascript'))
+    page.add_init_script("localStorage.setItem('reshipinoto.demo','1')")
     page.goto(root+'semaine.html')
     expect(page.locator('[data-single]')).to_have_count(14)
     page.click('[data-single="1"]')
@@ -95,6 +96,9 @@ with sync_playwright() as runtime:
     print('Recipe text, PNG, allergens and independent PDF portions passed')
     page.click('[data-yield="1"]')
     page.click('#add-cart')
+    expect(page.locator('.basket b')).to_have_text('1')
+    dot=page.locator('.basket b').bounding_box()
+    assert dot['height']==dot['width']
     page.click('#basket-status a')
     page.click('#source-count')
     expect(page.locator('#portions')).to_contain_text('7 personnes')
@@ -181,7 +185,7 @@ with sync_playwright() as runtime:
         page.fill('#people',str(size))
         page.click('#week-order button')
         page.wait_for_url('**/panier/')
-        entries=page.evaluate("JSON.parse(localStorage.getItem('reshipinoto.cart.v1')).entries")
+        entries=page.evaluate("JSON.parse(localStorage.getItem('demo.basket')).entries")
         page.goto(root+'semaine.html')
         return entries
     dinner=send_to_cart('[data-buy="1"]',5)

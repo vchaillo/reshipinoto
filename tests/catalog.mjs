@@ -20,8 +20,7 @@ assert.equal(parseInt(get('#result-count').textContent),data.filter(r=>r.categor
 console.log(get('#result-count').textContent)
 const veg=get('#vegetarian')
 veg.setAttribute=()=>{}
-veg.value='vegetarian'
-veg.change()
+veg.click()
 for(const category of ['Tout','Plats','Desserts']){
  get('#filters').value=category;get('#filters').change()
  const matches=data.filter(r=>r.vegetarian && (category==='Tout'||r.categories.includes(category)))
