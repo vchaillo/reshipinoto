@@ -42,6 +42,9 @@ with sync_playwright() as runtime:
         page.click('[data-share="1"]')
         expect(page.locator('#menu-download')).to_be_visible()
         assert 'Dîner' in page.input_value('#menu-text')
+        page.fill('#menu-name','Dîner de Noël')
+        expect(page.locator('#menu-download')).to_be_visible()
+        assert page.input_value('#menu-text').startswith('Dîner de Noël')
         page.keyboard.press('Escape')
         page.click('[data-buy="1"]')
         expect(page.locator('#order-title')).to_contain_text('Dîner')
@@ -92,7 +95,7 @@ with sync_playwright() as runtime:
         expect(feature.locator('.feature-label')).to_have_text('De saison')
         first = feature.get_attribute('href')
         page.reload()
-        expect(feature.locator('.feature-title')).to_be_visible()
+        expect(feature.locator('[aria-hidden=false] .feature-title')).to_be_visible()
         assert feature.get_attribute('href') != first
         expect(page.get_by_text('Explorer les recettes')).to_have_count(0)
         slide = feature.get_attribute('href')
@@ -100,6 +103,23 @@ with sync_playwright() as runtime:
         assert feature.get_attribute('href') != slide
         page.click('#slide-back')
         assert feature.get_attribute('href') == slide
+        box=feature.bounding_box()
+        x,y=box['x']+box['width']*.75,box['y']+box['height']*.5
+        end=x-box['width']*.45
+        if cached:
+            session=page.context.new_cdp_session(page)
+            session.send('Emulation.setTouchEmulationEnabled',{'enabled':True})
+            for action,coords in [('touchStart',[{'x':x,'y':y}]),('touchMove',[{'x':end,'y':y}]),('touchEnd',[])]:
+                session.send('Input.dispatchTouchEvent',{'type':action,'touchPoints':coords})
+        else:
+            page.mouse.move(x,y)
+            page.mouse.down()
+            page.mouse.move(end,y,steps=8)
+            page.mouse.up()
+        page.wait_for_function("old=>document.querySelector('.feature').getAttribute('href')!==old",arg=slide)
+        assert '#recette/' not in page.url
+        page.wait_for_function("()=>!document.querySelector('.feature-track').getAnimations().length")
+        print('Carousel drag passed',cached)
         expect(page.locator('#sort')).to_have_value('recent')
         recent = page.locator('#recipe-grid .recipe-card').first
         assert recent.get_attribute('href') in ['#recette/gaspacho-de-pasteque','#recette/crostinis-au-boeuf-et-aux-olives','#recette/soupe-froide-aux-poivrons-et-chevre']
