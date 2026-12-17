@@ -10,11 +10,11 @@
   <link rel="stylesheet" href="assets/css/styles.css">
   <link rel="stylesheet" href="assets/css/notebook.css?v=lex1">
   <script type="module">
-    import('./assets/js/week.js?v=account1').catch(() => {
+    import('./assets/js/week.js?v=single').catch(() => {
       document.getElementById('days').innerHTML = 'Le semainier n’a pas pu démarrer. <a href="semaine.html?v=basket2">Recharger ma semaine</a>';
     });
   </script>
-  <link rel="stylesheet" href="assets/css/menu.css?v=ink">
+  <link rel="stylesheet" href="assets/css/menu.css?v=single">
   <link rel="stylesheet" href="assets/css/navigation.css?v=account1">
   <script type="module" src="assets/js/navigation.js?v=account1"></script>
   <link rel="stylesheet" href="assets/css/shopping.css?v=prices1">
@@ -54,6 +54,16 @@
       </nav>
     </div>
   </footer>
+  <dialog id="single" class="plan-dialog" aria-labelledby="single-heading">
+    <form method="dialog"><button class="filter">Fermer</button></form>
+    <p class="eyebrow" id="single-date"></p>
+    <h2 id="single-heading">Composer le repas</h2>
+    <label><input id="single-veg" type="checkbox"> Menu végétarien</label>
+    <div id="single-courses"></div>
+    <p id="single-info" role="status"></p>
+    <p class="fine" id="single-note"></p>
+    <div class="plan-actions"><button class="filter" id="reshuffle">Autre suggestion</button><button class="primary-button" id="apply-single">Valider</button></div>
+  </dialog>
   <dialog class="plan-dialog" id="generator" aria-labelledby="plan-heading">
     <form method="dialog"><button class="filter">Fermer</button></form>
     <h2 id="plan-heading">Composer ma semaine</h2>

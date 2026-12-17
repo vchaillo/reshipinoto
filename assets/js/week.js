@@ -1,3 +1,4 @@
+import { suggestMeal,sequence } from './single-meal.js';
 import { catalog,profile } from './account.js';
 import { conflicts,warning } from './preferences.js';
 import { courses, courseFor, sections, openMenu } from './meal-menu.js?v=ink';
@@ -79,6 +80,7 @@ async function init() {
       return `<section class="day"><h2>${day}</h2>${periods.map((title,j) => {
         const index = i*2+j, ids = slots[index];
         return `<div class="slot"><button data-slot="${index}" aria-label="${title} · ${day}">${title} <span>${ids.length ? meal(ids).score+'/3 · Modifier' : '＋ Ajouter'}</span></button>
+          <button data-single="${index}" aria-label="Composer · ${title} · ${day}">✷ Composer</button>
           ${groupsAt(index).map(({title,ids})=>`<div class="course"><h3>${title}</h3>${ids.map(id => lookup.has(id) ? `<a href="index.html#recette/${encodeURIComponent(id)}">${lookup.get(id).noPhoto?'':'<img loading="lazy" alt="" src="'+escape(lookup.get(id).photo||'assets/images/'+id+'.webp')+'">'}${name(id)}${flag(id)}</a>` : extras[id] ? `<details class="example"><summary>${name(id)} · Exemple</summary><p>${extras[id][1].join(', ')} par personne. ${extras[id][2]}</p></details>` : `<p>+ ${name(id)}</p>`).join('')}</div>`).join('')}
           ${ids.length ? `<div class="estimate">${price([ids])}</div><small>${hint(ids)}</small>
             <div class="meal-actions">
@@ -108,9 +110,57 @@ async function init() {
     }
     el('save').textContent = ids.length ? 'Enregistrer le repas' : 'Laisser le créneau vide';
   }
+  let target,selection;
+  function describe(){
+    el('single-info').textContent=meal(selection).score+'/3 · '+price([selection]);
+  }
+  function propose(){
+    const result=suggestMeal(recipes,{
+      veg:el('single-veg').checked,allowed:id=>!conflict(id),
+      used:new Set(slots.flat()),month:shift(start,Math.floor(target/2)).getMonth()+1,previous:selection
+    });
+    const container=el('single-courses');
+    el('apply-single').disabled=el('reshuffle').disabled=!!result.missing;
+    container.replaceChildren();
+    if(result.missing){
+      el('single-info').textContent='Choix insuffisant pour ces services · '+result.missing.join(', ')+'. Tu peux composer le repas à la main avec Ajouter ou Modifier.';
+      return;
+    }
+    selection=result.ids;
+    result.groups.forEach((group,i)=>{
+      const label=document.createElement('label');
+      label.textContent=sequence[i];
+      const select=document.createElement('select');
+      for(const r of group)select.add(new Option(r.name,r.id));
+      select.value=selection[i];
+      select.onchange=()=>{selection[i]=select.value;describe();};
+      label.append(select);
+      container.append(label);
+    });
+    describe();
+  }
+  function single(index){
+    target=index;
+    selection=slots[index];
+    el('single-date').textContent=labelOf(index);
+    el('single-veg').checked=profile.vegetarian;
+    el('apply-single').textContent=selection.length?'Remplacer ce repas':'Ajouter ce repas';
+    el('single-note').textContent=(selection.length?'Seul ce repas sera remplacé. ':'')+
+      (profile.allergies||profile.intolerances?'Vérifie les ingrédients et les traces éventuelles.':'Tu peux changer chaque recette avant de valider.');
+    propose();
+    el('single').showModal();
+  }
+  el('single-veg').onchange=el('reshuffle').onclick=propose;
+  el('apply-single').onclick=()=>{
+    slots[target]=selection.slice();
+    assignments[target]=Object.fromEntries(selection.map((id,i)=>[id,sequence[i]]));
+    el('single').close();
+    storeWeek();
+  };
   el('days').onclick = e => {
-    const button = e.target.closest('[data-slot],[data-share],[data-buy]');
+    const button = e.target.closest('[data-slot],[data-single],[data-share],[data-buy]');
     if (!button) return;
+    if(button.dataset.single!==undefined)return single(Number(button.dataset.single));
     if(button.dataset.share!==undefined){
       const i=Number(button.dataset.share);
       openMenu(periods[i%2],dateOf(i),groupsAt(i).map(({title,ids})=>({title,names:ids.map(titleOf)})));
