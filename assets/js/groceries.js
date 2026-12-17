@@ -63,7 +63,7 @@ function split(line) {
 
 // Approximate grams per level tablespoon. Unknown ingredients keep volume units.
 const spoonWeights = {
-  'moutarde de dijon':15,'poivre noir en grains':8,'concentré de tomates':15,'sésame':9,
+  'moutarde de dijon':15,'poivre noir en grains':8,'concentré de tomates':15,'sésame':9,'sésame noir':9,
   'ail émincé':9,'ail semoule':9,'oignon en poudre':7,'flocons de piments de cayenne':5,
   'maïzena':9,'fécule de maïs (maïzena)':9,'persil plat ciselé':4,'ciboulette ciselée':3,
   'baies roses':6,'chapelure de pain':7,'mélange d’épices thaï thiriet':6,'thym':3,
@@ -136,6 +136,7 @@ function labelFor(name,unit,n,max){
 // Prices use the same market snapshot and fallback catalogue as the recipe cards.
 const products=new Map(Object.entries(references).map(([id,[label]])=>[label.toLowerCase(),id]));
 const variants=[
+  [/^sésame noir$/,'sesame'],
   [/^pulpe/,'puree'],[/^piquillos/,'roastpepper'],[/^comté,/,'comte'],[/^semoule moyenne/,'semolina'],[/^sofrito/,'vegetables'],[/^gélatine/,'gelatin'],[/^vanille en poudre/,'vanillaPowder'],
   [/^veau pour/,'veal'],[/^viande de bœuf/,'beef'],[/^pommes calville/,'apple'],
   [/^oignons rouges/,'onion'],[/^dés de jambon/,'ham'],[/^ail (semoule|émincé)/,'garlic'],
@@ -185,7 +186,7 @@ const pieces={
   'pots de sucre':['sugar',100],'pots de farine':['flour',65],'bouillon de volaille':['stock',500],
   'jaune d’œuf':['egg',1],'gousse d’ail':['garlic',5],'pomme de terre':['potato',150],
   'oignon':['onion',100],'oignon jaune':['onion',100],'petits oignons':['onion',40],'petit oignon':['onion',60],
-  'carotte':['carrot',100],'tomate':['tomato',120],'citron':['lemon',120],'citron vert':['lime',80],
+  'carotte':['carrot',100],'tomate':['tomato',120],'citron jaune':['lemon',120],'citron':['lemon',120],'citron vert':['lime',80],
   'échalote':['shallot',30],'courgette':['zucchini',200],'poivron':['pepper',150],
   'sachet de levure chimique':['yeast',1],'pâte feuilletée':['pastry',1],'pâte feuilletée rectangulaire':['pastry',1],
   'pâte brisée':['pastry',1],'escalopes de poulet':['chicken',150],'filets de cabillaud':['cod',150],
@@ -246,7 +247,7 @@ export function groceries(entries){
     const values=[...parts.values()];
     if(!values.length)return {text:upper(name),cost:null};
     const text=values.map(p=>labelFor(name,p.unit,p.amount,p.max)).join(' + ')+(extra?' + un peu':'');
-    const display=text.replace(/nestlé dessert noir classique/g,'Nestlé Dessert Noir classique')
+    const display=text.replace(/philadelphia/g,'Philadelphia').replace(/nestlé dessert noir classique/g,'Nestlé Dessert Noir classique')
       .replace(/grand marnier/g,'Grand Marnier').replace(/de paris/g,'de Paris').replace(/schoko-bons/g,'Schoko-Bons');
     const prices=values.map(p=>costFor({...p,amount:(p.amount+p.max)/2}));
     return {text:display,cost:prices.includes(null)?null:prices.reduce((a,b)=>a+b,0)};

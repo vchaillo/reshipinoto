@@ -1,4 +1,6 @@
 export const references = {
+  "creamCheese": ["Fromage frais nature type Philadelphia", "g", 14],
+  "gravlax": ["Saumon gravlax à l’aneth et aux baies roses", "g", 40],
   "sesameOil": ["Huile de sésame", "ml", 18],
   "starch": ["Fécule de maïs", "g", 5],
   "vanillaSugar": ["Sachet de sucre vanillé", "piece", 0.15],
@@ -137,6 +139,8 @@ export const bills = {
   "buche-praline-pistache-chocolat": {"egg":4,"sugar":98,"flour":75,"cream":460,"pistachio":127,"chocolate":295,"misc":30},
   "praline-pistache": {"pistachio":200,"sugar":60,"misc":1},
   "buche-grand-marnier": {"egg":6,"sugar":245,"butter":300,"flour":75,"grandMarnier":60,"misc":90},
+  "blinis-saumon-citron-aneth": {"yogurt":150,"egg":1,"flour":100,"bakingPowder":5,"oil":5,"creamCheese":75,"cream":50,"lemon":60,"herbs":6.25,"gravlax":150,"spices":2,"misc":1},
+  "blinis-avocat-citron-aneth": {"yogurt":150,"egg":1,"flour":100,"bakingPowder":5,"oil":5,"creamCheese":75,"cream":50,"lemon":60,"herbs":6.25,"avocado":1,"lime":40,"sesame":3,"misc":1},
   "pate-a-blinis": {"yogurt":150,"egg":1,"flour":100,"bakingPowder":5,"oil":5,"misc":1},
   // Single servings matching the examples and sides in plan.js.
   "tofu": {"tofu":150,"broccoli":180,"misc":10},

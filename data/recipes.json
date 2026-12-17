@@ -7194,5 +7194,271 @@
     "review": false,
     "vegetarian": false,
     "photo": "assets/images/buche-praline-pistache-chocolat.webp?v=4"
+  },
+  {
+    "id": "blinis-saumon-citron-aneth",
+    "name": "Blinis au saumon gravlax, mousse citron-aneth",
+    "category": "Apéritifs",
+    "categories": [
+      "Apéritifs"
+    ],
+    "summary": "Des blinis moelleux garnis de fromage frais fouetté au citron, de gravlax à l’aneth et de baies roses.",
+    "portions": "4 personnes",
+    "yield": {
+      "base": 4,
+      "unit": "personne",
+      "plural": "personnes",
+      "estimate": false
+    },
+    "sections": {
+      "Ingrédients": [
+        {
+          "kind": "group",
+          "text": "Pâte à blinis"
+        },
+        {
+          "kind": "check",
+          "text": "150 g de yaourt grec nature"
+        },
+        {
+          "kind": "check",
+          "text": "1 œuf"
+        },
+        {
+          "kind": "check",
+          "text": "100 g de farine de blé"
+        },
+        {
+          "kind": "check",
+          "text": "5 g de levure chimique"
+        },
+        {
+          "kind": "check",
+          "text": "1 pincée de sel"
+        },
+        {
+          "kind": "check",
+          "text": "1 càc d’huile neutre pour la poêle"
+        },
+        {
+          "kind": "group",
+          "text": "Mousse citron-aneth"
+        },
+        {
+          "kind": "check",
+          "text": "75 g de fromage frais nature type Philadelphia"
+        },
+        {
+          "kind": "check",
+          "text": "50 ml de crème liquide entière à 35 %"
+        },
+        {
+          "kind": "check",
+          "text": "½ citron jaune"
+        },
+        {
+          "kind": "check",
+          "text": "¼ bouquet d’aneth frais"
+        },
+        {
+          "kind": "check",
+          "text": "Sel"
+        },
+        {
+          "kind": "check",
+          "text": "Poivre"
+        },
+        {
+          "kind": "group",
+          "text": "Garniture"
+        },
+        {
+          "kind": "check",
+          "text": "150 g de saumon gravlax à l’aneth et aux baies roses"
+        },
+        {
+          "kind": "check",
+          "text": "½ càc de baies roses"
+        }
+      ],
+      "Préparation": [
+        {
+          "kind": "step",
+          "text": "Fouetter le yaourt et l’œuf. Incorporer la farine, la levure et le sel sans trop travailler la pâte. Couvrir et laisser reposer 1 h au frais."
+        },
+        {
+          "kind": "step",
+          "text": "Pendant ce temps, réserver quelques brins d’aneth et ciseler le reste. Détendre le fromage frais avec l’aneth, un peu de zeste de citron jaune et quelques gouttes de jus. Poivrer et goûter avant de saler."
+        },
+        {
+          "kind": "step",
+          "text": "Monter la crème très froide en chantilly souple dans un bol étroit. L’incorporer délicatement au fromage frais. Mettre en poche et réserver 1 h au frais."
+        },
+        {
+          "kind": "step",
+          "text": "Huiler légèrement une poêle à feu moyen. Déposer des petites cuillerées de pâte. Dès que des bulles apparaissent et que les bords se tiennent, retourner les blinis. Cuire encore 1 min et laisser refroidir."
+        },
+        {
+          "kind": "step",
+          "text": "Tailler le gravlax en fines tranches. Pocher la mousse sur les blinis froids, puis déposer le saumon en petits plis. Terminer avec les baies roses concassées et l’aneth réservé."
+        }
+      ],
+      "Cuisson": [
+        {
+          "kind": "text",
+          "text": "Préparation 20 min · repos 1 h au frais en parallèle · cuisson 10 à 15 min."
+        }
+      ],
+      "Notes": [
+        {
+          "kind": "text",
+          "text": "Compter 3 mini-blinis par personne. Pour les deux versions, préparer la [pâte à blinis](#recette/pate-a-blinis) et la mousse en une fois en additionnant les quantités."
+        },
+        {
+          "kind": "text",
+          "text": "Préparer le [saumon gravlax](#recette/saumon-gravlax) la veille ou utiliser le même poids de saumon fumé."
+        }
+      ]
+    },
+    "source": "",
+    "image": true,
+    "incomplete": false,
+    "review": false,
+    "vegetarian": false
+  },
+  {
+    "id": "blinis-avocat-citron-aneth",
+    "name": "Blinis à l’avocat, mousse citron-aneth",
+    "category": "Apéritifs",
+    "categories": [
+      "Apéritifs"
+    ],
+    "summary": "De fines lamelles d’avocat sur une mousse citronnée à l’aneth, avec du citron vert et quelques graines de sésame noir.",
+    "portions": "4 personnes",
+    "yield": {
+      "base": 4,
+      "unit": "personne",
+      "plural": "personnes",
+      "estimate": false
+    },
+    "sections": {
+      "Ingrédients": [
+        {
+          "kind": "group",
+          "text": "Pâte à blinis"
+        },
+        {
+          "kind": "check",
+          "text": "150 g de yaourt grec nature"
+        },
+        {
+          "kind": "check",
+          "text": "1 œuf"
+        },
+        {
+          "kind": "check",
+          "text": "100 g de farine de blé"
+        },
+        {
+          "kind": "check",
+          "text": "5 g de levure chimique"
+        },
+        {
+          "kind": "check",
+          "text": "1 pincée de sel"
+        },
+        {
+          "kind": "check",
+          "text": "1 càc d’huile neutre pour la poêle"
+        },
+        {
+          "kind": "group",
+          "text": "Mousse citron-aneth"
+        },
+        {
+          "kind": "check",
+          "text": "75 g de fromage frais nature type Philadelphia"
+        },
+        {
+          "kind": "check",
+          "text": "50 ml de crème liquide entière à 35 %"
+        },
+        {
+          "kind": "check",
+          "text": "½ citron jaune"
+        },
+        {
+          "kind": "check",
+          "text": "¼ bouquet d’aneth frais"
+        },
+        {
+          "kind": "check",
+          "text": "Sel"
+        },
+        {
+          "kind": "check",
+          "text": "Poivre"
+        },
+        {
+          "kind": "group",
+          "text": "Garniture"
+        },
+        {
+          "kind": "check",
+          "text": "1 avocat"
+        },
+        {
+          "kind": "check",
+          "text": "½ citron vert"
+        },
+        {
+          "kind": "check",
+          "text": "1 càc de sésame noir"
+        }
+      ],
+      "Préparation": [
+        {
+          "kind": "step",
+          "text": "Fouetter le yaourt et l’œuf. Incorporer la farine, la levure et le sel sans trop travailler la pâte. Couvrir et laisser reposer 1 h au frais."
+        },
+        {
+          "kind": "step",
+          "text": "Pendant ce temps, réserver quelques brins d’aneth et ciseler le reste. Détendre le fromage frais avec l’aneth, un peu de zeste de citron jaune et quelques gouttes de jus. Poivrer et goûter avant de saler."
+        },
+        {
+          "kind": "step",
+          "text": "Monter la crème très froide en chantilly souple dans un bol étroit. L’incorporer délicatement au fromage frais. Mettre en poche et réserver 1 h au frais."
+        },
+        {
+          "kind": "step",
+          "text": "Huiler légèrement une poêle à feu moyen. Déposer des petites cuillerées de pâte. Dès que des bulles apparaissent et que les bords se tiennent, retourner les blinis. Cuire encore 1 min et laisser refroidir."
+        },
+        {
+          "kind": "step",
+          "text": "Au dernier moment, émincer l’avocat et l’arroser d’un peu de jus de citron vert. Pocher la mousse sur les blinis, ajouter les lamelles d’avocat, le sésame noir, un peu de zeste de citron vert et l’aneth réservé."
+        }
+      ],
+      "Cuisson": [
+        {
+          "kind": "text",
+          "text": "Préparation 20 min · repos 1 h au frais en parallèle · cuisson 10 à 15 min."
+        }
+      ],
+      "Notes": [
+        {
+          "kind": "text",
+          "text": "Compter 3 mini-blinis par personne. Pour les deux versions, préparer la [pâte à blinis](#recette/pate-a-blinis) et la mousse en une fois en additionnant les quantités."
+        },
+        {
+          "kind": "text",
+          "text": "Si tu sers aussi du saumon, garnis les blinis végétariens en premier et présente-les sur un plat séparé."
+        }
+      ]
+    },
+    "source": "",
+    "image": true,
+    "incomplete": false,
+    "review": false,
+    "vegetarian": true
   }
 ]

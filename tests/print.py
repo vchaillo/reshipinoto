@@ -18,7 +18,7 @@ with sync_playwright() as runtime:
         assert sheets.count() == expected
         if expected > 2:
             titles = sheets.locator('h1').all_text_contents()
-            for title in ['Bûche praliné pistache et chocolat', 'Bûche de Noël au Grand Marnier', 'Pâte à blinis', 'Praliné pistache maison', 'Pirouette cacahuète', 'Gâteau roulé de Maman']:
+            for title in ['Blinis au saumon gravlax, mousse citron-aneth', 'Blinis à l’avocat, mousse citron-aneth', 'Bûche praliné pistache et chocolat', 'Bûche de Noël au Grand Marnier', 'Pâte à blinis', 'Praliné pistache maison', 'Pirouette cacahuète', 'Gâteau roulé de Maman']:
                 assert titles.count(title) == 1, title
         assert sheets.locator('a, .word, [data-word], .recipe-source').count() == 0
         assert bool(sheets.locator('.paper-price').count()) == page.is_checked('#include-price')
