@@ -60,3 +60,15 @@
 #groceries small {margin-left:auto;white-space:nowrap;color:var(--muted);font-size:.84rem;font-variant-numeric:tabular-nums;line-height:1.65}
 #groceries span {min-width:0}
 #groceries input:checked ~ small {opacity:.65}
+#share {overflow-y:auto}
+#share > * {flex-shrink:0}
+#plain {line-height:1.55;white-space:pre-wrap}
+#reminders {border-top:1px solid var(--border);padding-top:12px}
+#reminders summary {cursor:pointer;font-weight:600}
+#reminders summary span {color:var(--muted);font-size:.84rem;font-weight:400;margin-left:.4rem}
+#reminders p,#reminders ol {font-size:.92rem;line-height:1.5;margin:12px 0}
+#reminders ol {padding-left:1.4rem}
+#reminders li {margin:6px 0}
+#reminders .filter {margin:0 0 6px}
+#run-reminders {color:var(--accent)}
+#export-info:empty {display:none}

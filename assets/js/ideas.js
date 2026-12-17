@@ -1,3 +1,4 @@
+import { ask } from './dialogs.js';
 import { key, readIdeas } from './local-recipes.js?v=chef1';
 import { setupDemo } from './import-demo.js?v=chef1';
 import { openEditor } from './editor.js?v=chef1';
@@ -57,10 +58,10 @@ function show(panel,remember=true) {
 tabs.forEach(t=>t.onclick=()=>show(t.dataset.panel));
 window.addEventListener('hashchange',()=>show(location.hash.slice(1),false));
 show(location.hash.slice(1),false);
-function edit(item={}, original=item, options={}) {
+async function edit(item={}, original=item, options={}) {
   const editing=items.indexOf(original);
   if(options.demo && editing>=0) {
-    if(!confirm('Une fiche existe déjà pour ce lien. Préparer une nouvelle copie ?')) return;
+    if(!await ask('Une fiche existe déjà pour ce lien. Préparer une nouvelle copie ?', 'Créer une copie')) return;
   }
   const replace=editing>=0 && !options.demo;
   openEditor(item,{...options,editing:replace},draft=>{
@@ -142,8 +143,12 @@ function task(item) {
     get('explore').scrollIntoView({block:'start'});
   }));
   if (/^https?:\/\//i.test(item.url)) commands.append(link('Source',item.url));
-  commands.append(action('Modifier',()=>edit(item)),action('Exporter',()=>download(item)), action('Supprimer',()=>{
-    if (confirm('Supprimer « '+item.name+' » de ta liste et du carnet local ?') && !save(items.filter(x=>x!==item))) alert('Suppression impossible.');
+  commands.append(action('Modifier',()=>edit(item)),action('Exporter',()=>download(item)), action('Supprimer',async()=>{
+    if (await ask('Supprimer « '+item.name+' » de ta liste et du carnet local ?', 'Supprimer') && !save(items.filter(x=>x!==item))) {
+      const error=element('p','Suppression impossible.');
+      error.setAttribute('role','alert');
+      div.append(error);
+    }
   }));
   div.append(commands);
   return div;

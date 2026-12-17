@@ -1,3 +1,4 @@
+import { ask } from './dialogs.js';
 import { groceries } from './groceries.js';
 import { euros } from './budget.js?v=prices1';
 import { estimate, priceLine } from './estimates.js';
@@ -109,9 +110,15 @@ function draw() {
   }));
   progress();
 }
+let rawText='';
 function updateShare() {
   const list=lines.filter(text=>!el('pending').checked || !cart.checked.includes(text));
-  const text=list.join('\n');
+  const rows=list.map(line=>({line,checked:cart.checked.includes(line)}));
+  const text=rows.map(({line,checked})=>(checked?'☑ ':'☐ ')+line).join('\n');
+  rawText=list.join('\n');
+  el('reminders').hidden=!list.length;
+  el('reminder-count').textContent=list.length+' rappel'+(list.length===1?'':'s')+' à créer. Chaque envoi ajoute de nouveaux rappels, même pour les articles déjà envoyés.';
+  el('run-reminders').href='shortcuts://run-shortcut?name=Courses%20Reshipinoto&input=text&text='+encodeURIComponent(rawText);
   el('plain').value=text;
   el('wa').href='https://wa.me/?text='+encodeURIComponent(text);
   el('mail').href='mailto:?subject=Liste%20de%20courses&body='+encodeURIComponent(text);
@@ -121,7 +128,7 @@ function updateShare() {
   releaseFiles();
   if(text) {
     el('txt').href=URL.createObjectURL(new Blob([text],{type:'text/plain;charset=utf-8'}));
-    prepareImage(text);
+    prepareImage(rows);
   }
 }
 el('export').onclick=()=>{
@@ -134,49 +141,70 @@ el('native').onclick=async()=>{
   try {await navigator.share({title:'Liste de courses',text:el('plain').value});}
   catch(error) {if(error.name!=='AbortError') el('export-info').textContent='Partage indisponible. Essaie de copier la liste.';}
 };
-el('copy').onclick=async()=>{
+async function copyList(text){
   try {
-    await navigator.clipboard.writeText(el('plain').value);
+    await navigator.clipboard.writeText(text);
     el('export-info').textContent='Liste copiée.';
   } catch {
+    el('plain').value=text;
     el('plain').select();
+    el('plain').onblur=()=>{el('plain').onblur=null;updateShare();};
     el('export-info').textContent='Utilise « Copier » sur le texte sélectionné.';
   }
 };
+el('copy').onclick=()=>copyList(el('plain').value);
+el('copy-raw').onclick=()=>copyList(rawText);
 function releaseFiles() {
+  revision++;
   for (const id of ['txt','png']) {
     const link=el(id);
     if(link.hasAttribute('href')) URL.revokeObjectURL(link.href);
     link.removeAttribute('href');
   }
 }
-el('share').onclose=releaseFiles;
+el('share').onclose=()=>{releaseFiles();el('reminders').open=false;};
 let revision=0;
-function prepareImage(text) {
+function prepareImage(items) {
   const request=++revision;
   el('png').hidden=true;
   const canvas=document.createElement('canvas');
   canvas.width=1000;
   const ctx=canvas.getContext('2d');
   ctx.font='32px sans-serif';
-  const rows=[];
-  for(const item of el('plain').value.split('\n')) {
-    let line='□  ';
-    for(const word of item.split(/\s+/)) {
-      if(ctx.measureText(line+word).width>890) {rows.push(line);line='    ';}
-      line+=word+' ';
+  let y=166;
+  const rows=items.map(({line,checked})=>{
+    const wrapped=[];
+    let current='';
+    for(const word of line.split(' ')) {
+      if(current && ctx.measureText(current+' '+word).width>818) {wrapped.push(current);current='';}
+      current=current?current+' '+word:word;
     }
-    rows.push(line);
-  }
-  if(rows.length>285) {
+    wrapped.push(current);
+    const top=y;
+    y+=wrapped.length*44+28;
+    return {wrapped,checked,top};
+  });
+  if(y>15900) {
     el('export-info').textContent='Liste trop longue pour une image. Utilise le fichier texte.';
     return;
   }
-  canvas.height=180+rows.length*52;
+  canvas.height=y+40;
   ctx.fillStyle='#fcf7ef';ctx.fillRect(0,0,canvas.width,canvas.height);
-  ctx.fillStyle='#a63d27';ctx.font='bold 54px Georgia, serif';ctx.fillText('Mes courses',50,85);
-  ctx.fillStyle='#29211e';ctx.font='32px sans-serif';
-  rows.forEach((text,i)=>ctx.fillText(text,50,160+52*i,900));
+  ctx.fillStyle='#a63d27';ctx.font='bold 56px Georgia, serif';ctx.fillText('Mes courses',60,96);
+  ctx.font='26px Georgia, serif';ctx.fillText('Reshipinoto',800,90);
+  ctx.font='32px sans-serif';
+  ctx.lineCap='round';
+  for(const {wrapped,checked,top} of rows){
+    ctx.lineWidth=1;ctx.strokeStyle='#ded1bf';
+    ctx.beginPath();ctx.moveTo(60,top-28);ctx.lineTo(940,top-28);ctx.stroke();
+    ctx.strokeStyle='#406244';ctx.lineWidth=3;
+    ctx.strokeRect(63,top,28,28);
+    if(checked){
+      ctx.beginPath();ctx.moveTo(69,top+14);ctx.lineTo(76,top+21);ctx.lineTo(93,top-3);ctx.stroke();
+    }
+    ctx.fillStyle=checked?'#746f64':'#29211e';
+    wrapped.forEach((value,i)=>ctx.fillText(value,116,top+26+44*i,818));
+  }
   canvas.toBlob(blob=>{
     if(request!==revision || !el('share').open) return;
     if(blob) {
@@ -186,8 +214,8 @@ function prepareImage(text) {
     else el('export-info').textContent='Image indisponible. Utilise le fichier texte.';
   });
 };
-el('empty-cart').onclick=()=>{
-  if(confirm('Vider le panier et sa liste de courses ?')){
+el('empty-cart').onclick=async()=>{
+  if(await ask('Vider le panier et sa liste de courses ?', 'Vider le panier')){
     cart={entries:[],checked:[]};save();draw();
   }
 };
