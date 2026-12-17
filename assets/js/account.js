@@ -98,7 +98,7 @@ function changes(){return JSON.parse(localStorage.getItem(changesKey)||'{}');}
 export async function catalog(manage=false){
   await ready;
   if(manage && !account.owner)throw Error('Owner only');
-  if(cloud && !account.seeded){
+  if(cloud && !account.seeded && !account.error){
     if(manage)return [];
     return (await originals()).map(r=>({...r,managed:true}));
   }
