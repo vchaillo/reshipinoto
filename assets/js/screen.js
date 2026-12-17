@@ -1,5 +1,5 @@
 // A lock is scoped to a visible recipe, including returns from the app switcher.
-export function recipeScreen(){
+export function recipeScreen(signal){
   const wake=globalThis.navigator?.wakeLock;
   if(!wake)return ()=>{};
   let open=false,away=false,lock,pending=false;
@@ -22,9 +22,10 @@ export function recipeScreen(){
       // Battery policy or a browser setting can deny the request.
     }finally{pending=false;}
   }
-  document.addEventListener('visibilitychange',sync);
-  document.addEventListener('pointerdown',sync,{passive:true});
-  window.addEventListener('pagehide',()=>{away=true;sync();});
-  window.addEventListener('pageshow',()=>{away=false;sync();});
+  signal.addEventListener('abort',()=>{open=false;sync();},{once:true});
+  document.addEventListener('visibilitychange',sync,{signal});
+  document.addEventListener('pointerdown',sync,{passive:true,signal});
+  window.addEventListener('pagehide',()=>{away=true;sync();},{signal});
+  window.addEventListener('pageshow',()=>{away=false;sync();},{signal});
   return visible=>{open=visible;sync();};
 }

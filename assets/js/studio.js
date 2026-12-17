@@ -1,7 +1,7 @@
-import { account,profile,cloud,catalog,writeRecipe,mine,moderate } from './account.js?v=book2';
+import { account,profile,cloud,catalog,writeRecipe,mine,moderate } from './account.js?v=spa1';
 import { ask } from './dialogs.js';
-import { openEditor } from './editor.js?v=account1';
-import { escape,cover } from './recipe-view.js?v=account1';
+import { createEditor } from './editor.js?v=spa1';
+import { escape,cover } from './recipe-view.js?v=spa1';
 
 const get=id=>document.getElementById(id);
 const labels={submitted:'Soumise',rejected:'Refusée',find:'À rechercher',try:'À tester',refine:'À peaufiner',incomplete:'Incomplète',review:'À vérifier',private:'Privée',published:'Publiée'};
@@ -35,7 +35,8 @@ function merge(draft,r){
   return next;
 }
 const complete=r=>r.sections.Ingrédients?.some(l=>l.kind==='check')&&r.sections.Préparation?.some(l=>l.kind!=='group');
-export async function studio(notebook){
+export async function studio(notebook,signal,navigate){
+  const openEditor=createEditor(signal);
   const filter=get('workflow'),search=get('studio-search'),list=get('records'),status=get('studio-status');
   const admin=account.owner;
   if(!admin)return;
@@ -63,7 +64,7 @@ export async function studio(notebook){
     list.innerHTML=visible.map(r=>{
       const owned=mine(r),published=r.status==='published',waiting=r.status==='submitted';
       const editable=owned&&(admin||!published);
-      const url='index.html'+(published?'':'?preview=1')+'#recette/'+encodeURIComponent(r.id);
+      const url='./'+(published?'':'?preview=1')+'#recette/'+encodeURIComponent(r.id);
       return `<article><a class="record-link" href="${url}">
         <div class="record-photo">${cover(r,true)}</div>
         <div><small>${profile.saved.includes(r.id)?'★ ':''}${labels[r.status]||'À vérifier'}${owned?'':' · Contribution'}</small><h3>${escape(r.name)}</h3></div>
@@ -74,13 +75,14 @@ export async function studio(notebook){
           editable?`<button data-op="submit">${waiting?'Retirer la proposition':'Soumettre'}</button>`:''}
         ${admin&&!owned&&waiting?'<button data-op="reject">Refuser</button>':''}
         ${editable?'<button data-op="delete">Supprimer</button>':''}</div></article>`;
-    }).join('') || '<p class="fine">Aucune fiche pour cette sélection.</p><a class="action" href="idees.html">Importer une recette</a>';
+    }).join('') || '<p class="fine">Aucune fiche pour cette sélection.</p><a class="action" href="importer/">Importer une recette</a>';
   }
   async function save(record,remove=false){
     if(mine(record)||!record.ownerId)await writeRecipe(record,remove);
     else await moderate(rows.find(r=>r.id===record.id),record.status);
+    if(signal.aborted)return;
     if(!notebook){
-      location.assign('carnet.html?status='+encodeURIComponent(record.status));
+      navigate('carnet/?status='+encodeURIComponent(record.status));
       return;
     }
     rows=rows.filter(r=>r.id!==record.id);
@@ -128,7 +130,7 @@ export async function studio(notebook){
     const op=button.dataset.op;
     if(op==='edit')return edit(r);
     if(op==='find'){
-      location.assign('idees.html?title='+encodeURIComponent(r.name));
+      navigate('importer/?title='+encodeURIComponent(r.name));
       return;
     }
     const remove=op==='delete';
@@ -146,6 +148,7 @@ export async function studio(notebook){
   };
   search.oninput=filter.onchange=draw;
   rows=(await catalog(true)).sort((a,b)=>a.name.localeCompare(b.name,'fr'));
+  if(signal.aborted)return;
   draw();
   get('create').disabled=false;
   get('create').onclick=()=>edit();

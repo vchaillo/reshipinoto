@@ -29,5 +29,5 @@ export function hint(ids) {
 }
 // Compatibility for cached recipe views.
 export function recipeBalance(recipe) {
-  return recipe.incomplete ? '' : '<div class="balance">'+hint([recipe.id])+'<br><a href="semaine.html?recipe='+encodeURIComponent(recipe.id)+'">Ajouter à ma semaine →</a></div>';
+  return recipe.incomplete ? '' : '<div class="balance">'+hint([recipe.id])+'<br><a href="menu/?recipe='+encodeURIComponent(recipe.id)+'">Ajouter à ma semaine →</a></div>';
 }

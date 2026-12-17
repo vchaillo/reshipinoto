@@ -1,5 +1,6 @@
-import { account,cloud,ready,connect,disconnect,profile,saveProfile,catalog,mine } from './account.js?v=book2';
+import { account,cloud,ready,connect,disconnect,profile,saveProfile,catalog,mine } from './account.js?v=spa1';
 
+export async function mount(signal,navigate) {
 const get=id=>document.getElementById(id);
 function action(id,run){
   const button=get(id);
@@ -18,6 +19,7 @@ function action(id,run){
   };
 }
 await ready;
+if(signal.aborted)return;
 const user=account.user;
 get('account-status').textContent=account.denied?'Accès réservé à l’administrateur. Ce compte a été déconnecté.':account.error?'Firestore indisponible. Vérifie la création de la base et ses règles.':cloud&&user&&!account.seeded?'Catalogue en cours de configuration.':'';
 get('guest').hidden=!!user;
@@ -73,15 +75,16 @@ if(user){
   try{
     const rows=await catalog(true);
     const publicRows=account.owner?rows:await catalog();
+    if(signal.aborted)return;
     const saved=publicRows.filter(r=>profile.saved.includes(r.id));
     get('saved-count').textContent=saved.length;
     get('created-count').textContent=rows.filter(mine).length;
     if(account.user){
-      get('created-link').href='carnet.html?scope=created';
+      get('created-link').href='carnet/?scope=created';
       get('waiting-link').hidden=false;
       get('waiting-count').textContent=rows.filter(r=>r.status!=='published').length;
     }
-  }catch{get('account-status').textContent='Catalogue indisponible.';}
+  }catch{if(!signal.aborted)get('account-status').textContent='Catalogue indisponible.';}
 }
 
 // Keep the existing string format for Firestore and ingredient matching.
@@ -132,4 +135,5 @@ function preferenceField(key){
     commit();
     return [key,[...tags.values()].join(', ')];
   };
+}
 }

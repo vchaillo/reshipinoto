@@ -1,9 +1,11 @@
-import { setupPrinting } from './printing.js?v=month2';
-import { renderRecipe,escape } from './recipe-view.js?v=share3';
+import { setupPrinting } from './printing.js?v=spa1';
+import { renderRecipe,escape } from './recipe-view.js?v=spa1';
 import { attachAllergens } from './allergens.js';
 import { ingredientLinks } from './catalog.js?v=month2';
 import { produce, icons } from '../../data/produce.js';
 import { seasonalRecipes } from './catalog.js?v=month2';
+
+export async function mount(signal,navigate) {
 const months = 'Janvier Février Mars Avril Mai Juin Juillet Août Septembre Octobre Novembre Décembre'.split(' ');
 const current = new Date().getMonth()+1;
 const get = id => document.getElementById(id);
@@ -15,7 +17,7 @@ const button = name => `<button data-food="${name}">${art(name)}<span>${name}</s
 const norm = s => s.toLowerCase().normalize('NFD').replace(/\p{Diacritic}/gu,'');
 const calendar = Object.assign({},...produce);
 let admin=false;
-const recipes = import('./account.js?v=book2').then(async m=>{await m.ready;admin=m.account.owner;return m.catalog();}).then(rows=>{
+const recipes = import('./account.js?v=spa1').then(async m=>{await m.ready;admin=m.account.owner;return m.catalog();}).then(rows=>{
   attachAllergens(rows,ingredientLinks(rows,escape));
   return rows;
 }).catch(()=>null);
@@ -30,7 +32,7 @@ get('see-produce').onclick=()=>selectView('produce');
 
 function importButton(name){
   const a=document.createElement('a');
-  a.href=admin?'idees.html'+(name?'?ingredient='+encodeURIComponent(name):''):'https://www.google.com/search?q='+encodeURIComponent('recette '+(name||'de saison'));
+  a.href=admin?'importer/'+(name?'?ingredient='+encodeURIComponent(name):''):'https://www.google.com/search?q='+encodeURIComponent('recette '+(name||'de saison'));
   a.className='action import-recipe';
   a.textContent=admin?'Importer une recette':'Rechercher sur le Web';
   return a;
@@ -50,7 +52,7 @@ async function showRecipes(month,annual){
   empty.hidden=false;
   empty.textContent='Chargement des recettes…';
   const data=await recipes;
-  if(version!==revision)return;
+  if(signal.aborted||version!==revision)return;
   if(!data){empty.textContent='Le carnet est momentanément indisponible.';return;}
   const matches=seasonalRecipes(data,month,{includeUnpictured:true});
   get('month-count').textContent=matches.length;
@@ -63,7 +65,7 @@ async function showRecipes(month,annual){
   monthly.push(...matches.map(({recipe})=>({recipe,text:norm([recipe.name,recipe.chef,...recipe.sections.Ingrédients.map(line=>line.text)].join(' '))})));
   cards.replaceChildren(...matches.map(({recipe,inSeason})=>{
     const a=document.createElement('a'),label=document.createElement('span');
-    a.href='index.html#recette/'+encodeURIComponent(recipe.id);
+    a.href='./#recette/'+encodeURIComponent(recipe.id);
     if(recipe.noPhoto || (recipe.local&&!recipe.photo)){
       const placeholder=document.createElement('b');
       placeholder.textContent='✷';placeholder.setAttribute('aria-hidden','true');a.append(placeholder);
@@ -84,7 +86,7 @@ function draw(){
   showRecipes(m,annual);
   get('title').textContent = annual ? 'Toute l’année' : months[m-1];
   get('season').textContent = annual ? Object.keys(calendar).length+' produits' : ['Hiver','Printemps','Été','Automne'][Math.floor(m%12/3)];
-  get('month').innerHTML = months.map((label,i)=>'<a aria-label="'+label+'" href="#'+(i+1)+'" '+(!annual && m===i+1?'aria-current="date"':'')+'>'+(i===5?'Juin':i===6?'Juil':label.slice(0,3))+'</a>').join('');
+  get('month').innerHTML = months.map((label,i)=>'<a aria-label="'+label+'" href="saisons/#'+(i+1)+'" '+(!annual && m===i+1?'aria-current="date"':'')+'>'+(i===5?'Juin':i===6?'Juil':label.slice(0,3))+'</a>').join('');
   get('annual').setAttribute('aria-current',annual?'page':'false');
   get('query').hidden = !annual;
   get('lists').innerHTML = produce.map((group,i)=>{
@@ -114,17 +116,18 @@ document.addEventListener('click',async e=>{
   if(!found.length)links.textContent='Pas encore de recette associée dans le carnet.';
   for(const recipe of found){
     const a=document.createElement('a');
-    a.href='index.html#recette/'+recipe.id;
+    a.href='./#recette/'+recipe.id;
     a.textContent=recipe.name+' ↗';
     links.append(a);
   }
   if(!found.length)links.append(explore);
-});
-setupPrinting({
+},{signal});
+setupPrinting({signal,
   selectedYield:new Map(),searchable:monthly,normalize:norm,escape,current:()=>null,results:()=>monthly,
   render:(recipe,options)=>renderRecipe(recipe,{...options,printing:true}),
   batchTitle:()=>'Recettes · '+get('title').textContent
 });
 get('query').oninput=draw;
-window.addEventListener('hashchange',draw);
+window.addEventListener('hashchange',draw,{signal});
 draw();
+}

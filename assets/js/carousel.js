@@ -1,6 +1,6 @@
-import { escape } from './recipe-view.js?v=nutrition1';
+import { escape } from './recipe-view.js?v=spa1';
 
-export function carousel(items) {
+export function carousel(items,signal) {
   const root=document.querySelector('#season-carousel');
   const link=document.querySelector('.feature');
   const controls=document.querySelector('#slide-controls');
@@ -57,6 +57,7 @@ export function carousel(items) {
       if(!drag && !document.hidden && root.offsetWidth && !document.querySelector('dialog[open]') && (!matchMedia('(hover:hover)').matches || !root.matches(':hover')))move(1);
     },8000):null;
   }
+  signal?.addEventListener('abort',()=>{clearInterval(timer);motion?.cancel();},{once:true});
   select(0);
   paint();
   if(items.length<2)return;

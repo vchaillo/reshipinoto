@@ -36,7 +36,7 @@
 @page {size:A4 portrait;margin:0}
 @media print {
   html,body {margin:0!important;padding:0!important;background:var(--paper);print-color-adjust:exact;-webkit-print-color-adjust:exact}
-  body>*:not(#sheets),dialog::backdrop {display:none!important}
+  body>*:not(#outlet),#outlet>*:not(#sheets),dialog::backdrop {display:none!important}
   #sheets {position:static}
 }
 

@@ -131,7 +131,19 @@ function readRecipe(snapshot){
     yield:amount?{base:amount,unit,plural}:null};
 }
 export function mine(r){return !!account.user && (!cloud||r.ownerId===account.user.uid);}
+// Share a short-lived public snapshot between views. Never cache private records.
+let snapshot,expires=0;
 export async function catalog(manage=false){
+  if(manage||!cloud)return readCatalog(manage);
+  if(!snapshot||Date.now()>=expires){
+    expires=Date.now()+45000;
+    const pending=readCatalog(false);
+    snapshot=pending;
+    pending.catch(()=>{if(snapshot===pending)snapshot=null;});
+  }
+  return (await snapshot).map(recipe=>({...recipe}));
+}
+async function readCatalog(manage){
   await ready;
   if(manage && !account.owner)throw Error('Sign in first');
   if(cloud){
@@ -166,6 +178,7 @@ export async function writeRecipe(recipe,remove=false){
     if(remove)await api.deleteDoc(ref);
     else await api.setDoc(ref,record);
   }else localStorage.setItem(changesKey,JSON.stringify({...changes(),[record.id]:remove?null:record}));
+  snapshot=null;
   recipe.ownerId=record.ownerId;
 }
 export async function moderate(record,status){
@@ -176,4 +189,5 @@ export async function moderate(record,status){
     if(!current.exists() || JSON.stringify(readRecipe(current))!==JSON.stringify(record))throw Error('Recipe changed');
     transaction.update(ref,{status});
   });
+  snapshot=null;
 }

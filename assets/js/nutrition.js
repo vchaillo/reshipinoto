@@ -1,4 +1,4 @@
-import { families, meal } from './balance.js?v=nutrition1';
+import { families, meal } from './balance.js?v=spa1';
 import { bills } from '../../data/costs.js?v=nutrition1';
 
 // Ingredient quantities are recipe inputs, never measured nutrient totals.
@@ -77,6 +77,6 @@ export function nutrition(recipe, printing) {
     ${printing ? '' : `<details><summary>Comment lire ces repères ?</summary>
       <p>Pour les plats et entrées, on repère les familles principales du semainier, hors petites garnitures. Trois familles indiquent de la variété, sans garantir les bonnes proportions.</p>
       <p>Les quantités estimées concernent les ingrédients avant cuisson. Le sucre ajouté indiqué ne comprend pas celui des produits composés. Ces repères du carnet ne constituent ni un bilan nutritionnel ni un Nutri-Score.</p>
-      <a href="nutrition.html">Comprendre la nutrition →</a></details>`}
+      <a href="nutrition/">Comprendre la nutrition →</a></details>`}
   </section>`;
 }
