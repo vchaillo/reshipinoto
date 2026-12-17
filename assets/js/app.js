@@ -1,10 +1,11 @@
-import { dietFilter } from './diet.js';
+import { recipeScreen } from './screen.js';
+import { dietFilter,preferredDiet } from './diet.js?v=book2';
 import { attachAllergens } from './allergens.js';
 import { seasonalRecipes, ingredientLinks } from './catalog.js?v=season2';
 import { carousel } from './carousel.js?v=glide';
 import { addItems } from './cart.js?v=groceries1';
 import { chefFor, setChef, names } from './chefs.js';
-import { catalog,account,profile,saveProfile,privateRecipe } from './account.js?v=admin1';
+import { catalog,account,profile,saveProfile,privateRecipe } from './account.js?v=book2';
 import { warning } from './preferences.js';
 function notice(recipe){
   const found=warning(recipe,profile);
@@ -53,9 +54,10 @@ async function start() {
   }
   const linkIngredient = ingredientLinks(recipes, escape);
   attachAllergens(preview?[...recipes,preview]:recipes,linkIngredient);
-  const accepts=dietFilter(recipes);
-  if(account.owner && empty.querySelector('a'))empty.querySelector('a').textContent="Importer une recette";
-  carousel(seasonalRecipes(recipes.filter(r=>accepts(r.id,profile.diet) && !warning(r,profile)),new Date().getMonth()+1));
+  const accepts=dietFilter(recipes,undefined,{...account.food,base:profile.diet});
+  const preferred=preferredDiet(account,profile,document.querySelector('#vegetarian'));
+  if(account.owner && empty.querySelector('a'))empty.querySelector('a').hidden=false;
+  carousel(seasonalRecipes(recipes.filter(r=>accepts(r.id,preferred) && !warning(r,profile)),new Date().getMonth()+1));
   const order=document.querySelector('#sort');
   order.addEventListener('change',updateCatalog);
   const types=['Apéritifs','Entrées','Plats','Desserts','Sauces','Condiments','Pâtes'];
@@ -85,9 +87,10 @@ async function start() {
   const vegetarian = document.querySelector('#vegetarian');
   const priceFilter = document.querySelector('#price-filter');
   priceFilter.addEventListener('change', updateCatalog);
-  vegetarian.value=profile.diet;
+  vegetarian.value=preferred;
   vegetarian.addEventListener('change',updateCatalog);
   const favoriteFilter=document.querySelector('#saved-only');
+  favoriteFilter.hidden=!account.user;
   let savedOnly=false;
   favoriteFilter.addEventListener('click',()=>{
     savedOnly=!savedOnly;
@@ -188,11 +191,13 @@ async function start() {
     }
   });
 
+  const keepAwake=recipeScreen();
   function route() {
     if(credit.open)credit.close();
     const prefix = '#recette/';
     const wasOpen = Boolean(activeRecipe);
     activeRecipe = location.hash.startsWith(prefix) ? byId.get(location.hash.slice(prefix.length)) : undefined;
+    keepAwake(Boolean(activeRecipe));
     home.hidden = Boolean(activeRecipe);
     detail.hidden = !activeRecipe;
     if (!activeRecipe) {
@@ -209,12 +214,12 @@ async function start() {
       <div class="recipe-actions">
         ${parent ? `<a class="back-link" href="#recette/${escape(parent.id)}">${escape(parent.name)}</a>` : ''}
         <button class="filter" id="share-one"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V2m-5 5 5-5 5 5M7 10H4v11h16V10h-3"/></svg>Partager</button>
-        ${recipe!==preview && !recipe.local?'<button class="filter" id="bookmark"></button>':''}
+        ${account.user && recipe!==preview && !recipe.local?'<button class="filter" id="bookmark"></button>':''}
       </div>
-      ${recipe===preview?'<p class="eyebrow">Aperçu privé · <a href="idees.html#studio">Mes fiches ↗</a></p>':''}
+      ${recipe===preview?'<p class="eyebrow">Aperçu privé · <a href="carnet.html">Mon carnet ↗</a></p>':''}
       ${notice(recipe)}${recipeView(recipe)}
       `;
-    if(recipe!==preview && !recipe.local){
+    if(account.user && recipe!==preview && !recipe.local){
       const button=detail.querySelector('#bookmark');
       const saved=()=>profile.saved.includes(recipe.id);
       function label(){
@@ -223,7 +228,7 @@ async function start() {
       }
       label();
       button.onclick=async()=>{
-        button.title=account.user?'Mes favoris':'Favoris sur cet appareil';
+        button.title='Mes favoris';
         button.disabled=true;
         try{
           await saveProfile({saved:saved()?profile.saved.filter(id=>id!==recipe.id):[...profile.saved,recipe.id]});

@@ -1,4 +1,4 @@
-import { account,cloud,ready,connect,disconnect,profile,saveProfile,catalog,mine } from './account.js?v=admin1';
+import { account,cloud,ready,connect,disconnect,profile,saveProfile,catalog,mine } from './account.js?v=book2';
 
 const get=id=>document.getElementById(id);
 function action(id,run){
@@ -29,27 +29,46 @@ if(!cloud){
 action('login',connect);
 action('logout',disconnect);
 if(user){
+  get('profile-heading').textContent='Mon profil';
   get('display-name').textContent=user.displayName||'Mon compte';
   get('email').textContent=user.email;
   const fields=['allergies','intolerances','dislikes'];
+  let base=profile.diet==='fish'?'vegetarian':profile.diet;
+  const allow={fish:profile.diet==='fish',dairy:!account.food?.noDairy,eggs:!account.food?.noEggs};
+  const diet=()=>base==='vegetarian'&&allow.fish?'fish':base;
   const descriptions={
-    all:'Aucune restriction par défaut.',
-    noFish:'Sans poisson ni fruits de mer. La viande reste autorisée.',
-    fish:'Poisson, œufs et produits laitiers autorisés. Sans viande ni fruits de mer.',
-    vegetarian:'Sans viande, poisson ni fruits de mer. Œufs et produits laitiers autorisés.',
-    vegan:'Sans ingrédients d’origine animale, y compris les œufs, les produits laitiers et le miel.'
+    all:'Toutes les recettes sont proposées.',
+    noFish:'Sans poisson ni fruits de mer.',
+    fish:'Pescétarien · sans viande. Choisis les aliments autorisés.',
+    vegetarian:'Sans viande. Choisis les aliments autorisés.',
+    vegan:'Sans produits animaux, y compris les œufs, les produits laitiers et le miel.'
   };
-  get('plant').value=profile.diet;
-  get('plant').onchange=()=>{get('diet-info').textContent=descriptions[get('plant').value];};
-  get('plant').onchange();
+  function drawDiet(){
+    for(const button of document.querySelectorAll('[data-base]')){
+      button.setAttribute('aria-pressed',String(base===button.dataset.base));
+      button.onclick=()=>{base=button.dataset.base;drawDiet();};
+    }
+    for(const button of document.querySelectorAll('[data-extra]')){
+      const key=button.dataset.extra;
+      button.disabled=base!=='vegetarian';
+      const enabled=base==='vegetarian'?allow[key]:base==='all'||(base==='noFish'&&key!=='fish');
+      button.setAttribute('aria-pressed',String(enabled));
+      button.onclick=()=>{allow[key]=!allow[key];drawDiet();};
+    }
+    get('diet-info').textContent=descriptions[diet()];
+  }
+  drawDiet();
   const controls=fields.map(key=>preferenceField(key));
   get('preferences').onsubmit=async e=>{
     e.preventDefault();
     const out=get('saved-message');
     try{
-      await saveProfile({diet:get('plant').value,vegetarian:['vegetarian','vegan'].includes(get('plant').value),...Object.fromEntries(controls.map(read=>read()))});
+      await saveProfile({diet:diet(),vegetarian:['vegetarian','vegan'].includes(diet()),...Object.fromEntries(controls.map(read=>read()))});
+      account.food={noDairy:!allow.dairy,noEggs:!allow.eggs};
+      try{localStorage.setItem('reshipinoto.food.'+user.uid,JSON.stringify(account.food));}
+      catch{out.textContent='Régime enregistré. Options locales indisponibles.';return;}
       out.textContent='Préférences enregistrées.';
-    }catch(error){out.textContent=error.code==='permission-denied'?'Mets à jour les règles Firestore depuis Mes fiches.':'Enregistrement impossible.';}
+    }catch(error){out.textContent=error.code==='permission-denied'?'Mets à jour les règles Firestore depuis Mon carnet.':'Enregistrement impossible.';}
   };
   try{
     const rows=await catalog(true);
@@ -58,17 +77,10 @@ if(user){
     get('saved-count').textContent=saved.length;
     get('created-count').textContent=rows.filter(mine).length;
     if(account.user){
-      get('created-link').href='idees.html#studio';
+      get('created-link').href='carnet.html?scope=created';
       get('waiting-link').hidden=false;
       get('waiting-count').textContent=rows.filter(r=>r.status!=='published').length;
     }
-    for(const recipe of saved){
-      const a=document.createElement('a');
-      a.href=recipe.status==='published'?'index.html#recette/'+recipe.id:'idees.html#studio';
-      a.textContent=recipe.name+' ↗';
-      get('bookmarks').append(a);
-    }
-    if(!saved.length)get('bookmarks').textContent='Utilise « Sauvegarder » sur une fiche pour la retrouver ici.';
   }catch{get('account-status').textContent='Catalogue indisponible.';}
 }
 

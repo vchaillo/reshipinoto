@@ -35,9 +35,6 @@ async function initialize(){
   auth=identity.getAuth(instance);
   await auth.authStateReady();
   const user=auth.currentUser;
-  if(!user){
-    try{restore({saved:JSON.parse(localStorage.getItem('reshipinoto.favorites')||'[]')});}catch{}
-  }
   marker=api.doc(db,'system/catalog');
   // Stay on the public snapshot until the atomic import has committed.
   const snapshot=await Promise.race([
@@ -67,7 +64,11 @@ async function initialize(){
     if(next?.uid!==user.uid)location.reload();
   });
 }
-export const ready=initialize().catch(()=>{account.error=true;});
+export const ready=initialize().then(()=>{
+  if(account.user){
+    try{account.food=JSON.parse(localStorage.getItem('reshipinoto.food.'+account.user.uid)||'{}');}catch{}
+  }
+}).catch(()=>{account.error=true;});
 export async function connect(){
   if(cloud && !auth)throw Error("Unavailable");
   if(cloud){
@@ -84,11 +85,6 @@ export async function disconnect(){
   location.reload();
 }
 export async function saveProfile(changes){
-  if(!account.user && Object.keys(changes).length===1 && Array.isArray(changes.saved)){
-    localStorage.setItem('reshipinoto.favorites',JSON.stringify(changes.saved));
-    profile.saved=changes.saved;
-    return;
-  }
   if(!account.owner || account.error)throw Error('Profile unavailable');
   const next={...profile,...changes};
   if(cloud){
@@ -155,6 +151,7 @@ export async function catalog(manage=false){
   return manage?items:[...items,...localRecipes()];
 }
 export async function privateRecipe(id){
+  if(account.owner&&!cloud)return (await catalog(true)).find(r=>r.id===id);
   if(!account.owner||!cloud||!/^[a-z0-9-]+$/.test(id))return null;
   const doc=await api.getDocFromServer(api.doc(db,'recipes',id));
   return doc.exists()?readRecipe(doc):null;

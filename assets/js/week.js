@@ -1,6 +1,6 @@
-import { dietFilter } from './diet.js';
+import { dietFilter,preferredDiet } from './diet.js?v=book2';
 import { suggestMeal,sequence } from './single-meal.js';
-import { catalog,profile } from './account.js?v=admin1';
+import { catalog,profile,account } from './account.js?v=book2';
 import { conflicts,warning } from './preferences.js';
 import { courses, courseFor, sections, openMenu } from './meal-menu.js?v=ink';
 import { planPrice } from './estimates.js';
@@ -24,10 +24,11 @@ const storageError = () => el('storage').textContent = 'Stockage indisponible. L
 
 async function init() {
   const recipes=(await catalog()).filter(r=>!r.incomplete);
-  el('veg-week').value=profile.diet;
+  const preferred=preferredDiet(account,profile,el('veg-week'),el('single-veg'));
+  el('veg-week').value=preferred;
   const lookup = new Map(recipes.map(r => [r.id,r]));
   const titleOf = id => lookup.get(id)?.name ?? sides[id][0];
-  const accepts=dietFilter(recipes,id=>extras[id]?.[1]||sideAmounts[id]||[]);
+  const accepts=dietFilter(recipes,id=>extras[id]?.[1]||sideAmounts[id]||[],{...account.food,base:profile.diet});
   const conflict=id=>lookup.has(id)?warning(lookup.get(id),profile):conflicts(extras[id]?.[1]||sideAmounts[id]||[],profile);
   const flag=id=>conflict(id)?'<small class="food-warning">⚠ '+escape(conflict(id))+'</small>':'';
   const name = id => escape(titleOf(id));
@@ -145,7 +146,7 @@ async function init() {
     target=index;
     selection=slots[index];
     el('single-date').textContent=labelOf(index);
-    el('single-veg').value=profile.diet;
+    el('single-veg').value=preferred;
     el('apply-single').textContent=selection.length?'Remplacer ce repas':'Ajouter ce repas';
     el('single-note').textContent=(selection.length?'Seul ce repas sera remplacé. ':'')+
       (profile.allergies||profile.intolerances?'Vérifie les ingrédients et les traces éventuelles.':'Tu peux changer chaque recette avant de valider.');
