@@ -166,7 +166,7 @@ with sync_playwright() as runtime:
         page.select_option('#filters','Desserts')
         expect(recent.locator('.card-category')).to_have_text('Desserts')
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
-        assert page.locator('.filter-options .filter').evaluate_all('nodes=>new Set(nodes.map(n=>Math.round(n.getBoundingClientRect().top))).size===1')
+        assert page.locator('.filter-options .filter:visible').evaluate_all('nodes=>new Set(nodes.map(n=>Math.round(n.getBoundingClientRect().top))).size===1')
         expect(page.locator('.surprise')).to_contain_text('Recette au hasard')
         page.click('.carnet-links a')
         expect(page.locator('#month-cards a[href="index.html'+slide+'"]')).to_have_count(1)
