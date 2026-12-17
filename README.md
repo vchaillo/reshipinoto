@@ -60,10 +60,10 @@ La configuration Web est intégrée. Le mode de démonstration est réservé aux
 
 La base Firestore du site est initialisée. Le site lit les fiches publiées dans `recipes`. L’ancien fichier JSON sert aux tests et reste exclu du déploiement. Retirer une fiche de la galerie ne supprime pas ses versions déjà diffusées ni ses copies privées.
 
-Seul le compte administrateur gère les recettes et le profil. Le lien Administrateur du pied de page ouvre la connexion Google. L’application vérifie la lecture de system/owner avant de charger le profil et déconnecte les autres comptes. Les règles Firestore protègent les données. Elles ne bloquent pas la création de comptes Firebase Auth. Les favoris des visiteurs restent dans le stockage local du navigateur.
+Seul le compte administrateur gère les recettes et le profil. L’icône du profil dans l’en-tête ouvre la connexion Google. L’application vérifie la lecture de system/owner avant de charger le profil et déconnecte les autres comptes. Les règles Firestore protègent les données. Elles ne bloquent pas la création de comptes Firebase Auth. Le carnet et l’import sont réservés au compte administrateur. Les options œufs et produits laitiers se règlent par appareil.
 
 Le régime par défaut s’applique à la galerie et aux suggestions de repas. Les filtres combinent la mention végétarienne et des indices dans les ingrédients et sous-recettes. Ils restent indicatifs.
 
-Pour actualiser les règles depuis le compte administrateur, ouvrir **Rechercher des recettes → Mes fiches → Copier les règles Firestore** et les publier dans **Firestore Database → Règles**. Le modèle `firestore.rules` ne contient aucun identifiant réel. Le workflow Firestore vérifie les accès avec des comptes fictifs sur émulateur.
+Pour actualiser les règles depuis le compte administrateur, ouvrir **Mon carnet → Copier les règles Firestore** et les publier dans **Firestore Database → Règles**. Le modèle `firestore.rules` ne contient aucun identifiant réel. Le workflow Firestore vérifie les accès avec des comptes fictifs sur émulateur.
 
 Les allergènes sont déduits des ingrédients, y compris les sous-recettes reconnues. Les mentions ne garantissent pas la composition réelle des produits ni l’absence de traces.

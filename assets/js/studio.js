@@ -1,7 +1,7 @@
-import { account,cloud,catalog,writeRecipe,mine,moderate } from './account.js?v=admin1';
+import { account,profile,cloud,catalog,writeRecipe,mine,moderate } from './account.js?v=book2';
 import { ask } from './dialogs.js';
 import { openEditor } from './editor.js?v=account1';
-import { escape } from './recipe-view.js?v=account1';
+import { escape,cover } from './recipe-view.js?v=account1';
 
 const get=id=>document.getElementById(id);
 const labels={submitted:'Soumise',rejected:'Refusée',find:'À rechercher',try:'À tester',refine:'À peaufiner',incomplete:'Incomplète',review:'À vérifier',private:'Privée',published:'Publiée'};
@@ -35,40 +35,60 @@ function merge(draft,r){
   return next;
 }
 const complete=r=>r.sections.Ingrédients?.some(l=>l.kind==='check')&&r.sections.Préparation?.some(l=>l.kind!=='group');
-export async function studio(show){
+export async function studio(notebook){
   const filter=get('workflow'),search=get('studio-search'),list=get('records'),status=get('studio-status');
   const admin=account.owner;
-  const options=Object.entries(labels).map(([v,t])=>new Option(t,v));
-  filter.append(...options);
+  if(!admin)return;
+  if(cloud&&!account.seeded)throw Error('Missing catalogue');
+  const scopeButtons=document.querySelectorAll('[data-scope]');
+  const views=document.querySelectorAll('[data-view]');
+  const params=new URLSearchParams(location.search);
+  let scope=['saved','created'].includes(params.get('scope'))?params.get('scope'):'all';
+  const normalize=value=>value.toLowerCase().normalize('NFD').replace(/\p{Diacritic}/gu,'').replaceAll('œ','oe');
+  const inScope=(r,key)=>key==='all'||(key==='saved'?profile.saved.includes(r.id):mine(r));
   let rows=[];
   const message=cloud?'':' · Démo locale';
   function draw(){
-    const visible=rows.filter(r=>(filter.value==='all'||(filter.value==='pending'?r.status!=='published':r.status===filter.value)) &&
-      r.name.toLocaleLowerCase('fr').includes(search.value.trim().toLocaleLowerCase('fr')));
+    for(const button of scopeButtons){
+      button.setAttribute('aria-pressed',String(button.dataset.scope===scope));
+    }
+    const terms=normalize(search.value.trim()).split(/\s+/);
+    const visible=rows.filter(r=>{
+      if(!inScope(r,scope))return false;
+      if(filter.value!=='all' && (filter.value==='pending'?r.status==='published':r.status!==filter.value))return false;
+      const text=normalize([r.name,r.chef,r.category,...(r.sections.Ingrédients||[]).map(l=>l.text)].join(' '));
+      return terms.every(term=>text.includes(term));
+    });
     status.textContent=visible.length+' fiche'+(visible.length===1?'':'s')+message;
     list.innerHTML=visible.map(r=>{
       const owned=mine(r),published=r.status==='published',waiting=r.status==='submitted';
       const editable=owned&&(admin||!published);
-      return `<article><div><small>${labels[r.status]}${owned?'':' · Contribution'}</small><h3>${escape(r.name)}</h3></div>
-        <div data-id="${escape(r.id)}">
-        <a href="index.html${published?'':'?preview=1'}#recette/${encodeURIComponent(r.id)}">Voir</a>
+      const url='index.html'+(published?'':'?preview=1')+'#recette/'+encodeURIComponent(r.id);
+      return `<article><a class="record-link" href="${url}">
+        <div class="record-photo">${cover(r,true)}</div>
+        <div><small>${profile.saved.includes(r.id)?'★ ':''}${labels[r.status]||'À vérifier'}${owned?'':' · Contribution'}</small><h3>${escape(r.name)}</h3></div>
+        </a><div data-id="${escape(r.id)}">
         ${r.status==='find'?'<button data-op="find">Rechercher ↗</button>':''}
         ${editable?'<button data-op="edit">Modifier</button>':''}
         ${admin?`<button data-op="toggle">${published?'Dépublier':waiting?'Accepter et publier':'Publier'}</button>`:
           editable?`<button data-op="submit">${waiting?'Retirer la proposition':'Soumettre'}</button>`:''}
         ${admin&&!owned&&waiting?'<button data-op="reject">Refuser</button>':''}
         ${editable?'<button data-op="delete">Supprimer</button>':''}</div></article>`;
-    }).join('') || '<p class="fine">Aucune fiche pour cette sélection.</p><a class="action" href="#import">Importer une recette</a>';
+    }).join('') || '<p class="fine">Aucune fiche pour cette sélection.</p><a class="action" href="idees.html">Importer une recette</a>';
   }
   async function save(record,remove=false){
     if(mine(record)||!record.ownerId)await writeRecipe(record,remove);
     else await moderate(rows.find(r=>r.id===record.id),record.status);
+    if(!notebook){
+      location.assign('carnet.html?status='+encodeURIComponent(record.status));
+      return;
+    }
     rows=rows.filter(r=>r.id!==record.id);
     if(!remove && (mine(record)||record.status==='published'))rows.unshift(record);
     filter.value=remove?filter.value:record.status==='published'?'published':'pending';
     search.value='';
     draw();
-    show('studio');
+    if(!remove&&!inScope(record,scope)){scope='all';draw();}
   }
   function edit(r=null,idea=null){
     get('stage').replaceChildren(...Object.entries(labels).filter(([v])=>v!=='rejected'&&v!=='submitted'&&(admin||v!=='published')).map(([v,t])=>new Option(t,v)));
@@ -81,6 +101,25 @@ export async function studio(show){
       return true;
     });
   }
+  if(!notebook)return item=>edit(null,item);
+  filter.append(...Object.entries(labels).map(([v,t])=>new Option(t,v)));
+  const initial=params.get('status');
+  if(initial && [...filter.options].some(o=>o.value===initial))filter.value=initial;
+  for(const button of scopeButtons)button.onclick=()=>{
+    scope=button.dataset.scope;
+    filter.value='all';
+    draw();
+  };
+  function setView(mode){
+    list.dataset.view=mode;
+    for(const button of views)button.setAttribute('aria-pressed',String(button.dataset.view===mode));
+  }
+  setView('grid');
+  try{if(localStorage.getItem('reshipinoto.view')==='list')setView('list');}catch{}
+  for(const button of views)button.onclick=()=>{
+    setView(button.dataset.view);
+    try{localStorage.setItem('reshipinoto.view',button.dataset.view);}catch{}
+  };
   list.onclick=async event=>{
     const button=event.target.closest('button');
     if(!button)return;
@@ -89,10 +128,7 @@ export async function studio(show){
     const op=button.dataset.op;
     if(op==='edit')return edit(r);
     if(op==='find'){
-      show('import');
-      get('term').value=r.name.slice(0,100);
-      get('mode').value='title';
-      get('searchIdeas').requestSubmit();
+      location.assign('idees.html?title='+encodeURIComponent(r.name));
       return;
     }
     const remove=op==='delete';
@@ -109,12 +145,9 @@ export async function studio(show){
     catch{status.textContent='Action impossible. Recharge la fiche et vérifie les règles Firestore.';button.disabled=false;}
   };
   search.oninput=filter.onchange=draw;
-  if(cloud && !account.seeded){
-    status.textContent='Catalogue en cours d’initialisation.';
-    return;
-  }
   rows=(await catalog(true)).sort((a,b)=>a.name.localeCompare(b.name,'fr'));
   draw();
+  get('create').disabled=false;
   get('create').onclick=()=>edit();
   return item=>edit(null,item);
 }

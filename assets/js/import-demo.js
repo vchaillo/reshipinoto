@@ -1,4 +1,4 @@
-import { catalog as published } from './account.js?v=admin1';
+import { catalog as published } from './account.js?v=book2';
 import { chefFor } from './chefs.js';
 import { budget, euros } from './budget.js';
 import { meal } from './balance.js';
@@ -40,12 +40,6 @@ export function setupDemo(review) {
     get('examples').inert=false;
   }
   get('stop').onclick=stop;
-  get('again').onclick=()=>{
-    get('success').hidden=true;
-    get('start-import').hidden=false;
-    input.value='';
-    input.focus();
-  };
   form.onsubmit=async event=>{
     event.preventDefault();
     let url;
@@ -57,7 +51,7 @@ export function setupDemo(review) {
       return;
     }
     get('import-error').textContent='';
-    get('success').hidden=true;
+
     await catalog;
     const r=recipes.find(x=>new URL(x.source).hostname===url.hostname && normalize(x.source)===normalize(url));
     const steps=['Lecture du lien', 'Association des ingrédients', 'Préparation de la fiche'];
@@ -76,7 +70,7 @@ export function setupDemo(review) {
       }
       stop();
       const text=section=>r.sections[section]?.map(line=>line.text).join('\n')||'';
-      const item={chef:r?chefFor(r.id):"",url:url.href,name:r?.name||titleFrom(url),category:r?.category,stage:'done',
+      const item={chef:r?chefFor(r.id):"",url:url.href,name:r?.name||titleFrom(url),category:r?.category,vegetarian:r?.vegetarian,stage:'done',
         servings:r?.yield?.unit==='personne'?r.yield.base:null,
         ingredients:r?text('Ingrédients'):'',notes:r?text('Préparation'):'',cooking:r?text('Cuisson'):'',tips:r?text('Notes'):'',summary:r?.summary};
       const price=r && budget(r);

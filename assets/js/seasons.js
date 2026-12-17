@@ -15,7 +15,7 @@ const button = name => `<button data-food="${name}">${art(name)}<span>${name}</s
 const norm = s => s.toLowerCase().normalize('NFD').replace(/\p{Diacritic}/gu,'');
 const calendar = Object.assign({},...produce);
 let admin=false;
-const recipes = import('./account.js?v=admin1').then(async m=>{await m.ready;admin=m.account.owner||!m.cloud;return m.catalog();}).then(rows=>{
+const recipes = import('./account.js?v=book2').then(async m=>{await m.ready;admin=m.account.owner;return m.catalog();}).then(rows=>{
   attachAllergens(rows,ingredientLinks(rows,escape));
   return rows;
 }).catch(()=>null);
@@ -30,7 +30,7 @@ get('see-produce').onclick=()=>selectView('produce');
 
 function importButton(name){
   const a=document.createElement('a');
-  a.href='idees.html'+(name?'?ingredient='+encodeURIComponent(name):'')+'#import';
+  a.href=admin?'idees.html'+(name?'?ingredient='+encodeURIComponent(name):''):'https://www.google.com/search?q='+encodeURIComponent('recette '+(name||'de saison'));
   a.className='action import-recipe';
   a.textContent=admin?'Importer une recette':'Rechercher sur le Web';
   return a;
