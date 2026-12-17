@@ -35,7 +35,17 @@ with sync_playwright() as runtime:
         print('Cached legacy file:',cached,'Week:',page.locator('#days').inner_text()[:45], 'basket:',page.locator('.basket').count(),errors)
         expect(page.locator('[data-slot]')).to_have_count(14,timeout=14000)
         expect(page.locator('.basket')).to_be_visible()
+        expect(page.locator('[data-single]')).to_have_count(14)
+        page.click('[data-single="1"]')
+        page.check('#single-veg')
+        expect(page.locator('#single-courses select')).to_have_count(3)
+        page.click('#apply-single')
+        expect(page.locator('.course h3')).to_have_text(['Entrée','Plat','Dessert'])
+        expect(page.locator('[data-share]')).to_have_count(1)
+        assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
         page.click('#generate')
+        page.check('#replace-week')
+        print('Single meal passed')
         expect(page.locator('#proposal>div')).to_have_count(14)
         page.click('#confirm-week')
         expect(page.locator('#summary')).to_contain_text('14/14')
@@ -65,7 +75,7 @@ with sync_playwright() as runtime:
         page.click('#empty-cart')
         page.click('.confirmation button[value=ok]')
         expect(page.locator('#no-cart')).to_be_visible()
-        page.goto(base+'index.html?verify='+version+'#recette/gratin-dauphinois')
+        page.goto(base+'index.html?verify='+version+'#recette/shepherd-s-pie')
         expect(page.locator('#recipe .nutrition-card')).to_contain_text('Repères nutritionnels')
         expect(page.locator('#recipe .nutrition-chips > span')).to_have_count(3)
         page.click('#print-one')
@@ -89,7 +99,13 @@ with sync_playwright() as runtime:
         page.click('.basket')
         page.click('#export')
         assert page.input_value('#plain').startswith('☐ ')
-        expect(page.locator('#reminders summary')).to_be_visible()
+        expect(page.locator('#run-reminders')).to_be_visible()
+        assert page.get_attribute('#run-reminders','href').startswith('shortcuts://run-shortcut?name=Courses%20Reshipinoto&input=text&text=')
+        expect(page.locator('#shortcut-help')).not_to_be_visible()
+        page.click('#reminder-help')
+        expect(page.locator('#shortcut-help')).to_contain_text('Scinder le texte')
+        page.click('#reminder-help')
+        print('Apple shortcut link passed')
         page.mouse.click(2,2)
         expect(page.locator('#share')).not_to_be_visible()
         expect(page.locator('#groceries')).to_contain_text('pommes de terre')
@@ -126,7 +142,8 @@ with sync_playwright() as runtime:
         print('Carousel drag passed',cached)
         expect(page.locator('#sort')).to_have_value('recent')
         recent = page.locator('#recipe-grid .recipe-card').first
-        assert recent.get_attribute('href') in ['#recette/gaspacho-de-pasteque','#recette/crostinis-au-boeuf-et-aux-olives','#recette/soupe-froide-aux-poivrons-et-chevre']
+        seeded=page.evaluate("async()=> (await import('./assets/js/account.js')).account.seeded")
+        if not seeded: assert recent.get_attribute('href') in ['#recette/gaspacho-de-pasteque','#recette/crostinis-au-boeuf-et-aux-olives','#recette/soupe-froide-aux-poivrons-et-chevre']
         for mode in ['budget','chef','type','oldest','name']:
             page.select_option('#sort',mode)
             expect(recent).to_be_visible()
@@ -157,6 +174,11 @@ with sync_playwright() as runtime:
             expect(page.locator('#recipe .back-link')).to_have_text('Couscous boulettes')
             page.click('#recipe .back-link')
         print('Seasonal rotation and ingredient navigation passed.')
+        if seeded:
+            assert not errors,errors
+            print('Cloud catalogue active. Remaining fixtures apply only to the initial snapshot.')
+            page.close()
+            continue
         for slug, portions in [('gravy',8), ('madere',4)]:
             page.goto(base+'index.html?verify='+version+'#recette/sauce-'+slug)
             expect(page.locator('#recipe .review')).to_have_text('Fiche à vérifier')
