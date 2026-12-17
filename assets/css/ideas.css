@@ -108,3 +108,16 @@ body:has(#editor[open]) {overflow:hidden}
  #editor .editor-actions {display:grid;grid-template-columns:auto auto auto}
  #editor .editor-actions button {min-width:0;white-space:normal}
 }
+.import-columns {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:2rem}
+#import .import-columns h2 {font-size:clamp(1.55rem,3vw,2.05rem);margin:.6rem 0 1.2rem}
+.import-columns #searchIdeas {grid-template-columns:minmax(0,1fr) auto;margin-top:0}
+.import-columns #term {min-width:0;grid-column:1/-1;grid-row:1;background:#fffaf4}
+.import-columns #mode {min-width:0;margin:0}
+.import-columns #url-form {flex-wrap:wrap}
+.import-columns #url-form input {flex:1 0 100%}
+#import-login,#studio-login {display:flex;gap:1rem;align-items:center;flex-wrap:wrap;justify-content:space-between;margin-bottom:1.25rem;padding:1rem;border-radius:14px;background:var(--cream)}
+#records>a.action {display:inline-flex;color:white;margin-top:1rem;padding:.7rem 1rem}
+@media(max-width:850px){
+  .import-columns {grid-template-columns:minmax(0,1fr);gap:1.25rem}
+  #start-import {border-top:1px solid var(--border);padding-top:1rem}
+}

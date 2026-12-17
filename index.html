@@ -15,7 +15,7 @@
   <link rel="stylesheet" href="assets/css/navigation.css?v=account1">
   <script type="module" src="assets/js/navigation.js?v=account1"></script>
   <link rel="stylesheet" href="assets/css/chefs.css">
-  <link rel="stylesheet" href="assets/css/seasonal.css?v=glide">
+  <link rel="stylesheet" href="assets/css/seasonal.css?v=month2">
 </head>
 <body>
   <a class="skip" href="#main">Aller au contenu</a>
@@ -33,7 +33,10 @@
           <p class="eyebrow"><span aria-hidden="true">✷</span> Carnet de recettes</p>
           <h1 id="home-title"><span lang="ja">レシピノート</span></h1>
           <p class="hero-intro">Reshipinoto</p>
-          <button class="surprise" type="button">Au hasard ↗</button>
+          <div class="carnet-links">
+            <button class="surprise" type="button">Recettes au hasard ↗</button>
+            <a href="saisons.html">Recettes de saison ↗</a>
+          </div>
         </div>
         <div id="season-carousel" role="region" aria-roledescription="carrousel" aria-label="Recettes de saison">
           <a class="feature"></a>
@@ -76,7 +79,7 @@
           <p class="results" id="result-count" role="status"></p>
         </div>
         <div class="recipe-grid" id="recipe-grid"></div>
-        <p id="empty" class="empty" hidden>Aucune recette trouvée.</p>
+        <p id="empty" class="empty" hidden>Aucune recette trouvée. <a class="import-recipe primary-button" href="idees.html#import">Importer une recette</a></p>
       </section>
     </div>
     <article id="recipe" class="shell recipe-view" hidden></article>

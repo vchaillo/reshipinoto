@@ -1,5 +1,5 @@
-import { account,ready,cloud } from './account.js';
-import { studio } from './studio.js?v=share3';
+import { account,ready,cloud,connect } from './account.js';
+import { studio } from './studio.js?v=month2';
 import { ask } from './dialogs.js';
 import { key, readIdeas } from './local-recipes.js?v=chef1';
 import { setupDemo } from './import-demo.js?v=account1';
@@ -52,15 +52,22 @@ await ready;
 let manage;
 const owner=!!account.user&&!account.error;
 const reader=cloud&&!owner;
-document.querySelector('[data-panel="studio"]').hidden=!owner;
+document.querySelector('[data-panel="studio"]').hidden=!owner&&!cloud;
+get('studio-login').hidden=get('import-login').hidden=!reader;
+get('studio-content').hidden=reader;
+for(const id of ['login-import','login-studio'])get(id).onclick=async()=>{
+  try{await connect();}
+  catch{get(id).textContent='Réessayer la connexion';}
+};
 document.querySelector('[data-panel="wishes"]').hidden=cloud;
-document.querySelector('[data-panel="import"]').hidden=reader;
+
 get('create').hidden=reader;
-get('import').hidden=reader;
+
 const tabs=[...document.querySelectorAll('[data-panel]')].filter(tab=>!tab.hidden);
-const initial=owner?'studio':reader?'explore':'import';
+const initial=owner?'studio':'import';
 const stop=setupDemo((item,id,stats)=>edit(item,items.find(i=>i.url===item.url) || item,{demo:true,id,stats}));
 function show(panel,remember=true) {
+  if(panel==='explore')panel='import';
   if(!tabs.some(t=>t.dataset.panel===panel))panel=initial;
   if(panel!=='import')stop();
   tabs.forEach(tab=>{
@@ -74,7 +81,11 @@ tabs.forEach(t=>t.onclick=()=>show(t.dataset.panel));
 window.addEventListener('hashchange',()=>show(location.hash.slice(1),false));
 show(location.hash.slice(1),false);
 async function edit(item={}, original=item, options={}) {
-  if(reader)return;
+  if(reader){
+    get('import-login').scrollIntoView({block:'center'});
+    get('login-import').focus();
+    return;
+  }
   if(owner && (options.demo||cloud||!item.id))return manage?.({...item,photo:options.id?'assets/images/'+options.id+'.webp':item.photo});
   get('stage').innerHTML=localStages;
   const editing=items.indexOf(original);
@@ -162,7 +173,7 @@ function task(item) {
   const commands=element('div','');
   commands.className='commands';
   if (!done) commands.append(action('Rechercher ↗',()=>{
-    show('explore');
+    show('import');
     targetId=item.id;
     get('mode').value='title';
     get('term').value=item.name.slice(0,100);
@@ -263,11 +274,12 @@ async function search() {
 get('searchIdeas').onsubmit = event => {event.preventDefault();search();};
 render();
 const ingredient = new URLSearchParams(location.search).get('ingredient');
-if (ingredient && !location.hash) {
-  show('explore',false);
+if (ingredient && (!location.hash||location.hash==='#import')) {
+  show('import',false);
   get('term').value=ingredient.slice(0,100);
   get('mode').value='ingredient';
-  search();
+  get('term').focus({preventScroll:true});
+  if(!location.hash)search();
 }
 const editId=new URLSearchParams(location.search).get('edit');
 const requested=items.find(i=>i.id===editId);

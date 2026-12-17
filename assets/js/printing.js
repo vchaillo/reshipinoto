@@ -1,5 +1,5 @@
 import { sharing } from './recipe-share.js';
-export function setupPrinting({ selectedYield, searchable, normalize, escape, render, current, results }) {
+export function setupPrinting({ selectedYield, searchable, normalize, escape, render, current, results, batchTitle }) {
   const dialog = document.querySelector('#binder');
   const list = document.querySelector('#pick-list');
   const search = dialog.querySelector('input[type=search]');
@@ -10,7 +10,7 @@ export function setupPrinting({ selectedYield, searchable, normalize, escape, re
   const price = document.querySelector('#include-price');
   const nutrition = document.querySelector('#include-nutrition');
   const selected = new Set();
-  const recipes = searchable.map(item => item.recipe);
+  const recipes = () => searchable.map(item => item.recipe);
   const visible = () => searchable.filter(item => normalize(search.value).trim().split(/\s+/).every(word => item.text.includes(word)));
   const status = r => r.incomplete ? 'Fiche incomplète' : r.review ? 'À vérifier' : '';
 
@@ -21,7 +21,7 @@ export function setupPrinting({ selectedYield, searchable, normalize, escape, re
   function showOptions(mode){
     sharingMode=mode;
     submit.hidden=document.querySelector('#print-help').hidden=mode;
-    sharingPanel.hidden=!mode;
+    if(sharingPanel)sharingPanel.hidden=!mode;
     document.querySelector('#export-title').textContent=mode?'Partager la recette':'Reshipinoto · A4';
     const unit=current()?.yield;
     size.querySelector('span').textContent=unit?(unit.unit==='personne'?'Personnes':'Quantité · '+unit.plural):'Personnes par recette (facultatif)';
@@ -58,11 +58,11 @@ export function setupPrinting({ selectedYield, searchable, normalize, escape, re
   }
   document.querySelector('#print-picker').addEventListener('click', () => {
     selection.hidden = false;
-    title.textContent = 'Mes fiches';
+    title.textContent = batchTitle ? batchTitle() : 'Mes fiches';
     search.value = '';
     selected.clear();
     const filtered = results();
-    if (filtered.length < recipes.length) filtered.forEach(({recipe}) => selected.add(recipe.id));
+    if (batchTitle || filtered.length < recipes().length) filtered.forEach(({recipe}) => selected.add(recipe.id));
     draw();
     list.scrollTop = 0;
     showOptions(false);
@@ -82,7 +82,7 @@ export function setupPrinting({ selectedYield, searchable, normalize, escape, re
   // Render the same component as the detail view at a stable desktop width.
   function prepare() {
     const batch = current() ? [current()] : dialog.open
-      ? recipes.filter(r => selected.has(r.id)) : results().map(item => item.recipe);
+      ? recipes().filter(r => selected.has(r.id)) : results().map(item => item.recipe);
     sheets.innerHTML = batch.map(recipe =>
       `<article><div class="paper-frame"><div class="recipe-view">${output(recipe)}</div></div></article>`
     ).join('');

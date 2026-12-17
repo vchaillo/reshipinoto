@@ -58,7 +58,7 @@ export async function studio(show){
           editable?`<button data-op="submit">${waiting?'Retirer la proposition':'Soumettre'}</button>`:''}
         ${admin&&!owned&&waiting?'<button data-op="reject">Refuser</button>':''}
         ${editable?'<button data-op="delete">Supprimer</button>':''}</div></article>`;
-    }).join('');
+    }).join('') || '<p class="fine">Aucune fiche pour cette sélection.</p><a class="action" href="#import">Importer une recette</a>';
   }
   async function save(record,remove=false){
     if(mine(record)||!record.ownerId)await writeRecipe(record,remove);
@@ -89,7 +89,7 @@ export async function studio(show){
     const op=button.dataset.op;
     if(op==='edit')return edit(r);
     if(op==='find'){
-      show('explore');
+      show('import');
       get('term').value=r.name.slice(0,100);
       get('mode').value='title';
       get('searchIdeas').requestSubmit();
