@@ -103,7 +103,7 @@ with sync_playwright() as runtime:
             expect(page.locator('#recipe .back-link')).to_have_text('Couscous boulettes')
             page.click('#recipe .back-link')
         print('Seasonal rotation and ingredient navigation passed.')
-        for slug, portions in [('gaspacho-de-pasteque', 6), ('soupe-froide-aux-poivrons-et-chevre', 4), ('crostinis-au-boeuf-et-aux-olives', 4), ('gravy',8), ('madere',4)]:
+        for slug, portions in [('gravy',8), ('madere',4)]:
             page.goto(base+'index.html?verify='+version+'#recette/sauce-'+slug)
             expect(page.locator('#recipe .review')).to_have_text('Fiche à vérifier')
             expect(page.locator('#yield-output')).to_have_text(str(portions)+' personnes')
@@ -140,7 +140,7 @@ with sync_playwright() as runtime:
         expect(page.locator('#ingredients-list')).to_contain_text('400 g de pistaches')
         expect(page.locator('#recipe-budget')).to_contain_text('€')
         print('Pistachio praline passed')
-        for slug, portions in [('blinis-saumon-citron-aneth',4), ('blinis-avocat-citron-aneth',4), ('buche-praline-pistache-chocolat',8), ('buche-grand-marnier',8), ('pate-a-blinis',4), ('saumon-gravlax',6), ('beef-wellington-classique',6), ('beef-wellington-noel',8)]:
+        for slug, portions in [('gaspacho-de-pasteque', 6), ('soupe-froide-aux-poivrons-et-chevre', 4), ('crostinis-au-boeuf-et-aux-olives', 4), ('blinis-saumon-citron-aneth',4), ('blinis-avocat-citron-aneth',4), ('buche-praline-pistache-chocolat',8), ('buche-grand-marnier',8), ('pate-a-blinis',4), ('saumon-gravlax',6), ('beef-wellington-classique',6), ('beef-wellington-noel',8)]:
             page.goto(base+'index.html?verify='+version+'#recette/'+slug)
             expect(page.locator('#yield-output')).to_have_text(str(portions)+' personnes')
             assert page.locator('#recipe .recipe-header img').evaluate('img => img.decode().then(() => img.naturalWidth > 1000)')
