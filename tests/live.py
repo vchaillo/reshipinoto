@@ -103,7 +103,7 @@ with sync_playwright() as runtime:
             expect(page.locator('#recipe .back-link')).to_have_text('Couscous boulettes')
             page.click('#recipe .back-link')
         print('Seasonal rotation and ingredient navigation passed.')
-        for slug, portions in [('gravy',8), ('madere',4)]:
+        for slug, portions in [('gaspacho-de-pasteque', 6), ('soupe-froide-aux-poivrons-et-chevre', 4), ('crostinis-au-boeuf-et-aux-olives', 4), ('gravy',8), ('madere',4)]:
             page.goto(base+'index.html?verify='+version+'#recette/sauce-'+slug)
             expect(page.locator('#recipe .review')).to_have_text('Fiche à vérifier')
             expect(page.locator('#yield-output')).to_have_text(str(portions)+' personnes')
