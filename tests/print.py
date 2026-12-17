@@ -45,6 +45,7 @@ with sync_playwright() as runtime:
             assert sheet.get_text().strip(), i
         print('Verified photos and text on all pages')
 
+    page.wait_for_selector('a[href="#recette/gratin-dauphinois"]')
     page.click('#print-picker')
     page.click('#pick-all')
     assert not page.is_checked('#include-price')
