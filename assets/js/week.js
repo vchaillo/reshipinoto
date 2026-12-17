@@ -1,6 +1,7 @@
+import { courses, courseFor, sections, openMenu } from './meal-menu.js';
 import { planPrice } from './estimates.js';
 import { generate, extras, shoppingItems } from './plan.js';
-import { addItems } from './cart.js?v=groceries1';
+import { addItems, readCart } from './cart.js?v=meal1';
 import { families, sides, meal, week, hint } from './balance.js?v=plan1';
 import { priceTag } from './budget.js?v=prices1';
 
@@ -22,7 +23,13 @@ async function init() {
   if (!response.ok) throw Error('Catalog unavailable');
   const recipes = (await response.json()).filter(r => !r.incomplete);
   const lookup = new Map(recipes.map(r => [r.id,r]));
-  const name = id => escape(lookup.get(id)?.name ?? sides[id][0]);
+  const titleOf = id => lookup.get(id)?.name ?? sides[id][0];
+  const name = id => escape(titleOf(id));
+  let assignments, draftCourses, orderSlot=null;
+  const courseKey=()=>key()+'.courses';
+  const dateOf=index=>format(shift(start,Math.floor(index/2)),{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  const labelOf=index=>periods[index%2]+' · '+dateOf(index);
+  const groupsAt=index=>sections(slots[index],lookup,assignments[index]);
   const valid = id => lookup.has(id) || Object.hasOwn(sides,id);
   const requested = new URLSearchParams(location.search).get('recipe');
   pending = lookup.has(requested) ? requested : null;
@@ -48,6 +55,9 @@ async function init() {
     el('guests').value = people;
     let saved = memory.get(key());
     try { saved ??= JSON.parse(localStorage.getItem(key())); } catch { storageError(); }
+    let custom=memory.get(courseKey());
+    try { custom ??= JSON.parse(localStorage.getItem(courseKey())); } catch { storageError(); }
+    assignments=Array.from({length:14},(_,i)=>({...custom?.[i]}));
     slots = Array.from({length:14},(_,i) => Array.isArray(saved?.[i]) ? saved[i].filter(valid) : []);
     draw();
   }
@@ -66,8 +76,12 @@ async function init() {
       return `<section class="day"><h2>${day}</h2>${periods.map((title,j) => {
         const index = i*2+j, ids = slots[index];
         return `<div class="slot"><button data-slot="${index}" aria-label="${title} · ${day}">${title} <span>${ids.length ? meal(ids).score+'/3 · Modifier' : '＋ Ajouter'}</span></button>
-          ${ids.map(id => lookup.has(id) ? `<a href="index.html#recette/${encodeURIComponent(id)}"><img loading="lazy" alt="" src="assets/images/${encodeURIComponent(id)}.webp">${name(id)}</a>` : extras[id] ? `<details class="example"><summary>${name(id)} · Exemple</summary><p>${extras[id][1].join(', ')} par personne. ${extras[id][2]}</p></details>` : `<p>+ ${name(id)}</p>`).join('')}
-          ${ids.length ? `<div class="estimate">${price([ids])}</div><small>${hint(ids)}</small>` : ''}</div>`;
+          ${groupsAt(index).map(({title,ids})=>`<div class="course"><h3>${title}</h3>${ids.map(id => lookup.has(id) ? `<a href="index.html#recette/${encodeURIComponent(id)}"><img loading="lazy" alt="" src="assets/images/${encodeURIComponent(id)}.webp">${name(id)}</a>` : extras[id] ? `<details class="example"><summary>${name(id)} · Exemple</summary><p>${extras[id][1].join(', ')} par personne. ${extras[id][2]}</p></details>` : `<p>+ ${name(id)}</p>`).join('')}</div>`).join('')}
+          ${ids.length ? `<div class="estimate">${price([ids])}</div><small>${hint(ids)}</small>
+            <div class="meal-actions">
+              <button data-share="${index}" aria-label="Partager le repas · ${title} · ${day}">Partager ↗</button>
+              <button data-buy="${index}" aria-label="Ajouter au panier · ${title} · ${day}">＋ Panier</button>
+            </div>` : ''}</div>`;
       }).join('')}</section>`;
     }).join('');
   }
@@ -82,12 +96,26 @@ async function init() {
   function preview() {
     const ids = [...draft];
     el('draft').innerHTML = `${ids.length ? '<div class="estimate">'+price([ids])+'</div>' : ''}<p>${ids.length ? meal(ids).score+'/3 · '+hint(ids) : 'Repas vide'}</p><div>${Object.keys(sides).filter(id=>!extras[id] || draft.has(id)).map(choice).join('')}</div>`;
+    if(ids.length){
+      const fields=ids.map(id=>{
+        const current=courseFor(id,lookup.get(id),draftCourses);
+        return `<label class="meal-field"><span>${name(id)}</span><select data-course="${encodeURIComponent(id)}" aria-label="Service pour ${name(id)}">${courses.map(c=>`<option ${current===c?'selected':''}>${c}</option>`).join('')}</select></label>`;
+      });
+      el('draft').innerHTML+=`<section class="meal-fields"><h3>Ordre du menu</h3>${fields.join('')}</section>`;
+    }
     el('save').textContent = ids.length ? 'Enregistrer le repas' : 'Laisser le créneau vide';
   }
   el('days').onclick = e => {
-    const button = e.target.closest('[data-slot]');
+    const button = e.target.closest('[data-slot],[data-share],[data-buy]');
     if (!button) return;
+    if(button.dataset.share!==undefined){
+      const i=Number(button.dataset.share);
+      openMenu(periods[i%2],dateOf(i),groupsAt(i).map(({title,ids})=>({title,names:ids.map(titleOf)})));
+      return;
+    }
+    if(button.dataset.buy!==undefined)return order(Number(button.dataset.buy));
     active = Number(button.dataset.slot);
+    draftCourses={...assignments[active]};
     draft = new Set(slots[active]);
     if (pending) draft.add(pending);
     el('slot-title').textContent = button.getAttribute('aria-label');
@@ -98,6 +126,10 @@ async function init() {
     el('compose').showModal();
   };
   el('compose').onchange = ({target}) => {
+    if(target.dataset?.course){
+      draftCourses[decodeURIComponent(target.dataset.course)]=target.value;
+      return;
+    }
     if (target.type !== 'checkbox') return;
     const id = decodeURIComponent(target.value);
     if (target.checked) draft.add(id); else draft.delete(id);
@@ -106,6 +138,11 @@ async function init() {
   el('find').oninput = choices;
   function storeWeek() {
     memory.set(key(),slots);
+    memory.set(courseKey(),assignments);
+    try {
+      if(assignments.some(map=>Object.keys(map).length)) localStorage.setItem(courseKey(),JSON.stringify(assignments));
+      else if(localStorage.getItem(courseKey())) localStorage.removeItem(courseKey());
+    } catch { storageError(); }
     try { localStorage.setItem(key(),JSON.stringify(slots)); } catch { storageError(); }
     draw();
   }
@@ -132,11 +169,21 @@ async function init() {
   el('generator').onchange=suggest;
   el('shuffle').onclick=suggest;
   el('confirm-week').onclick=()=>{
+    for(const i of suggestion.indices)assignments[i]={};
     slots=suggestion.next;
     el('generator').close();
     storeWeek();
   };
-  el('week-cart').onclick=()=>{
+  el('week-cart').onclick=()=>order(null);
+  function order(index){
+    orderSlot=index;
+    const single=index!==null;
+    el('order-title').textContent=single?labelOf(index):'Courses de la semaine';
+    el('party-label').textContent=single?'Nombre de personnes':'Personnes par repas';
+    const legacy=single && readCart().entries.some(e=>e.source===key() && e.slot==null);
+    el('order-scope').textContent=!single?'Cet ajout remplace les courses de cette semaine.':
+      legacy?'Un ancien panier contient déjà cette semaine sans détail par repas. Cet ajout peut faire doublon.':
+      'Seules les courses de ce repas seront ajoutées ou remplacées.';
     el('basket-error').textContent='';
     el('people').value = people;
     el('people').oninput();
@@ -144,17 +191,20 @@ async function init() {
   };
   el('people').oninput = () => {
     const input = el('people');
-    el('order-budget').textContent = input.validity.valid ? price(slots, Number(input.value)) : '';
+    el('order-budget').textContent = input.validity.valid ? price(orderSlot===null?slots:[slots[orderSlot]], Number(input.value)) : '';
   };
   el('week-order').onsubmit=event=>{
     event.preventDefault();
-    setPeople(Number(el('people').value));
-    const items=shoppingItems(slots,lookup,people);
-    if(addItems(items,key(),people)) location.href='panier.html';
+    const size=Number(el('people').value);
+    if(orderSlot===null)setPeople(size);
+    const items=slots.flatMap((ids,i)=>orderSlot===null||orderSlot===i
+      ?shoppingItems([ids],lookup,size).map(item=>({...item,slot:i,mealLabel:labelOf(i)})):[]);
+    if(addItems(items,key(),size,orderSlot)) location.href='panier.html';
     else el('basket-error').textContent='Stockage du panier indisponible.';
   };
   el('save').onclick = () => {
     slots[active] = [...draft];
+    assignments[active]=Object.fromEntries([...draft].filter(id=>courses.includes(draftCourses[id])).map(id=>[id,draftCourses[id]]));
     if (pending) history.replaceState(null,'',location.pathname);
     pending = null;
     el('compose').close();

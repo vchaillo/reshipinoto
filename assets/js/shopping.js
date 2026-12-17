@@ -33,7 +33,7 @@ function cartItem({id, base, unit, count}) {
 function defaultSplit() {
   const sources = new Set(cart.entries.map(e => e.source));
   const source = cart.entries[0]?.source;
-  if (sources.size === 1 && source && cart.entries[0].people) return cart.entries[0].people;
+  if (sources.size === 1 && source && cart.entries[0].people && cart.entries.every(e=>e.people===cart.entries[0].people)) return cart.entries[0].people;
   const size = cart.entries[0]?.count;
   return cart.entries.every(e => e.unit === 'personne' && e.count === size) ? size : null;
 }
@@ -65,7 +65,7 @@ function draw() {
     }
     const row=node('div','');
     const label=node('span',entry.name);
-    if(entry.source)label.append(node('small','Semaine du '+entry.source.split('.').pop()));
+    if(entry.source)label.append(node('small',entry.mealLabel || 'Semaine du '+entry.source.split('.').pop()));
     const cost = node('small',priceLine(estimate([cartItem(entry)]),entry.count,entry.unit==='personne'?'pers.':entry.unit));
     cost.className = 'estimate';
     label.append(cost);

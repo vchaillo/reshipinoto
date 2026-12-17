@@ -100,5 +100,45 @@ with sync_playwright() as runtime:
         assert os.path.getsize(downloaded.value.path())>100
         if selector=='#txt':
             assert downloaded.value.path().read_text()==page.input_value('#plain')
+    # Build a dinner independently of the generated week.
+    page.evaluate('localStorage.clear()')
+    page.goto(root+'semaine.html')
+    page.click('[data-slot="1"]')
+    for slug in ['cremes-brulees','gratin-dauphinois','houmous','gaspacho-de-pasteque']:
+        page.check(f'#choices input[value="{slug}"]')
+    page.select_option('select[data-course="houmous"]','Entrée')
+    page.click('#save')
+    page.reload()
+    expect(page.locator('.course h3')).to_have_text(['Entrée','Plat','Dessert'])
+    page.click('[data-share="1"]')
+    text=page.input_value('#menu-text')
+    assert text.startswith('Dîner') and 'Houmous' in text and '€' not in text
+    assert text.index('Entrée')<text.index('Plat')<text.index('Dessert')
+    for target,key in [('#menu-wa','text'),('#menu-mail','body')]:
+        assert parse_qs(urlparse(page.get_attribute(target,'href')).query)[key]==[text]
+    with page.expect_download() as downloaded:
+        page.click('#menu-download')
+    assert downloaded.value.path().read_bytes().startswith(b'\x89PNG')
+    assert page.locator('#meal-share').evaluate('d=>d.scrollWidth<=d.clientWidth')
+    page.keyboard.press('Escape')
+    page.click('[data-slot="0"]')
+    page.check('#choices input[value="houmous"]')
+    page.click('#save')
+    def send_to_cart(selector,size):
+        page.click(selector)
+        page.fill('#people',str(size))
+        page.click('#week-order button')
+        page.wait_for_url('**/panier.html')
+        entries=page.evaluate("JSON.parse(localStorage.getItem('reshipinoto.cart.v1')).entries")
+        page.goto(root+'semaine.html')
+        return entries
+    dinner=send_to_cart('[data-buy="1"]',5)
+    assert len(dinner)==4 and all(e['slot']==1 and e['people']==5 for e in dinner)
+    expect(page.locator('#guests')).to_have_value('2')
+    entire=send_to_cart('#week-cart',3)
+    assert len(entire)==5
+    changed=send_to_cart('[data-buy="1"]',6)
+    assert len(changed)==5 and all(e['people']==(6 if e['slot']==1 else 3) for e in changed)
+    print('Dinner courses, exports and per-meal cart replacement passed.')
     assert not errors,errors
     browser.close()
