@@ -1,0 +1,33 @@
+import {readFileSync} from 'node:fs';
+import {initializeTestEnvironment,assertFails,assertSucceeds} from '@firebase/rules-unit-testing';
+import {collection,query,getDocs,where,getDoc,doc,setDoc,updateDoc,deleteDoc} from 'firebase/firestore';
+const rules=readFileSync('firestore.rules','utf8').replace('REMPLACER_PAR_MON_UID','admin');
+const env=await initializeTestEnvironment({projectId:'demo-reshipinoto',firestore:{rules}});
+const [admin,writer,other]=['admin','writer','other'].map(uid=>env.authenticatedContext(uid).firestore());
+const publicDb=env.unauthenticatedContext().firestore();
+const id='recipe-'+crypto.randomUUID();
+const ref=db=>doc(db,'recipes',id);
+const recipe={id,name:'Soupe',ownerId:'writer',status:'private',category:'Entrées',sections:{Ingrédients:[],Préparation:[]}};
+try{
+  await assertFails(setDoc(ref(other),recipe));
+  await assertFails(setDoc(ref(writer),{...recipe,status:'published'}));
+  await assertSucceeds(setDoc(ref(writer),recipe));
+  for(const db of [other,publicDb,admin])await assertFails(getDoc(ref(db)));
+  await assertSucceeds(getDocs(query(collection(writer,'recipes'),where('ownerId','==','writer'))));
+  await assertFails(getDocs(collection(writer,'recipes')));
+  await assertSucceeds(updateDoc(ref(writer),{status:'submitted'}));
+  await assertSucceeds(getDocs(query(collection(admin,'recipes'),where('status','in',['submitted','published']))));
+  await assertFails(getDoc(ref(publicDb)));
+  await assertFails(updateDoc(ref(other),{status:'published'}));
+  await assertSucceeds(updateDoc(ref(admin),{status:'rejected'}));
+  await assertSucceeds(updateDoc(ref(writer),{status:'submitted'}));
+  await assertFails(updateDoc(ref(admin),{status:'published',ownerId:'admin'}));
+  await assertSucceeds(updateDoc(ref(admin),{status:'published'}));
+  await assertSucceeds(getDocs(query(collection(publicDb,'recipes'),where('status','==','published'))));
+  await assertFails(updateDoc(ref(writer),{name:'Change'}));
+  await assertFails(deleteDoc(ref(writer)));
+  await assertSucceeds(updateDoc(ref(admin),{status:'private'}));
+  await assertFails(getDoc(ref(publicDb)));
+  await assertSucceeds(deleteDoc(ref(writer)));
+  console.log('Firestore ownership and review tests passed');
+}finally{await env.cleanup();}
