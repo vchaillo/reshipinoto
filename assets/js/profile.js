@@ -33,12 +33,12 @@ if(user){
   get('email').textContent=user.email;
   const fields=['allergies','intolerances','dislikes'];
   get('plant').checked=profile.vegetarian;
-  for(const key of fields)get(key).value=profile[key];
+  const controls=fields.map(key=>preferenceField(key));
   get('preferences').onsubmit=async e=>{
     e.preventDefault();
     const out=get('saved-message');
     try{
-      await saveProfile({vegetarian:get('plant').checked,...Object.fromEntries(fields.map(k=>[k,get(k).value.trim()]))});
+      await saveProfile({vegetarian:get('plant').checked,...Object.fromEntries(controls.map(read=>read()))});
       out.textContent='Préférences enregistrées.';
     }catch{out.textContent='Enregistrement impossible.';}
   };
@@ -61,4 +61,54 @@ if(user){
     }
     if(!saved.length)get('bookmarks').textContent='Utilise « Sauvegarder » sur une fiche pour la retrouver ici.';
   }catch{get('account-status').textContent='Catalogue indisponible.';}
+}
+
+// Keep the existing string format for Firestore and ingredient matching.
+function preferenceField(key){
+  const input=get(key);
+  const container=input.parentElement;
+  const tags=new Map();
+  function add(raw){
+    const value=raw.trim().replace(/\s+/g,' ');
+    const id=value.normalize().toLocaleLowerCase('fr');
+    if(!value||tags.has(id))return;
+    const chip=document.createElement('button');
+    chip.type='button';
+    chip.textContent=value+' ×';
+    chip.setAttribute('aria-label','Retirer '+value);
+    chip.onclick=()=>{
+      tags.delete(id);
+      chip.remove();
+      input.focus();
+    };
+    tags.set(id,value);
+    container.insertBefore(chip,input);
+  }
+  function commit(){
+    input.value.split(/[,;\n]/).forEach(add);
+    input.value='';
+  }
+  (profile[key]||'').split(/[,;\n]/).forEach(add);
+  input.onkeydown=event=>{
+    if(event.isComposing)return;
+    if(['Enter',',',';'].includes(event.key)){
+      event.preventDefault();
+      commit();
+    }else if(event.key==='Backspace'&&!input.value&&!event.repeat){
+      input.previousElementSibling?.click();
+    }
+  };
+  input.onblur=commit;
+  input.onpaste=event=>{
+    const text=event.clipboardData.getData('text');
+    if(!/[,;\n]/.test(text))return;
+    event.preventDefault();
+    input.setRangeText(text,input.selectionStart,input.selectionEnd,'end');
+    commit();
+  };
+  container.onclick=event=>{if(event.target===container)input.focus();};
+  return ()=>{
+    commit();
+    return [key,[...tags.values()].join(', ')];
+  };
 }

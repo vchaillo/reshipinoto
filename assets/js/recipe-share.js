@@ -5,14 +5,19 @@ async function imageOf(view){
   const image=view.querySelector('img');
   if(image)await image.decode();
   await document.fonts.ready;
-  const rect=view.getBoundingClientRect();
-  const scale=Math.min(2,8000/rect.height,Math.sqrt(15000000/(rect.width*rect.height)));
+  // Fit the whole recipe on one portrait A4 canvas at 10 pixels per mm.
   const canvas=document.createElement('canvas');
-  canvas.width=Math.ceil(rect.width*scale);
-  canvas.height=Math.ceil(rect.height*scale);
+  canvas.width=2100;
+  canvas.height=2970;
+  const fits=()=>view.offsetHeight*canvas.width<=view.offsetWidth*canvas.height;
+  if(!fits())view.classList.add('dense');
+  for(let width=1080;!fits() && width<=1800;width+=40)view.style.width=width+'px';
+  const rect=view.getBoundingClientRect();
+  const scale=Math.min(canvas.width/rect.width,canvas.height/rect.height);
   const c=canvas.getContext('2d');
+  c.fillStyle='#fcf7ef';c.fillRect(0,0,canvas.width,canvas.height);
+  c.translate((canvas.width-rect.width*scale)/2,0);
   c.scale(scale,scale);
-  c.fillStyle='#fcf7ef';c.fillRect(0,0,rect.width,rect.height);
   c.translate(-rect.left,-rect.top);
   c.textBaseline='middle';
   function paint(node){
