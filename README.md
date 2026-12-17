@@ -56,14 +56,12 @@ Maintain the editorial component lists in data/groups.js when adding recipes. A 
 
 La configuration Web est intégrée. Le mode de démonstration est réservé aux tests sans configuration Firebase. Les anciennes envies locales restent distinctes des données du compte. Le panier et les menus restent locaux.
 
-### Activer Firebase
+### Accès au catalogue
 
-1. Dans la [console Firebase](https://console.firebase.google.com/), créer un projet et enregistrer une application Web. Conserver la configuration publique Web. Ne jamais déposer de compte de service dans le dépôt.
-2. Activer Google dans Authentication et ajouter le domaine autorisé `vchaillo.github.io`. Créer la base Cloud Firestore Standard `(default)` en mode production.
-3. Publier [firestore.rules](firestore.rules) avec son identifiant provisoire. Les utilisateurs peuvent alors lire les recettes publiées et gérer leur propre profil. Les opérations éditoriales restent désactivées.
-4. Ouvrir [Profil](https://vchaillo.github.io/reshipinoto/profil.html). Le site utilise encore le catalogue statique avant le premier import.
-5. Se connecter avec Google et relever son UID Firebase dans Profil ou Authentication. Dans les règles Firestore, remplacer `REMPLACER_PAR_MON_UID` par cet UID exact et publier. Fermer puis rouvrir le profil. Le test de lecture de `system/catalog` détermine si les commandes de gestion sont disponibles. La protection des données repose sur les règles Firestore.
-6. Cliquer sur « Importer les 86 recettes ». Le lot atomique initialise une base vide avec les identifiants historiques, les crédits de chef et un propriétaire unique. Il laisse 8 fiches incomplètes et 12 à vérifier. Un marqueur empêche une deuxième initialisation. Contrôler les 66 fiches publiques depuis une fenêtre privée, puis vérifier la page Menu.
-7. Après migration, retirer l’instantané public `data/recipes.json` de la publication Pages et adapter les vérifications liées au jeu de données initial. Les anciennes versions du dépôt et les images déjà diffusées peuvent demeurer accessibles. La dépublication retire une fiche des futures lectures publiques dans Firestore. Elle ne révoque pas les copies existantes.
+La base Firestore du site est initialisée. Le site lit les fiches publiées dans `recipes`. L’ancien fichier JSON sert aux tests et reste exclu du déploiement. Retirer une fiche de la galerie ne supprime pas ses versions déjà diffusées ni ses copies privées.
 
-Dans « Rechercher des recettes », le propriétaire retrouve les statuts à rechercher, à tester, à peaufiner, incomplète, à vérifier, privée et publiée. Un titre de groupe commence par `## ` dans l’éditeur. Pour les nouvelles fiches, les prix et les repères nutritionnels nécessitent des données complémentaires.
+Chaque fiche conserve son `ownerId`. Un favori est une référence, une importation crée une nouvelle fiche privée. Le propriétaire du site peut publier ses recettes et examiner les contributions soumises. Après publication, la fiche d’un membre reste verrouillée jusqu’à dépublication. Une fiche refusée reste modifiable par son auteur.
+
+Pour actualiser les règles depuis le compte administrateur, ouvrir **Rechercher des recettes → Mes fiches → Copier les règles Firestore** et les publier dans **Firestore Database → Règles**. Le modèle `firestore.rules` ne contient aucun identifiant réel. Le workflow Firestore vérifie les accès avec des comptes fictifs sur émulateur.
+
+Les allergènes sont déduits des ingrédients, y compris les sous-recettes reconnues. Les mentions ne garantissent pas la composition réelle des produits ni l’absence de traces.

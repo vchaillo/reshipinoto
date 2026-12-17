@@ -42,15 +42,16 @@ function card(recipe) {
 
 async function start() {
   const recipes=await catalog();
+  let preview;
   if(location.search==='?preview=1' && location.hash.startsWith('#recette/')){
     const id=location.hash.slice(9);
     if(!recipes.some(r=>r.id===id)){
       const item=await privateRecipe(id).catch(()=>null);
-      if(item)recipes.push(item);
+      if(item)preview=item;
     }
   }
   const linkIngredient = ingredientLinks(recipes, escape);
-  attachAllergens(recipes,linkIngredient);
+  attachAllergens(preview?[...recipes,preview]:recipes,linkIngredient);
   carousel(seasonalRecipes(recipes.filter(r=>(!profile.vegetarian || r.vegetarian) && !warning(r,profile)),new Date().getMonth()+1));
   const order=document.querySelector('#sort');
   order.addEventListener('change',updateCatalog);
@@ -94,6 +95,7 @@ async function start() {
     if (pick) location.hash = '#recette/' + pick.id;
   });
   const byId = new Map(recipes.map((recipe) => [recipe.id, recipe]));
+  if(preview)byId.set(preview.id,preview);
   const checks = new Map();
   const selectedYield = new Map();
   const allCategory = 'Tout';
@@ -202,12 +204,13 @@ async function start() {
         ${parent ? `<a class="back-link" href="#recette/${escape(parent.id)}">${escape(parent.name)}</a>` : ''}
         <button class="filter" id="print-one">Imprimer / PDF</button>
         <button class="filter" id="share-one">Partager</button>
-        ${!recipe.local?'<button class="filter" id="bookmark"></button>':''}
+        ${recipe!==preview && !recipe.local?'<button class="filter" id="bookmark"></button>':''}
       </div>
+      ${recipe===preview?'<p class="eyebrow">Aperçu privé · <a href="idees.html#studio">Mes fiches ↗</a></p>':''}
       ${notice(recipe)}${recipeView(recipe)}
-      ${account.user && recipe.status==='published' && !recipe.local?'<button class="filter" id="import-copy">Importer une copie dans mon carnet</button>':''}
+      ${account.user && recipe.status==='published' && recipe!==preview && !recipe.local?'<button class="filter" id="import-copy">Importer une copie dans mon carnet</button>':''}
       <p role="status" id="copy-result"></p>`;
-    if(!recipe.local){
+    if(recipe!==preview && !recipe.local){
       const button=detail.querySelector('#bookmark');
       const saved=()=>profile.saved.includes(recipe.id);
       function label(){

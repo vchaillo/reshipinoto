@@ -1,5 +1,5 @@
-import { account,cloud,ready,connect,disconnect,profile,saveProfile,catalog,seed,mine } from './account.js';
-import { ask } from './dialogs.js';
+import { account,cloud,ready,connect,disconnect,profile,saveProfile,catalog,mine } from './account.js';
+
 const get=id=>document.getElementById(id);
 function action(id,run){
   const button=get(id);
@@ -31,10 +31,6 @@ action('logout',disconnect);
 if(user){
   get('display-name').textContent=user.displayName||'Mon compte';
   get('email').textContent=user.email;
-  get('seed').hidden=!cloud||!account.owner||account.seeded||account.error;
-  action('seed',async()=>{
-    if(await ask('Rattacher 86 fiches à ton compte et en publier 66 ? Les 20 autres resteront à vérifier ou à compléter.','Importer'))await seed();
-  });
   const fields=['allergies','intolerances','dislikes'];
   get('plant').checked=profile.vegetarian;
   for(const key of fields)get(key).value=profile[key];

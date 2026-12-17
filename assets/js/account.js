@@ -82,18 +82,6 @@ async function originals(){
   return (await response.json()).map(r=>({...r,chef:chefFor(r.id),
     status:r.incomplete?'incomplete':r.review?'review':'published'}));
 }
-export async function seed(){
-  if(!cloud || !account.owner || account.seeded || account.error)throw Error('Import disabled');
-  const rows=await originals();
-  if(rows.length!==86 || new Set(rows.map(r=>r.id)).size!==86)throw Error('Unexpected seed');
-  const collection=api.collection(db,'recipes');
-  if(!(await api.getDocsFromServer(api.query(collection,api.limit(1)))).empty)throw Error('Non-empty catalogue');
-  const batch=api.writeBatch(db);
-  for(const r of rows)batch.set(api.doc(collection,r.id),{...r,ownerId:account.user.uid});
-  batch.set(marker,{count:rows.length,createdAt:api.serverTimestamp()});
-  await batch.commit();
-  location.reload();
-}
 function changes(){return JSON.parse(localStorage.getItem(changesKey)||'{}');}
 // Treat member recipes as untrusted input even after editorial review.
 function readRecipe(snapshot){
@@ -110,13 +98,14 @@ function readRecipe(snapshot){
   }
   const base=r.yield?.base;
   const amount=Number.isInteger(base)&&base>0&&base<=100?base:0;
+  const unit=text(r.yield?.unit)||'personne',plural=text(r.yield?.plural)||'personnes';
   const photo=/^(assets\/images\/[a-z0-9-]+\.webp(?:\?v=\d+)?|data:image\/jpeg;base64,[A-Za-z0-9+/=]+)$/.test(text(r.photo))?r.photo:'';
   return {id,ownerId:text(r.ownerId),managed:true,status:text(r.status),name:text(r.name),chef:text(r.chef),
     category:text(r.category),categories:[text(r.category)],summary:text(r.summary),photo,noPhoto:!photo,
     source:/^https?:\/\//i.test(text(r.source))?r.source:'',addedAt:text(r.addedAt),sections,
     vegetarian:r.vegetarian===true,incomplete:r.status==='incomplete',review:r.status==='review',
-    portions:amount?amount+' personne'+(amount>1?'s':''):'',
-    yield:amount?{base:amount,unit:'personne',plural:'personnes'}:null};
+    portions:amount?amount+' '+(amount===1?unit:plural):text(r.portions),
+    yield:amount?{base:amount,unit,plural}:null};
 }
 export function mine(r){return !!account.user && (!cloud||r.ownerId===account.user.uid);}
 export async function catalog(manage=false){

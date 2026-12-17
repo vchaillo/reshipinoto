@@ -116,7 +116,7 @@ export function renderRecipe(recipe, {printing=false, showPrice=false, showNutri
           ${recipe.local ? (printing || preview ? '' : '<a class="recipe-source" href="idees.html?edit='+recipe.id.slice(6)+'">Modifier ma fiche</a>') :
             printing ? (showPrice ? paperPrice(recipe,currentYield) : '') + (showNutrition ? nutrition(recipe,true) : '') :
             `<div id="recipe-budget">${breakdown(recipe,currentYield)}</div>${nutrition(recipe,false)}
-            ${recipe.incomplete || preview ? '' : '<a class="week-link" href="semaine.html?recipe='+encodeURIComponent(recipe.id)+'">Ajouter à ma semaine →</a>'}`}
+            ${recipe.incomplete || preview || (recipe.managed && recipe.status!=='published') ? '' : '<a class="week-link" href="semaine.html?recipe='+encodeURIComponent(recipe.id)+'">Ajouter à ma semaine →</a>'}`}
         </div>
         ${cover(recipe)}
       </header>
