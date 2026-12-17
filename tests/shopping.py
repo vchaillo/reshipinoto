@@ -44,6 +44,7 @@ with sync_playwright() as runtime:
     assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
     page.click('#empty-cart')
     page.click('.confirmation button[value=ok]')
+    expect(page.locator('#no-cart')).to_be_visible()
     page.goto(root+'index.html#recette/gratin-dauphinois')
     page.click('.cart-jump')
     expect(page.locator('#add-cart')).to_be_focused()

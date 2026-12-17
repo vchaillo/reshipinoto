@@ -28,6 +28,12 @@ export function ask(message,action) {
   dialog.querySelector('[value=ok]').textContent=action;
   document.body.append(dialog);
   return new Promise(resolve=>{
+    // Commit before a new navigation can interrupt the asynchronous close event.
+    dialog.querySelector('form').onsubmit=event=>{
+      event.preventDefault();
+      dialog.close(event.submitter?.value||'cancel');
+      resolve(dialog.returnValue==='ok');
+    };
     dialog.addEventListener('close',()=>{
       dialog.remove();
       resolve(dialog.returnValue==='ok');
