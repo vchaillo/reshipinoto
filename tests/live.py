@@ -69,6 +69,7 @@ with sync_playwright() as runtime:
         expect(page.locator('.basket b')).to_have_text('1')
         page.click('.basket')
         expect(page.locator('#groceries')).to_contain_text('pommes de terre')
+        expect(page.locator('#groceries label').filter(has_text='pommes de terre').locator('small')).to_contain_text('€')
         page.goto(base+'index.html?verify='+version)
         feature = page.locator('.feature')
         expect(feature.locator('.feature-label')).to_have_text('De saison')
