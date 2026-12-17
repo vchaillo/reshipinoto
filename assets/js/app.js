@@ -1,16 +1,17 @@
+import { attachAllergens } from './allergens.js';
 import { seasonalRecipes, ingredientLinks } from './catalog.js?v=season2';
 import { carousel } from './carousel.js?v=glide';
 import { addItems } from './cart.js?v=groceries1';
 import { chefFor, setChef, names } from './chefs.js';
-import { catalog,account,profile,saveProfile } from './account.js';
+import { catalog,account,profile,saveProfile,importRecipe,privateRecipe } from './account.js';
 import { warning } from './preferences.js';
 function notice(recipe){
   const found=warning(recipe,profile);
   return found?'<span class="food-warning">⚠ '+escape(found)+'</span>':'';
 }
-import { renderRecipe, section, cover, escape, byline } from './recipe-view.js?v=account1';
+import { renderRecipe, section, cover, escape, byline } from './recipe-view.js?v=share3';
 import { budget, priceTag, breakdown } from './budget.js';
-import { setupPrinting } from "./printing.js?v=nutrition1";
+import { setupPrinting } from "./printing.js?v=share3";
 import { dictionary } from './glossary.js';
 
 
@@ -41,7 +42,15 @@ function card(recipe) {
 
 async function start() {
   const recipes=await catalog();
+  if(location.search==='?preview=1' && location.hash.startsWith('#recette/')){
+    const id=location.hash.slice(9);
+    if(!recipes.some(r=>r.id===id)){
+      const item=await privateRecipe(id).catch(()=>null);
+      if(item)recipes.push(item);
+    }
+  }
   const linkIngredient = ingredientLinks(recipes, escape);
+  attachAllergens(recipes,linkIngredient);
   carousel(seasonalRecipes(recipes.filter(r=>(!profile.vegetarian || r.vegetarian) && !warning(r,profile)),new Date().getMonth()+1));
   const order=document.querySelector('#sort');
   order.addEventListener('change',updateCatalog);
@@ -98,7 +107,7 @@ async function start() {
   let activeRecipe;
   let homePosition = 0;
   const recipeView = (recipe, printing=false) => renderRecipe(recipe, {printing, checks, selectedYield, ingredient: printing ? escape : text => linkIngredient(text, recipe.id)});
-  const printRecipes = setupPrinting({searchable, normalize, escape, render: (recipe, options) => renderRecipe(recipe,{...options, printing:true, selectedYield}), current: () => activeRecipe, results: getResults});
+  const printRecipes = setupPrinting({selectedYield,searchable, normalize, escape, render: (recipe, options) => renderRecipe(recipe,{printing:true,selectedYield,...options}), current: () => activeRecipe, results: getResults});
 
   function getResults() {
     const words = normalize(search.value).trim().split(/\s+/).filter(Boolean);
@@ -148,12 +157,6 @@ async function start() {
   });
 
   detail.addEventListener('click',event=>{
-    if (event.target.classList?.contains('cart-jump')) {
-      event.preventDefault();
-      detail.querySelector('#add-cart').scrollIntoView({block:'center'});
-      detail.querySelector('#add-cart').focus({preventScroll:true});
-      return;
-    }
     const button=event.target.id==='add-cart';
     if(!button || !activeRecipe)return;
     const count=selectedYield.get(activeRecipe.id) ?? activeRecipe.yield?.base ?? 1;
@@ -195,10 +198,15 @@ async function start() {
     if (!wasOpen) homePosition = window.scrollY;
     const recipe = activeRecipe;
     detail.innerHTML = `
-      ${parent ? `<a class="back-link" href="#recette/${escape(parent.id)}">${escape(parent.name)}</a>` : '<a class="back-link" href="#recettes">Toutes les recettes</a>'}
-      <button class="filter" id="print-one">Imprimer / PDF</button>
-      ${!recipe.local?'<button class="filter" id="bookmark"></button>':''}
-      ${notice(recipe)}${recipeView(recipe)}`;
+      <div class="recipe-actions">
+        ${parent ? `<a class="back-link" href="#recette/${escape(parent.id)}">${escape(parent.name)}</a>` : ''}
+        <button class="filter" id="print-one">Imprimer / PDF</button>
+        <button class="filter" id="share-one">Partager</button>
+        ${!recipe.local?'<button class="filter" id="bookmark"></button>':''}
+      </div>
+      ${notice(recipe)}${recipeView(recipe)}
+      ${account.user && recipe.status==='published' && !recipe.local?'<button class="filter" id="import-copy">Importer une copie dans mon carnet</button>':''}
+      <p role="status" id="copy-result"></p>`;
     if(!recipe.local){
       const button=detail.querySelector('#bookmark');
       const saved=()=>profile.saved.includes(recipe.id);
@@ -215,6 +223,20 @@ async function start() {
           label();
         }catch{button.textContent='Échec · Réessayer';}
         finally{button.disabled=false;}
+      };
+    }
+    detail.querySelector('#share-one').onclick=()=>printRecipes(true);
+    if(account.user && recipe.status==='published' && !recipe.local){
+      const copy=detail.querySelector('#import-copy');
+      copy.onclick=async()=>{
+        copy.disabled=true;
+        try{
+          await importRecipe(recipe);
+          detail.querySelector('#copy-result').innerHTML='Copie privée enregistrée · <a href="idees.html#studio">Mes fiches ↗</a>';
+        }catch{
+          copy.disabled=false;
+          detail.querySelector('#copy-result').textContent='Import impossible. Vérifie les autorisations du carnet.';
+        }
       };
     }
     parent = undefined;

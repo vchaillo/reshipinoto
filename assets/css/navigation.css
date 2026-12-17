@@ -85,3 +85,6 @@
 #records [data-op=delete] {color:var(--muted)}
 #editor #recipe-veg {width:18px;height:18px;vertical-align:middle}
 @media(max-width:600px){.ideas .topline h1 {font-size:2rem}.ideas #create {flex:none}}
+#records a {display:inline-flex;align-items:center;font-size:.9rem;color:var(--leaf);font-weight:600;min-height:44px}
+#rules-panel {margin-bottom:1rem}
+#rules-message {color:var(--muted);font-size:.92rem}

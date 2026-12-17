@@ -1,3 +1,4 @@
+import { allergens } from './allergens.js';
 import { nutrition } from './nutrition.js';
 import { breakdown, budget, euros } from './budget.js';
 import { annotate } from './glossary.js';
@@ -97,6 +98,7 @@ export function renderRecipe(recipe, {printing=false, showPrice=false, showNutri
       ? currentYield + ' ' + (currentYield === 1 ? yieldData.unit : yieldData.plural)
       : recipe.portions;
     const portions = portionLabel ? `<p class="portions">${escape(portionLabel)}</p>` : '';
+    const risks=recipe.allergens??allergens(recipe);
     const ingredients = recipe.sections['Ingrédients'];
     const servingControls = printing ? '' : yieldData ? `<div class="portion-picker" role="group" aria-label="Adapter les quantités">
       <button type="button" data-yield="-1" aria-label="Diminuer la quantité" ${currentYield <= 1 ? 'disabled' : ''}>−</button>
@@ -111,7 +113,6 @@ export function renderRecipe(recipe, {printing=false, showPrice=false, showNutri
           ${byline(recipe,!recipe.managed && !printing && !preview && !recipe.local)}
           ${recipe.summary ? `<p class="hero-intro">${escape(recipe.summary)}</p>` : ''}
           ${portions}${review}
-          ${!printing && !preview && ingredients.some(i=>i.kind==='check') ? '<button type="button" class="cart-jump">Quantités et panier ↓</button>' : ''}
           ${recipe.local ? (printing || preview ? '' : '<a class="recipe-source" href="idees.html?edit='+recipe.id.slice(6)+'">Modifier ma fiche</a>') :
             printing ? (showPrice ? paperPrice(recipe,currentYield) : '') + (showNutrition ? nutrition(recipe,true) : '') :
             `<div id="recipe-budget">${breakdown(recipe,currentYield)}</div>${nutrition(recipe,false)}
@@ -122,7 +123,10 @@ export function renderRecipe(recipe, {printing=false, showPrice=false, showNutri
       <div class="recipe-body">
         <aside class="ingredient-panel">${servingControls}
           ${!printing && !preview && ingredients.some(i=>i.kind==='check') ? '<button id="add-cart">＋ Ajouter au panier</button><div id="basket-status" role="status"></div>' : ''}
-          <div ${printing ? '' : 'id="ingredients-list"'}>${block('Ingrédients', ingredients, checked, yieldData ? currentYield/yieldData.base : 1, ingredient) || '<p>Les ingrédients ne sont pas encore renseignés.</p>'}</div></aside>
+          <div ${printing ? '' : 'id="ingredients-list"'}>${block('Ingrédients', ingredients, checked, yieldData ? currentYield/yieldData.base : 1, ingredient) || '<p>Les ingrédients ne sont pas encore renseignés.</p>'}</div>
+          <div class="allergen-note"><strong>Allergènes possibles</strong>
+          <p>${risks.length?risks.map(escape).join(' · '):'Aucun repéré automatiquement'}</p>
+          <small>Détection indicative. Vérifie les étiquettes, les ingrédients composés et les traces.</small></div></aside>
         <div>
           ${block('Préparation', recipe.sections['Préparation'])}
           ${block('Cuisson', recipe.sections.Cuisson)}

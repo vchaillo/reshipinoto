@@ -248,3 +248,10 @@ for(const veg of [true,false]){
   }
 }
 assert.deepEqual(suggestMeal(data,{allowed:()=>false}).missing,['Entrée','Plat','Dessert']);
+const {allergens,attachAllergens}=await import('../assets/js/allergens.js');
+assert.deepEqual(allergens(data.find(r=>r.id==='aioli')),['Œufs']);
+assert.ok(allergens(data.find(r=>r.id==='houmous')).includes('Sésame'));
+const example=(id,name,text)=>({id,name,sections:{Ingrédients:[{text,kind:'check'}]}});
+const nested=[example('one','Roulé','Sauce vanillée'),example('two','Sauce vanillée','Roulé, 3 œufs et lait')];
+attachAllergens(nested,ingredientLinks(nested,escape));
+assert.ok(nested.every(r=>r.allergens.includes('Œufs') && r.allergens.includes('Lait')));

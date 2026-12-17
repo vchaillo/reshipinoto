@@ -4,16 +4,32 @@ service cloud.firestore {
     function owner() {
       return request.auth != null && request.auth.uid == 'REMPLACER_PAR_MON_UID';
     }
-    function validRecipe() {
+    function signedIn() {
+      return request.auth != null;
+    }
+    function mine() {
+      return signedIn() && resource.data.ownerId == request.auth.uid;
+    }
+    function validRecipe(id) {
       let r = request.resource.data;
-      return r.ownerId == request.auth.uid && r.name is string && r.name.size() > 0
-        && r.status in ['published','private','incomplete','review','find','try','refine'];
+      return r.id == id && r.ownerId == request.auth.uid
+        && r.name is string && r.name.size() > 0 && r.name.size() <= 160
+        && r.category is string && r.sections is map
+        && r.sections['Ingrédients'] is list && r.sections['Préparation'] is list
+        && r.status in ['published','private','incomplete','review','find','try','refine','submitted'];
     }
     match /recipes/{id} {
-      allow read: if owner() || resource.data.status == 'published';
-      allow create: if owner() && validRecipe();
-      allow update: if owner() && validRecipe() && request.resource.data.ownerId == resource.data.ownerId;
-      allow delete: if owner();
+      allow read: if resource.data.status == 'published' || mine()
+        || (owner() && resource.data.status == 'submitted');
+      allow create: if signedIn() && validRecipe(id) &&
+        (owner() || (id.matches('recipe-[a-f0-9-]{36}') && request.resource.data.status != 'published'));
+      allow update: if mine() && validRecipe(id) &&
+        (owner() || (resource.data.status != 'published' && request.resource.data.status != 'published'));
+      allow update: if owner()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
+        && ((resource.data.status == 'submitted' && request.resource.data.status in ['published','rejected'])
+          || (resource.data.status == 'published' && request.resource.data.status == 'private'));
+      allow delete: if mine() && (owner() || resource.data.status != 'published');
     }
     match /users/{uid} {
       allow get, delete: if request.auth != null && request.auth.uid == uid;

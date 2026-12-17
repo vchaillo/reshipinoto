@@ -1,5 +1,5 @@
 import { account,ready,cloud } from './account.js';
-import { studio } from './studio.js';
+import { studio } from './studio.js?v=share3';
 import { ask } from './dialogs.js';
 import { key, readIdeas } from './local-recipes.js?v=chef1';
 import { setupDemo } from './import-demo.js?v=account1';
@@ -50,7 +50,7 @@ function save(next) {
 }
 await ready;
 let manage;
-const owner=account.owner&&!account.error;
+const owner=!!account.user&&!account.error;
 const reader=cloud&&!owner;
 document.querySelector('[data-panel="studio"]').hidden=!owner;
 document.querySelector('[data-panel="wishes"]').hidden=cloud;
@@ -272,3 +272,20 @@ if (ingredient && !location.hash) {
 const editId=new URLSearchParams(location.search).get('edit');
 const requested=items.find(i=>i.id===editId);
 if (!cloud && requested) {history.replaceState(null,'',location.pathname);show('wishes');edit(requested);}
+
+if(cloud && account.owner){
+  get('rules-panel').hidden=false;
+  const rules=fetch('firestore.rules?v=members1').then(async response=>{
+    if(!response.ok)return '';
+    const source=await response.text();
+    return source.includes('REMPLACER_PAR_MON_UID')?source.replace('REMPLACER_PAR_MON_UID',account.user.uid):'';
+  }).catch(()=>'');
+  get('copy-rules').onclick=async()=>{
+    try{
+      const text=await rules;
+      if(!text)throw Error('Missing rules');
+      await navigator.clipboard.writeText(text);
+      get('rules-message').textContent='Règles copiées avec ton identifiant. Colle-les dans Firestore puis clique sur Publier.';
+    }catch{get('rules-message').textContent='Copie impossible. Utilise le fichier firestore.rules du dépôt avec ton UID.';}
+  };
+}
