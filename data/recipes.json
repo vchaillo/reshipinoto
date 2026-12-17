@@ -7460,5 +7460,254 @@
     "incomplete": false,
     "review": false,
     "vegetarian": true
+  },
+  {
+    "id": "gaspacho-de-pasteque",
+    "name": "Gaspacho de pastèque",
+    "category": "Entrées",
+    "categories": [
+      "Entrées"
+    ],
+    "summary": "Un gaspacho de pastèque bien frais, accompagné de tartines de ricotta et de bacon croustillant.",
+    "portions": "6 personnes",
+    "yield": {
+      "base": 6,
+      "unit": "personne",
+      "plural": "personnes",
+      "estimate": false
+    },
+    "sections": {
+      "Ingrédients": [
+        {
+          "kind": "check",
+          "text": "300 g de pastèque"
+        },
+        {
+          "kind": "check",
+          "text": "2 càs d’huile d’olive"
+        },
+        {
+          "kind": "check",
+          "text": "5 tranches de bacon croustillant cuit"
+        },
+        {
+          "kind": "check",
+          "text": "4 à 6 tranches de baguette"
+        },
+        {
+          "kind": "check",
+          "text": "50 g de ricotta"
+        },
+        {
+          "kind": "check",
+          "text": "Sel"
+        },
+        {
+          "kind": "check",
+          "text": "Poivre"
+        }
+      ],
+      "Préparation": [
+        {
+          "kind": "step",
+          "text": "Mixer la chair de la pastèque bien froide avec l’huile d’olive dans un blender. Saler et poivrer."
+        },
+        {
+          "kind": "step",
+          "text": "Faire griller les tranches de baguette. Les tartiner de ricotta et y répartir le bacon croustillant en morceaux. Donner un tour de moulin à poivre."
+        },
+        {
+          "kind": "step",
+          "text": "Verser le gaspacho dans de petits bols et servir aussitôt avec les tartines."
+        }
+      ],
+      "Cuisson": [
+        {
+          "kind": "text",
+          "text": "Préparation 10 min · cuisson 3 min."
+        }
+      ],
+      "Notes": [
+        {
+          "kind": "text",
+          "text": "Avec 300 g de pastèque pour 6 personnes, prévoir de petites portions."
+        },
+        {
+          "kind": "text",
+          "text": "Recette du livre, p. 92."
+        }
+      ]
+    },
+    "source": "",
+    "image": true,
+    "incomplete": false,
+    "review": false,
+    "vegetarian": false
+  },
+  {
+    "id": "soupe-froide-aux-poivrons-et-chevre",
+    "name": "Soupe froide aux poivrons et chèvre",
+    "category": "Entrées",
+    "categories": [
+      "Entrées"
+    ],
+    "summary": "Une soupe froide de poivrons et de concombre au chèvre frais, relevée d’estragon et servie avec des gressins.",
+    "portions": "4 personnes",
+    "yield": {
+      "base": 4,
+      "unit": "personne",
+      "plural": "personnes",
+      "estimate": false
+    },
+    "sections": {
+      "Ingrédients": [
+        {
+          "kind": "check",
+          "text": "250 g de poivrons en boîte égouttés"
+        },
+        {
+          "kind": "check",
+          "text": "150 g de chèvre frais"
+        },
+        {
+          "kind": "check",
+          "text": "½ concombre"
+        },
+        {
+          "kind": "check",
+          "text": "4 gressins nature"
+        },
+        {
+          "kind": "check",
+          "text": "1 càc d’estragon séché"
+        },
+        {
+          "kind": "check",
+          "text": "Sel"
+        },
+        {
+          "kind": "check",
+          "text": "Poivre"
+        }
+      ],
+      "Préparation": [
+        {
+          "kind": "step",
+          "text": "Peler le concombre et le couper en petits dés. Égoutter les poivrons."
+        },
+        {
+          "kind": "step",
+          "text": "Mixer les poivrons et le concombre avec la moitié du chèvre frais dans un blender. Saler et poivrer."
+        },
+        {
+          "kind": "step",
+          "text": "Répartir la soupe dans des bols. Former de petites boulettes avec le reste du chèvre et les déposer sur la soupe. Parsemer d’estragon et servir avec les gressins."
+        }
+      ],
+      "Cuisson": [
+        {
+          "kind": "text",
+          "text": "Préparation 5 min · sans cuisson."
+        }
+      ],
+      "Notes": [
+        {
+          "kind": "text",
+          "text": "Pour 4 personnes, prévoir une boîte de poivrons de 250 g égouttés."
+        },
+        {
+          "kind": "text",
+          "text": "Recette du livre, p. 90."
+        }
+      ]
+    },
+    "source": "",
+    "image": true,
+    "incomplete": false,
+    "review": false,
+    "vegetarian": true
+  },
+  {
+    "id": "crostinis-au-boeuf-et-aux-olives",
+    "name": "Crostinis au bœuf et aux olives",
+    "category": "Apéritifs",
+    "categories": [
+      "Apéritifs"
+    ],
+    "summary": "Des tranches de baguette à la tapenade et au carpaccio de bœuf, passées au four puis arrosées d’huile au basilic.",
+    "portions": "4 personnes",
+    "yield": {
+      "base": 4,
+      "unit": "personne",
+      "plural": "personnes",
+      "estimate": false
+    },
+    "sections": {
+      "Ingrédients": [
+        {
+          "kind": "check",
+          "text": "2 portions de carpaccio de bœuf"
+        },
+        {
+          "kind": "check",
+          "text": "½ baguette"
+        },
+        {
+          "kind": "check",
+          "text": "3 càs de tapenade"
+        },
+        {
+          "kind": "check",
+          "text": "½ botte de basilic"
+        },
+        {
+          "kind": "check",
+          "text": "3 càs d’huile d’olive"
+        },
+        {
+          "kind": "check",
+          "text": "Sel"
+        },
+        {
+          "kind": "check",
+          "text": "Poivre"
+        }
+      ],
+      "Préparation": [
+        {
+          "kind": "step",
+          "text": "Préchauffer le four à 180 °C."
+        },
+        {
+          "kind": "step",
+          "text": "Ciseler le basilic aux ciseaux et le mélanger à l’huile d’olive."
+        },
+        {
+          "kind": "step",
+          "text": "Trancher la baguette, tartiner chaque morceau de tapenade et déposer dessus les tranches de carpaccio pliées."
+        },
+        {
+          "kind": "step",
+          "text": "Juste avant de servir, enfourner les crostinis pour 3 min. Arroser d’huile au basilic, saler et poivrer."
+        }
+      ],
+      "Cuisson": [
+        {
+          "kind": "text",
+          "text": "Préparation 5 min · cuisson 3 min à 180 °C."
+        }
+      ],
+      "Notes": [
+        {
+          "kind": "text",
+          "text": "Recette du livre, p. 58."
+        }
+      ]
+    },
+    "source": "",
+    "image": true,
+    "incomplete": false,
+    "review": false,
+    "vegetarian": false
   }
 ]

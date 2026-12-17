@@ -63,6 +63,7 @@ function split(line) {
 
 // Approximate grams per level tablespoon. Unknown ingredients keep volume units.
 const spoonWeights = {
+  'estragon séché':3,tapenade:15,
   'moutarde de dijon':15,'poivre noir en grains':8,'concentré de tomates':15,'sésame':9,'sésame noir':9,
   'ail émincé':9,'ail semoule':9,'oignon en poudre':7,'flocons de piments de cayenne':5,
   'maïzena':9,'fécule de maïs (maïzena)':9,'persil plat ciselé':4,'ciboulette ciselée':3,
@@ -136,6 +137,7 @@ function labelFor(name,unit,n,max){
 // Prices use the same market snapshot and fallback catalogue as the recipe cards.
 const products=new Map(Object.entries(references).map(([id,[label]])=>[label.toLowerCase(),id]));
 const variants=[
+  [/^poivrons en boîte égouttés$/,'roastpepper'],[/^estragon séché$/,'spices'],
   [/^sésame noir$/,'sesame'],
   [/^pulpe/,'puree'],[/^piquillos/,'roastpepper'],[/^comté,/,'comte'],[/^semoule moyenne/,'semolina'],[/^sofrito/,'vegetables'],[/^gélatine/,'gelatin'],[/^vanille en poudre/,'vanillaPowder'],
   [/^veau pour/,'veal'],[/^viande de bœuf/,'beef'],[/^pommes calville/,'apple'],
@@ -164,6 +166,8 @@ const variants=[
   [/^bœuf$/,'beef'],[/^gruyère/,'emmental'],[/^flocons de piment/,'spices'],[spices,'spices']
 ];
 const pieces={
+  'tranches de bacon croustillant cuit':['slicedBacon',15],'tranches de baguette':['bread',20],
+  'baguette':['bread',250],'botte de basilic':['herbs',30],'portions de carpaccio de bœuf':['carpaccio',1],
   'pâte feuilletée, sablée ou brisée':['pastry',1],'potimarron':['pumpkin',1000],
   'portions de vache qui rit':['cheese',1],'oignon de taille française':['onion',100],
   'poires conférences bien mûres':['pear',150],'pot d’huile de tournesol':['oil',125],
