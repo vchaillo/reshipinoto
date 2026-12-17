@@ -17,14 +17,14 @@ function display(n) {
   return format.format(n);
 }
 
-export function scaleIngredient(input, factor) {
-  if (factor === 1 || !Number.isFinite(factor) || factor <= 0) return input;
+export function scaleIngredient(input, factor, render = display) {
+  if ((factor === 1 && render === display) || !Number.isFinite(factor) || factor <= 0) return input;
   const amount = new RegExp(`^(${numeric})(?![\\d%°])`, 'u');
   const range = new RegExp(`^(\\s*(?:(?:kg|mg|g|ml|cl|dl|l)\\s*)?(?:[à–—-])\\s*)(${numeric})(?![\\d%°])`, 'iu');
   const writeAmount = (n, end) => {
     const scaled = value(n)*factor;
     const unitSpace = /^(?:kg|mg|g|ml|cl|dl|l)\b/i.test(end) ? ' ' : '';
-    return Number.isFinite(scaled) && scaled > 0 ? display(scaled)+unitSpace : n;
+    return Number.isFinite(scaled) && scaled > 0 ? render(scaled,end)+unitSpace : n;
   };
   const quantity = (chunk) => {
     const m = chunk.match(amount);
@@ -50,7 +50,7 @@ export function scaleIngredient(input, factor) {
   } else {
     line = line.replace(/(\bpour\s+)(\d+)\s+(personnes?)/iu, (_, pre, n) => {
       const scaled = Number(n)*factor;
-      return pre+display(scaled)+' '+(scaled === 1 ? 'personne' : 'personnes');
+      return pre+render(scaled,'')+' '+(scaled === 1 ? 'personne' : 'personnes');
     });
   }
   return line;

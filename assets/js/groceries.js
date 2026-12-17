@@ -1,4 +1,4 @@
-import { readQuantity, scaleIngredient } from './portions.js?v=basket2';
+import { readQuantity, scaleIngredient } from './portions.js?v=basket3';
 import { references } from '../../data/costs.js?v=groceries1';
 import { market } from '../../data/market.js';
 
@@ -7,6 +7,14 @@ const format = n => n.toLocaleString('fr-FR',{maximumFractionDigits:3});
 const upper = s => s[0].toUpperCase()+s.slice(1);
 const words = {un:1,une:1,deux:2,trois:3,quatre:4,cinq:5,six:6};
 const aliases = [
+  [/^citrons? jaunes?$/, 'citron'],
+  [/^citrons verts$/, 'citron vert'],
+  [/^pâtes feuilletées rectangulaires$/, 'pâte feuilletée rectangulaire'],
+  [/^pâtes brisées$/, 'pâte brisée'],
+  [/^baguettes$/, 'baguette'],
+  [/^fécule de maïs \(maïzena\)$/, 'maïzena'],
+  [/^cheddar râpé$/, 'cheddar'],
+  [/^yaourt grec nature$/, 'yaourt grec'],
   [/^poivrons (rouge|vert|jaune)s$/,'poivron $1'],
   [/^parmesan \(ou plus selon les gouts\)$/, 'parmesan'],
   [/^crème fraiche/, 'crème fraîche'],
@@ -114,18 +122,48 @@ function parse(line) {
     unit='g';
   }
   if(unit==='g' && /^(lait|eau|crème liquide|crème fraîche)/.test(name))unit='ml';
-  if(unit==='g' && name.startsWith('huile')){amount=Math.round(amount/.92*10)/10;unit='ml';}
+  if(unit==='g' && name.startsWith('huile')){amount=amount/.92;unit='ml';}
   return {name,unit,amount,extra};
 }
 
+// The first matching aisle wins. Check prepared products before fresh produce.
+const aisles = {
+  preserves: /châtaignes cuites|en conserve|en boîte|boîte de|en bocal|pot de (?:poivrons|tomates)|tomates? (?:séchées|pelées)|piquillos|purée de tomate|concentré de tomate|pulpe|coulis de tomate|olives? (?:vertes|noires)|cornichon|tapenade|sauce tomate|oignons rouges confits/,
+  seasonings: /(?:ail|oignon|épices|coriandre|gingembre|chili) en poudre|séché|moulu|semoule d’ail|ail semoule|épices|huile|vinaigre|^jus de citron|^piment (?:fort|de |d’)|sauce |^bouillon|^fond de |poivre|^sel$|^gros sel|fleur de sel|^moutarde|^mayonnaise|^cumin|^paprika|^muscade|^cardamome|^curry|^cannelle|^curcuma|^chili|ketchup|^tahini|^harissa|^baies roses|^flocons de piment|^clou de girofle|fumée liquide|sofrito/,
+  baking: /chocolat|vanille|farine|sucre|pavot|levure|gélatine|cassonade|maïzena|fécule|amande|noisette|noix|pistache|pralin|cacao|caramel|confite|sirop|miel|glucose|raisins? secs|cacahuète|sésame|nappage|meringue|michoko|schoko-bons|petits lu|paillettes/,
+  bakery: /pain|baguette|gressin|tortilla|brioche|chapelure/,
+  fish: /saumon|cabillaud|lieu noir|thon|crevette|poisson|truite|sardine/,
+  meat: /bœuf|veau|porc|agneau|poulet|dinde|canard|jambon|lard|bacon|chorizo|merguez|saucisse|foie gras|rumsteck|viande|charcuterie/,
+  chilled: /œuf|lait(?!ue)|crème|yaourt|beurre|fromage|parmesan|gruyère|feta|mozzarella|chèvre|ricotta|comté|cheddar|emmental|reblochon|beaufort|appenzeller|vache qui rit|queso|pâte (?:feuilletée|brisée|sablée)|ravioli|tofu/,
+  drinks: /^(?:vin |bière|rhum|cognac|jus |eau|madère|grand marnier)|verre de cognac/,
+  produce: /pomme|poire|citron|orange|banane|pastèque|fraise|framboise|mangue|raisin|abricot|melon|pêche|kiwi|avocat|tomate|courgette|concombre|aubergine|poivron|piment|courge|potiron|potimarron|patate|carotte|navet|chou|brocoli|céleri|épinard|salade|laitue|champignon|girolle|radis|légume|oignon|échalote|\bail\b|gingembre|persil|coriandre|aneth|ciboulette|basilic|menthe|thym|origan|bouquet garni|laurier|estragon|herbes fraîches|haricots verts/,
+  pantry: /riz|pâtes|semoule|lentille|pois chiches|haricot|quinoa|boulgour|nouilles/
+};
+const route = ['produce', 'bakery', 'fish', 'meat', 'chilled', 'pantry', 'preserves', 'seasonings', 'baking', 'drinks'];
+function aisle(name) {
+  const match=Object.keys(aisles).find(key=>aisles[key].test(name));
+  return match ? route.indexOf(match) : route.length;
+}
+
+// Keep floating-point noise from turning three units into four.
+function purchaseAmount(n) {
+  return Math.max(1,Math.ceil(n - Number.EPSILON * 32 * n));
+}
+function purchaseText(n,tail) {
+  const unit=tail.trimStart().match(/^(kg|dl|cl|l|ml|mg|g)\b/i)?.[1].toLowerCase();
+  const scale=metric[unit]?.[1]??1;
+  return format(purchaseAmount(n*scale)/scale);
+}
+
 function labelFor(name,unit,n,max){
-  const big=n>=1000 && ['ml','g'].includes(unit);
+  const big=n>=1000 && n%10===0 && max%10===0 && ['ml','g'].includes(unit);
   const qty=format(big?n/1000:n)+(max>n?' à '+format(big?max/1000:max):'');
   if(!unit){
-    const label=max>=2?name.replace(/^(œuf|jaune|oignon|tomate|carotte|courgette|échalote|citron|poivron|avocat|gousse|sachet|pomme|bouquet|clou|branche)(?= |$)/,'$1s'):name;
+    const label=max>=2?name.replace(/^(œuf|jaune|oignon|tomate|carotte|courgette|échalote|citron|poivron|avocat|gousse|sachet|pomme|bouquet|clou|branche|baguette|concombre|navet|potimarron|pot|paquet|tranche|brin)(?= |$)/,'$1s'):name;
     if(max>=2 && name.startsWith('poivron '))return qty+' poivrons '+name.slice(8)+'s';
     if(n>=2 && name==='bouquet garni')return qty+' bouquets garnis';
-    if(n>=2 && name==='pâte feuilletée')return qty+' pâtes feuilletées';
+    if(max>=2 && name==='citron vert')return qty+' citrons verts';
+    if(max>=2 && /^pâte (feuilletée|brisée|sablée)/.test(name))return qty+' '+name.split(' ').map(word=>word+'s').join(' ');
     if(n>=2 && name==='rumsteck')return qty+' rumstecks';
     return qty+' '+label;
   }
@@ -221,7 +259,7 @@ function optionPrice(line,factor){
   const first=line.toLowerCase().split(/,? ou /)[0].replace('pulpe','pulpe de tomate');
   const part=parse(first);
   if(!part)return null;
-  return costFor({...part,amount:part.amount*factor});
+  return costFor({...part,amount:purchaseAmount(part.amount*factor)});
 }
 
 export function groceries(entries){
@@ -234,9 +272,9 @@ export function groceries(entries){
       for(const line of split(clean)){
         const part=parse(line);
         const key=part?.name || 'raw|'+line.toLowerCase();
-        if(!groups.has(key))groups.set(key,{name:key,parts:new Map(),raw:[],extra:false});
+        if(!groups.has(key))groups.set(key,{name:key,parts:new Map(),raw:null,extra:false});
         const group=groups.get(key);
-        if(!part){group.raw.push({line:scaleIngredient(line,factor),price:optionPrice(line,factor)});continue;}
+        if(!part){group.raw={line,factor:(group.raw?.factor??0)+factor};continue;}
         group.extra ||= part.extra;
         if(!part.amount)continue;
         const old=group.parts.get(part.unit);
@@ -245,16 +283,23 @@ export function groceries(entries){
       }
     }
   }
-  return [...groups.values()].map(({name,parts,raw,extra})=>{
-    if(raw.length)return {text:raw.map(r=>r.line).join(' + '),
-      cost:raw.some(r=>r.price===null)?null:raw.reduce((sum,r)=>sum+r.price,0)};
-    const values=[...parts.values()];
+  return [...groups.values()].map(group=>{
+    const key=group.raw ? group.raw.line.toLowerCase().replace(/^[\d.,¼½¾⅓⅔ ]+((?:kg|g|ml|cl|l|càs|càc) )?(?:de |d’)?/,'') : group.name;
+    return {...group,key,rank:aisle(key)};
+  }).sort((a,b)=>a.rank-b.rank || a.key.localeCompare(b.key,'fr')).map(({name,parts,raw,extra})=>{
+    if(raw){
+      const text=scaleIngredient(raw.line,raw.factor,purchaseText)
+        .replace(/(\d+) pâte (feuilletée, sablée ou brisée|feuilletée|brisée)/g,(label,n,type)=>
+          Number(n)>1 ? n+' pâtes '+type.replace(/ée/g,'ées') : label);
+      return {text,cost:optionPrice(raw.line,raw.factor)};
+    }
+    const values=[...parts.values()].map(p=>({...p,amount:purchaseAmount(p.amount),max:purchaseAmount(p.max)}));
     if(!values.length)return {text:upper(name),cost:null};
     const text=values.map(p=>labelFor(name,p.unit,p.amount,p.max)).join(' + ')+(extra?' + un peu':'');
     const display=text.replace(/philadelphia/g,'Philadelphia').replace(/nestlé dessert noir classique/g,'Nestlé Dessert Noir classique')
       .replace(/grand marnier/g,'Grand Marnier').replace(/de paris/g,'de Paris').replace(/schoko-bons/g,'Schoko-Bons');
     const prices=values.map(p=>costFor({...p,amount:(p.amount+p.max)/2}));
     return {text:display,cost:prices.includes(null)?null:prices.reduce((a,b)=>a+b,0)};
-  }).sort((a,b)=>a.text.localeCompare(b.text,'fr',{numeric:true}));
+  });
 }
 export const shoppingList=entries=>groceries(entries).map(row=>row.text);

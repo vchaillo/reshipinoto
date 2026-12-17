@@ -78,6 +78,7 @@ with sync_playwright() as runtime:
     assert page.get_attribute('#wa','href').startswith('https://wa.me/?text=')
     assert page.get_attribute('#mail','href').startswith('mailto:')
     text=page.input_value('#plain')
+    assert [line[2:] for line in text.splitlines()] == page.locator('#groceries label span').all_text_contents()
     assert text.count('☑ ')==1 and text.count('☐ ')==9
     for target,key in [('#wa','text'),('#mail','body')]:
         assert parse_qs(urlparse(page.get_attribute(target,'href')).query)[key]==[text]

@@ -142,7 +142,7 @@ const savedSlots=blank.slice();
 savedSlots[0]=['quiche-lorraine'];
 assert.deepEqual(generate(savedSlots,data,'0',true,false).next[0],savedSlots[0]);
 assert.equal(generate(savedSlots,data,'0',true,true).indices.length,7);
-assert.deepEqual(shoppingList([{lines:['1 kg de farine','200 g de farine','1 œuf','2 œufs','10 cl de lait','200 ml de lait'],base:1,count:1}]),['3 œufs','300 ml de lait','1,2 kg de farine'].sort((a,b)=>a.localeCompare(b,'fr',{numeric:true})));
+assert.deepEqual(shoppingList([{lines:['1 kg de farine','200 g de farine','1 œuf','2 œufs','10 cl de lait','200 ml de lait'],base:1,count:1}]),['300 ml de lait','3 œufs','1,2 kg de farine']);
 window.dispatchEvent=()=>{};
 const order=shoppingItems([['gratin-dauphinois','eggs']],lookup,3);
 assert.ok(addItems(order,'sample'));
@@ -217,3 +217,17 @@ for(const recipe of data){
   assert.ok(lines.every(line=>!/^\p{Ll}/u.test(line)));
   for(const row of listOf(...lines))assert.ok(row.cost===null || Number.isFinite(row.cost) && row.cost>=0);
 }
+
+// Round purchases once, after combining exact recipe amounts.
+assert.deepEqual(listOf('1,233 pâte feuilletée','1,28 citrons','233,333 g de gros sel').map(row=>row.text),
+  ['2 citrons','2 pâtes feuilletées','234 g de gros sel']);
+assert.equal(listOf('½ citron','½ citron jaune')[0].text,'1 citron');
+assert.equal(listOf('1,28 citrons')[0].cost,listOf('2 citrons')[0].cost);
+assert.equal(listOf('0,1 cl de lait','0,3 ml de lait')[0].text,'2 ml de lait');
+assert.equal(listOf('½ à 1 avocat')[0].text,'1 avocat');
+assert.equal(listOf('1,2 à 2,3 œufs')[0].text,'2 à 3 œufs');
+assert.equal(listOf('1 pâte feuilletée ou 1 pâte brisée','1 pâte feuilletée ou 1 pâte brisée')[0].text,'2 pâtes feuilletées ou 2 pâtes brisées');
+assert.equal(listOf(...Array(10).fill('0,3 g de sel'))[0].text,'3 g de sel');
+const mixedCart=['1 g de sel','500 g de carottes','2 œufs','1 baguette','1 citron','500 g de saumon','30 g de beurre','1 kg de poulet'];
+const orderedCart=['500 g de carottes','1 citron','1 baguette','500 g de saumon','1 kg de poulet','30 g de beurre','2 œufs','1 g de sel'];
+for(const lines of [mixedCart,[...mixedCart].reverse()])assert.deepEqual(listOf(...lines).map(row=>row.text),orderedCart);
