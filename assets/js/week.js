@@ -1,5 +1,6 @@
+import { dietFilter } from './diet.js';
 import { suggestMeal,sequence } from './single-meal.js';
-import { catalog,profile } from './account.js';
+import { catalog,profile } from './account.js?v=admin1';
 import { conflicts,warning } from './preferences.js';
 import { courses, courseFor, sections, openMenu } from './meal-menu.js?v=ink';
 import { planPrice } from './estimates.js';
@@ -23,9 +24,10 @@ const storageError = () => el('storage').textContent = 'Stockage indisponible. L
 
 async function init() {
   const recipes=(await catalog()).filter(r=>!r.incomplete);
-  el('veg-week').checked=profile.vegetarian;
+  el('veg-week').value=profile.diet;
   const lookup = new Map(recipes.map(r => [r.id,r]));
   const titleOf = id => lookup.get(id)?.name ?? sides[id][0];
+  const accepts=dietFilter(recipes,id=>extras[id]?.[1]||sideAmounts[id]||[]);
   const conflict=id=>lookup.has(id)?warning(lookup.get(id),profile):conflicts(extras[id]?.[1]||sideAmounts[id]||[],profile);
   const flag=id=>conflict(id)?'<small class="food-warning">⚠ '+escape(conflict(id))+'</small>':'';
   const name = id => escape(titleOf(id));
@@ -116,7 +118,7 @@ async function init() {
   }
   function propose(){
     const result=suggestMeal(recipes,{
-      veg:el('single-veg').checked,allowed:id=>!conflict(id),
+      veg:false,allowed:id=>accepts(id,el('single-veg').value)&&!conflict(id),
       used:new Set(slots.flat()),month:shift(start,Math.floor(target/2)).getMonth()+1,previous:selection
     });
     const container=el('single-courses');
@@ -143,7 +145,7 @@ async function init() {
     target=index;
     selection=slots[index];
     el('single-date').textContent=labelOf(index);
-    el('single-veg').checked=profile.vegetarian;
+    el('single-veg').value=profile.diet;
     el('apply-single').textContent=selection.length?'Remplacer ce repas':'Ajouter ce repas';
     el('single-note').textContent=(selection.length?'Seul ce repas sera remplacé. ':'')+
       (profile.allergies||profile.intolerances?'Vérifie les ingrédients et les traces éventuelles.':'Tu peux changer chaque recette avant de valider.');
@@ -202,8 +204,8 @@ async function init() {
   let suggestion;
   function suggest() {
     const period=el('period').value;
-    const veg=el('veg-week').checked;
-    suggestion=generate(slots,recipes,period,veg,el('replace-week').checked,id=>!conflict(id));
+    const diet=el('veg-week').value;
+    suggestion=generate(slots,recipes,period,['vegetarian','vegan'].includes(diet),el('replace-week').checked,id=>accepts(id,diet)&&!conflict(id));
     const {indices,next}=suggestion;
     el('confirm-week').disabled=!indices.length;
     el('proposal').innerHTML=indices.map(i=>{

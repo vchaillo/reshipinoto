@@ -1,4 +1,4 @@
-import { account,cloud,catalog,writeRecipe,mine,moderate } from './account.js';
+import { account,cloud,catalog,writeRecipe,mine,moderate } from './account.js?v=admin1';
 import { ask } from './dialogs.js';
 import { openEditor } from './editor.js?v=account1';
 import { escape } from './recipe-view.js?v=account1';

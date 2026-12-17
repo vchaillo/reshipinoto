@@ -1,9 +1,10 @@
+import { dietFilter } from './diet.js';
 import { attachAllergens } from './allergens.js';
 import { seasonalRecipes, ingredientLinks } from './catalog.js?v=season2';
 import { carousel } from './carousel.js?v=glide';
 import { addItems } from './cart.js?v=groceries1';
 import { chefFor, setChef, names } from './chefs.js';
-import { catalog,account,profile,saveProfile,importRecipe,privateRecipe } from './account.js';
+import { catalog,account,profile,saveProfile,privateRecipe } from './account.js?v=admin1';
 import { warning } from './preferences.js';
 function notice(recipe){
   const found=warning(recipe,profile);
@@ -52,7 +53,9 @@ async function start() {
   }
   const linkIngredient = ingredientLinks(recipes, escape);
   attachAllergens(preview?[...recipes,preview]:recipes,linkIngredient);
-  carousel(seasonalRecipes(recipes.filter(r=>(!profile.vegetarian || r.vegetarian) && !warning(r,profile)),new Date().getMonth()+1));
+  const accepts=dietFilter(recipes);
+  if(account.owner && empty.querySelector('a'))empty.querySelector('a').textContent="Importer une recette";
+  carousel(seasonalRecipes(recipes.filter(r=>accepts(r.id,profile.diet) && !warning(r,profile)),new Date().getMonth()+1));
   const order=document.querySelector('#sort');
   order.addEventListener('change',updateCatalog);
   const types=['Apéritifs','Entrées','Plats','Desserts','Sauces','Condiments','Pâtes'];
@@ -82,11 +85,14 @@ async function start() {
   const vegetarian = document.querySelector('#vegetarian');
   const priceFilter = document.querySelector('#price-filter');
   priceFilter.addEventListener('change', updateCatalog);
-  let vegetarianOnly=profile.vegetarian;
-  if(vegetarianOnly)vegetarian.setAttribute('aria-pressed','true');
-  vegetarian.addEventListener('click', () => {
-    vegetarianOnly = !vegetarianOnly;
-    vegetarian.setAttribute('aria-pressed', String(vegetarianOnly));
+  vegetarian.value=profile.diet;
+  vegetarian.addEventListener('change',updateCatalog);
+  const favoriteFilter=document.querySelector('#saved-only');
+  let savedOnly=false;
+  favoriteFilter.addEventListener('click',()=>{
+    savedOnly=!savedOnly;
+    favoriteFilter.setAttribute('aria-pressed',String(savedOnly));
+    favoriteFilter.textContent=savedOnly?'★':'☆';
     updateCatalog();
   });
   document.querySelector('.surprise').addEventListener('click', () => {
@@ -116,7 +122,7 @@ async function start() {
     return searchable.filter(({recipe, text}) =>
       (!chefFilter.value || (recipe.chef || ':none')===chefFilter.value) &&
       (!priceFilter.value || budget(recipe)?.level === Number(priceFilter.value)) &&
-      (!vegetarianOnly || recipe.vegetarian === true) &&
+      accepts(recipe.id,vegetarian.value) && (!savedOnly || profile.saved.includes(recipe.id)) &&
       (category === allCategory || recipe.categories.includes(category)) && words.every((word) => text.includes(word) || normalize(recipe.chef || "").includes(word))).sort(compare);
   }
 
@@ -207,8 +213,7 @@ async function start() {
       </div>
       ${recipe===preview?'<p class="eyebrow">Aperçu privé · <a href="idees.html#studio">Mes fiches ↗</a></p>':''}
       ${notice(recipe)}${recipeView(recipe)}
-      ${account.user && recipe.status==='published' && recipe!==preview && !recipe.local?'<button class="filter" id="import-copy">Importer une copie dans mon carnet</button>':''}
-      <p role="status" id="copy-result"></p>`;
+      `;
     if(recipe!==preview && !recipe.local){
       const button=detail.querySelector('#bookmark');
       const saved=()=>profile.saved.includes(recipe.id);
@@ -218,29 +223,17 @@ async function start() {
       }
       label();
       button.onclick=async()=>{
-        if(!account.user){location.href='profil.html';return;}
+        button.title=account.user?'Mes favoris':'Favoris sur cet appareil';
         button.disabled=true;
         try{
           await saveProfile({saved:saved()?profile.saved.filter(id=>id!==recipe.id):[...profile.saved,recipe.id]});
           label();
+          if(savedOnly)updateCatalog();
         }catch{button.textContent='Échec · Réessayer';}
         finally{button.disabled=false;}
       };
     }
     detail.querySelector('#share-one').onclick=()=>printRecipes(true);
-    if(account.user && recipe.status==='published' && !recipe.local){
-      const copy=detail.querySelector('#import-copy');
-      copy.onclick=async()=>{
-        copy.disabled=true;
-        try{
-          await importRecipe(recipe);
-          detail.querySelector('#copy-result').innerHTML='Copie privée enregistrée · <a href="idees.html#studio">Mes fiches ↗</a>';
-        }catch{
-          copy.disabled=false;
-          detail.querySelector('#copy-result').textContent='Import impossible. Vérifie les autorisations du carnet.';
-        }
-      };
-    }
     parent = undefined;
     document.title = `${recipe.name} — レシピノート`;
     detail.querySelector('h1').focus({preventScroll: true});

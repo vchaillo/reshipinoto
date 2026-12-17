@@ -4,12 +4,6 @@ service cloud.firestore {
     function owner() {
       return request.auth != null && request.auth.uid == 'REMPLACER_PAR_MON_UID';
     }
-    function signedIn() {
-      return request.auth != null;
-    }
-    function mine() {
-      return signedIn() && resource.data.ownerId == request.auth.uid;
-    }
     function validRecipe(id) {
       let r = request.resource.data;
       return r.id == id && r.ownerId == request.auth.uid
@@ -19,22 +13,15 @@ service cloud.firestore {
         && r.status in ['published','private','incomplete','review','find','try','refine','submitted'];
     }
     match /recipes/{id} {
-      allow read: if resource.data.status == 'published' || mine()
-        || (owner() && resource.data.status == 'submitted');
-      allow create: if signedIn() && validRecipe(id) &&
-        (owner() || (id.matches('recipe-[a-f0-9-]{36}') && request.resource.data.status != 'published'));
-      allow update: if mine() && validRecipe(id) &&
-        (owner() || (resource.data.status != 'published' && request.resource.data.status != 'published'));
-      allow update: if owner()
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
-        && ((resource.data.status == 'submitted' && request.resource.data.status in ['published','rejected'])
-          || (resource.data.status == 'published' && request.resource.data.status == 'private'));
-      allow delete: if mine() && (owner() || resource.data.status != 'published');
+      allow read: if owner() || resource.data.status == 'published';
+      allow create, update: if owner() && validRecipe(id);
+      allow delete: if owner();
     }
     match /users/{uid} {
-      allow get, delete: if request.auth != null && request.auth.uid == uid;
-      allow create, update: if request.auth != null && request.auth.uid == uid
-        && request.resource.data.keys().hasOnly(['vegetarian','allergies','intolerances','dislikes','saved'])
+      allow get, delete: if owner() && request.auth.uid == uid;
+      allow create, update: if owner() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['vegetarian','diet','allergies','intolerances','dislikes','saved'])
+        && request.resource.data.get('diet','all') in ['all','noFish','fish','vegetarian','vegan']
         && request.resource.data.vegetarian is bool && request.resource.data.saved is list
         && request.resource.data.allergies is string && request.resource.data.intolerances is string
         && request.resource.data.dislikes is string;

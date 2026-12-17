@@ -1,4 +1,4 @@
-import { account,cloud,ready,connect,disconnect,profile,saveProfile,catalog,mine } from './account.js';
+import { account,cloud,ready,connect,disconnect,profile,saveProfile,catalog,mine } from './account.js?v=admin1';
 
 const get=id=>document.getElementById(id);
 function action(id,run){
@@ -19,7 +19,7 @@ function action(id,run){
 }
 await ready;
 const user=account.user;
-get('account-status').textContent=account.error?'Firestore indisponible. Vérifie la création de la base et ses règles.':cloud&&user&&!account.seeded?'Catalogue en cours de configuration.':'';
+get('account-status').textContent=account.denied?'Accès réservé à l’administrateur. Ce compte a été déconnecté.':account.error?'Firestore indisponible. Vérifie la création de la base et ses règles.':cloud&&user&&!account.seeded?'Catalogue en cours de configuration.':'';
 get('guest').hidden=!!user;
 get('member').hidden=!user;
 if(!cloud){
@@ -32,15 +32,24 @@ if(user){
   get('display-name').textContent=user.displayName||'Mon compte';
   get('email').textContent=user.email;
   const fields=['allergies','intolerances','dislikes'];
-  get('plant').checked=profile.vegetarian;
+  const descriptions={
+    all:'Aucune restriction par défaut.',
+    noFish:'Sans poisson ni fruits de mer. La viande reste autorisée.',
+    fish:'Poisson, œufs et produits laitiers autorisés. Sans viande ni fruits de mer.',
+    vegetarian:'Sans viande, poisson ni fruits de mer. Œufs et produits laitiers autorisés.',
+    vegan:'Sans ingrédients d’origine animale, y compris les œufs, les produits laitiers et le miel.'
+  };
+  get('plant').value=profile.diet;
+  get('plant').onchange=()=>{get('diet-info').textContent=descriptions[get('plant').value];};
+  get('plant').onchange();
   const controls=fields.map(key=>preferenceField(key));
   get('preferences').onsubmit=async e=>{
     e.preventDefault();
     const out=get('saved-message');
     try{
-      await saveProfile({vegetarian:get('plant').checked,...Object.fromEntries(controls.map(read=>read()))});
+      await saveProfile({diet:get('plant').value,vegetarian:['vegetarian','vegan'].includes(get('plant').value),...Object.fromEntries(controls.map(read=>read()))});
       out.textContent='Préférences enregistrées.';
-    }catch{out.textContent='Enregistrement impossible.';}
+    }catch(error){out.textContent=error.code==='permission-denied'?'Mets à jour les règles Firestore depuis Mes fiches.':'Enregistrement impossible.';}
   };
   try{
     const rows=await catalog(true);

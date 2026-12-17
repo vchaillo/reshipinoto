@@ -36,8 +36,6 @@
 .app-header nav .basket b:not(:empty) {left:12px;right:auto}
 .footer .footer-inner {padding-block:2.5rem}
 .footer nav {gap:1.5rem;flex-wrap:wrap}
-.footer nav a:first-child {color:var(--accent)}
-.footer nav a:first-child::before {content:'✷';margin-right:.45rem}
 @media(max-width:1100px){
   .footer .footer-inner {flex-direction:column;align-items:stretch}
   .footer nav {display:grid;grid-template-columns:repeat(2,1fr);gap:0 2rem}
@@ -105,3 +103,19 @@
   padding:.45rem .8rem;font-size:.95rem;background:#e2ebdb;color:#345438;
 }
 #preferences .tag-field button:hover {background:#d4e2ca}
+
+.footer .footer-inner {align-items:flex-start}
+.footer .footer-inner nav {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.6rem clamp(1.5rem,5vw,5rem)}
+.footer nav strong {display:block;text-transform:uppercase;letter-spacing:.13em;color:var(--muted);font-size:.76rem;margin-bottom:.6rem}
+.footer nav a {font-weight:500;line-height:1.35}
+@media(max-width:1100px){.footer .footer-inner nav {width:100%}}
+@media(max-width:570px){.footer .footer-inner nav {grid-template-columns:1fr}}
+#bookmark,#bookmark[aria-pressed=true],#saved-only[aria-pressed=true] {
+  background:#fff3bc;border:1px solid #e3bd45;color:#664804;
+}
+#bookmark {width:10em;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center}
+#bookmark[aria-pressed=true],#bookmark:hover,#saved-only[aria-pressed=true] {background:#f9d55f}
+#recettes #saved-only {font-size:1.2rem;padding:.25rem .7rem;min-width:44px}
+.diet-select {font:inherit;color:var(--ink);border:1px solid var(--border);background:#fffaf4;border-radius:12px;padding:.55rem .8rem;max-width:100%}
+#plant {display:block;width:100%;margin:.5rem 0}
+#preferences #diet-info {color:var(--ink);margin-bottom:.4rem}

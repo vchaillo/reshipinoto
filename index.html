@@ -10,10 +10,10 @@
   <link rel="stylesheet" href="assets/css/styles.css?v=sheet2">
   <link rel="stylesheet" href="assets/css/notebook.css?v=lex1">
   <link rel="stylesheet" href="assets/css/print.css?v=a4">
-  <script type="module" src="assets/js/app.js?v=a4"></script>
+  <script type="module" src="assets/js/app.js?v=admin1"></script>
   <link rel="stylesheet" href="assets/css/menu.css">
-  <link rel="stylesheet" href="assets/css/navigation.css?v=account1">
-  <script type="module" src="assets/js/navigation.js?v=account1"></script>
+  <link rel="stylesheet" href="assets/css/navigation.css?v=admin1">
+  <script type="module" src="assets/js/navigation.js?v=admin1"></script>
   <link rel="stylesheet" href="assets/css/chefs.css">
   <link rel="stylesheet" href="assets/css/seasonal.css?v=month2">
 </head>
@@ -34,7 +34,7 @@
           <h1 id="home-title"><span lang="ja">レシピノート</span></h1>
           <p class="hero-intro">Reshipinoto</p>
           <div class="carnet-links">
-            <button class="surprise" type="button">Recettes au hasard ↗</button>
+            <button class="surprise" type="button">Recette au hasard ↗</button>
             <a href="saisons.html">Recettes de saison ↗</a>
           </div>
         </div>
@@ -61,10 +61,8 @@
         <div class="filters-row">
           <div class="filter-options">
             <select class="filter" id="filters" aria-label="Filtrer par type"></select>
-            <button type="button" class="filter" id="vegetarian" aria-pressed="false">
-              <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 18C-1 5 15 7 21 2c1 16-6 21-16 16ZM3 22l12-12"/></svg>
-              Végétarien
-            </button>
+            <select class="filter diet-select" aria-label="Régime alimentaire" id="vegetarian"><option value="all">Tous régimes</option><option value="noFish">Sans poisson</option><option value="fish">Pescétarien</option><option value="vegetarian">Végétarien</option><option value="vegan">Végan</option></select>
+            <button type="button" class="filter" id="saved-only" aria-pressed="false" aria-label="Recettes sauvegardées" title="Recettes sauvegardées">☆</button>
             <select class="filter" id="chef-filter" aria-label="Filtrer par chef"></select>
             <select class="filter" id="price-filter" aria-label="Budget par personne ou pièce">
               <option value="">Tous les budgets</option><option value="1">€ · Moins de 2 €</option><option value="2">€€ · 2 à moins de 4 €</option><option value="3">€€€ · 4 € et plus</option>
@@ -79,7 +77,7 @@
           <p class="results" id="result-count" role="status"></p>
         </div>
         <div class="recipe-grid" id="recipe-grid"></div>
-        <p id="empty" class="empty" hidden>Aucune recette trouvée. <a class="import-recipe primary-button" href="idees.html#import">Importer une recette</a></p>
+        <p id="empty" class="empty" hidden>Aucune recette trouvée. <a class="import-recipe primary-button" href="idees.html#import">Rechercher sur le Web</a></p>
       </section>
     </div>
     <article id="recipe" class="shell recipe-view" hidden></article>
@@ -94,11 +92,14 @@
   <footer class="footer">
     <div class="shell footer-inner">
       <a class="brand" href="#" aria-label="Reshipinoto, accueil"><span class="brand-icon" aria-hidden="true">✷</span> <span lang="ja">レシピノート</span></a>
-      <nav aria-label="Guides de cuisine">
+      <nav aria-label="Pied de page">
+        <div><strong>Carnet</strong>
         <a href="idees.html">Rechercher des recettes</a>
+        <a class="account-link" href="profil.html">Administrateur</a></div>
+        <div><strong>Guides de cuisine</strong>
         <a href="dictionnaire.html">Dictionnaire culinaire</a>
         <a href="saisons.html">Fruits et légumes de saison</a>
-        <a href="nutrition.html">Comprendre la nutrition</a>
+        <a href="nutrition.html">Comprendre la nutrition</a></div>
       </nav>
     </div>
   </footer>
