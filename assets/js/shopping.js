@@ -4,6 +4,7 @@ import { euros } from './budget.js?v=prices1';
 import { estimate, priceLine } from './estimates.js';
 import { readCart, persist, shoppingList } from './cart.js?v=groceries1';
 
+export async function mount(signal,navigate) {
 const el=id=>document.getElementById(id);
 const node=(tag,text)=>{
   const n=document.createElement(tag);
@@ -166,7 +167,7 @@ function releaseFiles() {
     link.removeAttribute('href');
   }
 }
-el('share').onclose=()=>{releaseFiles();help(false);};
+el('share').onclose=()=>{if(signal.aborted)return;releaseFiles();help(false);};
 let revision=0;
 function prepareImage(items) {
   const request=++revision;
@@ -223,5 +224,8 @@ el('empty-cart').onclick=async()=>{
     cart={entries:[],checked:[]};save();draw();
   }
 };
-for(const event of ['pageshow','storage']) window.addEventListener(event,()=>{cart=readCart();draw();});
+for(const event of ['pageshow','storage']) window.addEventListener(event,()=>{cart=readCart();draw();},{signal});
 draw();
+
+signal.addEventListener('abort',releaseFiles,{once:true});
+}

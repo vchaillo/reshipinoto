@@ -1,7 +1,8 @@
 import { suggestChefs } from './chefs.js';
 import { toRecipe, readIdeas } from './local-recipes.js?v=chef1';
-import { renderRecipe } from './recipe-view.js?v=chef1';
+import { renderRecipe } from './recipe-view.js?v=spa1';
 
+export function createEditor(signal) {
 const get=id=>document.getElementById(id);
 const form=get('draft');
 const inputs=['name','chef','url','servings','category','stage','summary','tips','cooking'];
@@ -13,7 +14,7 @@ function resize(area) {
 function resizeAll() {
   if(get('editor').open && !get('form-view').hidden) form.querySelectorAll('textarea').forEach(resize);
 }
-window.addEventListener('resize',resizeAll);
+window.addEventListener('resize',resizeAll,{signal});
 form.oninput=event=>{
   if(event.target.matches('textarea')) resize(event.target);
 };
@@ -103,7 +104,7 @@ function preview(show) {
 get('toggle-view').onclick=()=>preview(get('preview').hidden);
 get('cancel').onclick=()=>get('editor').close();
 form.noValidate=true;
-export function openEditor(item, options, commit) {
+function openEditor(item, options, commit) {
   session++;
   get('veg-label').hidden=!options.managed;
   get('recipe-veg').checked=!!item.vegetarian;
@@ -144,11 +145,13 @@ export function openEditor(item, options, commit) {
     else {
       submit.disabled=true;
       try{
-        if(await commit(item)){get('editor').close();return;}
+        if(await commit(item)){if(!signal.aborted)get('editor').close();return;}
         message.textContent='Enregistrement impossible. Vérifie le stockage local ou retire la photo.';
       }catch(error){message.textContent=error.message.startsWith('Ajoute')?error.message:'Enregistrement impossible. Vérifie la connexion ou réduis la taille de la photo.';}
       finally{submit.disabled=false;}
     }
     get('editor').scrollTop=0;
   };
+}
+return openEditor;
 }

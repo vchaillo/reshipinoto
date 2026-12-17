@@ -1,0 +1,127 @@
+const root=new URL('../../',import.meta.url);
+const pages=new Map(Object.entries({
+  home:'app',menu:'week',panier:'shopping',profil:'profile',carnet:'ideas',importer:'ideas',
+  dictionnaire:'dictionary',saisons:'seasons',nutrition:'learn',nutriments:'learn',
+  assiette:'learn',etiquettes:'learn'
+}));
+const aliases={index:'',semaine:'menu',idees:'importer'};
+const load=name=>import('./'+pages.get(name)+'.js?v=spa1');
+const base=document.querySelector('base');
+base.href=root.href;
+let current,controller,progress,outlet;
+function identify(url){
+  if(url.origin!==root.origin||!url.pathname.startsWith(root.pathname))return;
+  const slug=url.pathname.slice(root.pathname.length).replace(/\/index\.html$|\/$|\.html$/,'');
+  const name=Object.hasOwn(aliases,slug)?aliases[slug]:slug;
+  if(!pages.has(name||'home'))return;
+  const path=root.pathname+(name?name+'/':'');
+  return {name:name||'home',path,key:path+url.search,href:path+url.search+url.hash};
+}
+function activeLinks(){
+  for(const a of document.querySelectorAll('.masthead nav a,.footer nav a')){
+    if(a.pathname===location.pathname)a.setAttribute('aria-current','page');
+    else a.removeAttribute('aria-current');
+  }
+}
+function failure(error){
+  console.error(error);
+  const target=outlet||document.body;
+  target.innerHTML='<main class="shell catalog"><p>Cette page n’a pas pu être chargée.</p><button class="filter">Réessayer</button></main>';
+  target.querySelector('button').onclick=()=>location.reload();
+}
+async function render(route){
+  controller?.abort();
+  const next=controller=new AbortController();
+  const {signal}=next;
+  current=route.key;
+  for(const dialog of document.querySelectorAll('dialog[open]'))dialog.close();
+  progress.hidden=false;
+  outlet.inert=true;
+  activeLinks();
+  try{
+    const {mount}=await load(route.name);
+    if(signal.aborted)return;
+    const template=document.getElementById('view-'+route.name);
+    document.title=template.dataset.title;
+    document.querySelector('meta[name=description]').content=template.dataset.description;
+    for(const style of document.querySelectorAll('link[data-pages]')){
+      style.media=style.dataset.pages.split(' ').includes(route.name)?'all':'not all';
+    }
+    outlet.replaceChildren(document.importNode(template.content,true));
+    outlet.inert=false;
+    window.scrollTo({top:0,behavior:'instant'});
+    const main=document.getElementById('main');
+    main.tabIndex=-1;
+    main.focus({preventScroll:true});
+    await mount(signal,navigate);
+    if(signal.aborted)return;
+    if(location.hash==='#recettes')document.getElementById('recettes')?.scrollIntoView();
+  }catch(error){
+    if(!signal.aborted)failure(error);
+  }finally{
+    if(!signal.aborted){progress.hidden=true;outlet.inert=false;}
+  }
+}
+function navigate(href,replace=false){
+  const url=new URL(href,root);
+  const route=identify(url);
+  if(!route)return;
+  const oldURL=location.href;
+  history[replace?'replaceState':'pushState'](null,'',route.href);
+  if(current!==route.key)return render(route);
+  if(oldURL!==location.href)window.dispatchEvent(new HashChangeEvent('hashchange',{oldURL,newURL:location.href}));
+  else window.scrollTo({top:0,behavior:'smooth'});
+}
+function internal(event){
+  const a=event.target.closest?.('a[href]');
+  if(!a||a.hasAttribute('download')||a.target&&a.target!=='_self')return;
+  const raw=a.getAttribute('href');
+  if(!raw||raw.startsWith('#'))return;
+  return identify(new URL(a.href));
+}
+async function boot(){
+  // Clean URLs and older bookmarks enter through small static GitHub Pages files.
+  const route=identify(new URL(location.href));
+  history.replaceState(null,'',route.href);
+  if(!document.getElementById('outlet')){
+    const response=await fetch(new URL('index.html?v=spa1',root));
+    if(!response.ok)throw Error('Missing application shell');
+    const shell=new DOMParser().parseFromString(await response.text(),'text/html');
+    for(const node of shell.head.querySelectorAll('meta[name=description],link')){
+      if(node.getAttribute('href')?.startsWith('assets/css/styles.css'))continue;
+      document.head.append(document.importNode(node,true));
+    }
+    document.body.replaceChildren(...Array.from(shell.body.children,node=>document.importNode(node,true)));
+  }
+  progress=document.getElementById('route-progress');
+  outlet=document.getElementById('outlet');
+  import('./navigation.js?v=spa1').then(activeLinks).catch(console.error);
+  document.addEventListener('click',event=>{
+    if(event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+    const anchor=event.target.closest?.('a[href]');
+    if(anchor?.getAttribute('href')?.startsWith('#recette/')){
+      event.preventDefault();
+      location.hash=anchor.getAttribute('href');
+      return;
+    }
+    if(anchor?.classList.contains('skip')){
+      event.preventDefault();
+      document.getElementById('main')?.focus();
+      return;
+    }
+    const target=internal(event);
+    if(!target)return;
+    event.preventDefault();
+    navigate(target.href);
+  });
+  document.addEventListener('pointerover',event=>{
+    const route=internal(event);
+    if(route&&route.key!==current)load(route.name).catch(()=>{});
+  });
+  window.addEventListener('popstate',()=>{
+    const route=identify(new URL(location.href));
+    if(route&&route.key!==current)render(route);
+  });
+  await render(route);
+}
+boot().catch(failure);

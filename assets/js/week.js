@@ -1,14 +1,15 @@
 import { dietFilter,preferredDiet } from './diet.js?v=book2';
 import { suggestMeal,sequence } from './single-meal.js';
-import { catalog,profile,account } from './account.js?v=book2';
+import { catalog,profile,account } from './account.js?v=spa1';
 import { conflicts,warning } from './preferences.js';
 import { courses, courseFor, sections, openMenu } from './meal-menu.js?v=ink';
 import { planPrice } from './estimates.js';
 import { generate, extras, shoppingItems, sideAmounts } from './plan.js?v=account1';
 import { addItems, readCart } from './cart.js?v=meal1';
-import { families, sides, meal, week, hint } from './balance.js?v=plan1';
+import { families, sides, meal, week, hint } from './balance.js?v=spa1';
 import { priceTag } from './budget.js?v=prices1';
 
+export async function mount(signal,navigate) {
 const el = id => document.getElementById(id);
 const shift = (date,days) => new Date(date.getFullYear(),date.getMonth(),date.getDate()+days,12);
 const monday = date => shift(date,-((date.getDay()+6)%7));
@@ -24,6 +25,7 @@ const storageError = () => el('storage').textContent = 'Stockage indisponible. L
 
 async function init() {
   const recipes=(await catalog()).filter(r=>!r.incomplete);
+  if(signal.aborted)return;
   const preferred=preferredDiet(account,profile,el('veg-week'),el('single-veg'));
   el('veg-week').value=preferred;
   const lookup = new Map(recipes.map(r => [r.id,r]));
@@ -84,7 +86,7 @@ async function init() {
         const index = i*2+j, ids = slots[index];
         return `<div class="slot"><button data-slot="${index}" aria-label="${title} · ${day}">${title} <span>${ids.length ? meal(ids).score+'/3 · Modifier' : '＋ Ajouter'}</span></button>
           <button data-single="${index}" aria-label="Composer · ${title} · ${day}">✷ Composer</button>
-          ${groupsAt(index).map(({title,ids})=>`<div class="course"><h3>${title}</h3>${ids.map(id => lookup.has(id) ? `<a href="index.html#recette/${encodeURIComponent(id)}">${lookup.get(id).noPhoto?'':'<img loading="lazy" alt="" src="'+escape(lookup.get(id).photo||'assets/images/'+id+'.webp')+'">'}${name(id)}${flag(id)}</a>` : extras[id] ? `<details class="example"><summary>${name(id)} · Exemple</summary><p>${extras[id][1].join(', ')} par personne. ${extras[id][2]}</p></details>` : `<p>+ ${name(id)}</p>`).join('')}</div>`).join('')}
+          ${groupsAt(index).map(({title,ids})=>`<div class="course"><h3>${title}</h3>${ids.map(id => lookup.has(id) ? `<a href="./#recette/${encodeURIComponent(id)}">${lookup.get(id).noPhoto?'':'<img loading="lazy" alt="" src="'+escape(lookup.get(id).photo||'assets/images/'+id+'.webp')+'">'}${name(id)}${flag(id)}</a>` : extras[id] ? `<details class="example"><summary>${name(id)} · Exemple</summary><p>${extras[id][1].join(', ')} par personne. ${extras[id][2]}</p></details>` : `<p>+ ${name(id)}</p>`).join('')}</div>`).join('')}
           ${ids.length ? `<div class="estimate">${price([ids])}</div><small>${hint(ids)}</small>
             <div class="meal-actions">
               <button data-share="${index}" aria-label="Partager le repas · ${title} · ${day}">Partager ↗</button>
@@ -257,7 +259,7 @@ async function init() {
     if(orderSlot===null)setPeople(size);
     const items=slots.flatMap((ids,i)=>orderSlot===null||orderSlot===i
       ?shoppingItems([ids],lookup,size).map(item=>({...item,slot:i,mealLabel:labelOf(i)})):[]);
-    if(addItems(items,key(),size,orderSlot)) location.href='panier.html';
+    if(addItems(items,key(),size,orderSlot)) navigate('panier/');
     else el('basket-error').textContent='Stockage du panier indisponible.';
   };
   el('save').onclick = () => {
@@ -275,4 +277,5 @@ async function init() {
   load();
   el('generate').disabled=false;
 }
-init().catch(() => { el('days').textContent = 'Impossible de charger le carnet. Recharge la page.'; });
+await init().catch(() => { el('days').textContent = 'Impossible de charger le carnet. Recharge la page.'; });
+}

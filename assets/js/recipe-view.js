@@ -1,7 +1,7 @@
 import { allergens } from './allergens.js';
-import { nutrition } from './nutrition.js';
+import { nutrition } from './nutrition.js?v=spa1';
 import { breakdown, budget, euros } from './budget.js';
-import { annotate } from './glossary.js';
+import { annotate } from './glossary.js?v=spa1';
 import { scaleIngredient } from './portions.js?v=basket2';
 
 export const escape = (value) => String(value).replace(/[&<>"']/g, (char) => ({
@@ -113,10 +113,10 @@ export function renderRecipe(recipe, {printing=false, showPrice=false, showNutri
           ${byline(recipe,!recipe.managed && !printing && !preview && !recipe.local)}
           ${recipe.summary ? `<p class="hero-intro">${escape(recipe.summary)}</p>` : ''}
           ${portions}${review}
-          ${recipe.local ? (printing || preview ? '' : '<a class="recipe-source" href="idees.html?edit='+recipe.id.slice(6)+'">Modifier ma fiche</a>') :
+          ${recipe.local ? (printing || preview ? '' : '<a class="recipe-source" href="importer/?edit='+recipe.id.slice(6)+'">Modifier ma fiche</a>') :
             printing ? (showPrice ? paperPrice(recipe,currentYield) : '') + (showNutrition ? nutrition(recipe,true) : '') :
             `<div id="recipe-budget">${breakdown(recipe,currentYield)}</div>${nutrition(recipe,false)}
-            ${recipe.incomplete || preview || (recipe.managed && recipe.status!=='published') ? '' : '<a class="week-link" href="semaine.html?recipe='+encodeURIComponent(recipe.id)+'">Ajouter à ma semaine →</a>'}`}
+            ${recipe.incomplete || preview || (recipe.managed && recipe.status!=='published') ? '' : '<a class="week-link" href="menu/?recipe='+encodeURIComponent(recipe.id)+'">Ajouter à ma semaine →</a>'}`}
         </div>
         ${cover(recipe)}
       </header>

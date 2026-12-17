@@ -1,5 +1,6 @@
-import { dictionary, normalize } from './glossary.js';
+import { dictionary, normalize } from './glossary.js?v=spa1';
 
+export async function mount(signal,navigate) {
 const get = id => document.getElementById(id);
 const sorted = [...dictionary].sort((a,b)=>a[1].name.localeCompare(b[1].name,'fr'));
 const letters = [...new Set(sorted.map(([id])=>id[0]))];
@@ -18,7 +19,7 @@ function render() {
   get('definitions').innerHTML = matches.map(([id,item])=>`
     <section id="${id}" tabindex="-1">
       <small>${item.category}</small>
-      <h2><a href="#${id}">${item.name}</a></h2>
+      <h2><a href="dictionnaire/#${id}">${item.name}</a></h2>
       <p>${item.definition}</p>
     </section>`).join('');
 }
@@ -51,6 +52,7 @@ function route() {
   get(id).focus({preventScroll:true});
   get(id).scrollIntoView({block:'center'});
 }
-window.addEventListener('hashchange',route);
+window.addEventListener('hashchange',route,{signal});
 render();
 route();
+}

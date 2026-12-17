@@ -180,7 +180,7 @@ with sync_playwright() as runtime:
         page.click(selector)
         page.fill('#people',str(size))
         page.click('#week-order button')
-        page.wait_for_url('**/panier.html')
+        page.wait_for_url('**/panier/')
         entries=page.evaluate("JSON.parse(localStorage.getItem('reshipinoto.cart.v1')).entries")
         page.goto(root+'semaine.html')
         return entries

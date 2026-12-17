@@ -2,7 +2,7 @@ import data from '../data/recipes.json' with {type:'json'};
 import assert from 'node:assert/strict';
 const nodes={},get=k=>nodes[k]??={value:'',addEventListener(k,f){const old=this[k]; this[k]=e=>{old?.(e);f(e)}},focus(){},scrollTo(){},querySelector:get};
 global.document=get('doc');global.window=get('win');global.location={hash:''};global.fetch=async()=>({ok:true,json:async()=>data});
-await import('../assets/js/app.js');
+await (await import('../assets/js/app.js')).mount(new AbortController().signal);
 await new Promise(r=>setImmediate(r));
 assert.equal(get('#result-count').textContent,data.length+' recettes')
 get('#search').value='couscous';get('#search').input();console.log(get('#result-count').textContent)
@@ -55,7 +55,7 @@ assert.match(markup('Poche à douille'), /#poche-a-douille"/);
 assert.equal(markup('sucre roux et pousses d’épinard'),'sucre roux et pousses d’épinard');
 location.hash='#recette/couscous-boulettes';
 window.hashchange();
-assert.match(get('#recipe').innerHTML,/dictionnaire.html#emincer/);
+assert.match(get('#recipe').innerHTML,/dictionnaire\/#emincer/);
 assert.match(get('#recipe').innerHTML,/data-word="faire-revenir"/);
 assert.doesNotMatch(get('#recipe').innerHTML,/<label[^>]*>[^<]*<a class="word"/);
 
@@ -111,7 +111,7 @@ global.localStorage = {getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)
 document.getElementById = get;
 get('compose').showModal = () => {};
 get('compose').close = () => {};
-await import('../assets/js/week.js');
+await (await import('../assets/js/week.js')).mount(new AbortController().signal);
 await new Promise(r=>setImmediate(r));
 assert.equal(get('days').innerHTML.match(/data-slot=/g).length,14);
 get('days').onclick({target:{closest:()=>({dataset:{slot:'0'},getAttribute:()=>''})}});

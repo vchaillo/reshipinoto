@@ -1,30 +1,36 @@
-import {account,ready,cloud} from './account.js?v=book2';
-import {studio} from './studio.js?v=book2';
-import {setupDemo} from './import-demo.js?v=book2';
+import {account,ready,cloud} from './account.js?v=spa1';
+import {studio} from './studio.js?v=spa1';
+import {setupDemo} from './import-demo.js?v=spa1';
+
+export async function mount(signal,navigate) {
 const get=id=>document.getElementById(id);
+let results=[],request;
 await ready;
+if(signal.aborted)return;
 if(!account.owner||account.error){
-  location.replace('profil.html');
+  return navigate('profil/',true);
 }else if(location.hash==='#studio'){
-  location.replace('carnet.html');
+  return navigate('carnet/',true);
 }else{
   get('main').hidden=false;
-  start().catch(()=>{
+  await start().catch(()=>{
+    if(signal.aborted)return;
     (get('studio-status')||get('import-error')).textContent='Carnet indisponible. Recharge la page.';
   });
 }
 async function start(){
   const notebook=!!get('studio');
-  const edit=await studio(notebook);
+  const edit=await studio(notebook,signal,navigate);
+  if(signal.aborted)return;
   if(notebook){configureRules();return;}
   if(!edit)throw Error('Missing editor');
-  setupDemo((item,id)=>edit({...item,photo:id?'assets/images/'+id+'.webp':item.photo}));
+  const stop=setupDemo((item,id)=>edit({...item,photo:id?'assets/images/'+id+'.webp':item.photo}));
+  signal.addEventListener('abort',()=>{stop();request?.abort();request=null;},{once:true});
   const params=new URLSearchParams(location.search);
   get('term').value=(params.get('ingredient')||params.get('title')||'').slice(0,100);
   if(params.has('ingredient'))get('mode').value='ingredient';
   get('searchIdeas').onsubmit=event=>{event.preventDefault();search();};
 }
-let results=[],request;
 function link(label, url) {
   const a=document.createElement('a');
   a.textContent=label+' ↗';
@@ -101,4 +107,5 @@ function configureRules(){
       get('rules-message').textContent='Règles copiées avec ton identifiant. Colle-les dans Firestore puis clique sur Publier.';
     }catch{get('rules-message').textContent='Copie impossible. Utilise le fichier firestore.rules du dépôt avec ton UID.';}
   };
+}
 }

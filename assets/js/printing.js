@@ -1,5 +1,5 @@
 import { sharing } from './recipe-share.js?v=a4';
-export function setupPrinting({ selectedYield, searchable, normalize, escape, render, current, results, batchTitle }) {
+export function setupPrinting({ signal, selectedYield, searchable, normalize, escape, render, current, results, batchTitle }) {
   const dialog = document.querySelector('#binder');
   const list = document.querySelector('#pick-list');
   const search = dialog.querySelector('input[type=search]');
@@ -46,6 +46,7 @@ export function setupPrinting({ selectedYield, searchable, normalize, escape, re
   }
   quantity.addEventListener('input',refresh);
   for(const input of [price,nutrition])input.addEventListener('change',refresh);
+  signal?.addEventListener('abort',()=>share?.reset(),{once:true});
   dialog.onclose=()=>{share?.reset();sharingMode=false;};
   function count() {
     submit.disabled = !selected.size || (quantity.checkValidity && !quantity.checkValidity());
@@ -125,7 +126,7 @@ export function setupPrinting({ selectedYield, searchable, normalize, escape, re
       await Promise.allSettled(images.map(image => image.decode()));
       if (document.fonts) await document.fonts.ready;
       fit();
-      window.print();
+      if(!signal?.aborted)window.print();
     } finally {
       button.disabled = false;
       button.textContent = text;
@@ -136,8 +137,8 @@ export function setupPrinting({ selectedYield, searchable, normalize, escape, re
   window.addEventListener('beforeprint', () => {
     if (!preparing) prepare();
     fit();
-  });
-  window.addEventListener('afterprint', () => { sheets.replaceChildren(); });
+  },{signal});
+  window.addEventListener('afterprint', () => { sheets.replaceChildren(); },{signal});
   return (mode=false) => {
     selected.clear();
     selected.add(current().id);

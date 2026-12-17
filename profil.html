@@ -2,82 +2,12 @@
 <html lang="fr">
 <head>
   <meta charset="utf-8">
+  <base href="./">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Un carnet de recettes, de l’entrée au dessert.">
   <meta name="theme-color" content="#fcf7ef">
   <title>Profil · Reshipinoto · レシピノート</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ctext y='54' font-size='56' fill='%23a63d27'%3E✷%3C/text%3E%3C/svg%3E">
-  <link rel="stylesheet" href="assets/css/styles.css?v=sheet2">
-  <link rel="stylesheet" href="assets/css/notebook.css?v=lex1">
-  <link rel="stylesheet" href="assets/css/print.css?v=nutrition1">
-  <script type="module" src="assets/js/profile.js?v=book2"></script>
-  <link rel="stylesheet" href="assets/css/menu.css">
-  <link rel="stylesheet" href="assets/css/navigation.css?v=book2">
-  <script type="module" src="assets/js/navigation.js?v=book2"></script>
-  <link rel="stylesheet" href="assets/css/chefs.css">
-  <link rel="stylesheet" href="assets/css/seasonal.css?v=glide">
+  <link rel="stylesheet" href="assets/css/styles.css?v=spa1">
+  <script type="module" src="assets/js/router.js?v=spa1"></script>
 </head>
-<body>
-  <a class="skip" href="#main">Aller au contenu</a>
-  <header class="masthead">
-    <div class="shell masthead-inner">
-      <a class="brand" href="index.html" aria-label="レシピノート : accueil"><span class="brand-icon" aria-hidden="true">✷</span> <span lang="ja">レシピノート</span></a>
-      <nav aria-label="Carnet"><a href="semaine.html"><svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M3 16a9 9 0 0 1 18 0H3Zm-1 4h20M12 7V4m-1 0h2"/></svg><span>Menu</span></a></nav>
-      <a class="basket" href="panier.html" aria-label="Panier"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9h20l-3 11H5zM6 9l4-6m8 6-4-6M9 13v3m6-3v3"/></svg><b></b><span>Panier</span></a>
-    </div>
-  </header>
-<main id="main" class="shell account-page">
-  <p class="eyebrow">✷ Mon carnet</p><h1 id="profile-heading">Connexion</h1>
-  <p id="account-status" role="status">Chargement…</p>
-  <section id="guest" hidden>
-    <p>L’accès au carnet est réservé à son administrateur.</p>
-    <button id="login" class="primary-button">Se connecter avec Google</button>
-    <p class="fine" id="demo-note" hidden>Simulation sur ce navigateur. Les modifications restent locales. Utilise des données fictives pour tester le profil.</p>
-  </section>
-  <div id="member" hidden>
-    <section class="identity"><div><h2 id="display-name"></h2><p id="email"></p></div>
-      <button id="logout" class="filter">Déconnexion</button>
-    </section>
-    <p id="demo-active" class="fine" hidden>Profil de démonstration · Les changements restent sur ce navigateur.</p>
-    <a class="notebook-link" href="carnet.html">Mon carnet ↗</a><div class="profile-stats">
-      <a href="carnet.html?scope=saved"><strong id="saved-count">—</strong>Sauvegardées</a>
-      <a id="created-link"><strong id="created-count">—</strong>Créées</a>
-      <a href="carnet.html?status=pending" id="waiting-link" hidden><strong id="waiting-count">—</strong>En attente ↗</a>
-    </div>
-    <form id="preferences">
-      <h2>Préférences alimentaires</h2>
-      <fieldset class="diet"><legend>Mon régime par défaut</legend>
-        <div class="choices">
-          <button type="button" data-base="all">Je mange de tout</button>
-          <button type="button" data-base="vegetarian">Végétarien</button>
-          <button type="button" data-base="vegan">Végan</button>
-          <button type="button" data-base="noFish">Sans poisson</button>
-        </div>
-        <p id="diet-info" aria-live="polite"></p>
-        <div class="choices" id="extras" role="group" aria-label="Aliments autorisés">
-          <button type="button" data-extra="fish">Poisson</button>
-          <button type="button" data-extra="dairy">Produits laitiers</button>
-          <button type="button" data-extra="eggs">Œufs</button>
-        </div>
-        <p>Les options œufs et produits laitiers restent sur cet appareil. La détection repose sur les ingrédients renseignés.</p>
-      </fieldset>
-      <p>Valide chaque aliment avec Entrée. Utilise la croix pour le retirer.</p>
-      <div><label for="allergies">Allergies</label><div class="tag-field"><input id="allergies" maxlength="240" enterkeyhint="done" placeholder="Ex. Arachides" autocomplete="off"></div></div>
-      <div><label for="intolerances">Intolérances</label><div class="tag-field"><input id="intolerances" maxlength="240" enterkeyhint="done" placeholder="Ex. Lactose" autocomplete="off"></div></div>
-      <div><label for="dislikes">Aliments que je n’aime pas</label><div class="tag-field"><input id="dislikes" maxlength="240" enterkeyhint="done" placeholder="Ex. Olives" autocomplete="off"></div></div>
-      <p class="fine">Les mentions et les suggestions reposent sur les mots repérés dans les ingrédients. Vérifie chaque composition et les traces éventuelles en cas d’allergie.</p>
-      <button class="primary-button">Enregistrer mes préférences</button><output id="saved-message" role="status"></output>
-    </form>
-  </div>
-</main>
-  <footer class="footer">
-    <div class="shell footer-inner">
-      <a class="brand" href="index.html" aria-label="Reshipinoto, accueil"><span class="brand-icon" aria-hidden="true">✷</span> <span lang="ja">レシピノート</span></a>
-      <nav aria-label="Guides de cuisine">
-        <a href="dictionnaire.html">Dictionnaire culinaire</a>
-        <a href="saisons.html">Fruits et légumes de saison</a>
-        <a href="nutrition.html">Comprendre la nutrition</a>
-      </nav>
-    </div>
-  </footer>
-</body></html>
+<body><p class="shell" role="status">Chargement…</p></body>
+</html>

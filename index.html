@@ -1,32 +1,49 @@
 <!doctype html>
 <html lang="fr">
 <head>
+  <base href="./">
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Un carnet de recettes, de l’entrée au dessert.">
   <meta name="theme-color" content="#fcf7ef">
   <title>Reshipinoto · レシピノート</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ctext y='54' font-size='56' fill='%23a63d27'%3E✷%3C/text%3E%3C/svg%3E">
-  <link rel="stylesheet" href="assets/css/styles.css?v=sheet2">
-  <link rel="stylesheet" href="assets/css/notebook.css?v=lex1">
-  <link rel="stylesheet" href="assets/css/print.css?v=a4">
-  <script type="module" src="assets/js/app.js?v=book2"></script>
-  <link rel="stylesheet" href="assets/css/menu.css">
-  <link rel="stylesheet" href="assets/css/navigation.css?v=book2">
-  <script type="module" src="assets/js/navigation.js?v=book2"></script>
-  <link rel="stylesheet" href="assets/css/chefs.css">
-  <link rel="stylesheet" href="assets/css/seasonal.css?v=month2">
+  <link rel="stylesheet" href="assets/css/styles.css?v=spa1">
+  <link rel="stylesheet" href="assets/css/notebook.css?v=spa1">
+  <link rel="stylesheet" href="assets/css/print.css?v=spa1" data-pages="home profil saisons" media="not all">
+  <link rel="stylesheet" href="assets/css/menu.css?v=spa1" data-pages="home menu panier profil" media="not all">
+  <link rel="stylesheet" href="assets/css/ideas.css?v=spa1" data-pages="importer carnet" media="not all">
+  <link rel="stylesheet" href="assets/css/navigation.css?v=spa1">
+  <link rel="stylesheet" href="assets/css/chefs.css?v=spa1" data-pages="home profil importer carnet saisons" media="not all">
+  <link rel="stylesheet" href="assets/css/seasonal.css?v=spa1" data-pages="home profil saisons" media="not all">
+  <link rel="stylesheet" href="assets/css/shopping.css?v=spa1" data-pages="menu panier" media="not all">
+  <script type="module" src="assets/js/router.js?v=spa1"></script>
 </head>
 <body>
   <a class="skip" href="#main">Aller au contenu</a>
   <header class="masthead">
     <div class="shell masthead-inner">
-      <a class="brand" href="#" aria-label="レシピノート : accueil"><span class="brand-icon" aria-hidden="true">✷</span> <span lang="ja">レシピノート</span></a>
-      <nav aria-label="Carnet"><a href="semaine.html"><svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M3 16a9 9 0 0 1 18 0H3Zm-1 4h20M12 7V4m-1 0h2"/></svg><span>Menu</span></a></nav>
-      <a class="basket" href="panier.html" aria-label="Panier"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9h20l-3 11H5zM6 9l4-6m8 6-4-6M9 13v3m6-3v3"/></svg><b></b><span>Panier</span></a>
+      <a class="brand" href="./" aria-label="レシピノート : accueil"><span class="brand-icon" aria-hidden="true">✷</span> <span lang="ja">レシピノート</span></a>
+      <nav aria-label="Carnet"><a href="menu/"><svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M3 16a9 9 0 0 1 18 0H3Zm-1 4h20M12 7V4m-1 0h2"/></svg><span>Menu</span></a></nav>
+      <a class="basket" href="panier/" aria-label="Panier"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9h20l-3 11H5zM6 9l4-6m8 6-4-6M9 13v3m6-3v3"/></svg><b></b><span>Panier</span></a>
     </div>
   </header>
-  <main id="main">
+
+  <div id="route-progress" role="status" aria-label="Chargement" hidden></div>
+  <div id="outlet"></div>
+  <footer class="footer">
+    <div class="shell footer-inner">
+      <a class="brand" href="./" aria-label="Reshipinoto, accueil"><span class="brand-icon" aria-hidden="true">✷</span> <span lang="ja">レシピノート</span></a>
+      <nav aria-label="Guides de cuisine">
+        <a href="dictionnaire/">Dictionnaire culinaire</a>
+        <a href="saisons/">Fruits et légumes de saison</a>
+        <a href="nutrition/">Comprendre la nutrition</a>
+      </nav>
+    </div>
+  </footer>
+
+<template id="view-home" data-title="Reshipinoto · レシピノート" data-description="Un carnet de recettes, de l’entrée au dessert.">
+<main id="main">
     <div id="home">
       <section class="hero shell" aria-labelledby="home-title">
         <div class="hero-copy">
@@ -35,7 +52,7 @@
           <p class="hero-intro">Reshipinoto</p>
           <div class="carnet-links">
             <button class="surprise" type="button">Recette au hasard ↗</button>
-            <a href="saisons.html">Recettes de saison ↗</a>
+            <a href="saisons/">Recettes de saison ↗</a>
           </div>
         </div>
         <div id="season-carousel" role="region" aria-roledescription="carrousel" aria-label="Recettes de saison">
@@ -77,7 +94,7 @@
           <p class="results" id="result-count" role="status"></p>
         </div>
         <div class="recipe-grid" id="recipe-grid"></div>
-        <p id="empty" class="empty" hidden>Aucune recette trouvée. <a class="import-recipe primary-button" hidden href="idees.html">Importer une recette</a></p>
+        <p id="empty" class="empty" hidden>Aucune recette trouvée. <a class="import-recipe primary-button" hidden href="importer/">Importer une recette</a></p>
       </section>
     </div>
     <article id="recipe" class="shell recipe-view" hidden></article>
@@ -89,16 +106,7 @@
     <p id="word-meaning"></p>
     <a id="word-link" target="_blank" rel="noopener">Ouvrir le dictionnaire ↗</a>
   </dialog>
-  <footer class="footer">
-    <div class="shell footer-inner">
-      <a class="brand" href="#" aria-label="Reshipinoto, accueil"><span class="brand-icon" aria-hidden="true">✷</span> <span lang="ja">レシピノート</span></a>
-      <nav aria-label="Guides de cuisine">
-        <a href="dictionnaire.html">Dictionnaire culinaire</a>
-        <a href="saisons.html">Fruits et légumes de saison</a>
-        <a href="nutrition.html">Comprendre la nutrition</a>
-      </nav>
-    </div>
-  </footer>
+  
   <dialog id="credit" aria-labelledby="credit-title">
     <form id="credit-form">
       <h2 id="credit-title">Qui a fait cette recette ?</h2>
@@ -138,5 +146,355 @@
   </dialog>
   <div id="sheets" aria-hidden="true"></div>
 <datalist id="chef-names"></datalist>
+</template>
+
+<template id="view-menu" data-title="Menu · Reshipinoto" data-description="Menu · Les carnets de Reshipinoto.">
+<main id="main" class="shell book planner">
+    <div class="topline"><span class="eyebrow">✷ Le menu du lundi au dimanche</span><button id="today">Cette semaine</button></div>
+    <h1>Mon <em>menu</em></h1>
+    <div class="weekbar"><button id="previous" aria-label="Semaine précédente">←</button><strong id="dates"></strong><button id="next" aria-label="Semaine suivante">→</button></div>
+    <div class="plan-actions"><button class="action" id="generate" disabled>✷ Composer ma semaine</button><button id="week-cart" disabled>Ajouter la semaine au panier</button></div>
+    <p id="storage" class="fine">Enregistré sur ce navigateur.</p>
+    <section id="summary" aria-live="polite"></section>
+    <div class="cost-band"><label><span id="party-label">Personnes par repas</span> <input id="guests" type="number" min="1" max="100" value="2" required></label><div id="week-budget" aria-live="polite"></div></div>
+    <details id="guide"><summary>Comment lire l’indice ?</summary>
+      <p>Un point par famille présente dans le repas, même avec plusieurs recettes. Les trois familles sont les fruits et légumes, les sources de protéines et les féculents. La moyenne des repas renseignés donne l’indice de la semaine. Les garnitures décoratives et les desserts seuls ne remplissent aucune famille.</p>
+      <p>Ces repères du carnet sont indicatifs. Un 3/3 signale la présence des trois familles. Les quantités, le sel, les sucres et les matières grasses restent à prendre en compte. Pense à varier les protéines et à privilégier les céréales complètes.</p>
+      <p>Pour aller plus loin · <a href="assiette/">Mon assiette</a> · <a href="https://www.mangerbouger.fr/manger-mieux/se-faire-plaisir-en-mangeant-equilibre/manger-equilibre-ca-veut-dire-quoi-et-comment-y-arriver/comment-varier-son-alimentation-sur-la-semaine">Manger Bouger</a> · <a href="https://guide-alimentaire.canada.ca/fr/conseils-pour-alimentation-saine/utilisez-assiette-du-guide-alimentaire-canadien-pour-preparer/">Guide alimentaire canadien</a></p>
+    </details>
+    <div id="days">Chargement du carnet…</div>
+  </main>
+  
+  <dialog id="single" class="plan-dialog" aria-labelledby="single-heading">
+    <form method="dialog"><button class="filter">Fermer</button></form>
+    <p class="eyebrow" id="single-date"></p>
+    <h2 id="single-heading">Composer le repas</h2>
+    <label>Régime <select class="filter diet-select" aria-label="Régime du menu" id="single-veg"><option value="all">Tous régimes</option><option value="noFish">Sans poisson</option><option value="fish">Pescétarien</option><option value="vegetarian">Végétarien</option><option value="vegan">Végan</option></select></label>
+    <div id="single-courses"></div>
+    <p id="single-info" role="status"></p>
+    <p class="fine" id="single-note"></p>
+    <div class="plan-actions"><button class="filter" id="reshuffle">Autre suggestion</button><button class="primary-button" id="apply-single">Valider</button></div>
+  </dialog>
+  <dialog class="plan-dialog" id="generator" aria-labelledby="plan-heading">
+    <form method="dialog"><button class="filter">Fermer</button></form>
+    <h2 id="plan-heading">Composer ma semaine</h2>
+    <select id="period" aria-label="Repas à composer"><option value="both">Déjeuners et dîners</option><option value="0">Déjeuners uniquement</option><option value="1">Dîners uniquement</option></select>
+    <label>Régime <select class="filter diet-select" aria-label="Régime du menu" id="veg-week"><option value="all">Tous régimes</option><option value="noFish">Sans poisson</option><option value="fish">Pescétarien</option><option value="vegetarian">Végétarien</option><option value="vegan">Végan</option></select></label>
+    <label><input id="replace-week" type="checkbox"> Remplacer les repas déjà prévus sur ces créneaux</label>
+    <p class="fine">Chaque proposition réunit les trois familles du carnet. Les exemples complètent les recettes disponibles.</p>
+    <p id="proposal-count" role="status"></p><div id="proposal"></div>
+    <div class="plan-actions"><button id="shuffle" class="filter">Autre suggestion</button><button id="confirm-week" class="primary-button">Valider</button></div>
+  </dialog>
+  <dialog class="plan-dialog" id="serving-dialog" aria-labelledby="order-title">
+    <form method="dialog"><button class="filter">Fermer</button></form>
+    <h2 id="order-title">Courses de la semaine</h2>
+    <form id="week-order">
+      <label><span id="party-label">Personnes par repas</span> <input type="number" id="people" min="1" max="100" required value="2"></label>
+      <div class="estimate" id="order-budget"></div>
+      <p class="fine"><span id="order-scope">Cet ajout remplace les courses de cette semaine.</span> Les autres ajouts restent dans le panier. Les accompagnements sont estimés. Les recettes sans nombre de personnes gardent leur quantité de départ, sauf les galettes (deux par personne).</p>
+      <p id="basket-error" role="alert"></p>
+      <button class="primary-button">Ajouter au panier</button>
+    </form>
+  </dialog>
+  <dialog id="meal-share" class="plan-dialog" aria-labelledby="menu-heading">
+    <form method="dialog"><button class="filter">Fermer</button></form>
+    <h2 id="menu-heading">Partager le repas</h2>
+    <label class="menu-name">Nom du repas (facultatif)<input id="menu-name" maxlength="64" placeholder="Dîner de Noël" autocomplete="off"></label>
+    <div class="menu-preview">
+      <canvas id="menu-card" role="img" aria-label="Carte du menu"></canvas>
+      <textarea id="menu-text" rows="8" readonly hidden aria-label="Texte du menu"></textarea>
+    </div>
+    <div class="plan-actions">
+      <button id="menu-send" class="primary-button" hidden>Partager l’image…</button>
+      <a class="filter" id="menu-download" download="menu-reshipinoto.png" hidden>Télécharger le PNG</a>
+    </div>
+    <div class="menu-links"><span>En texte</span>
+      <a id="menu-wa" target="_blank" rel="noopener noreferrer">WhatsApp ↗</a>
+      <a id="menu-mail">E-mail ↗</a><button id="menu-copy">Copier</button>
+    </div>
+    <p id="menu-status" class="fine" role="status"></p>
+  </dialog>
+  <dialog id="compose" aria-labelledby="slot-title">
+    <form method="dialog"><button class="filter">Fermer</button></form>
+    <h2 id="slot-title"></h2>
+    <div id="draft"></div>
+    <input id="find" type="search" placeholder="Rechercher une recette" aria-label="Rechercher une recette">
+    <div id="choices"></div>
+    <button class="primary-button" id="save">Enregistrer le repas</button>
+  </dialog>
+</template>
+
+<template id="view-panier" data-title="Mon panier · Reshipinoto" data-description="Mon panier · Les carnets de Reshipinoto.">
+<main class="shell book shopping" id="main">
+    <div class="topline"><span class="eyebrow">✷ Liste de courses</span><button id="empty-cart">Vider le panier</button></div>
+    <h1>Mon <em>panier</em></h1>
+    <p id="issue" role="alert"></p>
+    <section id="no-cart" hidden><p>Ton panier est vide. Choisis une recette ou prépare les courses de la semaine.</p>
+      <a class="primary-button" href="./#recettes">Les recettes</a> <a class="primary-button" href="menu/">Ma semaine</a>
+    </section>
+    <section id="contents" hidden>
+      <div class="cost-band" id="cart-budget" aria-live="polite"></div>
+      <details id="sources"><summary id="source-count"></summary><label class="split">Partager le budget entre <input id="split" type="number" min="1" max="100" placeholder="—"> personnes</label><div id="portions"></div></details>
+      <div class="topline"><strong id="remaining" role="status"></strong><button class="action" id="export">Partager la liste ↗</button></div>
+      <progress id="progress"></progress>
+      <div id="groceries"></div>
+      <p class="fine">Prix indicatifs pour les quantités utilisées. Un tiret indique une quantité ou un tarif inconnu. Le total reprend les budgets des recettes, assaisonnements compris. Cuillères et pincées sont converties approximativement. Pour une fourchette, le prix correspond à la quantité moyenne. Pour une alternative, il correspond au premier choix.</p>
+    </section>
+  </main>
+  
+  <dialog class="plan-dialog" id="share" aria-labelledby="share-title">
+    <form method="dialog"><button class="filter">Fermer</button></form>
+    <h2 id="share-title">Partager la liste</h2>
+    <label><input id="pending" type="checkbox" checked> Uniquement ce qu’il reste à acheter</label>
+    <textarea id="plain" readonly rows="6" aria-label="Liste à partager"></textarea>
+    <div class="exports">
+      <button id="native" class="primary-button">Partager…</button>
+      <button id="copy" class="filter">Copier</button>
+      <a id="wa" class="filter" target="_blank" rel="noopener noreferrer">WhatsApp ↗</a>
+      <a id="mail" class="filter">E-mail ↗</a>
+      <a class="filter" id="png" download="courses-reshipinoto.png">Image PNG</a>
+      <a class="filter" id="txt" download="courses-reshipinoto.txt">Fichier texte</a>
+      <div id="reminders">
+        <a class="filter" id="run-reminders">Rappels Apple</a>
+        <button id="reminder-help" aria-label="Configurer Rappels Apple" aria-expanded="false" aria-controls="shortcut-help">?</button>
+      </div>
+      <div id="shortcut-help" hidden>
+      <p>Pour créer un rappel par ingrédient, configure une fois l’app Raccourcis.</p>
+      <ol>
+        <li>Crée un raccourci nommé <strong>Courses Reshipinoto</strong>.</li>
+        <li>Ajoute <strong>Scinder le texte</strong>. Choisis « Entrée du raccourci » et le séparateur « Nouvelles lignes ».</li>
+        <li>Ajoute <strong>Répéter pour chaque élément</strong> sur le résultat.</li>
+        <li>Dans la boucle, ajoute <strong>Ajouter un nouveau rappel</strong>. Utilise l’élément répété comme titre, sélectionne ta liste et désactive la demande de confirmation pour chaque ajout si elle est proposée.</li>
+      </ol>
+      <p id="reminder-count"></p>
+      </div>
+    </div>
+    <p id="export-info" role="status"></p>
+  </dialog>
+</template>
+
+<template id="view-profil" data-title="Profil · Reshipinoto · レシピノート" data-description="Un carnet de recettes, de l’entrée au dessert.">
+<main id="main" class="shell account-page">
+  <p class="eyebrow">✷ Mon carnet</p><h1 id="profile-heading">Connexion</h1>
+  <p id="account-status" role="status">Chargement…</p>
+  <section id="guest" hidden>
+    <p>L’accès au carnet est réservé à son administrateur.</p>
+    <button id="login" class="primary-button">Se connecter avec Google</button>
+    <p class="fine" id="demo-note" hidden>Simulation sur ce navigateur. Les modifications restent locales. Utilise des données fictives pour tester le profil.</p>
+  </section>
+  <div id="member" hidden>
+    <section class="identity"><div><h2 id="display-name"></h2><p id="email"></p></div>
+      <button id="logout" class="filter">Déconnexion</button>
+    </section>
+    <p id="demo-active" class="fine" hidden>Profil de démonstration · Les changements restent sur ce navigateur.</p>
+    <a class="notebook-link" href="carnet/">Mon carnet ↗</a><div class="profile-stats">
+      <a href="carnet/?scope=saved"><strong id="saved-count">—</strong>Sauvegardées</a>
+      <a id="created-link"><strong id="created-count">—</strong>Créées</a>
+      <a href="carnet/?status=pending" id="waiting-link" hidden><strong id="waiting-count">—</strong>En attente ↗</a>
+    </div>
+    <form id="preferences">
+      <h2>Préférences alimentaires</h2>
+      <fieldset class="diet"><legend>Mon régime par défaut</legend>
+        <div class="choices">
+          <button type="button" data-base="all">Je mange de tout</button>
+          <button type="button" data-base="vegetarian">Végétarien</button>
+          <button type="button" data-base="vegan">Végan</button>
+          <button type="button" data-base="noFish">Sans poisson</button>
+        </div>
+        <p id="diet-info" aria-live="polite"></p>
+        <div class="choices" id="extras" role="group" aria-label="Aliments autorisés">
+          <button type="button" data-extra="fish">Poisson</button>
+          <button type="button" data-extra="dairy">Produits laitiers</button>
+          <button type="button" data-extra="eggs">Œufs</button>
+        </div>
+        <p>Les options œufs et produits laitiers restent sur cet appareil. La détection repose sur les ingrédients renseignés.</p>
+      </fieldset>
+      <p>Valide chaque aliment avec Entrée. Utilise la croix pour le retirer.</p>
+      <div><label for="allergies">Allergies</label><div class="tag-field"><input id="allergies" maxlength="240" enterkeyhint="done" placeholder="Ex. Arachides" autocomplete="off"></div></div>
+      <div><label for="intolerances">Intolérances</label><div class="tag-field"><input id="intolerances" maxlength="240" enterkeyhint="done" placeholder="Ex. Lactose" autocomplete="off"></div></div>
+      <div><label for="dislikes">Aliments que je n’aime pas</label><div class="tag-field"><input id="dislikes" maxlength="240" enterkeyhint="done" placeholder="Ex. Olives" autocomplete="off"></div></div>
+      <p class="fine">Les mentions et les suggestions reposent sur les mots repérés dans les ingrédients. Vérifie chaque composition et les traces éventuelles en cas d’allergie.</p>
+      <button class="primary-button">Enregistrer mes préférences</button><output id="saved-message" role="status"></output>
+    </form>
+  </div>
+</main>
+</template>
+
+<template id="view-importer" data-title="Importer une recette · Reshipinoto" data-description="Importer une recette · Les carnets de Reshipinoto.">
+<main class="shell book ideas" id="main" hidden>
+<h1>Importer une recette</h1>
+<section id="import">
+  <div class="import-columns">
+  <section id="explore"><h2>Rechercher sur le Web</h2>
+<form id="searchIdeas"><select aria-label="Recherche par" id="mode"><option value="title">Par nom</option><option value="ingredient">Par ingrédient</option></select>
+<input type="search" required maxlength="100" placeholder="Tarte tatin, citron, poireau…" aria-label="Recherche de recettes" id="term">
+<button class="action">Rechercher ↗</button></form>
+<p class="fine">Recherche en ligne dans le livre de cuisine de Wikilivres. Utilise les liens pour élargir ta recherche avec Google.</p>
+<nav id="web"></nav><p role="status" id="status"></p><div id="results"></div>
+</section>
+
+  <div id="start-import">
+    <h2>Importer un lien</h2>
+    <form id="url-form"><input id="recipe-url" required type="url" inputmode="url" autocomplete="url" maxlength="2048" placeholder="Colle le lien d’une recette…" aria-label="Lien à importer"><button class="action">Préparer la fiche →</button></form>
+    <p class="fine">Simulation locale. Essaie un exemple pour voir la fiche complète. Les autres liens sont conservés sans consulter le site.</p>
+    <p id="import-error" role="alert"></p>
+    <div id="processing" hidden role="status"><progress max="3"></progress><p></p><button id="stop">Annuler</button></div>
+    <h3>Un exemple pour essayer</h3>
+    <div id="examples"></div>
+  </div>
+  </div>
+</section>
+</main>
+<dialog id="editor" aria-label="Fiche recette"><form id="draft">
+<div class="editor-actions"><button type="button" id="cancel">Annuler</button><button type="button" id="toggle-view">Aperçu</button><button class="action">Enregistrer</button></div>
+<div class="sheet-inner">
+<div class="edit-meta"><strong class="eyebrow" id="heading"></strong><label id="stage-label">Étape<select id="stage"><option value="find">À chercher</option><option value="try">À tester</option><option value="refine">À peaufiner</option><option value="done">Au carnet local</option></select></label>
+</div>
+<div id="mock" hidden><p id="mock-info"></p><strong id="mock-stats"></strong></div>
+<p id="error" role="alert"></p>
+<article id="preview" hidden></article>
+<div id="form-view">
+<header class="recipe-header"><div><select aria-label="Catégorie" id="category"><option>Autres</option><option>Apéritifs</option><option>Entrées</option><option>Plats</option><option>Desserts</option><option>Sauces</option><option>Condiments</option><option>Pâtes</option></select>
+<h1><textarea id="name" rows="1" required maxlength="160" placeholder="Nom de la recette" aria-label="Nom de la recette"></textarea></h1>
+<label id="veg-label" hidden><input type="checkbox" id="recipe-veg"> Végétarienne</label><label class="chef-field">Chef<input id="chef" list="chef-names" maxlength="80" placeholder="Maman, Paul Bocuse…"></label>
+<textarea id="summary" class="hero-intro" rows="1" placeholder="Ajouter une description…" aria-label="Description"></textarea>
+<label class="portions"><input id="servings" type="number" min="1" max="100" placeholder="—"> personnes</label>
+</div>
+<div class="picture"><img id="photo" hidden alt="Aperçu de la recette"><label>＋ Photo<input type="file" id="upload" accept="image/*"></label><button type="button" id="remove-photo" hidden>Retirer</button></div>
+</template>
+
+<template id="view-carnet" data-title="Mon carnet · Reshipinoto" data-description="Mon carnet · Les carnets de Reshipinoto.">
+<main class="shell book ideas" id="main" hidden>
+<div class="topline"><h1>Mon carnet</h1><button id="create" class="action" disabled>＋ Écrire</button></div>
+<section id="studio" aria-label="Mes recettes">
+  <div class="collection-tabs" role="group" aria-label="Collection">
+    <button data-scope="all">Toutes</button>
+    <button data-scope="created">Créées</button>
+    <button data-scope="saved">★ Sauvegardées</button>
+  </div>
+  <div class="record-tools">
+    <input id="studio-search" type="search" aria-label="Chercher dans mon carnet" placeholder="Recette, ingrédient, chef…">
+    <select id="workflow" aria-label="Statut"><option value="all">Tous les statuts</option><option value="pending">En attente</option></select>
+    <div class="views" role="group" aria-label="Affichage">
+      <button data-view="grid" aria-label="Galerie" title="Galerie"><svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M1 1h8v8H1zM11 1h8v8h-8zM1 11h8v8H1zM11 11h8v8h-8z"/></svg></button>
+      <button data-view="list" aria-label="Liste" title="Liste"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M1 4h3m3 0h12M1 10h3m3 0h12M1 16h3m3 0h12"/></svg></button>
+    </div>
+  </div>
+  <p id="studio-status" role="status">Chargement…</p>
+  <div id="records"></div>
+  <div id="rules-panel" hidden><button id="copy-rules" class="filter">Copier les règles Firestore</button><p id="rules-message" role="status"></p></div>
+</section>
+</main>
+<dialog id="editor" aria-label="Fiche recette"><form id="draft">
+<div class="editor-actions"><button type="button" id="cancel">Annuler</button><button type="button" id="toggle-view">Aperçu</button><button class="action">Enregistrer</button></div>
+<div class="sheet-inner">
+<div class="edit-meta"><strong class="eyebrow" id="heading"></strong><label id="stage-label">Étape<select id="stage"><option value="find">À chercher</option><option value="try">À tester</option><option value="refine">À peaufiner</option><option value="done">Au carnet local</option></select></label>
+</div>
+<div id="mock" hidden><p id="mock-info"></p><strong id="mock-stats"></strong></div>
+<p id="error" role="alert"></p>
+<article id="preview" hidden></article>
+<div id="form-view">
+<header class="recipe-header"><div><select aria-label="Catégorie" id="category"><option>Autres</option><option>Apéritifs</option><option>Entrées</option><option>Plats</option><option>Desserts</option><option>Sauces</option><option>Condiments</option><option>Pâtes</option></select>
+<h1><textarea id="name" rows="1" required maxlength="160" placeholder="Nom de la recette" aria-label="Nom de la recette"></textarea></h1>
+<label id="veg-label" hidden><input type="checkbox" id="recipe-veg"> Végétarienne</label><label class="chef-field">Chef<input id="chef" list="chef-names" maxlength="80" placeholder="Maman, Paul Bocuse…"></label>
+<textarea id="summary" class="hero-intro" rows="1" placeholder="Ajouter une description…" aria-label="Description"></textarea>
+<label class="portions"><input id="servings" type="number" min="1" max="100" placeholder="—"> personnes</label>
+</div>
+<div class="picture"><img id="photo" hidden alt="Aperçu de la recette"><label>＋ Photo<input type="file" id="upload" accept="image/*"></label><button type="button" id="remove-photo" hidden>Retirer</button></div>
+</template>
+
+<template id="view-saisons" data-title="Recettes, fruits et légumes de saison · Reshipinoto" data-description="Recettes, fruits et légumes de saison · Les carnets de Reshipinoto.">
+<main id="main" class="shell book"><div class="topline"><span class="eyebrow">✷ Recettes, fruits et légumes de saison</span><nav><a href="saisons/#mois">Ce mois-ci</a><a id="annual" href="saisons/#annee">Toute l’année</a></nav></div>
+<div class="date"><h1 id="title"></h1><span class="hand" id="season"></span></div>
+<nav id="month" aria-label="Mois"></nav>
+
+<input type="search" id="query" placeholder="Chercher un fruit ou un légume…" aria-label="Chercher un produit" hidden>
+<div id="season-switch" class="season-switch" role="group" aria-label="Afficher pour le mois">
+  <button id="see-recipes" aria-controls="monthly" aria-pressed="true">Recettes</button>
+  <button id="see-produce" aria-controls="lists" aria-pressed="false">Fruits et légumes</button>
+</div>
+<div class="season-spread" id="spread" data-view="recipes">
+  <div id="lists"></div>
+  <section id="monthly" aria-labelledby="month-heading">
+    <div class="monthly-title"><h2 id="month-heading">Recettes <small id="month-count"></small></h2>
+      <button id="print-picker" class="filter" disabled>Imprimer / PDF</button>
+    </div>
+    <div id="month-cards"></div>
+    <p id="month-empty" role="status">Chargement des recettes…</p>
+  </section>
+</div>
+<dialog id="sheet" aria-labelledby="food"><form method="dialog"><button aria-label="Fermer">×</button></form><div id="food"></div><div id="matches"></div></dialog>
+<p class="sources">Les saisons varient selon la région, les variétés et la météo. <a href="https://librairie.ademe.fr/agriculture-alimentation-foret-bioeconomie/5784-a-chaque-mois-ses-fruits-et-legumes-.html">Calendrier de l’ADEME et de GoodPlanet</a> · septembre 2022 et <a href="https://www.mangerbouger.fr/manger-mieux/bien-manger-sans-se-ruiner/calendrier-de-saison">Manger Bouger</a></p></main>
+
+  <dialog id="binder" aria-labelledby="binder-title">
+    <form method="dialog"><button aria-label="Fermer">×</button></form>
+    <p class="eyebrow" id="export-title">Reshipinoto · A4</p><h2 id="binder-title">Mes fiches</h2>
+    <p id="print-help">Une recette par page, avec les quantités choisies. Pour un PDF, choisis « Enregistrer au format PDF » à l’impression.</p>
+    <label id="export-size"><span>Personnes</span><input id="export-count" type="number" min="1" max="100" step="1" inputmode="numeric"></label>
+    <fieldset class="print-options">
+      <legend>Inclure sur les fiches</legend>
+      <label><input id="include-price" type="checkbox"> Prix estimé</label>
+      <label><input id="include-nutrition" type="checkbox"> Repères nutritionnels</label>
+    </fieldset>
+    <div id="print-selection">
+    <input type="search" aria-label="Chercher dans les fiches" placeholder="Recette ou ingrédient">
+    <div><button id="pick-all">Tout sélectionner</button> · <button id="pick-none">Tout décocher</button></div>
+    <div id="pick-list"></div>
+    </div>
+    <button class="primary-button" id="print-now"></button>
+  </dialog>
+  <div id="sheets" aria-hidden="true"></div>
+</template>
+
+<template id="view-dictionnaire" data-title="Dictionnaire culinaire · Reshipinoto" data-description="Dictionnaire culinaire · Les carnets de Reshipinoto.">
+<main class="shell book lexicon" id="main">
+    <p class="eyebrow">✷ Le carnet des gestes</p>
+    <h1>Dictionnaire <em>culinaire</em></h1>
+    <div class="lookup-row">
+      <input type="search" id="lookup" aria-label="Rechercher dans le dictionnaire" placeholder="Émincer, écaler, maryse…" autocomplete="off">
+      <button id="reset">Réinitialiser</button>
+    </div>
+    <div id="types" role="group" aria-label="Catégories"></div>
+    <div id="alphabet" role="group" aria-label="Initiale"></div>
+    <p id="number" role="status"></p>
+    <div id="definitions"></div>
+  </main>
+</template>
+
+<template id="view-nutrition" data-title="Les calories · Reshipinoto" data-description="Les calories · Les carnets de Reshipinoto.">
+<main id="main" class="shell book"><nav class="tabs" aria-label="Chapitres"><a href="nutrition/" aria-current="page">01 · Les calories</a><a href="nutriments/" >02 · Les nutriments</a><a href="assiette/" >03 · À table</a><a href="etiquettes/" >04 · Les étiquettes</a></nav>
+<div class="lead"><div><p class="eyebrow">✷ Nutrition · fiche 01</p><h1>Les calories</h1><p>Une calorie mesure de l’énergie. Ton corps en dépense même au repos, pour respirer, garder sa température et faire battre ton cœur.</p></div></div>
+<article><h2>Dans une bouchée</h2><p>Sur un emballage, les « calories » sont des kilocalories (kcal). Bouge les curseurs pour composer un aliment imaginaire et voir d’où vient son énergie.</p>
+<div class="lab"><div><label>Glucides <output></output><input type="range" min="0" max="60" value="30" aria-label="Glucides en grammes"></label><label>Protéines <output></output><input type="range" min="0" max="60" value="12" aria-label="Protéines en grammes"></label><label>Lipides <output></output><input type="range" min="0" max="60" value="8" aria-label="Lipides en grammes"></label></div>
+<div class="sum"><strong id="total" aria-live="polite"></strong><div id="bar"></div><p id="formula"></p></div></div>
+<p class="fine">Estimation pour ces trois nutriments seuls. Les fibres, les polyols et l’alcool ont d’autres coefficients. Ces curseurs ne fixent aucun objectif quotidien.</p><details><summary>Pourquoi 4, 4 et 9 ?</summary><p>Un gramme de glucides digestibles courants ou de protéines fournit environ 4 kcal. Un gramme de lipides en fournit 9. Ainsi, 10 g d’huile apportent environ 90 kcal. Cette densité ne dit rien de la qualité des graisses.</p></details><details><summary>Combien m’en faut-il ?</summary><p>Les besoins varient avec l’âge, la corpulence et l’activité physique. Les 2 000 kcal imprimées sur certains emballages servent de référence pour comparer. Ton besoin peut être différent.</p></details><details><summary>Deux collations de même énergie se valent-elles ?</summary><p>Un fruit avec un yaourt et une boisson sucrée peuvent apporter autant d’énergie selon les quantités. Le premier choix apporte aussi des fibres et des protéines et peut mieux rassasier.</p></details>
+<a class="next" href="nutriments/">Fiche suivante · Les nutriments →</a>
+<p class="sources">Pour aller plus loin · <a href="https://www.ameli.fr/node/3549">Assurance Maladie</a> · <a href="https://ciqual.anses.fr/">Anses, Ciqual</a> · <a href="https://www.anses.fr/fr/system/files/NUT2019-SA-0118-rapport.pdf">Anses, alimentation végétarienne</a> · <a href="https://www.economie.gouv.fr/dgccrf/les-fiches-pratiques/etiquetage-des-denrees-alimentaires-les-regles-connaitre">DGCCRF, étiquetage</a></p></article></main>
+</template>
+
+<template id="view-nutriments" data-title="Les nutriments · Reshipinoto" data-description="Les nutriments · Les carnets de Reshipinoto.">
+<main id="main" class="shell book"><nav class="tabs" aria-label="Chapitres"><a href="nutrition/" >01 · Les calories</a><a href="nutriments/" aria-current="page">02 · Les nutriments</a><a href="assiette/" >03 · À table</a><a href="etiquettes/" >04 · Les étiquettes</a></nav>
+<div class="lead"><div><p class="eyebrow">✷ Nutrition · fiche 02</p><h1>Les nutriments</h1><p>Une lentille apporte à la fois de l’amidon, des protéines, des fibres et du fer. Un aliment peut jouer plusieurs rôles.</p></div></div>
+<article><h2>Les trois grandes familles</h2><div class="columns"><section><b>Glucides</b><p>Les sucres et l’amidon fournissent de l’énergie. Le pain, les fruits et les lentilles en apportent sous des formes différentes.</p></section><section><b>Protéines</b><p>Leurs acides aminés servent à renouveler les tissus et fabriquer des enzymes. Pense aux œufs, au poisson, au tofu ou aux haricots.</p></section><section><b>Lipides</b><p>Ils participent aux membranes des cellules et à l’absorption des vitamines A, D, E et K. Varie les huiles d’olive, de noix et de colza.</p></section></div><details><summary>Fibres et digestion</summary><p>Les fibres échappent en grande partie à la digestion. Certaines nourrissent le microbiote intestinal. Pour en manger davantage, essaie le pain complet et ajoute peu à peu des pois chiches à tes salades, en buvant régulièrement de l’eau.</p></details><details><summary>Sucres et glycémie</summary><p>La glycémie est la quantité de glucose dans le sang. La cuisson, les fibres et le reste du repas modifient la vitesse à laquelle elle monte. Un fruit entier conserve davantage de fibres qu’un jus filtré.</p></details><details><summary>Oméga-3 et graisses saturées</summary><p>Les noix et le colza fournissent un oméga-3 végétal. Les poissons gras apportent notamment de l’EPA et du DHA. Remplacer une partie du beurre par une huile végétale riche en graisses insaturées aide à varier les apports.</p></details><details><summary>Fer, calcium et vitamines</summary><p>Le fer aide au transport de l’oxygène. Associe lentilles et poivron ou citron, car la vitamine C facilite l’absorption du fer végétal. Le calcium contribue à la solidité des os et la vitamine D favorise son absorption.</p></details><details><summary>Et si je mange végétarien ?</summary><p>Varie légumes secs, céréales, noix et sources de protéines au fil de la journée. En alimentation végétalienne, prévois une source fiable de vitamine B12, généralement une supplémentation, à définir avec un professionnel de santé.</p></details>
+<a class="next" href="assiette/">Fiche suivante · À table →</a>
+<p class="sources">Pour aller plus loin · <a href="https://www.ameli.fr/node/3549">Assurance Maladie</a> · <a href="https://ciqual.anses.fr/">Anses, Ciqual</a> · <a href="https://www.anses.fr/fr/system/files/NUT2019-SA-0118-rapport.pdf">Anses, alimentation végétarienne</a> · <a href="https://www.economie.gouv.fr/dgccrf/les-fiches-pratiques/etiquetage-des-denrees-alimentaires-les-regles-connaitre">DGCCRF, étiquetage</a></p></article></main>
+</template>
+
+<template id="view-assiette" data-title="À table · Reshipinoto" data-description="À table · Les carnets de Reshipinoto.">
+<main id="main" class="shell book"><nav class="tabs" aria-label="Chapitres"><a href="nutrition/" >01 · Les calories</a><a href="nutriments/" >02 · Les nutriments</a><a href="assiette/" aria-current="page">03 · À table</a><a href="etiquettes/" >04 · Les étiquettes</a></nav>
+<div class="lead"><div><p class="eyebrow">✷ Nutrition · fiche 03</p><h1>À table</h1><p>Pour improviser un repas, commence par ce que tu as sous la main. Ajoute de la couleur, une source de protéines et un féculent selon ton appétit.</p></div></div>
+<article><h2>Compose ton assiette</h2><p>Choisis un ingrédient dans chaque colonne pour créer une idée de repas.</p><div class="columns"><label>Légumes<select><option>Carottes rôties</option><option>Courgettes grillées</option><option>Poireaux fondants</option></select></label><label>Protéines<select><option>Lentilles</option><option>Œufs mollets</option><option>Sardines</option><option>Tofu doré</option></select></label><label>Féculents<select><option>Pain complet</option><option>Riz semi-complet</option><option>Pommes de terre</option></select></label></div><p class="note" id="meal" aria-live="polite"></p>
+<h2>Au fil de la semaine</h2><p>Des repères pour les adultes en France. L’équilibre se construit sur plusieurs repas.</p><details><summary>Chaque jour</summary><p>Vise au moins cinq portions de fruits et légumes au total. Une portion correspond à environ 80 à 100 g, par exemple une petite pomme. Ajoute une petite poignée de fruits à coque non salés et choisis au moins un féculent complet. Pour les adultes, le repère courant est de deux produits laitiers par jour.</p></details><details><summary>Chaque semaine</summary><p>Pense aux légumes secs au moins deux fois. Si tu manges du poisson, le repère est de deux fois, dont une fois un poisson gras comme la sardine. Varie espèces et provenances.</p></details><details><summary>À limiter</summary><p>Pour les viandes hors volaille, reste sous 500 g par semaine et limite la charcuterie à 150 g par semaine. Réduis progressivement les boissons sucrées et les aliments très salés.</p></details><details><summary>Boire et assaisonner</summary><p>Garde de l’eau à portée de main. Une eau aromatisée maison à la menthe peut remplacer un soda. Pour réduire le sel, goûte avant de saler et essaie le citron, les herbes ou les épices.</p></details><details><summary>Avec un petit budget</summary><p>Les légumes surgelés nature et les conserves de légumineuses sont pratiques. Rince les pois chiches en boîte, ajoute une carotte râpée, du riz et une vinaigrette. Retrouve les produits du moment dans le calendrier.</p></details>
+<a class="next" href="etiquettes/">Fiche suivante · Les étiquettes →</a>
+<p class="sources">Pour aller plus loin · <a href="https://www.ameli.fr/node/3549">Assurance Maladie</a> · <a href="https://ciqual.anses.fr/">Anses, Ciqual</a> · <a href="https://www.anses.fr/fr/system/files/NUT2019-SA-0118-rapport.pdf">Anses, alimentation végétarienne</a> · <a href="https://www.economie.gouv.fr/dgccrf/les-fiches-pratiques/etiquetage-des-denrees-alimentaires-les-regles-connaitre">DGCCRF, étiquetage</a></p></article></main>
+</template>
+
+<template id="view-etiquettes" data-title="Les étiquettes · Reshipinoto" data-description="Les étiquettes · Les carnets de Reshipinoto.">
+<main id="main" class="shell book"><nav class="tabs" aria-label="Chapitres"><a href="nutrition/" >01 · Les calories</a><a href="nutriments/" >02 · Les nutriments</a><a href="assiette/" >03 · À table</a><a href="etiquettes/" aria-current="page">04 · Les étiquettes</a></nav>
+<div class="lead"><div><p class="eyebrow">✷ Nutrition · fiche 04</p><h1>Les étiquettes</h1><p>Pour comparer deux produits similaires, regarde la même quantité. Pour savoir ce que tu manges, regarde ensuite la taille de ta portion.</p></div></div>
+<article><h2>Le goûter à la loupe</h2><p>Exemple fictif de biscuits. Change le poids de la portion pour lire les deux colonnes.</p><label class="portion">Ma portion <output id="grams"></output><input aria-label="Poids en grammes" type="range" min="10" max="150" step="5" value="30"></label><table><thead><tr><th>Sur le paquet</th><th>100 g</th><th>Ma portion</th></tr></thead><tbody id="labelRows"></tbody></table><details><summary>« Dont sucres » signifie-t-il « sucres ajoutés » ?</summary><p>Cette ligne inclut les sucres naturellement présents, comme le lactose du lait, et ceux ajoutés. Ils font déjà partie des glucides. Ne les additionne pas une seconde fois.</p></details><details><summary>Par où commencer ?</summary><p>Les ingrédients sont généralement classés du plus lourd au plus léger au moment de la fabrication. Compare ensuite les fibres, les sucres, les acides gras saturés et le sel pour 100 g ou 100 ml.</p></details><details><summary>À quoi sert le Nutri-Score ?</summary><p>Les lettres de A à E résument plusieurs caractéristiques nutritionnelles. Ce repère aide surtout à comparer des produits similaires. Il ne renseigne ni sur les allergènes ni sur la quantité que tu vas consommer.</p></details><details><summary>Petit défi • 30 g de biscuits</summary><p>Si les biscuits contiennent 20 g de sucres pour 100 g, combien dans 30 g ? Multiplie 20 par 30 puis divise par 100. Tu obtiens 6 g de sucres.</p></details>
+<a class="next" href="nutrition/">Revenir au début · Les calories →</a>
+<p class="sources">Pour aller plus loin · <a href="https://www.ameli.fr/node/3549">Assurance Maladie</a> · <a href="https://ciqual.anses.fr/">Anses, Ciqual</a> · <a href="https://www.anses.fr/fr/system/files/NUT2019-SA-0118-rapport.pdf">Anses, alimentation végétarienne</a> · <a href="https://www.economie.gouv.fr/dgccrf/les-fiches-pratiques/etiquetage-des-denrees-alimentaires-les-regles-connaitre">DGCCRF, étiquetage</a></p></article></main>
+</template>
 </body>
 </html>

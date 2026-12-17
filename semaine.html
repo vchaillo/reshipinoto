@@ -2,113 +2,12 @@
 <html lang="fr">
 <head>
   <meta charset="utf-8">
+  <base href="./">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Menu · Les carnets de Reshipinoto.">
   <meta name="theme-color" content="#fcf7ef">
   <title>Menu · Reshipinoto</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ctext y='54' font-size='56' fill='%23a63d27'%3E✷%3C/text%3E%3C/svg%3E">
-  <link rel="stylesheet" href="assets/css/styles.css">
-  <link rel="stylesheet" href="assets/css/notebook.css?v=lex1">
-  <script type="module">
-    import('./assets/js/week.js?v=book2').catch(() => {
-      document.getElementById('days').innerHTML = 'Le semainier n’a pas pu démarrer. <a href="semaine.html?v=basket2">Recharger ma semaine</a>';
-    });
-  </script>
-  <link rel="stylesheet" href="assets/css/menu.css?v=single">
-  <link rel="stylesheet" href="assets/css/navigation.css?v=book2">
-  <script type="module" src="assets/js/navigation.js?v=book2"></script>
-  <link rel="stylesheet" href="assets/css/shopping.css?v=prices1">
+  <link rel="stylesheet" href="assets/css/styles.css?v=spa1">
+  <script type="module" src="assets/js/router.js?v=spa1"></script>
 </head>
-<body>
-  <a class="skip" href="#main">Aller au contenu</a>
-  <header class="masthead">
-    <div class="shell masthead-inner">
-      <a class="brand" href="index.html" aria-label="レシピノート : accueil"><span class="brand-icon" aria-hidden="true">✷</span> <span lang="ja">レシピノート</span></a>
-      <nav aria-label="Carnet"><a href="semaine.html" aria-current="page"><svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M3 16a9 9 0 0 1 18 0H3Zm-1 4h20M12 7V4m-1 0h2"/></svg><span>Menu</span></a></nav>
-      <a class="basket" href="panier.html" aria-label="Panier"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9h20l-3 11H5zM6 9l4-6m8 6-4-6M9 13v3m6-3v3"/></svg><b></b><span>Panier</span></a>
-    </div>
-  </header>
-  <main id="main" class="shell book planner">
-    <div class="topline"><span class="eyebrow">✷ Le menu du lundi au dimanche</span><button id="today">Cette semaine</button></div>
-    <h1>Mon <em>menu</em></h1>
-    <div class="weekbar"><button id="previous" aria-label="Semaine précédente">←</button><strong id="dates"></strong><button id="next" aria-label="Semaine suivante">→</button></div>
-    <div class="plan-actions"><button class="action" id="generate" disabled>✷ Composer ma semaine</button><button id="week-cart" disabled>Ajouter la semaine au panier</button></div>
-    <p id="storage" class="fine">Enregistré sur ce navigateur.</p>
-    <section id="summary" aria-live="polite"></section>
-    <div class="cost-band"><label><span id="party-label">Personnes par repas</span> <input id="guests" type="number" min="1" max="100" value="2" required></label><div id="week-budget" aria-live="polite"></div></div>
-    <details id="guide"><summary>Comment lire l’indice ?</summary>
-      <p>Un point par famille présente dans le repas, même avec plusieurs recettes. Les trois familles sont les fruits et légumes, les sources de protéines et les féculents. La moyenne des repas renseignés donne l’indice de la semaine. Les garnitures décoratives et les desserts seuls ne remplissent aucune famille.</p>
-      <p>Ces repères du carnet sont indicatifs. Un 3/3 signale la présence des trois familles. Les quantités, le sel, les sucres et les matières grasses restent à prendre en compte. Pense à varier les protéines et à privilégier les céréales complètes.</p>
-      <p>Pour aller plus loin · <a href="assiette.html">Mon assiette</a> · <a href="https://www.mangerbouger.fr/manger-mieux/se-faire-plaisir-en-mangeant-equilibre/manger-equilibre-ca-veut-dire-quoi-et-comment-y-arriver/comment-varier-son-alimentation-sur-la-semaine">Manger Bouger</a> · <a href="https://guide-alimentaire.canada.ca/fr/conseils-pour-alimentation-saine/utilisez-assiette-du-guide-alimentaire-canadien-pour-preparer/">Guide alimentaire canadien</a></p>
-    </details>
-    <div id="days">Chargement du carnet…</div>
-  </main>
-  <footer class="footer">
-    <div class="shell footer-inner">
-      <a class="brand" href="index.html" aria-label="Reshipinoto, accueil"><span class="brand-icon" aria-hidden="true">✷</span> <span lang="ja">レシピノート</span></a>
-      <nav aria-label="Guides de cuisine">
-        <a href="dictionnaire.html">Dictionnaire culinaire</a>
-        <a href="saisons.html">Fruits et légumes de saison</a>
-        <a href="nutrition.html">Comprendre la nutrition</a>
-      </nav>
-    </div>
-  </footer>
-  <dialog id="single" class="plan-dialog" aria-labelledby="single-heading">
-    <form method="dialog"><button class="filter">Fermer</button></form>
-    <p class="eyebrow" id="single-date"></p>
-    <h2 id="single-heading">Composer le repas</h2>
-    <label>Régime <select class="filter diet-select" aria-label="Régime du menu" id="single-veg"><option value="all">Tous régimes</option><option value="noFish">Sans poisson</option><option value="fish">Pescétarien</option><option value="vegetarian">Végétarien</option><option value="vegan">Végan</option></select></label>
-    <div id="single-courses"></div>
-    <p id="single-info" role="status"></p>
-    <p class="fine" id="single-note"></p>
-    <div class="plan-actions"><button class="filter" id="reshuffle">Autre suggestion</button><button class="primary-button" id="apply-single">Valider</button></div>
-  </dialog>
-  <dialog class="plan-dialog" id="generator" aria-labelledby="plan-heading">
-    <form method="dialog"><button class="filter">Fermer</button></form>
-    <h2 id="plan-heading">Composer ma semaine</h2>
-    <select id="period" aria-label="Repas à composer"><option value="both">Déjeuners et dîners</option><option value="0">Déjeuners uniquement</option><option value="1">Dîners uniquement</option></select>
-    <label>Régime <select class="filter diet-select" aria-label="Régime du menu" id="veg-week"><option value="all">Tous régimes</option><option value="noFish">Sans poisson</option><option value="fish">Pescétarien</option><option value="vegetarian">Végétarien</option><option value="vegan">Végan</option></select></label>
-    <label><input id="replace-week" type="checkbox"> Remplacer les repas déjà prévus sur ces créneaux</label>
-    <p class="fine">Chaque proposition réunit les trois familles du carnet. Les exemples complètent les recettes disponibles.</p>
-    <p id="proposal-count" role="status"></p><div id="proposal"></div>
-    <div class="plan-actions"><button id="shuffle" class="filter">Autre suggestion</button><button id="confirm-week" class="primary-button">Valider</button></div>
-  </dialog>
-  <dialog class="plan-dialog" id="serving-dialog" aria-labelledby="order-title">
-    <form method="dialog"><button class="filter">Fermer</button></form>
-    <h2 id="order-title">Courses de la semaine</h2>
-    <form id="week-order">
-      <label><span id="party-label">Personnes par repas</span> <input type="number" id="people" min="1" max="100" required value="2"></label>
-      <div class="estimate" id="order-budget"></div>
-      <p class="fine"><span id="order-scope">Cet ajout remplace les courses de cette semaine.</span> Les autres ajouts restent dans le panier. Les accompagnements sont estimés. Les recettes sans nombre de personnes gardent leur quantité de départ, sauf les galettes (deux par personne).</p>
-      <p id="basket-error" role="alert"></p>
-      <button class="primary-button">Ajouter au panier</button>
-    </form>
-  </dialog>
-  <dialog id="meal-share" class="plan-dialog" aria-labelledby="menu-heading">
-    <form method="dialog"><button class="filter">Fermer</button></form>
-    <h2 id="menu-heading">Partager le repas</h2>
-    <label class="menu-name">Nom du repas (facultatif)<input id="menu-name" maxlength="64" placeholder="Dîner de Noël" autocomplete="off"></label>
-    <div class="menu-preview">
-      <canvas id="menu-card" role="img" aria-label="Carte du menu"></canvas>
-      <textarea id="menu-text" rows="8" readonly hidden aria-label="Texte du menu"></textarea>
-    </div>
-    <div class="plan-actions">
-      <button id="menu-send" class="primary-button" hidden>Partager l’image…</button>
-      <a class="filter" id="menu-download" download="menu-reshipinoto.png" hidden>Télécharger le PNG</a>
-    </div>
-    <div class="menu-links"><span>En texte</span>
-      <a id="menu-wa" target="_blank" rel="noopener noreferrer">WhatsApp ↗</a>
-      <a id="menu-mail">E-mail ↗</a><button id="menu-copy">Copier</button>
-    </div>
-    <p id="menu-status" class="fine" role="status"></p>
-  </dialog>
-  <dialog id="compose" aria-labelledby="slot-title">
-    <form method="dialog"><button class="filter">Fermer</button></form>
-    <h2 id="slot-title"></h2>
-    <div id="draft"></div>
-    <input id="find" type="search" placeholder="Rechercher une recette" aria-label="Rechercher une recette">
-    <div id="choices"></div>
-    <button class="primary-button" id="save">Enregistrer le repas</button>
-  </dialog>
-</body>
+<body><p class="shell" role="status">Chargement…</p></body>
 </html>

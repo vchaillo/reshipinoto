@@ -1,3 +1,6 @@
+
+
+export async function mount(signal,navigate) {
 const get = id => document.getElementById(id);
 const controls = [...document.querySelectorAll('article input, article select')];
 const format = value => value.toLocaleString('fr-FR',{maximumFractionDigits:2});
@@ -22,3 +25,4 @@ function update(){
 }
 controls.forEach(el=>el.addEventListener('input',update));
 update();
+}

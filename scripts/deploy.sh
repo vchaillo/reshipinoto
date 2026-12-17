@@ -11,7 +11,7 @@ tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 export GIT_INDEX_FILE="$tmp/index"
 git read-tree --empty
-git add -- .nojekyll ./*.html assets data
+git add -- .nojekyll ./*.html */index.html assets data
 git add -- firestore.rules
 git rm --cached -- data/recipes.json
 tree=$(git write-tree)

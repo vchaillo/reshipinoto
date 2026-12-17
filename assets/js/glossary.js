@@ -39,7 +39,7 @@ export function annotate(text, escape) {
       (id==='reduire' && /^ (le feu|la température)/i.test(after)) ||
       (id==='lever' && /poudre à $/i.test(before))) continue;
     html += escape(text.slice(offset,match.index));
-    html += `<a class="word" data-word="${id}" href="dictionnaire.html#${id}" aria-haspopup="dialog">${escape(word)}</a>`;
+    html += `<a class="word" data-word="${id}" href="dictionnaire/#${id}" aria-haspopup="dialog">${escape(word)}</a>`;
     offset = match.index+word.length;
   }
   return html + escape(text.slice(offset));
