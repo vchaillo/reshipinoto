@@ -9,6 +9,20 @@ const id='recipe-'+crypto.randomUUID();
 const ref=db=>doc(db,'recipes',id);
 const recipe={id,name:'Soupe',ownerId:'writer',status:'private',category:'Entrées',sections:{Ingrédients:[],Préparation:[]}};
 try{
+  const planner=(db,uid='admin')=>collection(db,'users',uid,'planner');
+  const data={json:'{"entries":[],"checked":[]}'};
+  await assertSucceeds(setDoc(doc(planner(admin),'basket'),data));
+  await assertSucceeds(setDoc(doc(planner(admin),'week-2026-12-14'),{json:'{}'}));
+  await assertSucceeds(getDocs(planner(admin)));
+  await assertFails(setDoc(doc(planner(admin),'bad'),data));
+  await assertFails(setDoc(doc(planner(admin),'basket'),{json:123}));
+  for(const db of [writer,other,publicDb]){
+    await assertFails(getDocs(planner(db)));
+    await assertFails(getDoc(doc(planner(db),'basket')));
+    await assertFails(setDoc(doc(planner(db),'basket'),data));
+    await assertFails(setDoc(doc(planner(db,'writer'),'basket'),data));
+  }
+  console.log('Private planner access passed');
   const own={...recipe,ownerId:'admin'};
   const profile={vegetarian:false,diet:'fish',allergies:'',intolerances:'',dislikes:'',saved:[]};
   await assertSucceeds(setDoc(doc(admin,'users','admin'),profile));
