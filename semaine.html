@@ -10,11 +10,11 @@
   <link rel="stylesheet" href="assets/css/styles.css">
   <link rel="stylesheet" href="assets/css/notebook.css?v=lex1">
   <script type="module">
-    import('./assets/js/week.js?v=menu1').catch(() => {
+    import('./assets/js/week.js?v=ink').catch(() => {
       document.getElementById('days').innerHTML = 'Le semainier n’a pas pu démarrer. <a href="semaine.html?v=basket2">Recharger ma semaine</a>';
     });
   </script>
-  <link rel="stylesheet" href="assets/css/menu.css?v=meal1">
+  <link rel="stylesheet" href="assets/css/menu.css?v=ink">
   <link rel="stylesheet" href="assets/css/navigation.css?v=share2">
   <script type="module" src="assets/js/navigation.js?v=share2"></script>
   <link rel="stylesheet" href="assets/css/shopping.css?v=prices1">
@@ -77,6 +77,7 @@
   <dialog id="meal-share" class="plan-dialog" aria-labelledby="menu-heading">
     <form method="dialog"><button class="filter">Fermer</button></form>
     <h2 id="menu-heading">Partager le repas</h2>
+    <label class="menu-name">Nom du repas (facultatif)<input id="menu-name" maxlength="64" placeholder="Dîner de Noël" autocomplete="off"></label>
     <div class="menu-preview">
       <canvas id="menu-card" role="img" aria-label="Carte du menu"></canvas>
       <textarea id="menu-text" rows="8" readonly hidden aria-label="Texte du menu"></textarea>

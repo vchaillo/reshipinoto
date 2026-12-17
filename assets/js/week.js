@@ -1,4 +1,4 @@
-import { courses, courseFor, sections, openMenu } from './meal-menu.js';
+import { courses, courseFor, sections, openMenu } from './meal-menu.js?v=ink';
 import { planPrice } from './estimates.js';
 import { generate, extras, shoppingItems } from './plan.js';
 import { addItems, readCart } from './cart.js?v=meal1';

@@ -11,98 +11,105 @@ export function sections(ids,lookup,overrides){
 }
 
 const el=id=>document.getElementById(id);
-function sprig(ctx,x,y,flip){
-  ctx.save();
-  ctx.translate(x,y);
-  ctx.scale(flip,1);
-  ctx.strokeStyle='#526449';ctx.lineWidth=3;
-  ctx.beginPath();ctx.moveTo(0,0);ctx.quadraticCurveTo(75,9,142,-50);ctx.stroke();
-  for(const [a,b,angle] of [[24,0,-1.2],[45,-3,.55],[67,-9,-1.15],[88,-16,.3],[110,-29,-1.1],[132,-42,-.45]]){
-    ctx.save();ctx.translate(a,b);ctx.rotate(angle);
-    ctx.fillStyle='#758464';ctx.beginPath();ctx.moveTo(0,0);ctx.quadraticCurveTo(19,-17,43,0);ctx.quadraticCurveTo(17,14,0,0);ctx.fill();ctx.restore();
+// Vertical レシピノート wordmark. Use strokes so exports work without Japanese system fonts.
+function signature(c){
+  c.save();
+  c.translate(948,94);
+  c.strokeStyle='#282825';
+  c.lineWidth=3.6;
+  c.lineCap='round';
+  for(const path of [
+    'M9 5 L9 36 Q25 31 36 16',
+    'M9 4 L18 9 M4 16 L13 21 M8 36 Q27 32 36 13',
+    'M7 5 V30 Q7 36 14 36 H34 M7 21 Q20 18 31 12 M39 4 A4 4 0 1 1 31 4 A4 4 0 1 1 39 4',
+    'M32 4 Q27 27 7 36',
+    'M20 3 V37',
+    'M13 3 V37 M13 16 Q21 18 33 25'
+  ]){
+    c.stroke(new Path2D(path));
+    c.translate(0,55);
   }
-  ctx.restore();
+  c.restore();
 }
-function drawMenu(canvas,period,date,groups){
+function drawMenu(canvas,title,subtitle,groups){
   const c=canvas.getContext('2d');
-  const serif='500 47px Fraunces, Georgia, serif';
-  c.font=serif;
-  let y=393;
+  const ink='#232522',red='#b63722',muted='#625f55';
+  const heading='500 86px Fraunces, Georgia, serif';
+  const serif='400 48px Fraunces, Georgia, serif';
+  const sans='500 30px "DM Sans", sans-serif';
+  let y=220;
   const rows=[];
-  for(const group of groups){
-    rows.push([group.title.toLocaleUpperCase('fr').split('').join(' '),y,'bold 29px "DM Sans", sans-serif','#a63d27']);
-    y+=72;
-    for(const name of group.names){
-      let line='';
-      for(const word of name.split(' ')){
-        if(line && c.measureText(line+' '+word).width>855){
-          rows.push([line,y,serif]);y+=59;line='';
-        }
-        line+=(line?' ':'')+word;
+  function paragraph(text,font,lineHeight){
+    c.font=font;
+    let line='';
+    for(const word of text.split(/\s+/)){
+      if(line && c.measureText(line+' '+word).width>787){
+        rows.push([line,y,font]);y+=lineHeight;line='';
       }
-      rows.push([line,y,serif]);y+=71;
+      line+=(line?' ':'')+word;
     }
-    y+=49;
+    rows.push([line,y,font]);y+=lineHeight;
+  }
+  paragraph(title,heading,96);
+  rows.push([subtitle,y-29,sans,muted]);
+  for(const group of groups){
+    y+=91;
+    rows.push([group.title.toLocaleUpperCase('fr').split('').join(' '),y,'600 28px "DM Sans", sans-serif',red]);
+    y+=68;
+    for(const name of group.names){
+      paragraph(name,serif,61);
+      y+=9;
+    }
   }
   canvas.width=1080;
-  canvas.height=Math.max(970,y+140);
-  const height=canvas.height;
-  c.fillStyle='#fbf6e9';c.fillRect(0,0,1080,height);
-  c.strokeStyle='#617458';c.lineWidth=3;c.strokeRect(38,38,1004,height-76);
-  c.lineWidth=1;c.strokeRect(49,49,982,height-98);
-  c.textAlign='center';
-  function write(text,at,font,ink='#332921'){
-    c.fillStyle=ink;c.font=font;c.fillText(text,540,at,888);
+  canvas.height=Math.max(840,y+116);
+  if(canvas.height>16000)return;
+  c.fillStyle='#faf7ee';c.fillRect(0,0,1080,canvas.height);
+  signature(c);
+  c.fillStyle='#d44029';c.beginPath();c.arc(967,493,38,0,Math.PI*2);c.fill();
+  c.strokeStyle='#d0cabc';c.lineWidth=2;c.beginPath();c.moveTo(92,92);c.lineTo(874,92);c.stroke();
+  for(const [text,at,font,color=ink] of rows){
+    c.font=font;c.fillStyle=color;c.fillText(text,92,at,790);
   }
-  write('M  E  N  U',127,'bold 28px "DM Sans", sans-serif','#526449');
-  write(period,240,'italic 650 106px Fraunces, Georgia, serif','#a63d27');
-  write(date,302,'34px "DM Sans", sans-serif','#526449');
-  const gap=(height-y-140)/2;
-  for(const [text,at,font,ink] of rows)write(text,at+gap,font,ink);
-  for(const flip of [-1,1])sprig(c,540+flip*18,height-141,flip);
-  c.fillStyle='#a63d27';c.beginPath();c.arc(540,height-144,8,0,Math.PI*2);c.fill();
-  write('Reshipinoto',height-80,'600 46px Caveat, Georgia, serif','#526449');
+  c.fillStyle=muted;c.font='500 26px "DM Sans", sans-serif';
+  c.fillText('R E S H I P I N O T O',92,canvas.height-70);
 }
 
 export function openMenu(period,date,groups){
   const dialog=el('meal-share'),canvas=el('menu-card'),message=el('menu-status');
-  const title=period+' · '+date;
-  const text=[title,...groups.map(g=>g.title+'\n'+g.names.map(n=>'• '+n).join('\n'))].join('\n\n');
-  const encoded=encodeURIComponent(text);
-  el('menu-wa').href='https://wa.me/?text='+encoded;
-  el('menu-mail').href='mailto:?subject='+encodeURIComponent(title)+'&body='+encoded;
-  message.textContent='';
-  const plain=el('menu-text');
-  canvas.setAttribute('aria-label',text);
-  plain.value=text;
-  plain.hidden=true;
+  const input=el('menu-name'),plain=el('menu-text');
   const download=el('menu-download'),send=el('menu-send');
-  send.hidden=true;
-  download.hidden=true;
-  canvas.hidden=false;
-  el('menu-copy').onclick=async()=>{
-    try{await navigator.clipboard.writeText(text); message.textContent='Menu copié.';}
-    catch{plain.hidden=false;plain.select();message.textContent='Sélectionne et copie le menu.';}
-  };
-  dialog.showModal();
-  dialog.scrollTop=0;
-  let cancelled=false;
-  dialog.onclose=()=>{
-    cancelled=true;
-    if(download.hasAttribute('href')) URL.revokeObjectURL(download.href);
+  const details=groups.map(g=>g.title+'\n'+g.names.map(n=>'• '+n).join('\n'));
+  let revision=0;
+  function release(){
+    revision++;
+    if(download.hasAttribute('href'))URL.revokeObjectURL(download.href);
     download.removeAttribute('href');
     send.onclick=null;
-  };
+    download.hidden=send.hidden=true;
+  }
   function render(){
-    if(cancelled)return;
-    drawMenu(canvas,period,date,groups);
-    if(canvas.height>16000){
-      canvas.hidden=true;plain.hidden=false;
+    release();
+    const current=revision;
+    const name=input.value.trim();
+    const title=name||period;
+    const subject=title+' · '+date;
+    const text=[subject,...details].join('\n\n');
+    const encoded=encodeURIComponent(text);
+    el('menu-wa').href='https://wa.me/?text='+encoded;
+    el('menu-mail').href='mailto:?subject='+encodeURIComponent(subject)+'&body='+encoded;
+    message.textContent='';
+    plain.value=text;
+    canvas.setAttribute('aria-label',text);
+    drawMenu(canvas,title,date,groups);
+    canvas.hidden=canvas.height>16000;
+    plain.hidden=!canvas.hidden;
+    if(canvas.hidden){
       message.textContent='Menu trop long pour une image. Utilise le texte.';
       return;
     }
     canvas.toBlob(blob=>{
-      if(cancelled)return;
+      if(current!==revision)return;
       if(!blob){message.textContent='Image indisponible. Utilise le texte.';return;}
       download.href=URL.createObjectURL(blob);
       download.hidden=false;
@@ -111,11 +118,21 @@ export function openMenu(period,date,groups){
       if(!navigator.canShare({files}))return;
       send.hidden=false;
       send.onclick=async()=>{
-        try{await navigator.share({files,title});}
+        try{await navigator.share({files,title:subject});}
         catch(error){if(error.name!=='AbortError')message.textContent='Télécharge l’image pour la joindre à ton message.';}
       };
     },'image/png');
   }
-  if(document.fonts) document.fonts.ready.then(render);
-  else render();
+  input.value='';
+  input.oninput=render;
+  el('menu-copy').onclick=async()=>{
+    try{await navigator.clipboard.writeText(plain.value);message.textContent='Menu copié.';}
+    catch{plain.hidden=false;plain.select();message.textContent='Sélectionne et copie le menu.';}
+  };
+  dialog.onclose=release;
+  dialog.showModal();
+  dialog.scrollTop=0;
+  render();
+  const first=revision;
+  document.fonts?.ready.then(()=>{if(first===revision && dialog.open)render();});
 }

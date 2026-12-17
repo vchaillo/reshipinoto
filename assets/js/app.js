@@ -1,5 +1,5 @@
 import { seasonalRecipes, ingredientLinks } from './catalog.js?v=season2';
-import { carousel } from './carousel.js';
+import { carousel } from './carousel.js?v=glide';
 import { addItems } from './cart.js?v=groceries1';
 import { chefFor, setChef, names } from './chefs.js';
 import { localRecipes } from './local-recipes.js?v=dates1';

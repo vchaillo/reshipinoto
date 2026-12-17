@@ -115,6 +115,11 @@ with sync_playwright() as runtime:
     text=page.input_value('#menu-text')
     assert text.startswith('Dîner') and 'Houmous' in text and '€' not in text
     assert text.index('Entrée')<text.index('Plat')<text.index('Dessert')
+    original=page.locator('#menu-card').evaluate('c=>c.toDataURL()')
+    page.fill('#menu-name','Dîner de Noël')
+    text=page.input_value('#menu-text')
+    assert text.startswith('Dîner de Noël · ') and 'Houmous' in text
+    assert page.locator('#menu-card').evaluate('c=>c.toDataURL()')!=original
     for target,key in [('#menu-wa','text'),('#menu-mail','body')]:
         assert parse_qs(urlparse(page.get_attribute(target,'href')).query)[key]==[text]
     with page.expect_download() as downloaded:
