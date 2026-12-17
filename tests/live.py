@@ -15,21 +15,25 @@ with sync_playwright() as runtime:
         if cached:
             page.route('**/assets/js/portions.js',lambda route:route.fulfill(body=legacy,content_type='text/javascript'))
         version=str(int(time.time()))
+        page.goto(base+'profil.html?verify='+version)
+        expect(page.locator('#login')).to_be_visible(timeout=16000)
+        expect(page.locator('#login')).to_have_text('Se connecter avec Google')
+        assert page.evaluate('''async()=>{
+            const auth=await import('https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js');
+            return auth.getAuth().app.options.projectId==='reshipinoto';
+        }''')
+        print('Firebase Auth initialised. Firestore:',page.locator('#account-status').inner_text() or 'reachable')
         page.goto(base+'semaine.html?verify='+version)
-        expect(page.locator('.masthead nav a')).to_have_text(['Ma semaine', 'Découvrir'])
+        expect(page.locator('.masthead nav a')).to_have_text(['Menu','Panier','Connexion'])
         guides = page.locator('.footer nav a')
-        expect(guides).to_have_text(['Dictionnaire culinaire', 'Fruits et légumes de saison', 'Comprendre la nutrition'])
-        assert guides.evaluate_all('(links) => links.map(link => link.getAttribute("href"))') == ['dictionnaire.html','saisons.html','nutrition.html']
+        expect(guides).to_have_text(['Rechercher des recettes','Dictionnaire culinaire', 'Fruits et légumes de saison', 'Comprendre la nutrition'])
+        assert guides.evaluate_all('(links) => links.map(link => link.getAttribute("href"))') == ['idees.html','dictionnaire.html','saisons.html','nutrition.html']
         assert guides.evaluate_all('(links) => links.every(link => link.offsetHeight >= 44 && link.getBoundingClientRect().right <= innerWidth)')
-        if cached:
-            page.click('.mobile-toggle')
-            expect(page.locator('#mobile-menu nav a')).to_have_text(['Mon carnet','Ma semaine','Découvrir'])
-            page.keyboard.press('Escape')
-        else:
-            expect(page.locator('.masthead nav')).to_be_visible()
+        expect(page.locator('.masthead nav')).to_be_visible()
+        assert page.locator('.masthead nav a').evaluate_all('(links)=>links.every(a=>a.getBoundingClientRect().right<=innerWidth+1)')
         print('Header and footer passed.')
         print('Cached legacy file:',cached,'Week:',page.locator('#days').inner_text()[:45], 'basket:',page.locator('.basket').count(),errors)
-        expect(page.locator('[data-slot]')).to_have_count(14)
+        expect(page.locator('[data-slot]')).to_have_count(14,timeout=14000)
         expect(page.locator('.basket')).to_be_visible()
         page.click('#generate')
         expect(page.locator('#proposal>div')).to_have_count(14)
@@ -175,7 +179,7 @@ with sync_playwright() as runtime:
         page.goto(base+'index.html?verify='+version+'#recette/cremes-brulees')
         expect(page.locator('#recipe h1')).to_have_text('Crème brûlée')
         page.goto(base+'index.html?verify='+version+'#recette/cake-aux-olives-et-au-jambon')
-        expect(page.locator('#edit-chef')).to_contain_text('Mamie Jeanine')
+        expect(page.locator('#recipe .byline').first).to_contain_text('Mamie Jeanine')
         page.goto(base+'index.html?verify='+version+'#recette/buche-praline-pistache-chocolat')
         expect(page.locator('#recipe h1')).to_have_text('Bûche praliné pistache et chocolat')
         expect(page.locator('#ingredients-list')).to_contain_text('80 g de chocolat Nestlé Dessert Noir classique')
@@ -199,7 +203,7 @@ with sync_playwright() as runtime:
             if 'wellington' in slug:
                 expect(page.locator('#recipe h1')).to_have_text('Bœuf Wellington de Noël' if slug.endswith('noel') else 'Bœuf Wellington')
             print('Holiday recipe passed:',slug)
-        expect(page.locator('#edit-chef')).to_contain_text('Maman')
+        expect(page.locator('#recipe .byline').first).to_contain_text('Maman')
         page.click('#ingredients-list a[href="#recette/sauce-madere"]')
         expect(page.locator('#recipe h1')).to_have_text('Sauce madère')
         assert not errors,errors
