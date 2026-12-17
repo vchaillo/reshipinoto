@@ -3,6 +3,9 @@ import { bills } from '../../data/costs.js?v=nutrition1';
 
 // Ingredient quantities are recipe inputs, never measured nutrient totals.
 const highlights = {
+  'gaspacho-de-pasteque': ['Pastèque fraîche', 'Le bacon est déjà salé'],
+  'soupe-froide-aux-poivrons-et-chevre': ['Poivron et concombre', 'Goûter avant de saler le mélange au chèvre'],
+  'crostinis-au-boeuf-et-aux-olives': ['Protéines du bœuf', 'La tapenade apporte déjà du sel'],
   'saumon-gravlax': ['Poisson gras', 'Salaison · sel et sucre en partie retirés au rinçage'],
   'beef-wellington-noel': ['Châtaignes et champignons', 'Foie gras et pâte feuilletée'],
   'beef-wellington-classique': ['Champignons', 'Jambon cru et pâte feuilletée'],

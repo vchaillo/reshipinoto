@@ -1,4 +1,11 @@
 export const references = {
+  "watermelon": ["Pastèque", "g", 2],
+  "slicedBacon": ["Bacon en tranches", "g", 18],
+  "goat": ["Chèvre frais", "g", 17],
+  "cucumber": ["Concombre", "piece", 1.2],
+  "breadsticks": ["Gressins nature", "piece", 0.1],
+  "carpaccio": ["Portion de carpaccio de bœuf", "piece", 3],
+  "tapenade": ["Tapenade", "g", 22],
   "creamCheese": ["Fromage frais nature type Philadelphia", "g", 14],
   "gravlax": ["Saumon gravlax à l’aneth et aux baies roses", "g", 40],
   "sesameOil": ["Huile de sésame", "ml", 18],
@@ -136,6 +143,9 @@ export const references = {
   "misc": ["Autres ingrédients et assaisonnements", "cent", 0.01],
 };
 export const bills = {
+  "gaspacho-de-pasteque": {"watermelon":300,"olive":30,"slicedBacon":75,"bread":100,"ricotta":50,"misc":1},
+  "soupe-froide-aux-poivrons-et-chevre": {"roastpepper":250,"goat":150,"cucumber":0.5,"breadsticks":4,"spices":1,"misc":1},
+  "crostinis-au-boeuf-et-aux-olives": {"carpaccio":2,"bread":125,"tapenade":45,"herbs":15,"olive":45,"misc":1},
   "buche-praline-pistache-chocolat": {"egg":4,"sugar":98,"flour":75,"cream":460,"pistachio":127,"chocolate":295,"misc":30},
   "praline-pistache": {"pistachio":200,"sugar":60,"misc":1},
   "buche-grand-marnier": {"egg":6,"sugar":245,"butter":300,"flour":75,"grandMarnier":60,"misc":90},

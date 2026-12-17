@@ -2,6 +2,8 @@ import { produce } from '../../data/produce.js';
 
 // Use the defining produce, so a clove of garlic cannot qualify a summer dish in winter.
 const highlights = {
+  'gaspacho-de-pasteque': ['Pastèque'],
+  'soupe-froide-aux-poivrons-et-chevre': ['Concombre', 'Poivron'],
   'veloute-de-potimarron': ['Potimarron'],
   'tarte-tatin': ['Pomme'],
   'tarte-chocolat-poire-frangipane': ['Poire'],
