@@ -1,4 +1,13 @@
 export const references = {
+  "sesameOil": ["Huile de sésame", "ml", 18],
+  "starch": ["Fécule de maïs", "g", 5],
+  "vanillaSugar": ["Sachet de sucre vanillé", "piece", 0.15],
+  "gelatin": ["Gélatine", "g", 100],
+  "vanillaPowder": ["Vanille en poudre", "g", 900],
+  "juice": ["Jus d’orange", "ml", 2.5],
+  "worcestershire": ["Sauce Worcestershire", "ml", 20],
+  "glucose": ["Glucose", "g", 7],
+  "invertSugar": ["Sucre inverti", "g", 10],
   "pistachio": ["Pistaches décortiquées", "g", 40],
   "grandMarnier": ["Grand Marnier", "ml", 40],
   "bakingPowder": ["Levure chimique", "g", 12],

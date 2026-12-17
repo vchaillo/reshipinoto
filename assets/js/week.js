@@ -1,6 +1,6 @@
 import { planPrice } from './estimates.js';
 import { generate, extras, shoppingItems } from './plan.js';
-import { addItems } from './cart.js?v=prices1';
+import { addItems } from './cart.js?v=groceries1';
 import { families, sides, meal, week, hint } from './balance.js?v=plan1';
 import { priceTag } from './budget.js?v=prices1';
 
