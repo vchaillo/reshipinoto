@@ -9,25 +9,27 @@ const id='recipe-'+crypto.randomUUID();
 const ref=db=>doc(db,'recipes',id);
 const recipe={id,name:'Soupe',ownerId:'writer',status:'private',category:'Entrées',sections:{Ingrédients:[],Préparation:[]}};
 try{
-  await assertFails(setDoc(ref(other),recipe));
-  await assertFails(setDoc(ref(writer),{...recipe,status:'published'}));
-  await assertSucceeds(setDoc(ref(writer),recipe));
-  for(const db of [other,publicDb,admin])await assertFails(getDoc(ref(db)));
-  await assertSucceeds(getDocs(query(collection(writer,'recipes'),where('ownerId','==','writer'))));
-  await assertFails(getDocs(collection(writer,'recipes')));
-  await assertSucceeds(updateDoc(ref(writer),{status:'submitted'}));
-  await assertSucceeds(getDocs(query(collection(admin,'recipes'),where('status','in',['submitted','published']))));
-  await assertFails(getDoc(ref(publicDb)));
-  await assertFails(updateDoc(ref(other),{status:'published'}));
-  await assertSucceeds(updateDoc(ref(admin),{status:'rejected'}));
-  await assertSucceeds(updateDoc(ref(writer),{status:'submitted'}));
-  await assertFails(updateDoc(ref(admin),{status:'published',ownerId:'admin'}));
+  const own={...recipe,ownerId:'admin'};
+  const profile={vegetarian:false,diet:'fish',allergies:'',intolerances:'',dislikes:'',saved:[]};
+  await assertSucceeds(setDoc(doc(admin,'users','admin'),profile));
+  await assertFails(updateDoc(doc(admin,'users','admin'),{diet:'unknown'}));
+  await assertFails(setDoc(doc(writer,'users','writer'),profile));
+  await assertSucceeds(getDoc(doc(admin,'system','owner')));
+  await assertSucceeds(setDoc(ref(admin),own));
+  for(const db of [writer,other,publicDb]){
+    await assertFails(getDoc(doc(db,'system','owner')));
+    await assertFails(getDoc(doc(db,'users','admin')));
+    await assertFails(getDoc(ref(db)));
+    await assertFails(setDoc(doc(db,'recipes','new'),{...recipe,id:'new'}));
+    await assertFails(updateDoc(ref(db),{status:'published'}));
+    await assertFails(deleteDoc(ref(db)));
+  }
   await assertSucceeds(updateDoc(ref(admin),{status:'published'}));
   await assertSucceeds(getDocs(query(collection(publicDb,'recipes'),where('status','==','published'))));
-  await assertFails(updateDoc(ref(writer),{name:'Change'}));
-  await assertFails(deleteDoc(ref(writer)));
+  await assertFails(getDocs(collection(publicDb,'recipes')));
   await assertSucceeds(updateDoc(ref(admin),{status:'private'}));
   await assertFails(getDoc(ref(publicDb)));
-  await assertSucceeds(deleteDoc(ref(writer)));
-  console.log('Firestore ownership and review tests passed');
+  await assertSucceeds(deleteDoc(ref(admin)));
+  await assertFails(setDoc(ref(writer),recipe));
+  console.log('Admin-only writes, diets and public reads passed');
 }finally{await env.cleanup();}
