@@ -1,5 +1,5 @@
-import { account,cloud,ready,connect,disconnect,profile,saveProfile,catalog,seed } from './account.js';
-import { ask } from './dialogs.js';
+import { account,cloud,ready,connect,disconnect,profile,saveProfile,catalog,mine } from './account.js';
+
 const get=id=>document.getElementById(id);
 function action(id,run){
   const button=get(id);
@@ -31,11 +31,6 @@ action('logout',disconnect);
 if(user){
   get('display-name').textContent=user.displayName||'Mon compte';
   get('email').textContent=user.email;
-  get('uid').textContent=cloud?'UID · '+user.uid:'';
-  get('seed').hidden=!cloud||!account.owner||account.seeded||account.error;
-  action('seed',async()=>{
-    if(await ask('Rattacher 86 fiches à ton compte et en publier 66 ? Les 20 autres resteront à vérifier ou à compléter.','Importer'))await seed();
-  });
   const fields=['allergies','intolerances','dislikes'];
   get('plant').checked=profile.vegetarian;
   for(const key of fields)get(key).value=profile[key];
@@ -48,11 +43,12 @@ if(user){
     }catch{out.textContent='Enregistrement impossible.';}
   };
   try{
-    const rows=await catalog(account.owner);
-    const saved=rows.filter(r=>profile.saved.includes(r.id));
+    const rows=await catalog(true);
+    const publicRows=account.owner?rows:await catalog();
+    const saved=publicRows.filter(r=>profile.saved.includes(r.id));
     get('saved-count').textContent=saved.length;
-    get('created-count').textContent=account.owner?rows.length:0;
-    if(account.owner){
+    get('created-count').textContent=rows.filter(mine).length;
+    if(account.user){
       get('created-link').href='idees.html#studio';
       get('waiting-link').hidden=false;
       get('waiting-count').textContent=rows.filter(r=>r.status!=='published').length;

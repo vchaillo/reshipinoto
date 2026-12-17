@@ -82,46 +82,79 @@ async function originals(){
   return (await response.json()).map(r=>({...r,chef:chefFor(r.id),
     status:r.incomplete?'incomplete':r.review?'review':'published'}));
 }
-export async function seed(){
-  if(!cloud || !account.owner || account.seeded || account.error)throw Error('Import disabled');
-  const rows=await originals();
-  if(rows.length!==86 || new Set(rows.map(r=>r.id)).size!==86)throw Error('Unexpected seed');
-  const collection=api.collection(db,'recipes');
-  if(!(await api.getDocsFromServer(api.query(collection,api.limit(1)))).empty)throw Error('Non-empty catalogue');
-  const batch=api.writeBatch(db);
-  for(const r of rows)batch.set(api.doc(collection,r.id),{...r,ownerId:account.user.uid});
-  batch.set(marker,{count:rows.length,createdAt:api.serverTimestamp()});
-  await batch.commit();
-  location.reload();
-}
 function changes(){return JSON.parse(localStorage.getItem(changesKey)||'{}');}
+// Treat member recipes as untrusted input even after editorial review.
+function readRecipe(snapshot){
+  const r=snapshot.data(),id=snapshot.id;
+  if(!/^[a-z0-9-]+$/.test(id))return null;
+  if(!id.startsWith('recipe-'))return {...r,id,managed:true};
+  const text=v=>typeof v==='string'?v:'';
+  const sections={};
+  for(const key of ['Ingrédients','Préparation','Cuisson','Notes']){
+    const lines=r.sections?.[key];
+    sections[key]=(Array.isArray(lines)?lines:[]).filter(l=>text(l?.text)).map(l=>({
+      text:l.text,kind:['group','check','text','step'].includes(l.kind)?l.kind:'text'
+    }));
+  }
+  const base=r.yield?.base;
+  const amount=Number.isInteger(base)&&base>0&&base<=100?base:0;
+  const unit=text(r.yield?.unit)||'personne',plural=text(r.yield?.plural)||'personnes';
+  const photo=/^(assets\/images\/[a-z0-9-]+\.webp(?:\?v=\d+)?|data:image\/jpeg;base64,[A-Za-z0-9+/=]+)$/.test(text(r.photo))?r.photo:'';
+  return {id,ownerId:text(r.ownerId),managed:true,status:text(r.status),name:text(r.name),chef:text(r.chef),
+    category:text(r.category),categories:[text(r.category)],summary:text(r.summary),photo,noPhoto:!photo,
+    source:/^https?:\/\//i.test(text(r.source))?r.source:'',addedAt:text(r.addedAt),sections,
+    vegetarian:r.vegetarian===true,incomplete:r.status==='incomplete',review:r.status==='review',
+    portions:amount?amount+' '+(amount===1?unit:plural):text(r.portions),
+    yield:amount?{base:amount,unit,plural}:null};
+}
+export function mine(r){return !!account.user && (!cloud||r.ownerId===account.user.uid);}
 export async function catalog(manage=false){
   await ready;
-  if(manage && !account.owner)throw Error('Owner only');
-  if(cloud && !account.seeded && !account.error){
-    if(manage)return [];
-    return (await originals()).map(r=>({...r,managed:true}));
-  }
+  if(manage && !account.user)throw Error('Sign in first');
   if(cloud){
     const ref=api.collection(db,'recipes');
-    const result=await api.getDocsFromServer(manage?ref:api.query(ref,api.where('status','==','published')));
-    return result.docs.map(d=>({...d.data(),id:d.id,managed:true}));
+    const load=async constraint=>(await api.getDocsFromServer(api.query(ref,constraint))).docs.map(readRecipe).filter(Boolean);
+    if(!manage)return load(api.where('status','==','published'));
+    const own=await load(api.where('ownerId','==',account.user.uid));
+    if(!account.owner)return own;
+    const queue=await load(api.where('status','in',['submitted','published']));
+    return [...own,...queue.filter(r=>!mine(r))];
   }
   const rows=await originals();
   if(!account.owner)return [...rows,...localRecipes()];
-  const edits=changes();
   const map=new Map(rows.map(r=>[r.id,r]));
-  for(const [id,value] of Object.entries(edits))value?map.set(id,value):map.delete(id);
+  for(const [id,value] of Object.entries(changes()))value?map.set(id,value):map.delete(id);
   const items=[...map.values()].filter(r=>manage||r.status==='published').map(r=>({...r,managed:true}));
   return manage?items:[...items,...localRecipes()];
 }
+export async function privateRecipe(id){
+  if(!account.user||!cloud||!/^[a-z0-9-]+$/.test(id))return null;
+  const doc=await api.getDocFromServer(api.doc(db,'recipes',id));
+  return doc.exists()?readRecipe(doc):null;
+}
 export async function writeRecipe(recipe,remove=false){
-  if(!account.owner || account.error || (cloud && !account.seeded))throw Error('Owner only');
-  const {managed, ...record}=recipe;
+  if(!account.user||account.error||(cloud&&!account.seeded))throw Error('Sign in first');
+  const {managed,allergens,...record}=recipe;
+  if(record.ownerId && !mine(record))throw Error('Not your recipe');
   record.ownerId=account.user.uid;
   if(cloud){
     const ref=api.doc(db,'recipes',record.id);
     if(remove)await api.deleteDoc(ref);
     else await api.setDoc(ref,record);
   }else localStorage.setItem(changesKey,JSON.stringify({...changes(),[record.id]:remove?null:record}));
+  recipe.ownerId=record.ownerId;
+}
+export async function importRecipe(recipe){
+  const photo=recipe.noPhoto?'':recipe.photo||'assets/images/'+recipe.id+'.webp';
+  await writeRecipe({...recipe,id:'recipe-'+crypto.randomUUID(),photo,ownerId:account.user.uid,
+    status:'private',review:false,incomplete:false,addedAt:new Date().toISOString()});
+}
+export async function moderate(record,status){
+  if(!account.owner || !cloud)throw Error('Owner only');
+  const ref=api.doc(db,'recipes',record.id);
+  await api.runTransaction(db,async transaction=>{
+    const current=await transaction.get(ref);
+    if(!current.exists() || JSON.stringify(readRecipe(current))!==JSON.stringify(record))throw Error('Recipe changed');
+    transaction.update(ref,{status});
+  });
 }

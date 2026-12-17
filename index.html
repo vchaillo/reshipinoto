@@ -9,8 +9,8 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ctext y='54' font-size='56' fill='%23a63d27'%3E✷%3C/text%3E%3C/svg%3E">
   <link rel="stylesheet" href="assets/css/styles.css?v=sheet2">
   <link rel="stylesheet" href="assets/css/notebook.css?v=lex1">
-  <link rel="stylesheet" href="assets/css/print.css?v=nutrition1">
-  <script type="module" src="assets/js/app.js?v=account1"></script>
+  <link rel="stylesheet" href="assets/css/print.css?v=share3">
+  <script type="module" src="assets/js/app.js?v=share3"></script>
   <link rel="stylesheet" href="assets/css/menu.css">
   <link rel="stylesheet" href="assets/css/navigation.css?v=account1">
   <script type="module" src="assets/js/navigation.js?v=account1"></script>
@@ -110,8 +110,9 @@
   </dialog>
   <dialog id="binder" aria-labelledby="binder-title">
     <form method="dialog"><button aria-label="Fermer">×</button></form>
-    <p class="eyebrow">Reshipinoto · A4</p><h2 id="binder-title">Mes fiches</h2>
-    <p>Une recette par page, avec les quantités choisies. Pour un PDF, choisis « Enregistrer au format PDF » à l’impression.</p>
+    <p class="eyebrow" id="export-title">Reshipinoto · A4</p><h2 id="binder-title">Mes fiches</h2>
+    <p id="print-help">Une recette par page, avec les quantités choisies. Pour un PDF, choisis « Enregistrer au format PDF » à l’impression.</p>
+    <label id="export-size"><span>Personnes</span><input id="export-count" type="number" min="1" max="100" step="1" inputmode="numeric"></label>
     <fieldset class="print-options">
       <legend>Inclure sur les fiches</legend>
       <label><input id="include-price" type="checkbox"> Prix estimé</label>
@@ -121,6 +122,17 @@
     <input type="search" aria-label="Chercher dans les fiches" placeholder="Recette ou ingrédient">
     <div><button id="pick-all">Tout sélectionner</button> · <button id="pick-none">Tout décocher</button></div>
     <div id="pick-list"></div>
+    </div>
+    <div id="recipe-sharing" hidden>
+      <div class="format-switch"><button id="as-image" aria-pressed="true">Image</button><button id="as-text" aria-pressed="false">Texte</button></div>
+      <img id="image-preview" alt="Aperçu de la fiche" hidden>
+      <textarea id="text-preview" readonly rows="7" aria-label="Texte à partager" hidden></textarea>
+      <p role="status" id="share-state"></p>
+      <div class="send-row"><button id="send-recipe" class="primary-button" hidden>Partager…</button>
+      <a id="download-recipe" class="filter" hidden>Télécharger le PNG</a>
+      <button id="copy-recipe" class="filter" hidden>Copier</button>
+      <a id="recipe-wa" target="_blank" rel="noopener noreferrer" class="filter" hidden>WhatsApp ↗</a>
+      <a id="recipe-mail" class="filter" hidden>E-mail</a></div>
     </div>
     <button class="primary-button" id="print-now"></button>
   </dialog>

@@ -1,4 +1,5 @@
-export function setupPrinting({ searchable, normalize, escape, render, current, results }) {
+import { sharing } from './recipe-share.js';
+export function setupPrinting({ selectedYield, searchable, normalize, escape, render, current, results }) {
   const dialog = document.querySelector('#binder');
   const list = document.querySelector('#pick-list');
   const search = dialog.querySelector('input[type=search]');
@@ -13,8 +14,39 @@ export function setupPrinting({ searchable, normalize, escape, render, current, 
   const visible = () => searchable.filter(item => normalize(search.value).trim().split(/\s+/).every(word => item.text.includes(word)));
   const status = r => r.incomplete ? 'Fiche incomplète' : r.review ? 'À vérifier' : '';
 
+  const size=document.querySelector('#export-size');
+  const quantity=document.querySelector('#export-count');
+  const sharingPanel=document.querySelector('#recipe-sharing');
+  let share,sharingMode=false;
+  function showOptions(mode){
+    sharingMode=mode;
+    submit.hidden=document.querySelector('#print-help').hidden=mode;
+    sharingPanel.hidden=!mode;
+    document.querySelector('#export-title').textContent=mode?'Partager la recette':'Reshipinoto · A4';
+    const unit=current()?.yield;
+    size.querySelector('span').textContent=unit?(unit.unit==='personne'?'Personnes':'Quantité · '+unit.plural):'Personnes par recette (facultatif)';
+    size.hidden=!!current()&&!unit;
+    quantity.required=!!unit;
+    quantity.value=unit?selectedYield.get(current().id)??unit.base:'';
+    if(mode)share??=sharing();
+    refresh();
+  }
+  function output(recipe){
+    const amounts=new Map(selectedYield);
+    if(dialog.open && quantity.value && recipe.yield && (current()||recipe.yield.unit==='personne')){
+      amounts.set(recipe.id,Number(quantity.value));
+    }
+    return render(recipe,{selectedYield:amounts,showPrice:price.checked,showNutrition:nutrition.checked});
+  }
+  function refresh(){
+    count();
+    if(sharingMode)share.refresh(current(),quantity.checkValidity()?output(current()):'');
+  }
+  quantity.addEventListener('input',refresh);
+  for(const input of [price,nutrition])input.addEventListener('change',refresh);
+  dialog.onclose=()=>{share?.reset();sharingMode=false;};
   function count() {
-    submit.disabled = !selected.size;
+    submit.disabled = !selected.size || (quantity.checkValidity && !quantity.checkValidity());
     submit.textContent = `Imprimer / PDF · ${selected.size} fiche${selected.size > 1 ? 's' : ''}`;
   }
   function draw() {
@@ -33,6 +65,7 @@ export function setupPrinting({ searchable, normalize, escape, render, current, 
     if (filtered.length < recipes.length) filtered.forEach(({recipe}) => selected.add(recipe.id));
     draw();
     list.scrollTop = 0;
+    showOptions(false);
     dialog.showModal();
   });
   search.addEventListener('input', draw);
@@ -51,7 +84,7 @@ export function setupPrinting({ searchable, normalize, escape, render, current, 
     const batch = current() ? [current()] : dialog.open
       ? recipes.filter(r => selected.has(r.id)) : results().map(item => item.recipe);
     sheets.innerHTML = batch.map(recipe =>
-      `<article><div class="paper-frame"><div class="recipe-view">${render(recipe, {showPrice: price.checked, showNutrition: nutrition.checked})}</div></div></article>`
+      `<article><div class="paper-frame"><div class="recipe-view">${output(recipe)}</div></div></article>`
     ).join('');
   }
 
@@ -103,12 +136,12 @@ export function setupPrinting({ searchable, normalize, escape, render, current, 
     fit();
   });
   window.addEventListener('afterprint', () => { sheets.replaceChildren(); });
-  return () => {
+  return (mode=false) => {
     selected.clear();
     selected.add(current().id);
     selection.hidden = true;
     title.textContent = current().name;
-    count();
     dialog.showModal();
+    showOptions(mode===true);
   };
 }
