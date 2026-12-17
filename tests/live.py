@@ -39,6 +39,14 @@ with sync_playwright() as runtime:
         page.fill('#guests','4')
         total = page.locator('#week-budget').inner_text().removeprefix('Semaine ')
         assert '€' in total and 'pers.' in total
+        page.click('[data-share="1"]')
+        expect(page.locator('#menu-download')).to_be_visible()
+        assert 'Dîner' in page.input_value('#menu-text')
+        page.keyboard.press('Escape')
+        page.click('[data-buy="1"]')
+        expect(page.locator('#order-title')).to_contain_text('Dîner')
+        page.keyboard.press('Escape')
+        print('Meal sharing and scoped order passed')
         page.click('#week-cart')
         expect(page.locator('#order-budget')).to_have_text(total)
         page.click('#week-order button')
@@ -87,6 +95,28 @@ with sync_playwright() as runtime:
         expect(feature.locator('.feature-title')).to_be_visible()
         assert feature.get_attribute('href') != first
         expect(page.get_by_text('Explorer les recettes')).to_have_count(0)
+        slide = feature.get_attribute('href')
+        page.click('#slide-next')
+        assert feature.get_attribute('href') != slide
+        page.click('#slide-back')
+        assert feature.get_attribute('href') == slide
+        expect(page.locator('#sort')).to_have_value('recent')
+        recent = page.locator('#recipe-grid .recipe-card').first
+        assert recent.get_attribute('href') in ['#recette/gaspacho-de-pasteque','#recette/crostinis-au-boeuf-et-aux-olives','#recette/soupe-froide-aux-poivrons-et-chevre']
+        for mode in ['budget','chef','type','oldest','name']:
+            page.select_option('#sort',mode)
+            expect(recent).to_be_visible()
+        page.select_option('#filters','Desserts')
+        expect(recent.locator('.card-category')).to_have_text('Desserts')
+        assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+        assert page.locator('.filter-options .filter').evaluate_all('nodes=>new Set(nodes.map(n=>Math.round(n.getBoundingClientRect().top))).size===1')
+        page.goto(base+'saisons.html')
+        expect(page.locator('#month-cards a[href="index.html'+slide+'"]')).to_have_count(1)
+        page.click('#month a[href="#7"]')
+        expect(page.locator('#month-cards')).to_contain_text('Gaspacho de pastèque')
+        page.click('#annual')
+        expect(page.locator('#monthly')).to_be_hidden()
+        print('Seasonal carousel, sort controls and monthly gallery passed')
         page.goto(base+'index.html?verify='+version+'#recette/huevos-rancheros')
         page.click('[data-yield="1"]')
         page.click('#ingredients-list a[href="#recette/sauce-ranchero"]')
