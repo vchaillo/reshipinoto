@@ -1,5 +1,9 @@
+import { setupPrinting } from './printing.js?v=month2';
+import { renderRecipe,escape } from './recipe-view.js?v=share3';
+import { attachAllergens } from './allergens.js';
+import { ingredientLinks } from './catalog.js?v=month2';
 import { produce, icons } from '../../data/produce.js';
-import { seasonalRecipes } from './catalog.js?v=season2';
+import { seasonalRecipes } from './catalog.js?v=month2';
 const months = 'Janvier Février Mars Avril Mai Juin Juillet Août Septembre Octobre Novembre Décembre'.split(' ');
 const current = new Date().getMonth()+1;
 const get = id => document.getElementById(id);
@@ -10,32 +14,68 @@ const art = name => {
 const button = name => `<button data-food="${name}">${art(name)}<span>${name}</span></button>`;
 const norm = s => s.toLowerCase().normalize('NFD').replace(/\p{Diacritic}/gu,'');
 const calendar = Object.assign({},...produce);
-const recipes = typeof window==='undefined'?Promise.resolve([]):import('./account.js').then(m=>m.catalog()).catch(()=>null);
-get('month-jump').onclick=e=>{
-  e.preventDefault();
-  get('monthly').scrollIntoView({block:'start'});
-};
+const recipes = import('./account.js').then(m=>m.catalog()).then(rows=>{
+  attachAllergens(rows,ingredientLinks(rows,escape));
+  return rows;
+}).catch(()=>null);
+const monthly=[];
+function selectView(view){
+  get('spread').dataset.view=view;
+  get('see-recipes').setAttribute('aria-pressed',String(view==='recipes'));
+  get('see-produce').setAttribute('aria-pressed',String(view==='produce'));
+}
+get('see-recipes').onclick=()=>selectView('recipes');
+get('see-produce').onclick=()=>selectView('produce');
+
+function importButton(name){
+  const a=document.createElement('a');
+  a.href='idees.html'+(name?'?ingredient='+encodeURIComponent(name):'')+'#import';
+  a.className='action import-recipe';
+  a.textContent='Importer une recette';
+  return a;
+}
 let revision=0;
 async function showRecipes(month,annual){
   const version=++revision;
-  get('monthly').hidden=get('month-jump').hidden=true;
+  get('monthly').hidden=annual;
+  get('season-switch').hidden=annual;
+  get('spread').classList.toggle('annual',annual);
+  get('print-picker').disabled=true;
+  monthly.length=0;
   if(annual)return;
+  get('month-count').textContent='';
+  const cards=get('month-cards'),empty=get('month-empty');
+  cards.innerHTML='';
+  empty.hidden=false;
+  empty.textContent='Chargement des recettes…';
   const data=await recipes;
-  if(!data || !data.length || version!==revision)return;
-  const matches=seasonalRecipes(data,month);
-  if(!matches.length)return;
-  get('month-heading').textContent='Recettes de saison · '+months[month-1].toLowerCase();
-  get('month-jump').textContent='Voir les '+matches.length+' recettes de saison ↓';
-  get('month-cards').replaceChildren(...matches.map(({recipe,inSeason})=>{
-    const a=document.createElement('a'),img=document.createElement('img'),label=document.createElement('span');
-    a.href='index.html#recette/'+recipe.id;
-    img.src=recipe.photo||'assets/images/'+recipe.id+'.webp';
-    img.alt='';img.loading='lazy';
+  if(version!==revision)return;
+  if(!data){empty.textContent='Le carnet est momentanément indisponible.';return;}
+  const matches=seasonalRecipes(data,month,{includeUnpictured:true});
+  get('month-count').textContent=matches.length;
+  if(!matches.length){
+    empty.textContent='Pas encore de recette pour ce mois.';
+    empty.append(importButton());
+    return;
+  }
+  empty.hidden=true;
+  monthly.push(...matches.map(({recipe})=>({recipe,text:norm([recipe.name,recipe.chef,...recipe.sections.Ingrédients.map(line=>line.text)].join(' '))})));
+  cards.replaceChildren(...matches.map(({recipe,inSeason})=>{
+    const a=document.createElement('a'),label=document.createElement('span');
+    a.href='index.html#recette/'+encodeURIComponent(recipe.id);
+    if(recipe.noPhoto || (recipe.local&&!recipe.photo)){
+      const placeholder=document.createElement('b');
+      placeholder.textContent='✷';placeholder.setAttribute('aria-hidden','true');a.append(placeholder);
+    }else{
+      const img=document.createElement('img');
+      img.src=recipe.photo||'assets/images/'+recipe.id+'.webp';
+      img.alt='';img.loading='lazy';a.append(img);
+    }
     label.textContent=inSeason.join(' · ');
-    a.append(img,label,recipe.name);
+    a.append(label,recipe.name);
     return a;
   }));
-  get('monthly').hidden=get('month-jump').hidden=false;
+  get('print-picker').disabled=false;
 }
 function draw(){
   const annual = location.hash === '#annee';
@@ -62,11 +102,10 @@ document.addEventListener('click',async e=>{
   const links=get('matches');
   links.textContent='Recherche dans le carnet…';
   get('sheet').showModal();
-  const explore=document.createElement('a');
-  explore.href='idees.html?ingredient='+encodeURIComponent(name);
-  explore.textContent='Chercher sur le Web ↗';
+  const explore=importButton(name);
+
   const data=await recipes;
-  if(!data){links.replaceChildren(explore);return;}
+  if(!data){links.replaceChildren('Carnet indisponible.',explore);return;}
   const word=norm(name).replace(' de paris','').replace('petit pois','petits? pois').replace(' de bruxelles','x? de bruxelles');
   const pattern=new RegExp('(^|[^a-z])'+word+'[sx]?(?![a-z])'+(name==='Pomme'?'(?! de terre)':''));
   const found=data.filter(r=>r.sections['Ingrédients'].some(line=>pattern.test(norm(line.text))));
@@ -78,7 +117,12 @@ document.addEventListener('click',async e=>{
     a.textContent=recipe.name+' ↗';
     links.append(a);
   }
-  links.append(explore);
+  if(!found.length)links.append(explore);
+});
+setupPrinting({
+  selectedYield:new Map(),searchable:monthly,normalize:norm,escape,current:()=>null,results:()=>monthly,
+  render:(recipe,options)=>renderRecipe(recipe,{...options,printing:true}),
+  batchTitle:()=>'Recettes · '+get('title').textContent
 });
 get('query').oninput=draw;
 window.addEventListener('hashchange',draw);

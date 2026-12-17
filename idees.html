@@ -9,8 +9,8 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ctext y='54' font-size='56' fill='%23a63d27'%3E✷%3C/text%3E%3C/svg%3E">
   <link rel="stylesheet" href="assets/css/styles.css">
   <link rel="stylesheet" href="assets/css/notebook.css?v=lex1">
-  <script type="module" src="assets/js/ideas.js?v=share3"></script>
-  <link rel="stylesheet" href="assets/css/ideas.css?v=import1">
+  <script type="module" src="assets/js/ideas.js?v=month2"></script>
+  <link rel="stylesheet" href="assets/css/ideas.css?v=month2">
   <link rel="stylesheet" href="assets/css/navigation.css?v=account1">
   <script type="module" src="assets/js/navigation.js?v=account1"></script>
   <link rel="stylesheet" href="assets/css/chefs.css">
@@ -27,27 +27,41 @@
   <main class="shell book ideas" id="main">
 <div class="topline"><h1>Rechercher des recettes</h1><button id="create">＋ Écrire</button></div>
 <div class="switcher" role="group" aria-label="Rechercher des recettes">
-  <button data-panel="studio" hidden>Mes fiches</button><button data-panel="import">Importer</button><button data-panel="wishes">Mes envies</button><button data-panel="explore">Rechercher</button>
+  <button data-panel="studio" hidden>Mes fiches</button><button data-panel="import">Importer</button><button data-panel="wishes">Mes envies</button>
 </div>
 <section id="studio" hidden>
   <h2>Mes fiches</h2>
+  <div id="studio-login" hidden><p>Connecte-toi pour retrouver tes fiches.</p><button id="login-studio" class="action">Connexion Google</button></div>
+  <div id="studio-content">
   <div class="record-tools"><input id="studio-search" type="search" aria-label="Filtrer mes fiches" placeholder="Nom de la recette…">
   <select id="workflow" aria-label="Statut"><option value="pending">En attente</option><option value="all">Toutes</option></select></div>
   <p id="studio-status" role="status">Chargement…</p>
   
   <div id="rules-panel" hidden><button id="copy-rules" class="filter">Copier les règles Firestore</button><p id="rules-message" role="status"></p></div>
   <div id="records"></div>
+  </div>
 </section>
-<section id="import">
+<section id="import" hidden>
+  <div id="import-login" hidden><p>Connecte-toi pour importer une recette dans ton carnet.</p><button class="action" id="login-import">Connexion Google</button></div>
+  <div class="import-columns">
+  <section id="explore"><h2>Rechercher sur le Web</h2>
+<div id="target" hidden><strong id="target-name"></strong><button id="attach">Coller un lien</button><button id="detach">Détacher</button></div>
+<form id="searchIdeas"><select aria-label="Recherche par" id="mode"><option value="title">Par nom</option><option value="ingredient">Par ingrédient</option></select>
+<input type="search" required maxlength="100" placeholder="Tarte tatin, citron, poireau…" aria-label="Recherche de recettes" id="term">
+<button class="action">Rechercher ↗</button></form>
+<p class="fine">Recherche en ligne dans le livre de cuisine de Wikilivres. Utilise les liens pour élargir ta recherche avec Google.</p>
+<nav id="web"></nav><p role="status" id="status"></p><div id="results"></div>
+</section>
+
   <div id="start-import">
-    <p class="eyebrow">✷ Import IA · Démo</p>
-    <h2>Du Web au carnet</h2>
+    <h2>Importer un lien</h2>
     <form id="url-form"><input id="recipe-url" required type="url" inputmode="url" autocomplete="url" maxlength="2048" placeholder="Colle le lien d’une recette…" aria-label="Lien à importer"><button class="action">Préparer la fiche →</button></form>
     <p class="fine">Simulation locale. Essaie un exemple pour voir la fiche complète. Les autres liens sont conservés sans consulter le site.</p>
     <p id="import-error" role="alert"></p>
     <div id="processing" hidden role="status"><progress max="3"></progress><p></p><button id="stop">Annuler</button></div>
     <h3>Un exemple pour essayer</h3>
     <div id="examples"></div>
+  </div>
   </div>
   <div id="success" hidden role="status"><p class="hand">Dans ton carnet !</p><h2></h2><a class="action">Ouvrir la recette →</a><button id="again">Nouvel import</button><p class="fine">Enregistrée uniquement dans ce navigateur.</p></div>
 </section>
@@ -58,14 +72,6 @@
   <div id="saved"></div>
   <details id="finished"><summary id="done-count"></summary><div id="done"></div></details>
   <p class="fine">Ta liste et tes ajouts au carnet restent sur ce navigateur. Tu peux exporter chaque fiche.</p>
-</section>
-<section hidden id="explore"><h2>Trouver une recette</h2>
-<div id="target" hidden><strong id="target-name"></strong><button id="attach">Coller un lien</button><button id="detach">Détacher</button></div>
-<form id="searchIdeas"><select aria-label="Recherche par" id="mode"><option value="title">Par nom</option><option value="ingredient">Par ingrédient</option></select>
-<input type="search" required maxlength="100" placeholder="Tarte tatin, citron, poireau…" aria-label="Recherche de recettes" id="term">
-<button class="action">Rechercher ↗</button></form>
-<p class="fine">Recherche en ligne dans le livre de cuisine de Wikilivres. Utilise les liens pour élargir ta recherche avec Google.</p>
-<nav id="web"></nav><p role="status" id="status"></p><div id="results"></div>
 </section>
 </main>
 <dialog id="editor" aria-label="Fiche recette"><form id="draft">

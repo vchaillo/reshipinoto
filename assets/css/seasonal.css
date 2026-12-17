@@ -30,8 +30,6 @@
 #recettes #sort {order:-1;background:var(--cream)}
 #recettes #result-count {margin-left:auto;white-space:nowrap}
 #recettes .filter:focus-visible {outline-offset:-3px}
-.month-jump {display:inline-flex;align-items:center;color:var(--accent);font-weight:600;min-height:44px}
-#monthly {scroll-margin-top:90px;border-top:1px solid var(--border);margin-top:2rem}
 #month-cards {display:grid;grid-template-columns:repeat(auto-fill,minmax(min(215px,100%),1fr));gap:1.7rem 1rem}
 #month-cards a {font:600 1.16rem/1.22 var(--serif);overflow-wrap:anywhere}
 #month-cards a:hover {color:var(--accent)}
@@ -43,4 +41,35 @@
   #season-carousel .feature {min-height:245px}
   #season-carousel .feature-label {left:9px;top:12px;font-size:.78rem}
   #season-carousel .feature-title {font-size:clamp(1.16rem,5.5vw,1.6rem);overflow-wrap:anywhere;left:36px;right:36px}
+}
+.carnet-links {display:flex;align-items:center;gap:0 1.4rem;flex-wrap:wrap;margin-top:.85rem}
+.carnet-links .surprise,.carnet-links a {display:inline-flex;align-items:center;min-height:44px;padding:0;color:var(--accent);font-weight:600;text-underline-offset:.25rem}
+.carnet-links a:hover {text-decoration:underline}
+.import-recipe {display:flex;width:fit-content;margin:1rem auto 0}
+#matches .import-recipe {margin:4px 0;color:#fff;text-decoration:none}
+#matches .import-recipe:hover {background:#803323}
+.season-spread:not(.annual) {display:grid;grid-template-columns:minmax(0, .9fr) minmax(0, 1.1fr);gap:clamp(28px,4vw,60px);padding-top:2rem;align-items:start}
+.season-spread #lists:not(.year) {grid-template-columns:minmax(0,1fr);gap:1.75rem}
+.season-spread #lists:not(.year) section {margin:0}
+.season-spread #lists:not(.year) h2,.monthly-title h2 {margin:0;font-size:clamp(1.7rem,3vw,2.25rem)}
+.season-spread #lists:not(.year) h2,.monthly-title {min-height:78px;display:flex;align-items:center;gap:.65rem}
+.monthly-title {border-top:2px solid var(--ink);justify-content:space-between}
+.monthly-title #print-picker {padding:.45rem .8rem;border:1px solid var(--border);font:600 .85rem "DM Sans",sans-serif;min-height:44px}
+.monthly-title #print-picker:disabled {opacity:.45}
+.season-spread #month-cards {grid-template-columns:repeat(2,minmax(0,1fr))}
+#month-cards b {display:grid;place-items:center;aspect-ratio:1.55;border-radius:12px;background:var(--cream);font-size:2rem;color:var(--accent)}
+.season-spread .foods {grid-template-columns:repeat(auto-fit,minmax(min(88px,25%),1fr))}
+.season-spread .foods i {max-width:76px}
+.season-switch {display:none}
+@media(max-width:820px) {
+  .season-spread:not(.annual) {display:block;padding:0}
+  .season-switch {display:flex;background:var(--cream);border-radius:14px;padding:4px;margin:1.25rem 0 .45rem}
+  .season-switch button {flex:1;min-height:44px;font-weight:600;font-size:.95rem;border-radius:11px}
+  .season-switch [aria-pressed=true] {background:#fffaf4;box-shadow:0 2px 6px #40210014;color:var(--accent)}
+  .season-spread:not(.annual)[data-view=recipes] #lists,.season-spread:not(.annual)[data-view=produce] #monthly {display:none}
+  .season-spread .monthly-title,.season-spread #lists:not(.year) section:first-child {border-top:0}
+  .season-spread .foods {grid-template-columns:repeat(auto-fill,minmax(80px,1fr))}
+  .season-spread #month-cards {gap:1.25rem .8rem}
+  .season-spread #month-cards a {font-size:1.05rem}
+  .carnet-links {gap:0 1rem;font-size:.93rem}
 }

@@ -54,8 +54,8 @@ function freshIngredients(recipe){
   }
   return [...found];
 }
-export function seasonalRecipes(recipes,month) {
-  return recipes.filter(r=>!r.noPhoto && !r.incomplete && !r.review && (!r.local || r.photo)).map(recipe=>{
+export function seasonalRecipes(recipes,month,{includeUnpictured=false}={}) {
+  return recipes.filter(r=>!r.incomplete && !r.review && (includeUnpictured || (!r.noPhoto && (!r.local || r.photo)))).map(recipe=>{
     const ingredients=highlights[recipe.id] || freshIngredients(recipe);
     const inSeason=ingredients.filter(name=>calendar[name]?.includes(month));
     return {recipe,inSeason,complete:inSeason.length===ingredients.length};
