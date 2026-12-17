@@ -22,13 +22,13 @@ with sync_playwright() as runtime:
             const auth=await import('https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js');
             return auth.getAuth().app.options.projectId==='reshipinoto';
         }''')
-        print('Cloud catalogue status',page.evaluate("""async()=>{const m=await import('./assets/js/account.js?v=admin1');await m.ready;const rows=await m.catalog();return [m.account.seeded,rows.length,new Set(rows.map(r=>r.ownerId).filter(Boolean)).size,rows.every(r=>r.status==='published')];}"""))
+        print('Cloud catalogue status',page.evaluate("""async()=>{const m=await import('./assets/js/account.js?v=book2');await m.ready;const rows=await m.catalog();return [m.account.seeded,rows.length,new Set(rows.map(r=>r.ownerId).filter(Boolean)).size,rows.every(r=>r.status==='published')];}"""))
         print('Firebase Auth initialised. Firestore:',page.locator('#account-status').inner_text() or 'reachable')
         page.goto(base+'semaine.html?verify='+version)
-        expect(page.locator('.masthead nav a')).to_have_text(['Menu','Panier'])
+        expect(page.locator('.masthead nav a')).to_have_text(['Menu','Panier',''])
         guides = page.locator('.footer nav a')
-        expect(guides).to_have_text(['Rechercher des recettes','Administrateur','Dictionnaire culinaire', 'Fruits et légumes de saison', 'Comprendre la nutrition'])
-        assert guides.evaluate_all('(links) => links.map(link => link.getAttribute("href"))') == ['idees.html','profil.html','dictionnaire.html','saisons.html','nutrition.html']
+        expect(guides).to_have_text(['Dictionnaire culinaire', 'Fruits et légumes de saison', 'Comprendre la nutrition'])
+        assert guides.evaluate_all('(links) => links.map(link => link.getAttribute("href"))') == ['dictionnaire.html','saisons.html','nutrition.html']
         assert guides.evaluate_all('(links) => links.every(link => link.offsetHeight >= 44 && link.getBoundingClientRect().right <= innerWidth)')
         expect(page.locator('.masthead nav')).to_be_visible()
         assert page.locator('.masthead nav a').evaluate_all('(links)=>links.every(a=>a.getBoundingClientRect().right<=innerWidth+1)')
@@ -80,13 +80,8 @@ with sync_playwright() as runtime:
         expect(page.locator('#recipe .nutrition-card')).to_contain_text('Repères nutritionnels')
         expect(page.locator('#recipe .nutrition-chips > span')).to_have_count(3)
         expect(page.locator('#import-copy')).to_have_count(0)
-        anchor=page.locator('#share-one').bounding_box()
-        page.click('#bookmark')
-        expect(page.locator('#bookmark')).to_have_attribute('aria-pressed','true')
-        assert page.locator('#share-one').bounding_box()['x']==anchor['x']
-        page.reload()
-        expect(page.locator('#bookmark')).to_have_attribute('aria-pressed','true')
-        page.click('#bookmark')
+        expect(page.locator('#bookmark')).to_have_count(0)
+        expect(page.locator('#saved-only')).to_be_hidden()
         page.click('#share-one')
         page.mouse.click(2,2)
         expect(page.locator('#binder')).not_to_be_visible()
@@ -163,7 +158,7 @@ with sync_playwright() as runtime:
         print('Carousel drag passed',cached)
         expect(page.locator('#sort')).to_have_value('recent')
         recent = page.locator('#recipe-grid .recipe-card').first
-        seeded=page.evaluate("async()=> (await import('./assets/js/account.js?v=admin1')).account.seeded")
+        seeded=page.evaluate("async()=> (await import('./assets/js/account.js?v=book2')).account.seeded")
         if not seeded: assert recent.get_attribute('href') in ['#recette/gaspacho-de-pasteque','#recette/crostinis-au-boeuf-et-aux-olives','#recette/soupe-froide-aux-poivrons-et-chevre']
         for mode in ['budget','chef','type','oldest','name']:
             page.select_option('#sort',mode)
@@ -192,14 +187,13 @@ with sync_playwright() as runtime:
         else:
             assert page.locator('#lists').bounding_box()['x']<page.locator('#monthly').bounding_box()['x']
         page.click('[data-food="Cassis"]')
-        page.click('#matches .import-recipe')
-        expect(page.locator('#term')).to_have_value('Cassis')
-        expect(page.locator('#mode')).to_have_value('ingredient')
-        expect(page.locator('#recipe-url')).to_be_hidden()
-        expect(page.locator('#create')).to_be_hidden()
-        assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+        assert 'google.com/search' in page.locator('#matches .import-recipe').get_attribute('href')
+        for path in ['idees.html','carnet.html']:
+            page.goto(base+path+'?verify='+version)
+            page.wait_for_url('**/profil.html',timeout=16000)
+            expect(page.locator('#login')).to_be_visible()
         page.goto(base+'saisons.html#7')
-        print('Seasonal import and monthly PDF passed')
+        print('Private routes and monthly PDF passed')
         page.click('#annual')
         expect(page.locator('#monthly')).to_be_hidden()
         print('Seasonal carousel, sort controls and monthly gallery passed')
