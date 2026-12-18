@@ -198,3 +198,16 @@
   #meal-picker[open] {width:calc(100% - 24px);padding:16px;gap:10px}
   #meal-picker .meal-options label {padding-inline:10px}
 }
+
+
+/* Profile navigation uses the same hand-drawn chevron throughout. */
+.account-page .notebook-link {display:flex;align-items:center;justify-content:space-between;gap:8px}
+.account-page .profile-stats a {position:relative;padding-inline-end:24px}
+.account-page .profile-chevron {flex:none;color:var(--muted)}
+.account-page .profile-stats .profile-chevron {position:absolute;right:5px;top:50%;transform:translateY(-50%);width:15px;height:15px}
+.app-compact .account-page:not(.welcome) {position:relative}
+.app-compact .account-page:not(.welcome) #profile-heading {padding-right:120px}
+.app-compact .account-page #logout {position:absolute;top:2rem;right:0;min-height:44px;padding:8px 12px;border:0;background:transparent;color:var(--accent);font-size:.82rem;font-weight:600;white-space:nowrap}
+@media(max-width:420px) {
+  .app-compact .account-page:not(.welcome) #profile-heading {font-size:clamp(1.8rem,8vw,2.6rem)}
+}
