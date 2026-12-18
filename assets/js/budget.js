@@ -29,7 +29,7 @@ export function priceTag(r) {
   return `<span class="price-tag"><b>≈ ${euros(b.amount)} / ${b.unit}</b> ${b.level ? `<span class="level-${b.level}">${'€'.repeat(b.level)} · ${levels[b.level-1]}</span>` : ''}</span>`;
 }
 
-export function breakdown(r, count, open=false) {
+export function breakdown(r, count) {
   const b = budget(r,count);
   if (!b) return '<p>Budget indisponible · ingrédients à compléter</p>';
   const lines = b.items.map(i => {
@@ -38,9 +38,12 @@ export function breakdown(r, count, open=false) {
     return `<li><span>${i.name} · ${qty}${i.observed ? ' *' : ''}</span><b>${euros(i.cost)}</b></li>`;
   });
   const date = market.date.split('-').reverse().join('/');
-  return `<details class="budget"${open?' open':''}><summary>${priceTag(r)}<span>Voir le détail · ≈ ${euros(b.total)} au total</span></summary>
+  return `<section class="budget">
+    <div class="cost-total"><strong>Total estimé</strong><b>≈ ${euros(b.total)}</b></div>
+    ${priceTag(r)}
     <ul>${lines.join('')}</ul>
+    <details><summary>Comment ce prix est estimé</summary>
     <p>Coût des quantités utilisées, hors énergie. Poids moyens, alternatives et assaisonnements estimés. Les arrondis peuvent modifier le total affiché.</p>
     <p>* Médianes françaises hors promotions sur 180 jours, calculées le ${date} avec <a href="https://prices.openfoodfacts.org/">Open Prices · Open Food Facts</a> (ODbL). Autres prix indicatifs fixés dans le carnet.</p>
-    <p>Par personne ou unité affichée · € moins de 2 € · €€ de 2 à moins de 4 € · €€€ dès 4 €. Sans rendement connu, seul le coût total est indiqué.</p></details>`;
+    <p>Par personne ou unité affichée · € moins de 2 € · €€ de 2 à moins de 4 € · €€€ dès 4 €. Sans rendement connu, seul le coût total est indiqué.</p></details></section>`;
 }

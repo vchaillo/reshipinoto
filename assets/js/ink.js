@@ -1,5 +1,7 @@
 // Slightly bowed strokes and an uneven baseline echo the notebook lettering.
 const strokes = {
+  sun:'M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0ZM12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1',
+  moon:'M20 15A9 9 0 0 1 9 3a9 9 0 1 0 11 12ZM17 3v6m-3-3h6',
   dice:'M3 7Q3 5 5 5l12-2q2 0 2 2l2 12q0 2-2 2L7 21q-2 0-2-2ZM8 9h.4m6.8-1h.4M12 12h.4M9 16h.4m6.6-1h.4',
   sort:'M6 4v16m-4-4 4 4 4-5M11 5l10-1m-9 6 8-.5m-6 6h5',
   sliders:'M3 6l4-.2m4-.2 10-.6M3 12l11-.5m4 0 3-.2M3 19l5-.2m4-.2 9-.6M11 6a2 2 0 1 1-4 0 2 2 0 1 1 4 0m7 5.5a2 2 0 1 1-4 0 2 2 0 1 1 4 0M12 19a2 2 0 1 1-4 0 2 2 0 1 1 4 0',

@@ -2,7 +2,7 @@ import { minutes, duration } from './prep.js';
 import { icon } from './ink.js?v=tiles1';
 import { allergens } from './allergens.js';
 import { nutrition, nutritionLabel } from './nutrition.js?v=tiles1';
-import { breakdown, budget, euros } from './budget.js?v=tiles1';
+import { breakdown, budget, euros } from './budget.js?v=date1';
 import { annotate } from './glossary.js?v=flow1';
 import { scaleIngredient } from './portions.js?v=basket2';
 
@@ -88,13 +88,13 @@ function quickFacts(recipe,count){
   const info=nutritionLabel(recipe);
   const items=[
     ['time','clock','Préparation',duration(minutes(recipe)),
-      '<p>Environ '+duration(minutes(recipe))+' de préparation active, hors cuisson et repos.</p>'+(cooking?'<p>'+cooking+'</p>':'')],
-    ['budget','coin',cost?'Prix / '+escape(cost.unit):'Prix',cost?'≈ '+euros(cost.amount):'—',breakdown(recipe,count,true)],
-    ['nutrition','leaf',info.endsWith('ajoutés')?'Sucre / pers.':'Nutrition',info,nutrition(recipe,false)||'Repères indisponibles.']
+      '<div class="time-row"><strong>Temps actif</strong><b>≈ '+duration(minutes(recipe))+'</b></div><p>Hors cuisson et repos.</p>'+(cooking?'<h3>Cuisson et repos</h3><p>'+cooking+'</p>':'')],
+    ['budget','coin','Budget',cost?euros(cost.amount)+' / '+escape(cost.unit):'—',breakdown(recipe,count,true)],
+    ['nutrition','leaf','Nutrition',info.replace(' ajoutés',' sucre ajouté'),nutrition(recipe,false)||'Repères indisponibles.']
   ];
   return `<div class="quick-facts">
     ${items.map(([id,glyph,label,value])=>`<button type="button" aria-expanded="false" aria-controls="recipe-${id}" title="${id==='nutrition'?'Repères nutritionnels':label}">
-      ${icon(glyph)}<span>${label}</span><strong>${value}</strong></button>`).join('')}
+      <i>${icon(glyph)}</i><span>${label}</span><strong>${value}</strong></button>`).join('')}
     ${items.map(([id,,,,body])=>`<div hidden id="recipe-${id}">${body}</div>`).join('')}
   </div>`;
 }
@@ -139,7 +139,7 @@ export function renderRecipe(recipe, {member=false, printing=false, showPrice=fa
           ${recipe.local ? (printing || preview ? '' : '<a class="recipe-source" href="importer/?edit='+recipe.id.slice(6)+'">Modifier ma fiche</a>') :
             printing ? (showPrice ? paperPrice(recipe,currentYield) : '') + (showNutrition ? nutrition(recipe,true) : '') :
             `${quickFacts(recipe,currentYield)}
-            ${!member || recipe.incomplete || preview || (recipe.managed && recipe.status!=='published') ? '' : '<a class="week-link" href="menu/?recipe='+encodeURIComponent(recipe.id)+'">Ajouter à ma semaine →</a>'}`}
+            ${!member || recipe.incomplete || preview || (recipe.managed && recipe.status!=='published') ? '' : `<div class="schedule-row"><button id="open-calendar" type="button" aria-haspopup="dialog">${icon('menu/')}<span>Ajouter au calendrier</span></button><a hidden>Voir le menu →</a></div>`}`}
           </div>
         </div>
         ${cover(recipe)}
