@@ -27,12 +27,12 @@ export function setupMealPicker(recipes,accepts,preferred,profile){
   function render(){
     const total=sum(selection);
     const missing=sequence.filter((_,i)=>enabled[i]&&!selection[i]);
-    get('total').textContent=missing.length?'Augmente la durée ou retire un filtre.':'≈ '+duration(total)+' hors cuisson et repos';
+    get('total').textContent=!enabled.some(Boolean)?'Choisis au moins un service.':missing.length?'Augmente la durée ou retire un filtre.':'≈ '+duration(total)+' hors cuisson et repos';
     courses.innerHTML=groups.map((group,i)=>{
       const label=sequence[i];
-      const service=i===0?'une entrée':'un dessert';
+      const service=['une entrée','un plat','un dessert'][i];
       if(!enabled[i])return `<button type="button" class="add-course" data-toggle="${i}"><span aria-hidden="true">＋</span> Ajouter ${service}</button>`;
-      const remove=i===1?'':`<button type="button" data-toggle="${i}" aria-label="Retirer ${service}">${icon('close')}</button>`;
+      const remove=`<button type="button" data-toggle="${i}" aria-label="Retirer ${service}">${icon('close')}</button>`;
       const r=selection[i];
       if(!r)return `<div class="course"><span class="no-choice">${label} · Aucun choix compatible</span>${remove}</div>`;
       const cost=prices.get(r.id);
@@ -82,6 +82,19 @@ export function setupMealPicker(recipes,accepts,preferred,profile){
     render();
   }
 
+  const motion=()=>!matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function spin(button){
+    if(motion())button.querySelector('svg')?.animate?.(
+      [{transform:'rotate(0)'},{transform:'rotate(360deg)'}],
+      {duration:480,easing:'ease-in-out'}
+    );
+  }
+  function reveal(node){
+    if(motion())node?.animate?.(
+      [{opacity:0,transform:'translateY(7px) scale(.97)'},{opacity:1,transform:'none'}],
+      {duration:280,easing:'ease-out'}
+    );
+  }
   courses.onclick=event=>{
     if(event.target.closest('a')){dialog.close();return;}
     const toggle=event.target.closest('[data-toggle]');
@@ -89,6 +102,8 @@ export function setupMealPicker(recipes,accepts,preferred,profile){
       const i=Number(toggle.dataset.toggle);
       enabled[i]=!enabled[i];
       propose();
+      const row=courses.children[i];
+      reveal(row);
       courses.querySelector('[data-toggle="'+i+'"]').focus({preventScroll:true});
       return;
     }
@@ -98,7 +113,10 @@ export function setupMealPicker(recipes,accepts,preferred,profile){
     const choices=choicesFor(i);
     selection[i]=choices[(choices.indexOf(selection[i])+1)%choices.length];
     render();
-    courses.querySelector('[data-change="'+i+'"]').focus({preventScroll:true});
+    const replacement=courses.querySelector('[data-change="'+i+'"]');
+    spin(replacement);
+    reveal(courses.children[i].querySelector('a'));
+    replacement.focus({preventScroll:true});
   };
   document.querySelector('#meal-idea').onclick=()=>{
     if(!selection)propose();
@@ -106,9 +124,7 @@ export function setupMealPicker(recipes,accepts,preferred,profile){
   };
   for(const input of [veg,season,cheap,time])input.onchange=()=>propose();
   again.onclick=()=>{
-    if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
-      again.querySelector('svg').animate?.([{transform:'rotate(0)'},{transform:'rotate(360deg)'}],{duration:480,easing:'ease-in-out'});
-    }
+    spin(again);
     propose(true);
   };
 }

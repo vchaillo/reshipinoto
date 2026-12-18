@@ -50,6 +50,6 @@ for(const link of document.querySelectorAll('.masthead nav a, .footer nav a')){
 
 // Keep the normal website navigation when the app is opened in a browser tab.
 if(navigator.standalone || matchMedia('(display-mode: standalone)').matches){
-  const {installDock}=await import('./dock.js?v=ink1');
+  const {installDock}=await import('./dock.js?v=toque1');
   installDock(nav,navLink,account);
 }
