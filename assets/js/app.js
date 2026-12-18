@@ -1,10 +1,10 @@
 import { prepTag } from './prep.js';
 import { setupMealPicker } from './meal-picker.js?v=prep1';
-import { icon } from './ink.js';
+import { icon } from './ink.js?v=tiles1';
 import { cookingMode } from './cooking.js?v=meal1';
 import { suggest } from './missing.js';
 import { recipeScreen } from './screen.js?v=flow1';
-import { recipeFilters } from './filters.js?v=prep1';
+import { recipeFilters } from './filters.js?v=tiles1';
 import { attachAllergens } from './allergens.js';
 import { seasonalRecipes, ingredientLinks } from './catalog.js?v=season2';
 import { carousel } from './carousel.js?v=flow1';
@@ -12,8 +12,8 @@ import { addItems } from './cart.js?v=flow1';
 import { chefFor, setChef } from './chefs.js?v=flow1';
 import { catalog,account,profile,saveProfile,privateRecipe } from './account.js?v=flow1';
 import { warning } from './preferences.js';
-import { renderRecipe, section, cover, escape, byline } from './recipe-view.js?v=prep1';
-import { priceTag, breakdown } from './budget.js';
+import { renderRecipe, section, cover, escape, byline } from './recipe-view.js?v=tiles1';
+import { priceTag, breakdown } from './budget.js?v=tiles1';
 import { setupPrinting } from "./printing.js?v=ink1";
 import { dictionary } from './glossary.js?v=flow1';
 
@@ -50,6 +50,16 @@ function card(recipe) {
 }
 
 async function start() {
+  const browse=document.querySelector('#browse-all');
+  if(browse?.insertAdjacentHTML){
+    for(const [i,name] of ['dice','saisons/','hat','carnet/'].entries()){
+      browse.parentElement.children[i].insertAdjacentHTML('afterbegin',icon(name));
+    }
+    browse.onclick=()=>{
+      document.querySelector('#catalog-title').focus({preventScroll:true});
+      document.querySelector('#recettes').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+    };
+  }
   const recipes=await catalog();
   if(signal.aborted)return;
   let preview;
@@ -114,12 +124,29 @@ async function start() {
   });
 
   detail.addEventListener('click',event=>{
-    const button=event.target.id==='add-cart';
-    if(!account.user || !button || !activeRecipe)return;
+    const fact=event.target.closest('.quick-facts button');
+    if(fact){
+      const expand=fact.getAttribute('aria-expanded')!=='true';
+      for(const item of fact.parentElement.querySelectorAll('button')){
+        const open=item===fact&&expand;
+        item.setAttribute('aria-expanded',String(open));
+        document.getElementById(item.getAttribute('aria-controls')).hidden=!open;
+      }
+      return;
+    }
+    const button=event.target.closest('#add-cart');
+    if(!account.user||!button||!activeRecipe||button.disabled)return;
     const count=selectedYield.get(activeRecipe.id) ?? activeRecipe.yield?.base ?? 1;
     const ok=addItems([{recipe:activeRecipe,count}]);
-    detail.querySelector('#basket-status').innerHTML=ok
-      ? 'Ajout effectué · <a href="panier/">Voir le panier →</a>' : 'Enregistrement impossible.';
+    button.disabled=true;
+    button.classList.toggle('added',ok);
+    button.querySelector('span').textContent=ok?'Ajouté au panier':'Échec · Réessayer';
+    if(ok)animateBasket(button);
+    setTimeout(()=>{
+      button.disabled=false;
+      button.classList.remove('added');
+      button.querySelector('span').textContent='Ajouter au panier';
+    },1700);
   });
 
   let parent;
@@ -192,7 +219,7 @@ async function start() {
         try{
           await saveProfile({saved:saved()?profile.saved.filter(id=>id!==recipe.id):[...profile.saved,recipe.id]});
           label();
-          if(savedOnly)updateCatalog();
+          updateCatalog();
         }catch{button.textContent='Échec · Réessayer';}
         finally{button.disabled=false;}
       };
@@ -216,9 +243,7 @@ async function start() {
     selectedYield.set(recipe.id, next);
     const panel = detail.querySelector('#recipe-budget');
     if (panel) {
-      const expanded = panel.querySelector('details')?.open;
-      panel.innerHTML = breakdown(recipe,next);
-      if (expanded) panel.querySelector('details').open = true;
+      panel.innerHTML = breakdown(recipe,next,true);
     }
     detail.querySelector('#yield-output').textContent = `${next} ${next === 1 ? base.unit : base.plural}`;
     detail.querySelector('[data-yield="-1"]').disabled = next <= 1;
@@ -261,4 +286,38 @@ detail.addEventListener('click', event => {
   dialog.querySelector('#word-link').href = link.href;
   dialog.showModal();
 });
+}
+
+// Aim at the visible navigation basket, falling back to the button on small screens.
+function animateBasket(button){
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches||!button.animate)return;
+  const source=button.querySelector('svg');
+  const target=[...document.querySelectorAll('#app-dock a[href="panier/"] svg,.masthead .basket svg')].find(node=>{
+    const rect=node.getBoundingClientRect();
+    return rect.width&&rect.top>=0&&rect.bottom<=innerHeight;
+  })||source;
+  const start=source.getBoundingClientRect(),end=target.getBoundingClientRect();
+  const x=end.left+end.width/2-start.left-start.width/2;
+  const y=end.top+end.height/2-start.top-start.height/2;
+  const shapes=[
+    '<path fill="#ea873b" d="M5 8Q10 1 17 9L5 22Z"/><path fill="#477548" d="M11 6Q5-3 15 5Q24-3 16 8Z"/>',
+    '<circle cx="12" cy="14" r="8" fill="#cb4d33"/><path fill="#38603e" d="M12 2l2 5h5l-5 2-2 4-2-4-5-2h5Z"/>',
+    '<path fill="#598254" d="M4 20Q-2 5 21 3Q20 22 4 20Z"/><path stroke="#fff4dd" fill="none" d="M4 20L16 9"/>'
+  ];
+  shapes.forEach((shape,i)=>{
+    const part=document.createElement('span');
+    part.setAttribute('aria-hidden','true');
+    part.className='basket-flight';
+    part.innerHTML='<svg viewBox="0 0 24 24">'+shape+'</svg>';
+    part.style.left=start.left+'px';
+    part.style.top=start.top+'px';
+    document.body.append(part);
+    const flight=part.animate([
+      {transform:'scale(.4)',opacity:0},
+      {transform:`translate(${x*.4+(i-1)*40}px,${Math.max(-start.top+4,y*.4-68)}px) rotate(${(i-1)*65}deg)`,opacity:1,offset:.4},
+      {transform:`translate(${x}px,${y}px) scale(.38)`,opacity:.9}
+    ],{duration:620,delay:i*95,easing:'ease-in-out',fill:'backwards'});
+    flight.onfinish=flight.oncancel=()=>part.remove();
+  });
+  target.animate([{transform:'scale(1)'},{transform:'scale(1.34) rotate(-8deg)'},{transform:'scale(1)'}],{delay:580,duration:390});
 }
