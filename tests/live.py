@@ -129,7 +129,7 @@ with sync_playwright() as runtime:
         assert page.locator('.filter-options .filter:visible').evaluate_all('nodes=>new Set(nodes.map(n=>Math.round(n.getBoundingClientRect().top))).size===1')
         expect(page.locator('.surprise')).to_contain_text('Recette au hasard')
         page.click('.carnet-links a')
-        expect(page.locator('#main .eyebrow')).to_have_text('✷ Fruits et légumes de saison')
+        expect(page.locator('#main .topline .eyebrow')).to_have_text('✷ Fruits et légumes de saison')
         expect(page.locator('#monthly')).to_be_visible()
         assert page.locator('#main').bounding_box()['width']==page.locator('.masthead-inner').bounding_box()['width']
         expect(page.locator('#month-cards a[href="./'+slide+'"]')).to_have_count(1)
