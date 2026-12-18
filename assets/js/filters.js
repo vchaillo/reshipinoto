@@ -1,3 +1,4 @@
+import { minutes, fitsTime } from './prep.js';
 import { icon } from './ink.js';
 import { dietFilter,preferredDiet } from './diet.js?v=book2';
 import { seasonalRecipes } from './catalog.js?v=season2';
@@ -33,6 +34,8 @@ export function recipeFilters(recipes,search,updateCatalog,{notebook=false}={}){
       case 'name': return byName;
       case 'chef': return Number(!a.chef)-Number(!b.chef) || (a.chef||'').localeCompare(b.chef||'','fr') || byName;
       case 'type': return rank(a)-rank(b) || byName;
+      case 'fast': return minutes(a)-minutes(b)||byName;
+      case 'slow': return minutes(b)-minutes(a)||byName;
       case 'budget': return cost(a)-cost(b) || byName;
       case 'oldest': return (a.addedAt||'z').localeCompare(b.addedAt||'z') || byName;
       default: return (b.addedAt||'').localeCompare(a.addedAt||'') || byName;
@@ -64,6 +67,8 @@ export function recipeFilters(recipes,search,updateCatalog,{notebook=false}={}){
     updateCatalog();
   }));
   paintDiet();
+  const prep=document.querySelector('#prep-filter');
+  prep.addEventListener('change',updateCatalog);
   const priceFilter = document.querySelector('#price-filter');
   priceFilter.addEventListener('change', updateCatalog);
 
@@ -90,6 +95,7 @@ export function recipeFilters(recipes,search,updateCatalog,{notebook=false}={}){
     return searchable.filter(({recipe, text}) =>
       (!seasonal || seasonal.has(recipe.id)) &&
       (!chefFilter.value || (recipe.chef || ':none')===chefFilter.value) &&
+      fitsTime(recipe,prep.value) &&
       (!priceFilter.value || budget(recipe)?.level === Number(priceFilter.value)) &&
       accepts(recipe.id,diet) && (!savedOnly || profile.saved.includes(recipe.id)) &&
       (category === allCategory || recipe.categories.includes(category)) && words.every((word) => text.includes(word) || normalize(recipe.chef || "").includes(word))).sort(compare);

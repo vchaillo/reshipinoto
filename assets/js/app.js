@@ -1,9 +1,10 @@
-import { setupMealPicker } from './meal-picker.js';
+import { prepTag } from './prep.js';
+import { setupMealPicker } from './meal-picker.js?v=prep1';
 import { icon } from './ink.js';
 import { cookingMode } from './cooking.js?v=meal1';
 import { suggest } from './missing.js';
 import { recipeScreen } from './screen.js?v=flow1';
-import { recipeFilters } from './filters.js';
+import { recipeFilters } from './filters.js?v=prep1';
 import { attachAllergens } from './allergens.js';
 import { seasonalRecipes, ingredientLinks } from './catalog.js?v=season2';
 import { carousel } from './carousel.js?v=flow1';
@@ -11,7 +12,7 @@ import { addItems } from './cart.js?v=flow1';
 import { chefFor, setChef } from './chefs.js?v=flow1';
 import { catalog,account,profile,saveProfile,privateRecipe } from './account.js?v=flow1';
 import { warning } from './preferences.js';
-import { renderRecipe, section, cover, escape, byline } from './recipe-view.js?v=ink1';
+import { renderRecipe, section, cover, escape, byline } from './recipe-view.js?v=prep1';
 import { priceTag, breakdown } from './budget.js';
 import { setupPrinting } from "./printing.js?v=ink1";
 import { dictionary } from './glossary.js?v=flow1';
@@ -40,6 +41,7 @@ function card(recipe) {
       <span class="card-category">${escape(recipe.category)}</span>
       <h3 class="card-title">${escape(recipe.name)}</h3>
       ${byline(recipe)}${notice(recipe)}
+      ${prepTag(recipe)}
       ${priceTag(recipe)}
       ${recipe.summary ? `<p class="card-summary">${escape(recipe.summary)}</p>` : ''}
       ${recipe.incomplete ? '<span class="card-status">Fiche incomplète</span>' : recipe.review ? '<span class="card-status">À vérifier</span>' : ''}

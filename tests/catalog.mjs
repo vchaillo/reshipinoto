@@ -279,3 +279,33 @@ for(const recipe of data){
   }
   if(/aucune|sans cuisson/i.test(cooking))assert(!steps.at(-1)?.group.startsWith('Cuisson'),recipe.id);
 }
+
+const prep=await import('../assets/js/prep.js');
+const {alternatives}=await import('../assets/js/single-meal.js');
+for(const recipe of data){
+  assert(prep.minutes(recipe)>0);
+  assert.equal(prep.minutes({...recipe,prepMinutes:37}),37);
+}
+assert.equal(prep.minutes(lookup.get('saumon-gravlax')),15);
+assert.equal(prep.duration(75),'1 h 15');
+assert(prep.fitsTime({prepMinutes:15},'15'));
+assert(!prep.fitsTime({prepMinutes:16},'15'));
+assert(prep.fitsTime({prepMinutes:46},'long'));
+for(const limit of [15,30,45,60,90]){
+  const result=suggestMeal(data,{limit,month:12,used:new Set(),allowed:()=>true});
+  if(result.ids){
+    const selected=result.ids.map(id=>lookup.get(id));
+    assert(prep.mealMinutes(result.ids,lookup)<=limit);
+    result.groups.forEach((group,i)=>{
+      for(const swap of alternatives(group,selected,i,limit)){
+        const ids=result.ids.slice();
+        ids[i]=swap.id;
+        assert(prep.mealMinutes(ids,lookup)<=limit);
+      }
+    });
+  }else assert(result.tooLong&&limit<30);
+  const weekPlan=generate(Array.from({length:14},()=>[]),data,'both',false,true,
+    ()=>true,ids=>prep.mealMinutes(ids,lookup)<=limit);
+  assert.equal(weekPlan.indices.length,14);
+  for(const ids of weekPlan.next)assert(prep.mealMinutes(ids,lookup)<=limit);
+}

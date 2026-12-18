@@ -5,7 +5,7 @@ import { renderRecipe } from './recipe-view.js?v=spa1';
 export function createEditor(signal) {
 const get=id=>document.getElementById(id);
 const form=get('draft');
-const inputs=['name','chef','url','servings','category','stage','summary','tips','cooking'];
+const inputs=['name','chef','url','prepMinutes','servings','category','stage','summary','tips','cooking'];
 let photo='', session=0, pending=false;
 function resize(area) {
   area.style.height='auto';
