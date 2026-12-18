@@ -431,10 +431,10 @@
       <button id="logout" class="filter">Déconnexion</button>
     </section>
     <p id="demo-active" class="fine" hidden>Profil de démonstration · Les changements restent sur ce navigateur.</p>
-    <a class="notebook-link" href="carnet/">Mon carnet ↗</a><div class="profile-stats">
-      <a href="carnet/?scope=saved"><strong id="saved-count">—</strong>Sauvegardées</a>
-      <a id="created-link"><strong id="created-count">—</strong>Créées</a>
-      <a href="carnet/?status=pending" id="waiting-link" hidden><strong id="waiting-count">—</strong>En attente ↗</a>
+    <a class="notebook-link" href="carnet/">Mon carnet <svg class="profile-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a><div class="profile-stats">
+      <a href="carnet/?scope=saved"><strong id="saved-count">—</strong>Sauvegardées<svg class="profile-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a>
+      <a id="created-link"><strong id="created-count">—</strong>Créées<svg class="profile-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a>
+      <a href="carnet/?status=pending" id="waiting-link" hidden><strong id="waiting-count">—</strong>En attente<svg class="profile-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a>
     </div>
     <form id="preferences">
       <h2>Préférences alimentaires</h2>
@@ -443,7 +443,6 @@
           <button type="button" data-base="all">Je mange de tout</button>
           <button type="button" data-base="vegetarian">Végétarien</button>
           <button type="button" data-base="vegan">Végan</button>
-          <button type="button" data-base="noFish">Sans poisson</button>
         </div>
         <p id="diet-info" aria-live="polite"></p>
         <div class="choices" id="extras" role="group" aria-label="Aliments autorisés">
