@@ -12,6 +12,21 @@
   <meta name="theme-color" content="#fcf7ef">
   <title>Reshipinoto · レシピノート</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ctext y='54' font-size='56' fill='%23a63d27'%3E✷%3C/text%3E%3C/svg%3E">
+  <style>
+    #launch-screen { display:none; }
+    html.launching #launch-screen { display:grid; position:fixed; inset:0; z-index:2147483647; place-items:center; background:#fcf7ef; color:#29211e; }
+    #launch-screen .launch-brand { text-align:center; }
+    #launch-screen .launch-name { color:#a63d27; font:italic 600 1.65rem Georgia,serif; }
+    #launch-screen .launch-title { font:650 clamp(2.4rem,11vw,4.7rem)/1.3 "Hiragino Mincho ProN","Yu Mincho",serif; letter-spacing:-.025em; white-space:nowrap; }
+    #launch-screen .launch-dots { display:flex; justify-content:center; gap:7px; margin-top:24px; }
+    #launch-screen .launch-dots i { width:6px; height:6px; border-radius:50%; background:#a63d27; animation:launch-pulse 1s ease-in-out infinite alternate; }
+    #launch-screen .launch-dots i:nth-child(2) { animation-delay:.18s; }
+    #launch-screen .launch-dots i:nth-child(3) { animation-delay:.36s; }
+    @keyframes launch-pulse { from { opacity:.25; transform:translateY(0); } to { opacity:1; transform:translateY(-5px); } }
+    html.launching { overflow:hidden; }
+    @media(prefers-reduced-motion:reduce) { #launch-screen .launch-dots i { animation:none; } }
+  </style>
+  <script>document.documentElement.classList.add('launching');</script>
   <link rel="stylesheet" href="assets/css/styles.css?v=flow1">
   <link rel="stylesheet" href="assets/css/notebook.css?v=flow1">
   <link rel="stylesheet" href="assets/css/print.css?v=flow1" data-pages="home profil saisons" media="not all">
@@ -26,6 +41,55 @@
   <script type="module" src="assets/js/router.js?v=meal1"></script>
 </head>
 <body>
+  <div id="launch-screen" role="status" aria-label="Chargement de Reshipinoto">
+    <div class="launch-brand">
+      <div class="launch-name">Reshipinoto</div>
+      <div class="launch-title" lang="ja">レシピノート</div>
+      <div class="launch-dots" aria-hidden="true"><i></i><i></i><i></i></div>
+    </div>
+  </div>
+  <script>
+    (() => {
+      const screen = document.getElementById('launch-screen');
+      const root = document.documentElement;
+      let finished = false;
+      let observer;
+      const finish = async () => {
+        if (finished) return;
+        finished = true;
+        observer?.disconnect();
+        clearTimeout(timeout);
+        const title = screen.querySelector('.launch-title');
+        const target = [...document.querySelectorAll('#home-title, .masthead .brand [lang="ja"]')]
+          .find(node => node.getClientRects().length);
+        try {
+          if (!matchMedia('(prefers-reduced-motion: reduce)').matches && screen.animate) {
+            const animations = [screen.animate([{opacity:1},{opacity:0}], {duration:420,fill:'forwards'})];
+            if (target) {
+              const from = title.getBoundingClientRect();
+              const to = target.getBoundingClientRect();
+              const x = to.left + to.width/2 - from.left - from.width/2;
+              const y = to.top + to.height/2 - from.top - from.height/2;
+              animations.push(title.animate([{transform:'none'},{transform:'translate('+x+'px,'+y+'px) scale('+to.width/from.width+')'}],{duration:420,easing:'cubic-bezier(.2,.8,.2,1)',fill:'forwards'}));
+            }
+            await Promise.allSettled(animations.map(animation => animation.finished));
+          }
+        } finally {
+          root.classList.remove('launching');
+          screen.remove();
+        }
+      };
+      const check = () => {
+        const outlet = document.getElementById('outlet');
+        const progress = document.getElementById('route-progress');
+        if (outlet?.firstElementChild && progress?.hidden && !outlet.inert) finish();
+      };
+      const timeout = setTimeout(finish, 12000);
+      observer = new MutationObserver(check);
+      observer.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden','inert']});
+      window.addEventListener('pageshow',check);
+    })();
+  </script>
   <a class="skip" href="#main">Aller au contenu</a>
   <header class="masthead">
     <div class="shell masthead-inner">
