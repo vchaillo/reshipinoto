@@ -99,7 +99,7 @@ function preview(show) {
     get('preview').replaceChildren();
     resizeAll();
   }
-  get('editor').scrollTop=0;
+  form.querySelector('.sheet-inner').scrollTop=0;
 }
 get('toggle-view').onclick=()=>preview(get('preview').hidden);
 get('cancel').onclick=()=>get('editor').close();
@@ -113,7 +113,7 @@ function openEditor(item, options, commit) {
   for(const id of inputs) get(id).value=item[id] || '';
   get('category').value ||= 'Autres';
   get('stage').value=item.stage || (item.url?'try':'find');
-  get('heading').textContent=options.demo?'Import IA · Démo':options.editing?'Modifier ma fiche':'Ma nouvelle fiche';
+  get('heading').textContent=options.editing?'Modifier la recette':options.demo?'Importer une recette':'Nouvelle recette';
   get('mock').hidden=!options.demo;
   get('mock-info').textContent=options.id?'Exemple du carnet. Les repères ci-dessous concernent la fiche de départ.':'Lien conservé sans analyse en ligne. Complète ta fiche avant de l’ajouter.';
   get('mock-stats').textContent=options.stats||'';
@@ -150,7 +150,7 @@ function openEditor(item, options, commit) {
       }catch(error){message.textContent=error.message.startsWith('Ajoute')?error.message:'Enregistrement impossible. Vérifie la connexion ou réduis la taille de la photo.';}
       finally{submit.disabled=false;}
     }
-    get('editor').scrollTop=0;
+    form.querySelector('.sheet-inner').scrollTop=0;
   };
 }
 return openEditor;
