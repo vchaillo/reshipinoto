@@ -5,7 +5,7 @@ const pages=new Map(Object.entries({
   assiette:'learn',etiquettes:'learn'
 }));
 const aliases={index:'',semaine:'menu',idees:'importer'};
-const load=name=>name==='home'?import('./app.js?v=prep1'):import('./'+pages.get(name)+'.js?v=prep1');
+const load=name=>name==='home'?import('./app.js?v=tiles1'):import('./'+pages.get(name)+'.js?v=tiles1');
 const base=document.querySelector('base');
 base.href=root.href;
 let current,controller,progress,outlet;
@@ -93,13 +93,15 @@ async function boot(){
   const route=identify(new URL(location.href));
   history.replaceState(null,'',route.href);
   if(!document.getElementById('outlet')){
-    const response=await fetch(new URL('index.html?v=prep1',root));
+    const response=await fetch(new URL('index.html?v=tiles1',root));
     if(!response.ok)throw Error('Missing application shell');
     const shell=new DOMParser().parseFromString(await response.text(),'text/html');
     for(const node of shell.head.querySelectorAll('meta[name=description],link:not([rel=manifest]):not([rel=apple-touch-icon])')){
       if(node.getAttribute('href')?.startsWith('assets/css/styles.css'))continue;
       document.head.append(document.importNode(node,true));
     }
+    // The splash screen is only initialized by the main document.
+    shell.getElementById('launch-screen')?.remove();
     document.body.replaceChildren(...Array.from(shell.body.children,node=>document.importNode(node,true)));
   }
   progress=document.getElementById('route-progress');

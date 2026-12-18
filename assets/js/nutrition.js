@@ -29,6 +29,16 @@ const highlights = {
   'pate-a-pizza': ['Huile d’olive', 'Le sel dépend aussi de la garniture']
 };
 
+export function nutritionLabel(recipe){
+  const b=bills[recipe.id];
+  if(!b||recipe.local||recipe.incomplete)return '—';
+  if(['Plats','Entrées'].includes(recipe.category))return meal([recipe.id]).score+'/3 familles';
+  if(b.sugar&&recipe.yield?.unit==='personne')return Math.round(b.sugar/recipe.yield.base)+' g ajoutés';
+  if(b.apple||b.pear||b.banana)return 'Fruits';
+  if(b.pistachio||b.walnuts||b.almond||b.hazelnuts)return 'Fruits à coque';
+  return 'Repères';
+}
+
 export function nutrition(recipe, printing) {
   if (recipe.incomplete || recipe.local || !bills[recipe.id]) {
     return printing ? '' : '<div class="balance">Repères nutritionnels · données insuffisantes</div>';

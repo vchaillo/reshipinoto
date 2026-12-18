@@ -37,8 +37,8 @@
   <link rel="stylesheet" href="assets/css/chefs.css?v=flow1" data-pages="home profil importer carnet saisons" media="not all">
   <link rel="stylesheet" href="assets/css/seasonal.css?v=ink1" data-pages="home profil saisons carnet" media="not all">
   <link rel="stylesheet" href="assets/css/shopping.css?v=flow1" data-pages="menu panier" media="not all">
-  <link rel="stylesheet" href="assets/css/dock.css?v=prep1">
-  <script type="module" src="assets/js/router.js?v=prep1"></script>
+  <link rel="stylesheet" href="assets/css/dock.css?v=tiles1">
+  <script type="module" src="assets/js/router.js?v=tiles1"></script>
 </head>
 <body>
   <div id="launch-screen" role="status" aria-label="Chargement de Reshipinoto">
@@ -140,7 +140,8 @@
           <div class="carnet-links">
             <button class="surprise" type="button">Au hasard</button>
             <a href="saisons/#recettes">De saison</a>
-            <button type="button" id="meal-idea" aria-haspopup="dialog">On mange quoi ?</button>
+            <button type="button" id="meal-idea" aria-haspopup="dialog">On mange quoi ?</button>
+            <button type="button" id="browse-all">Toutes les recettes</button>
           </div>
         </div>
       </section>
@@ -148,7 +149,7 @@
         <div class="catalog-heading">
           <div>
 
-            <h2 id="catalog-title">Les recettes</h2>
+            <h2 id="catalog-title" tabindex="-1">Les recettes</h2>
           </div>
           <label class="search">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.25"/><path d="m15 15 4.5 4.5"/></svg>
@@ -156,35 +157,47 @@
           </label>
         </div>
         <div class="filters-row">
-          <div class="filter-options">
-            <select class="filter" id="filters" aria-label="Filtrer par type"></select>
-            <button type="button" class="filter food-icon" id="vegetarian" aria-label="Végétarien" aria-pressed="false" title="Végétarien"><svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 18C-1 5 15 7 21 2c1 16-6 21-16 16ZM3 22l12-12"/></svg></button>
-            <button type="button" class="filter food-icon" id="vegan" aria-label="Végan" aria-pressed="false" title="Végan"><svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 7 8 14 7-13M11 20l1-8C9 5 16 2 22 2c0 6-3 10-10 10"/></svg></button>
-            <button type="button" class="filter" id="preferred" aria-pressed="false" hidden>Mes préférences ×</button>
-            <button type="button" class="filter" id="saved-only" hidden aria-pressed="false" aria-label="Recettes sauvegardées" title="Recettes sauvegardées">☆</button>
-            <select class="filter" id="prep-filter" aria-label="Temps de préparation">
-              <option value="">Toutes durées</option><option value="15">15 min max.</option>
-              <option value="30">30 min max.</option><option value="45">45 min max.</option>
-              <option value="long">Plus de 45 min</option>
-            </select>
-            <select class="filter" id="season-filter" aria-label="Filtrer par saison">
-              <option value="">Toutes saisons</option><option value="now">En ce moment</option>
-              <option value="3">Printemps</option><option value="6">Été</option>
-              <option value="9">Automne</option><option value="12">Hiver</option>
-            </select>
-            <select class="filter" id="chef-filter" aria-label="Filtrer par chef"></select>
-            <select class="filter" id="price-filter" aria-label="Budget par personne ou pièce">
-              <option value="">Tous les budgets</option><option value="1">€ · Moins de 2 €</option><option value="2">€€ · 2 à moins de 4 €</option><option value="3">€€€ · 4 € et plus</option>
-            </select>
+          <div class="filter-line">
+            <p class="results" id="result-count" role="status"></p>
+            <label class="sort-control"><span aria-hidden="true">Trier</span>
             <select class="filter" id="sort" aria-label="Trier les recettes">
               <option value="recent">Plus récentes</option><option value="oldest">Plus anciennes</option>
               <option value="type">Type de recette</option><option value="budget">Budget croissant</option>
               <option value="fast">Préparation la plus courte</option><option value="slow">Préparation la plus longue</option>
               <option value="chef">Chef · A à Z</option><option value="name">Nom · A à Z</option>
             </select>
+            </label>
+            <button type="button" id="toggle-filters" aria-controls="filter-panel" aria-expanded="false">Filtres <b hidden></b></button>
           </div>
+          <div id="filter-panel" inert>
+            <div class="filter-clip">
+              <div class="filter-fields">
 
-          <p class="results" id="result-count" role="status"></p>
+            <label>Type<select class="filter" id="filters" aria-label="Filtrer par type"></select></label>
+            <label>Préparation<select class="filter" id="prep-filter" aria-label="Temps de préparation">
+              <option value="">Toutes durées</option><option value="15">15 min max.</option>
+              <option value="30">30 min max.</option><option value="45">45 min max.</option>
+              <option value="long">Plus de 45 min</option>
+            </select></label>
+            <label>Saison<select class="filter" id="season-filter" aria-label="Filtrer par saison">
+              <option value="">Toutes saisons</option><option value="now">En ce moment</option>
+              <option value="3">Printemps</option><option value="6">Été</option>
+              <option value="9">Automne</option><option value="12">Hiver</option>
+            </select></label>
+            <label>Chef<select class="filter" id="chef-filter" aria-label="Filtrer par chef"></select></label>
+            <label>Budget<select class="filter" id="price-filter" aria-label="Budget par personne ou pièce">
+              <option value="">Tous les budgets</option><option value="1">€ · Moins de 2 €</option><option value="2">€€ · 2 à moins de 4 €</option><option value="3">€€€ · 4 € et plus</option>
+            </select></label>
+              </div>
+              <div class="filter-switches">
+            <button type="button" class="filter food-icon" id="vegetarian" aria-label="Végétarien" aria-pressed="false" title="Végétarien"><svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 18C-1 5 15 7 21 2c1 16-6 21-16 16ZM3 22l12-12"/></svg></button>
+            <button type="button" class="filter food-icon" id="vegan" aria-label="Végan" aria-pressed="false" title="Végan"><svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 7 8 14 7-13M11 20l1-8C9 5 16 2 22 2c0 6-3 10-10 10"/></svg></button>
+            <button type="button" class="filter" id="preferred" aria-pressed="false" hidden>Mes préférences ×</button>
+            <button type="button" class="filter" id="saved-only" hidden aria-pressed="false" aria-label="Recettes sauvegardées" title="Recettes sauvegardées">☆</button>
+                <button type="button" id="reset-filters">Réinitialiser</button>
+              </div>
+            </div>
+          </div>
         </div>
         <div class="recipe-grid" id="recipe-grid"></div>
         <p id="empty" class="empty" hidden>Aucune recette trouvée. <a class="import-recipe primary-button" hidden href="importer/">Importer une recette</a></p>
@@ -554,7 +567,7 @@
 <section id="studio" aria-label="Mes recettes">
   <div class="collection-tabs" role="group" aria-label="Collection">
     <button data-scope="all">Toutes</button>
-    <button data-scope="created">Créées</button>
+    <button data-scope="created">Mes recettes</button>
     <button data-scope="saved">★ Sauvegardées</button>
   </div>
   <div class="record-tools">

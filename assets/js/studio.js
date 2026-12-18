@@ -1,6 +1,6 @@
 import { minutes, prepTag } from './prep.js';
-import { icon } from './ink.js';
-import { recipeFilters } from './filters.js?v=prep1';
+import { icon } from './ink.js?v=tiles1';
+import { recipeFilters } from './filters.js?v=tiles1';
 import { account,profile,cloud,saveOptions,catalog,writeRecipe,mine,moderate } from './account.js?v=flow1';
 import { ask } from './dialogs.js';
 import { createEditor } from './editor.js?v=prep1';
@@ -59,7 +59,7 @@ export async function studio(notebook,signal,navigate){
 
   const inScope=(r,key)=>key==='all'||(key==='saved'?profile.saved.includes(r.id):mine(r));
   let rows=[];
-  const message=cloud?'':' · Démo locale';
+  if(!cloud)status.title='Démo locale';
   function draw(){
     for(const button of scopeButtons){
       button.setAttribute('aria-pressed',String(button.dataset.scope===scope));
@@ -67,7 +67,7 @@ export async function studio(notebook,signal,navigate){
     const visible=options.getResults().map(item=>item.recipe).filter(r=>
       inScope(r,scope) && (filter.value==='all' || (filter.value==='pending'?r.status!=='published':r.status===filter.value))
     );
-    status.textContent=visible.length+' fiche'+(visible.length===1?'':'s')+message;
+    status.textContent=visible.length+' fiche'+(visible.length===1?'':'s');
     list.innerHTML=visible.map(r=>{
       const owned=mine(r),published=r.status==='published',waiting=r.status==='submitted';
       const editable=owned&&(admin||!published);
@@ -118,7 +118,7 @@ export async function studio(notebook,signal,navigate){
   for(const button of scopeButtons)button.onclick=()=>{
     scope=button.dataset.scope;
     filter.value='all';
-    draw();
+    filter.dispatchEvent(new Event('change',{bubbles:true}));
   };
   function setView(mode){
     list.dataset.view=mode;
@@ -158,7 +158,11 @@ export async function studio(notebook,signal,navigate){
   function setupFilters(){
     const source=get('view-home').content.querySelector('.filters-row');
     const bar=source.cloneNode(true);
-    bar.querySelector('#result-count').remove();
+    bar.querySelector('#result-count').replaceWith(status);
+    const field=document.createElement('label');
+    filter.classList.add('filter');
+    field.append('Statut',filter);
+    bar.querySelector('.filter-fields').append(field);
     const tools=search.closest('.record-tools');
     tools.parentNode.querySelector('.filters-row')?.remove();
     tools.after(bar);

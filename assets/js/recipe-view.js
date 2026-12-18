@@ -1,8 +1,8 @@
 import { minutes, duration } from './prep.js';
-import { icon } from './ink.js';
+import { icon } from './ink.js?v=tiles1';
 import { allergens } from './allergens.js';
-import { nutrition } from './nutrition.js?v=flow1';
-import { breakdown, budget, euros } from './budget.js';
+import { nutrition, nutritionLabel } from './nutrition.js?v=tiles1';
+import { breakdown, budget, euros } from './budget.js?v=tiles1';
 import { annotate } from './glossary.js?v=flow1';
 import { scaleIngredient } from './portions.js?v=basket2';
 
@@ -82,6 +82,23 @@ function paperPrice(recipe, count) {
   return '<p class="paper-price">Budget estimé · '+euros(b.total)+share+'</p>';
 }
 
+function quickFacts(recipe,count){
+  const cost=budget(recipe);
+  const cooking=(recipe.sections.Cuisson||[]).map(line=>escape(line.text)).join(' ');
+  const info=nutritionLabel(recipe);
+  const items=[
+    ['time','clock','Préparation',duration(minutes(recipe)),
+      '<p>Environ '+duration(minutes(recipe))+' de préparation active, hors cuisson et repos.</p>'+(cooking?'<p>'+cooking+'</p>':'')],
+    ['budget','coin',cost?'Prix / '+escape(cost.unit):'Prix',cost?'≈ '+euros(cost.amount):'—',breakdown(recipe,count,true)],
+    ['nutrition','leaf',info.endsWith('ajoutés')?'Sucre / pers.':'Nutrition',info,nutrition(recipe,false)||'Repères indisponibles.']
+  ];
+  return `<div class="quick-facts">
+    ${items.map(([id,glyph,label,value])=>`<button type="button" aria-expanded="false" aria-controls="recipe-${id}" title="${id==='nutrition'?'Repères nutritionnels':label}">
+      ${icon(glyph)}<span>${label}</span><strong>${value}</strong></button>`).join('')}
+    ${items.map(([id,,,,body])=>`<div hidden id="recipe-${id}">${body}</div>`).join('')}
+  </div>`;
+}
+
 export function renderRecipe(recipe, {member=false, printing=false, showPrice=false, showNutrition=false, preview=false, checks=new Map(), selectedYield=new Map(), ingredient=escape} = {}) {
     const source = !printing && recipe.source && linkAllowed(recipe.source)
       && !recipe.sections.Notes?.some(({text}) => text.includes(recipe.source));
@@ -114,14 +131,14 @@ export function renderRecipe(recipe, {member=false, printing=false, showPrice=fa
           <h1 tabindex="-1">${escape(recipe.name)}</h1>
           ${byline(recipe,!recipe.managed && !printing && !preview && !recipe.local)}
           ${recipe.summary ? `<p class="hero-intro">${escape(recipe.summary)}</p>` : ''}
-          <p class="prep-detail">Préparation ≈ ${duration(minutes(recipe))} <small>hors cuisson et repos</small></p>
+          ${printing||recipe.local?`<p class="prep-detail">Préparation ≈ ${duration(minutes(recipe))} <small>hors cuisson et repos</small></p>` : ''}
           ${printing ? portions : ''}${review}
           </div>
           <div class="recipe-info">
           ${printing || preview ? '' : '<button type="button" id="cook-start" hidden></button>'}
           ${recipe.local ? (printing || preview ? '' : '<a class="recipe-source" href="importer/?edit='+recipe.id.slice(6)+'">Modifier ma fiche</a>') :
             printing ? (showPrice ? paperPrice(recipe,currentYield) : '') + (showNutrition ? nutrition(recipe,true) : '') :
-            `<div id="recipe-budget">${breakdown(recipe,currentYield)}</div>${nutrition(recipe,false)}
+            `${quickFacts(recipe,currentYield)}
             ${!member || recipe.incomplete || preview || (recipe.managed && recipe.status!=='published') ? '' : '<a class="week-link" href="menu/?recipe='+encodeURIComponent(recipe.id)+'">Ajouter à ma semaine →</a>'}`}
           </div>
         </div>
@@ -129,7 +146,7 @@ export function renderRecipe(recipe, {member=false, printing=false, showPrice=fa
       </header>
       <div class="recipe-body">
         <aside class="ingredient-panel">${servingControls}
-          ${member && !printing && !preview && ingredients.some(i=>i.kind==='check') ? '<button id="add-cart">＋ Ajouter au panier</button><div id="basket-status" role="status"></div>' : ''}
+          ${member && !printing && !preview && ingredients.some(i=>i.kind==='check') ? `<button id="add-cart" type="button" aria-live="polite">${icon('panier/')}<span>Ajouter au panier</span></button>` : ''}
           <div ${printing ? '' : 'id="ingredients-list"'}>${block('Ingrédients', ingredients, checked, yieldData ? currentYield/yieldData.base : 1, ingredient) || '<p>Les ingrédients ne sont pas encore renseignés.</p>'}</div>
           <div class="allergen-note"><strong>Allergènes possibles</strong>
           <p>${risks.length?risks.map(escape).join(' · '):'Aucun repéré automatiquement'}</p>

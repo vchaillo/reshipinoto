@@ -130,8 +130,6 @@
 #storage:empty,#meal-picker p:empty {display:none}
 #cook-text a.word {color:inherit;text-decoration:underline dotted var(--accent);text-underline-offset:.18em}
 #cook-text a.word:is(:focus-visible,:hover) {color:var(--accent);text-decoration-style:solid}
-.featured-meal .carnet-links {justify-content:space-between;gap:.3rem;margin-top:.7rem;font-size:clamp(.8rem,2.1vw,.96rem)}
-#meal-idea {min-height:44px;background:var(--accent);color:var(--paper);font-weight:600;padding:.5rem .85rem;border-radius:2rem}
 #meal-picker {width:min(94vw,490px);max-height:92dvh;overflow:auto;overscroll-behavior:contain;border:0;border-radius:24px;padding:clamp(16px,4vw,26px);background:var(--paper);color:var(--ink)}
 #meal-picker::backdrop {background:#27160c70;backdrop-filter:blur(5px)}
 #meal-picker form {float:right}
@@ -150,11 +148,7 @@
 #meal-picker .course button {font-size:.86rem;color:var(--accent);font-weight:600;min-height:44px}
 #meal-picker button:disabled {opacity:.45;cursor:default}
 #meal-again {width:100%;margin-top:.65rem;justify-content:center}
-@media(max-width:370px){
-  #meal-idea {padding-inline:.6rem}
-  .featured-meal .carnet-links {font-size:.77rem}
-}
-#meal-idea,#meal-picker button {border:0}
+#meal-picker button {border:0}
 #meal-picker .course button {background:transparent;padding:0;text-decoration:underline;text-underline-offset:.25rem;text-decoration-color:var(--border)}
 #meal-picker .course button:hover {text-decoration-color:currentColor}
 #meal-picker .course button:disabled {visibility:hidden}
@@ -230,3 +224,93 @@
 #single-date {padding-right:86px;line-height:1.45}
 #single-heading {padding-right:0;min-height:auto}
 #single-info {text-wrap:balance}
+
+/* Home shortcuts */
+.featured-meal .carnet-links {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.featured-meal .carnet-links > :is(button,a) {
+  display:flex;align-items:center;justify-content:flex-start;gap:.65rem;min-height:68px;
+  padding:.65rem .8rem;border:1px solid var(--border);border-radius:17px;
+  background:#fffaf4;color:var(--ink);font:650 clamp(.87rem,1.4vw,1.03rem)/1.22 "DM Sans",sans-serif;
+  text-align:left;text-decoration:none;transition:background .18s,transform .18s;
+}
+.featured-meal .carnet-links svg {box-sizing:content-box;flex:none;color:var(--accent);background:#f8e3d6;border-radius:50%;padding:8px}
+.featured-meal .carnet-links :nth-child(2)>svg {color:#456046;background:#e6ecd9}
+.featured-meal .carnet-links :nth-child(3)>svg {color:#875716;background:#f8e9c9}
+.featured-meal .carnet-links :nth-child(4)>svg {color:#664a45;background:#f0e5df}
+.featured-meal .carnet-links > :is(button,a):hover {background:var(--cream)}
+.featured-meal .carnet-links > :is(button,a):active {transform:scale(.97)}
+#recettes {scroll-margin-top:0}
+html.app-compact {scroll-padding-top:0}
+.app-compact #recettes {scroll-margin-top:env(safe-area-inset-top)}
+#catalog-title:focus {outline:none}
+@media(max-width:850px){
+  .featured-meal .carnet-links > :is(button,a) {gap:7px;padding:8px;min-height:64px;font-size:.88rem}
+  .featured-meal .carnet-links svg {padding:6px;width:21px;height:21px}
+}
+@media(max-width:360px){
+  .featured-meal .carnet-links > :is(button,a) {font-size:.8rem;gap:5px;padding:6px}
+}
+
+/* Shared catalog controls */
+:is(#recettes,#studio) .filters-row {display:block;overflow:visible;padding:0;margin:1rem 0 1.25rem}
+.filter-line {display:flex;align-items:center;gap:.5rem}
+:is(#recettes,#studio) .filter-line :is(#result-count,#studio-status) {margin:0 auto 0 0;padding:0;font-size:.9rem;white-space:nowrap;color:var(--muted)}
+.filter-line .sort-control,#toggle-filters {
+  display:inline-flex;position:relative;align-items:center;justify-content:center;gap:.38rem;
+  min-height:44px;padding:.45rem .85rem;border:1px solid var(--border);background:#fffaf4;
+  border-radius:24px;color:var(--ink);font:600 .9rem "DM Sans",sans-serif;cursor:pointer;text-decoration:none
+}
+.filter-line svg {width:20px;height:20px}
+.filter-line .sort-control:focus-within {outline:2px solid var(--accent)}
+.filter-line .sort-control.active,#toggle-filters.active,#toggle-filters[aria-expanded=true] {color:var(--accent);border-color:#cf927b;background:#faeade}
+.filter-line #toggle-filters b:not([hidden]) {display:grid;place-items:center;background:var(--accent);color:white;border-radius:50%;width:19px;height:19px;font-size:.75rem}
+:is(#recettes,#studio) .filter-line #sort {position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px}
+#filter-panel {display:grid;grid-template-rows:1fr;opacity:1;transition:grid-template-rows .26s ease,opacity .2s}
+#filter-panel[inert] {grid-template-rows:0fr;opacity:0}
+.filter-clip {min-height:0;overflow:hidden}
+.filter-fields {display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:.75rem;padding:1rem 3px .75rem}
+.filter-fields label {min-width:0;font-size:.8rem;font-weight:600;color:var(--muted)}
+:is(#recettes,#studio) #filter-panel .filter-fields select.filter {display:block;width:100%;max-width:100%;margin:.28rem 0 0;border-radius:12px;background:#fffaf4;font-size:.9rem;color:var(--ink)}
+#filter-panel .filter-switches {display:flex;align-items:center;flex-wrap:wrap;gap:.5rem;padding:3px 3px .85rem;border-bottom:1px solid var(--border)}
+:is(#recettes,#studio) #filter-panel .filter-switches button.filter:not([hidden]) {display:inline-flex;align-items:center;gap:.38rem;width:auto;min-height:44px;border-radius:24px;padding:.45rem .75rem;font-size:.85rem}
+#filter-panel .filter-switches svg {width:19px;height:19px}
+#filter-panel #reset-filters {margin-left:auto;color:var(--accent);background:none;border:0;min-height:44px;font:600 .85rem "DM Sans",sans-serif}
+#studio .record-tools {grid-template-columns:minmax(0,1fr) auto}
+#studio .record-tools label.search {grid-column:1}
+#studio .collection-tabs {display:grid;grid-template-columns:auto 1fr auto;gap:.35rem}
+#studio .collection-tabs button {justify-content:center;padding:.45rem .7rem}
+#studio .collection-tabs svg {display:none}
+@media(max-width:520px){
+  .filter-fields {grid-template-columns:repeat(2,minmax(0,1fr))}
+  #studio .collection-tabs button {font-size:clamp(.72rem,3.35vw,.87rem);padding:.38rem .55rem}
+  .filter-line .sort-control,#toggle-filters {padding:.45rem .65rem}
+}
+@media(max-width:370px){
+  .filter-line .sort-control span {display:none}
+  .filter-line .sort-control {width:44px}
+}
+
+/* Recipe summary and cart feedback */
+.quick-facts {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:1rem 0 .4rem;background:#fffaf4;border:1px solid var(--border);border-radius:18px}
+.quick-facts>button {display:flex;flex-direction:column;align-items:center;gap:4px;padding:11px 1px;min-width:0;background:none;color:var(--ink);border:0;border-radius:16px;font:500 clamp(.68rem,2.95vw,.82rem)/1.2 "DM Sans",sans-serif}
+.quick-facts>button svg {width:20px;height:20px;color:var(--accent)}
+.quick-facts>button strong {font-size:clamp(.78rem,3.4vw,.95rem);font-weight:700}
+.quick-facts>button:is(:hover,[aria-expanded=true]) {background:var(--cream);color:var(--accent)}
+.quick-facts>div {grid-column:1/-1;padding:.9rem;font-size:.92rem;line-height:1.55;border-top:1px solid var(--border)}
+.quick-facts>div p+p {margin-top:.55rem}
+.quick-facts :is(.balance,.budget) {margin:0;border:none;padding:0}
+#add-cart {display:flex;align-items:center;justify-content:center;gap:.6rem;min-height:48px;transition:background .25s}
+#add-cart.added {background:#426044;opacity:1}
+.basket-flight {position:fixed;z-index:2147483646;width:23px;height:23px;pointer-events:none}
+.basket-flight svg {width:100%;height:100%;filter:drop-shadow(0 2px 2px #32190030)}
+@media(prefers-reduced-motion:reduce){
+  #filter-panel,#add-cart,.featured-meal .carnet-links > :is(button,a) {transition:none}
+}
+#filter-panel [hidden] {display:none!important}
+#filter-panel .filter-fields label {display:flex;flex-direction:column;gap:3px}
+#filter-panel .filter-fields select {line-height:1.2}
+#filter-panel .filter-switches button svg {flex:none}
+#filter-panel .filter-switches #reset-filters {padding:0 4px}
+#meal-idea,#browse-all {text-wrap:balance}
+.quick-facts>button::after {content:"";width:6px;height:6px;border:solid var(--accent);border-width:0 1.5px 1.5px 0;transform:rotate(45deg);margin:0 0 2px}
+.quick-facts>button[aria-expanded=true]::after {transform:translateY(3px) rotate(225deg)}

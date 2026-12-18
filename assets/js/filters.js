@@ -1,5 +1,5 @@
 import { minutes, fitsTime } from './prep.js';
-import { icon } from './ink.js';
+import { icon } from './ink.js?v=tiles1';
 import { dietFilter,preferredDiet } from './diet.js?v=book2';
 import { seasonalRecipes } from './catalog.js?v=season2';
 import { names } from './chefs.js?v=flow1';
@@ -79,7 +79,7 @@ export function recipeFilters(recipes,search,updateCatalog,{notebook=false}={}){
   favoriteFilter.addEventListener('click',()=>{
     savedOnly=!savedOnly;
     favoriteFilter.setAttribute('aria-pressed',String(savedOnly));
-    favoriteFilter.innerHTML=icon('save',savedOnly);
+    favoriteFilter.innerHTML=icon('save',savedOnly)+'Sauvegardées';
     updateCatalog();
   });
   const allCategory = 'Tout';
@@ -108,6 +108,52 @@ export function recipeFilters(recipes,search,updateCatalog,{notebook=false}={}){
   });
   if(notebook)search.oninput=updateCatalog;
   else search.addEventListener('input',updateCatalog);
+
+  const bar=order.closest?.('.filters-row');
+  if(bar){
+    const toggle=bar.querySelector('#toggle-filters');
+    const panel=bar.querySelector('#filter-panel');
+    const badge=toggle.querySelector('b');
+    const workflow=bar.querySelector('#workflow');
+    const selects=[filters,prep,season,chefFilter,priceFilter];
+    toggle.insertAdjacentHTML('afterbegin',icon('sliders'));
+    order.parentNode.insertAdjacentHTML('afterbegin',icon('sort'));
+    for(const button of [dietButtons[0],dietButtons[1],favoriteFilter]){
+      button.append(button===favoriteFilter?'Sauvegardées':button.getAttribute('aria-label'));
+    }
+    const paint=()=>{
+      const count=selects.filter(select=>select.selectedIndex>0).length+
+        Number(diet!=='all')+Number(savedOnly)+Number(!!workflow&&workflow.value!=='all');
+      badge.hidden=!count;
+      badge.textContent=String(count);
+      toggle.classList.toggle('active',count>0);
+      order.parentNode.classList.toggle('active',order.selectedIndex>0);
+      order.parentNode.title=order.selectedOptions[0].textContent;
+    };
+    function expand(open){
+      toggle.setAttribute('aria-expanded',String(open));
+      panel.inert=!open;
+    }
+    toggle.onclick=()=>expand(panel.inert);
+    bar.onkeydown=event=>{
+      if(event.key==='Escape'&&!panel.inert){expand(false);toggle.focus();}
+    };
+    bar.querySelector('#reset-filters').onclick=()=>{
+      for(const select of selects)select.selectedIndex=0;
+      if(workflow)workflow.value='all';
+      category=allCategory;
+      seasonal=null;
+      savedOnly=false;
+      favoriteFilter.setAttribute('aria-pressed','false');
+      favoriteFilter.innerHTML=icon('save')+'Sauvegardées';
+      diet='all';
+      paintDiet();
+      updateCatalog();
+    };
+    bar.addEventListener('change',paint);
+    bar.addEventListener('click',paint);
+    paint();
+  }
 
   return {getResults,searchable,refreshChefs,accepts,preferred};
 }
