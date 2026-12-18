@@ -41,3 +41,9 @@ if(!account.user){
   nav.prepend(navLink('carnet/','Mon carnet','M6 3h14v18H6a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3ZM3 18a3 3 0 0 1 3-3h14M8 3v12'));
   if(account.owner)nav.insertBefore(navLink('importer/','Importer une recette','M12 3v13m-5-5 5 5 5-5M4 15v6h16v-6'),basket);
 }
+
+// Keep the normal website navigation when the app is opened in a browser tab.
+if(navigator.standalone || matchMedia('(display-mode: standalone)').matches){
+  const {installDock}=await import('./dock.js');
+  installDock(nav,navLink,account);
+}
