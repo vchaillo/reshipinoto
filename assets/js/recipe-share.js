@@ -1,3 +1,4 @@
+import { pageActions } from './exports.js';
 const el=id=>document.getElementById(id);
 
 // Use the browser's actual line breaks, font metrics and column positions.
@@ -69,85 +70,42 @@ async function imageOf(view){
     }
   }
   paint(view);
-  return new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(Error('PNG unavailable')),'image/png'));
-}
-
-function plain(view){
-  const copy=view.cloneNode(true);
-  for(const node of copy.querySelectorAll('svg,input,.sr-nutri'))node.remove();
-  for(const row of copy.querySelectorAll('li'))row.prepend((row.parentNode.start+Array.from(row.parentNode.children).indexOf(row))+'. ');
-  for(const row of copy.querySelectorAll('label'))row.prepend('• ');
-  for(const node of copy.querySelectorAll('h1,h2,h3,p,strong,li,label,small,.byline,.eyebrow,.nutrition-head,.nutrition-chips,.allergen-note'))node.append('\n');
-  for(const node of copy.querySelectorAll('h2,h3,.allergen-note'))node.prepend('\n');
-  for(const node of copy.querySelectorAll('.nutrition-chips>span'))node.append('  ');
-  return copy.textContent.replace(/[ \t]+/g,' ').replace(/ *\n */g,'\n').replace(/\n{3,}/g,'\n\n').trim();
+  return canvas;
 }
 
 export function sharing(){
-  let format='image',revision=0,timer,update;
-  const preview=el('image-preview'),field=el('text-preview'),state=el('share-state');
-  const download=el('download-recipe'),send=el('send-recipe');
+  let revision=0,timer;
+  const preview=el('image-preview'),state=el('share-state');
+  const actions=pageActions(el('binder'),state);
   function reset(){
     revision++;
     clearTimeout(timer);
-    preview.hidden=download.hidden=send.hidden=field.hidden=true;
-    for(const id of ['copy-recipe','recipe-wa','recipe-mail'])el(id).hidden=true;
-    if(preview.src)URL.revokeObjectURL(preview.src);
-    preview.removeAttribute('src');download.removeAttribute('href');
-    send.onclick=null;
-    state.textContent='';
-  }
-  function native(payload){
-    if(!navigator.share || (payload.files&&!navigator.canShare?.(payload)))return;
-    send.hidden=false;
-    send.onclick=async()=>{
-      try{await navigator.share(payload);}
-      catch(error){if(error.name!=='AbortError')state.textContent='Partage indisponible sur cet appareil.';}
-    };
+    actions.reset();
+    preview.style.visibility='hidden';
   }
   function refresh(recipe,markup){
     reset();
-    update=()=>refresh(recipe,markup);
     const token=revision;
-    el('as-image').setAttribute('aria-pressed',String(format==='image'));
-    el('as-text').setAttribute('aria-pressed',String(format==='text'));
     if(!markup){state.textContent='Choisis une quantité entre 1 et 100.';return;}
-    const view=document.createElement('div');
-    view.className='recipe-view';
-    view.innerHTML=markup;
-    if(format==='text'){
-      const text=plain(view);
-      field.value=text;
-      field.hidden=false;
-      for(const id of ['copy-recipe','recipe-wa','recipe-mail'])el(id).hidden=false;
-      el('recipe-wa').href='https://wa.me/?text='+encodeURIComponent(text);
-      el('recipe-mail').href='mailto:?subject='+encodeURIComponent(recipe.name)+'&body='+encodeURIComponent(text);
-      native({text,title:recipe.name});
-      return;
-    }
     state.textContent='Préparation de la fiche…';
     timer=setTimeout(async()=>{
+      const view=document.createElement('div');
+      view.className='recipe-view';
+      view.innerHTML=markup;
       const frame=document.createElement('div');
       frame.className='paper-frame export-surface';
       frame.setAttribute('aria-hidden','true');
       frame.append(view);document.body.append(frame);
       try{
-        const blob=await imageOf(view);
+        const canvas=await imageOf(view);
         if(token!==revision)return;
-        preview.src=download.href=URL.createObjectURL(blob);
-        download.download=recipe.id+'.png';
-        preview.hidden=download.hidden=false;
-        state.textContent='';
-        native({title:recipe.name,files:[new File([blob],download.download,{type:'image/png'})]});
-      }catch{if(token===revision)state.textContent='Image indisponible. Essaie le format texte.';}
+        preview.width=canvas.width;preview.height=canvas.height;
+        preview.getContext('2d').drawImage(canvas,0,0);
+        preview.style.visibility='visible';
+        await actions.prepare(preview,recipe.name,recipe.id);
+      }catch{if(token===revision)state.textContent='Aperçu indisponible. Réessaie dans un instant.';}
       finally{frame.remove();}
-    },125);
+    },100);
   }
-  el('as-image').onclick=()=>{format='image';update();};
-  el('as-text').onclick=()=>{format='text';update();};
-  el('copy-recipe').onclick=async()=>{
-    try{await navigator.clipboard.writeText(field.value);state.textContent='Fiche copiée.';}
-    catch{field.select();state.textContent='Copie le texte sélectionné.';}
-  };
   return {reset,refresh};
 }

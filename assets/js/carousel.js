@@ -7,7 +7,6 @@ export function carousel(items,signal) {
   const controls=document.querySelector('#slide-controls');
   if(!items.length){root.hidden=true;return;}
   controls.hidden=items.length<2;
-  const pause=document.querySelector('#slide-auto');
   const reduced=typeof matchMedia==='function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
   const wrap=i=>(i+items.length)%items.length;
   let index=0, timer, drag, motion, suppressClick=false;
@@ -49,8 +48,6 @@ export function carousel(items,signal) {
   }
   function autoplay(run){
     clearInterval(timer);
-    pause.textContent=run?'Ⅱ':'▶';
-    pause.setAttribute('aria-label',run?'Suspendre le défilement':'Lancer le défilement');
     link.setAttribute('aria-live',run?'off':'polite');
     timer=run?setInterval(()=>{
       if(!drag && !document.hidden && root.offsetWidth && !document.querySelector('dialog[open]') && (!matchMedia('(hover:hover)').matches || !root.matches(':hover')))move(1);
@@ -66,8 +63,7 @@ export function carousel(items,signal) {
   root.onkeydown=e=>{
     if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();navigate(e.key==='ArrowRight'?1:-1);}
   };
-  pause.onclick=()=>autoplay(!timer);
-  root.onfocusin=e=>{if(e.target!==pause)autoplay(false);};
+  root.onfocusin=()=>autoplay(false);
   link.ondragstart=e=>e.preventDefault();
   link.onpointerdown=e=>{
     if(!e.isPrimary || e.button!==0)return;
