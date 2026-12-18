@@ -5,7 +5,7 @@ const pages=new Map(Object.entries({
   assiette:'learn',etiquettes:'learn'
 }));
 const aliases={index:'',semaine:'menu',idees:'importer'};
-const load=name=>name==='menu'?import('./week.js?v=motion3'):name==='home'?import('./app.js?v=export1'):import('./'+pages.get(name)+'.js?v=seasonnav1');
+const load=name=>name==='menu'?import('./week.js?v=motion3'):name==='home'?import('./app.js?v=export1'):import('./'+pages.get(name)+'.js?v=seasonnav2');
 const base=document.querySelector('base');
 base.href=root.href;
 let current,controller,progress,outlet;
@@ -102,7 +102,7 @@ async function boot(){
   const route=identify(new URL(location.href));
   history.replaceState(null,'',route.href);
   if(!document.getElementById('outlet')){
-    const response=await fetch(new URL('index.html?v=seasonnav1',root));
+    const response=await fetch(new URL('index.html?v=seasonnav2',root));
     if(!response.ok)throw Error('Missing application shell');
     const shell=new DOMParser().parseFromString(await response.text(),'text/html');
     for(const node of shell.head.querySelectorAll('meta[name=description],link:not([rel=manifest]):not([rel=apple-touch-icon])')){
