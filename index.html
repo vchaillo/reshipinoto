@@ -18,12 +18,12 @@
   <link rel="stylesheet" href="assets/css/menu.css?v=flow1" data-pages="home menu panier profil" media="not all">
   <link rel="stylesheet" href="assets/css/ideas.css?v=flow1" data-pages="importer carnet" media="not all">
   <link rel="stylesheet" href="assets/css/cooking.css" data-pages="home" media="not all">
-  <link rel="stylesheet" href="assets/css/navigation.css?v=flow1">
+  <link rel="stylesheet" href="assets/css/navigation.css?v=ink1">
   <link rel="stylesheet" href="assets/css/chefs.css?v=flow1" data-pages="home profil importer carnet saisons" media="not all">
-  <link rel="stylesheet" href="assets/css/seasonal.css?v=flow1" data-pages="home profil saisons" media="not all">
+  <link rel="stylesheet" href="assets/css/seasonal.css?v=ink1" data-pages="home profil saisons carnet" media="not all">
   <link rel="stylesheet" href="assets/css/shopping.css?v=flow1" data-pages="menu panier" media="not all">
-  <link rel="stylesheet" href="assets/css/dock.css">
-  <script type="module" src="assets/js/router.js?v=dock1"></script>
+  <link rel="stylesheet" href="assets/css/dock.css?v=ink1">
+  <script type="module" src="assets/js/router.js?v=ink1"></script>
 </head>
 <body>
   <a class="skip" href="#main">Aller au contenu</a>
@@ -61,12 +61,12 @@
     <div id="home">
       <section class="hero shell" aria-labelledby="home-title">
         <div class="hero-copy">
-          <p class="eyebrow"><span aria-hidden="true">✷</span> Carnet de recettes</p>
-          <h1 id="home-title"><span lang="ja">レシピノート</span></h1>
-          <p class="hero-intro">Reshipinoto</p>
+          <h1 id="home-title">Reshipinoto</h1>
+          <p class="kana" lang="ja">レシピノート</p>
+
           <div class="carnet-links">
-            <button class="surprise" type="button">Recette au hasard ↗</button>
-            <a href="saisons/#recettes">Recettes de saison ↗</a>
+            <button class="surprise" type="button">Au hasard</button>
+            <a href="saisons/#recettes">De saison</a>
           </div>
         </div>
         <div id="season-carousel" role="region" aria-roledescription="carrousel" aria-label="Recettes de saison">
@@ -81,7 +81,7 @@
       <section class="catalog shell" id="recettes" aria-labelledby="catalog-title">
         <div class="catalog-heading">
           <div>
-            <p class="eyebrow"><span aria-hidden="true">✷</span> Le carnet</p>
+
             <h2 id="catalog-title">Les recettes</h2>
           </div>
           <label class="search">
@@ -96,6 +96,11 @@
             <button type="button" class="filter food-icon" id="vegan" aria-label="Végan" aria-pressed="false" title="Végan"><svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 7 8 14 7-13M11 20l1-8C9 5 16 2 22 2c0 6-3 10-10 10"/></svg></button>
             <button type="button" class="filter" id="preferred" aria-pressed="false" hidden>Mes préférences ×</button>
             <button type="button" class="filter" id="saved-only" hidden aria-pressed="false" aria-label="Recettes sauvegardées" title="Recettes sauvegardées">☆</button>
+            <select class="filter" id="season-filter" aria-label="Filtrer par saison">
+              <option value="">Toutes saisons</option><option value="now">En ce moment</option>
+              <option value="3">Printemps</option><option value="6">Été</option>
+              <option value="9">Automne</option><option value="12">Hiver</option>
+            </select>
             <select class="filter" id="chef-filter" aria-label="Filtrer par chef"></select>
             <select class="filter" id="price-filter" aria-label="Budget par personne ou pièce">
               <option value="">Tous les budgets</option><option value="1">€ · Moins de 2 €</option><option value="2">€€ · 2 à moins de 4 €</option><option value="3">€€€ · 4 € et plus</option>
@@ -106,7 +111,7 @@
               <option value="chef">Chef · A à Z</option><option value="name">Nom · A à Z</option>
             </select>
           </div>
-          <button class="filter" id="print-picker">Imprimer / PDF</button>
+
           <p class="results" id="result-count" role="status"></p>
         </div>
         <div class="recipe-grid" id="recipe-grid"></div>
@@ -166,9 +171,10 @@
 
 <template id="view-menu" data-title="Menu · Reshipinoto" data-description="Menu · Les carnets de Reshipinoto.">
 <main id="main" class="shell book planner">
-    <div class="topline"><span class="eyebrow">✷ Le menu du lundi au dimanche</span><button id="today">Cette semaine</button></div>
-    <h1>Mon <em>menu</em></h1>
+
+    <h1 class="page-title">Mon menu</h1>
     <div class="weekbar"><button id="previous" aria-label="Semaine précédente">←</button><strong id="dates"></strong><button id="next" aria-label="Semaine suivante">→</button></div>
+    <button id="today">Cette semaine</button>
     <div class="plan-actions"><button class="action" id="generate" disabled>✷ Composer ma semaine</button><button id="week-cart" disabled>Ajouter la semaine au panier</button></div>
     <p id="storage" class="fine">Menu personnel · synchronisation avec ton compte</p>
     <section id="summary" aria-live="polite"></section>
@@ -242,8 +248,9 @@
 
 <template id="view-panier" data-title="Mon panier · Reshipinoto" data-description="Mon panier · Les carnets de Reshipinoto.">
 <main class="shell book shopping" id="main">
-    <div class="topline"><span class="eyebrow">✷ Liste de courses</span><button id="empty-cart">Vider le panier</button></div>
-    <h1>Mon <em>panier</em></h1>
+    <h1 class="page-title">Mon panier</h1>
+    <button id="empty-cart">Vider le panier</button>
+
     <p id="issue" role="alert"></p>
     <section id="no-cart" hidden><p>Ton panier est vide. Choisis une recette ou prépare les courses de la semaine.</p>
       <a class="primary-button" href="./#recettes">Les recettes</a> <a class="primary-button" href="menu/">Ma semaine</a>
@@ -291,7 +298,7 @@
 
 <template id="view-profil" data-title="Profil · Reshipinoto · レシピノート" data-description="Un carnet de recettes, de l’entrée au dessert.">
 <main id="main" class="shell account-page">
-  <h1 id="profile-heading">Connexion</h1>
+  <h1 class="page-title" id="profile-heading">Mon profil</h1>
   <p id="account-status" role="status">Chargement…</p>
   <section id="guest" hidden>
     <p class="welcome-copy">De la première idée à la liste de courses, retrouve toute ta cuisine au même endroit.</p>
@@ -434,7 +441,7 @@
 
 <template id="view-carnet" data-title="Mon carnet · Reshipinoto" data-description="Mon carnet · Les carnets de Reshipinoto.">
 <main class="shell book ideas" id="main" hidden>
-<div class="topline"><h1>Mon carnet</h1><button id="create" class="action" disabled>＋ Nouvelle recette</button></div>
+<div class="topline"><h1 class="page-title">Mon carnet</h1><button id="create" class="action" disabled>＋ Nouvelle recette</button></div>
 <section id="studio" aria-label="Mes recettes">
   <div class="collection-tabs" role="group" aria-label="Collection">
     <button data-scope="all">Toutes</button>

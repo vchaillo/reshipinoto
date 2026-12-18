@@ -1,7 +1,9 @@
+import { icon } from './ink.js';
+import { recipeFilters } from './filters.js';
 import { account,profile,cloud,saveOptions,catalog,writeRecipe,mine,moderate } from './account.js?v=flow1';
 import { ask } from './dialogs.js';
 import { createEditor } from './editor.js?v=flow1';
-import { escape,cover } from './recipe-view.js?v=flow1';
+import { escape,cover } from './recipe-view.js?v=ink1';
 
 const get=id=>document.getElementById(id);
 const labels={submitted:'Soumise',rejected:'Refusée',find:'À rechercher',try:'À tester',refine:'À peaufiner',incomplete:'Incomplète',review:'À vérifier',private:'Privée',published:'Publiée'};
@@ -43,9 +45,17 @@ export async function studio(notebook,signal,navigate){
   if(cloud&&!account.seeded)throw Error('Missing catalogue');
   const scopeButtons=document.querySelectorAll('[data-scope]');
   const views=document.querySelectorAll('[data-view]');
+  for(const button of views)button.innerHTML=icon(button.dataset.view);
+  if(notebook){
+    const label=get('view-home').content.querySelector('.search').cloneNode(true);
+    label.querySelector('input').remove();
+    search.replaceWith(label);
+    label.append(search);
+    document.querySelector('[data-scope="saved"]').innerHTML=icon('save')+'Sauvegardées';
+  }
   const params=new URLSearchParams(location.search);
   let scope=['saved','created'].includes(params.get('scope'))?params.get('scope'):'all';
-  const normalize=value=>value.toLowerCase().normalize('NFD').replace(/\p{Diacritic}/gu,'').replaceAll('œ','oe');
+
   const inScope=(r,key)=>key==='all'||(key==='saved'?profile.saved.includes(r.id):mine(r));
   let rows=[];
   const message=cloud?'':' · Démo locale';
@@ -53,13 +63,9 @@ export async function studio(notebook,signal,navigate){
     for(const button of scopeButtons){
       button.setAttribute('aria-pressed',String(button.dataset.scope===scope));
     }
-    const terms=normalize(search.value.trim()).split(/\s+/);
-    const visible=rows.filter(r=>{
-      if(!inScope(r,scope))return false;
-      if(filter.value!=='all' && (filter.value==='pending'?r.status==='published':r.status!==filter.value))return false;
-      const text=normalize([r.name,r.chef,r.category,...(r.sections.Ingrédients||[]).map(l=>l.text)].join(' '));
-      return terms.every(term=>text.includes(term));
-    });
+    const visible=options.getResults().map(item=>item.recipe).filter(r=>
+      inScope(r,scope) && (filter.value==='all' || (filter.value==='pending'?r.status!=='published':r.status===filter.value))
+    );
     status.textContent=visible.length+' fiche'+(visible.length===1?'':'s')+message;
     list.innerHTML=visible.map(r=>{
       const owned=mine(r),published=r.status==='published',waiting=r.status==='submitted';
@@ -89,6 +95,7 @@ export async function studio(notebook,signal,navigate){
     if(!remove && (mine(record)||record.status==='published'))rows.unshift(record);
     filter.value=remove?filter.value:record.status==='published'?'published':'pending';
     search.value='';
+    setupFilters();
     draw();
     if(!remove&&!inScope(record,scope)){scope='all';draw();}
   }
@@ -145,9 +152,20 @@ export async function studio(notebook,signal,navigate){
     try{await save({...r,status:next,review:false,incomplete:false},remove);}
     catch{status.textContent='Action impossible. Recharge la fiche et vérifie les règles Firestore.';button.disabled=false;}
   };
-  search.oninput=filter.onchange=draw;
+  filter.onchange=draw;
+  let options;
+  function setupFilters(){
+    const source=get('view-home').content.querySelector('.filters-row');
+    const bar=source.cloneNode(true);
+    bar.querySelector('#result-count').remove();
+    const tools=search.closest('.record-tools');
+    tools.parentNode.querySelector('.filters-row')?.remove();
+    tools.after(bar);
+    options=recipeFilters(rows,search,draw,{notebook:true});
+  }
   rows=(await catalog(true)).sort((a,b)=>a.name.localeCompare(b.name,'fr'));
   if(signal.aborted)return;
+  setupFilters();
   draw();
   get('create').disabled=false;
   get('create').onclick=()=>edit();

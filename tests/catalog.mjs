@@ -268,3 +268,14 @@ assert.ok(accepts('cream','vegetarian')&&!accepts('cream','vegan'));
 assert.ok(accepts('fish','fish')&&!accepts('fish','vegetarian')&&!accepts('fish','noFish'));
 assert.ok(accepts('beef','noFish')&&!accepts('beef','fish')&&!accepts('combo','fish'));
 assert.ok(accepts('lentils','vegan')&&!accepts('eggs','vegan')&&!accepts('cake','vegan'));
+
+const {cookingSteps}=await import('../assets/js/cooking.js');
+for(const recipe of data){
+  const steps=cookingSteps(recipe);
+  const cooking=recipe.sections.Cuisson.map(line=>line.text).join(' ');
+  if(cooking && !/aucune|sans cuisson/i.test(cooking)){
+    assert(steps.at(-1).group.startsWith('Cuisson'),recipe.id);
+    assert(steps.at(-1).text.includes(cooking.split(' ')[0]),recipe.id);
+  }
+  if(/aucune|sans cuisson/i.test(cooking))assert(!steps.at(-1)?.group.startsWith('Cuisson'),recipe.id);
+}

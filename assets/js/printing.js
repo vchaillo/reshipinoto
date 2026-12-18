@@ -59,7 +59,7 @@ export function setupPrinting({ signal, selectedYield, searchable, normalize, es
     document.querySelector('#pick-all').textContent = search.value.trim() ? 'Cocher les résultats' : 'Tout sélectionner';
     count();
   }
-  document.querySelector('#print-picker').addEventListener('click', () => {
+  document.querySelector('#print-picker')?.addEventListener('click', () => {
     selection.hidden = false;
     title.textContent = batchTitle ? batchTitle() : 'Mes fiches';
     search.value = '';

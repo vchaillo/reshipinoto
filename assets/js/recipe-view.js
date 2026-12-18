@@ -1,3 +1,4 @@
+import { icon } from './ink.js';
 import { allergens } from './allergens.js';
 import { nutrition } from './nutrition.js?v=flow1';
 import { breakdown, budget, euros } from './budget.js';
@@ -31,7 +32,7 @@ export function byline(recipe, editable=false) {
   const tag=editable?'button':'span';
   const label=recipe.chef?escape(recipe.chef):'Ajouter un chef';
   return `<${tag} class="byline${recipe.chef?'':' unset'}" ${editable?'type="button" id="edit-chef" aria-haspopup="dialog"':''}>
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M5 14a5 5 0 0 1 1-10 7 7 0 0 1 12 0 5 5 0 0 1 1 10v7H5zM5 17h14"/></svg>
+    ${icon('hat')}
     <span>${label}</span></${tag}>`;
 }
 
@@ -108,16 +109,19 @@ export function renderRecipe(recipe, {member=false, printing=false, showPrice=fa
     return `
       <header class="recipe-header">
         <div>
-          <p class="eyebrow">${escape(recipe.category)}</p>
+          <div class="recipe-intro"><p class="eyebrow">${escape(recipe.category)}</p>
           <h1 tabindex="-1">${escape(recipe.name)}</h1>
           ${byline(recipe,!recipe.managed && !printing && !preview && !recipe.local)}
           ${recipe.summary ? `<p class="hero-intro">${escape(recipe.summary)}</p>` : ''}
-          ${portions}${review}
+          ${printing ? portions : ''}${review}
+          </div>
+          <div class="recipe-info">
           ${printing || preview ? '' : '<button type="button" id="cook-start" hidden></button>'}
           ${recipe.local ? (printing || preview ? '' : '<a class="recipe-source" href="importer/?edit='+recipe.id.slice(6)+'">Modifier ma fiche</a>') :
             printing ? (showPrice ? paperPrice(recipe,currentYield) : '') + (showNutrition ? nutrition(recipe,true) : '') :
             `<div id="recipe-budget">${breakdown(recipe,currentYield)}</div>${nutrition(recipe,false)}
             ${!member || recipe.incomplete || preview || (recipe.managed && recipe.status!=='published') ? '' : '<a class="week-link" href="menu/?recipe='+encodeURIComponent(recipe.id)+'">Ajouter à ma semaine →</a>'}`}
+          </div>
         </div>
         ${cover(recipe)}
       </header>

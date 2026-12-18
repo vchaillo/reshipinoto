@@ -1,3 +1,4 @@
+import { icon } from './ink.js';
 import './dialogs.js';
 import { readCart } from './basket-store.js?v=flow1';
 
@@ -17,18 +18,18 @@ header.classList.add('app-header');
 
 import {account,ready} from './account.js?v=flow1';
 const nav=header.querySelector('nav');
-function navLink(file,title,path,iconOnly=false){
+function navLink(file,title,iconOnly=false){
   const a=document.createElement('a');
   a.href=file;
   a.title=title;
   a.dataset.short=title.split(' ').includes('carnet')?'Carnet':title.split(' ')[0];
   a.setAttribute('aria-label',title);
 
-  a.innerHTML='<svg width="22" height="22" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="'+path+'"/></svg>'+(iconOnly?'':'<span>'+title+'</span>');
+  a.innerHTML=icon(file)+(iconOnly?'':'<span>'+title+'</span>');
   return a;
 }
 await ready;
-const accountLink=navLink('profil/',account.user?'Profil':'Connexion','M4 21a8 7 0 0 1 16 0M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0');
+const accountLink=navLink('profil/',account.user?'Profil':'Connexion');
 accountLink.className='account-link';
 nav.append(accountLink);
 if(!account.user){
@@ -38,12 +39,17 @@ if(!account.user){
   refreshBasket();
   header.querySelector('[href="menu/"]').hidden=false;
   basket.hidden=false;
-  nav.prepend(navLink('carnet/','Mon carnet','M6 3h14v18H6a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3ZM3 18a3 3 0 0 1 3-3h14M8 3v12'));
-  if(account.owner)nav.insertBefore(navLink('importer/','Importer une recette','M12 3v13m-5-5 5 5 5-5M4 15v6h16v-6'),basket);
+  nav.prepend(navLink('carnet/','Mon carnet'));
+  if(account.owner)nav.insertBefore(navLink('importer/','Importer une recette'),basket);
+}
+
+for(const link of document.querySelectorAll('.masthead nav a, .footer nav a')){
+  const svg=link.querySelector('svg');
+  if(svg)svg.outerHTML=icon(link.getAttribute('href'));
 }
 
 // Keep the normal website navigation when the app is opened in a browser tab.
 if(navigator.standalone || matchMedia('(display-mode: standalone)').matches){
-  const {installDock}=await import('./dock.js');
+  const {installDock}=await import('./dock.js?v=ink1');
   installDock(nav,navLink,account);
 }

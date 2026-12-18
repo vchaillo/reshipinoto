@@ -1,17 +1,18 @@
-import { cookingMode } from './cooking.js';
+import { icon } from './ink.js';
+import { cookingMode } from './cooking.js?v=ink1';
 import { suggest } from './missing.js';
 import { recipeScreen } from './screen.js?v=flow1';
-import { dietFilter,preferredDiet } from './diet.js?v=book2';
+import { recipeFilters } from './filters.js';
 import { attachAllergens } from './allergens.js';
 import { seasonalRecipes, ingredientLinks } from './catalog.js?v=season2';
 import { carousel } from './carousel.js?v=flow1';
 import { addItems } from './cart.js?v=flow1';
-import { chefFor, setChef, names } from './chefs.js?v=flow1';
+import { chefFor, setChef } from './chefs.js?v=flow1';
 import { catalog,account,profile,saveProfile,privateRecipe } from './account.js?v=flow1';
 import { warning } from './preferences.js';
-import { renderRecipe, section, cover, escape, byline } from './recipe-view.js?v=cook1';
-import { budget, priceTag, breakdown } from './budget.js';
-import { setupPrinting } from "./printing.js?v=flow1";
+import { renderRecipe, section, cover, escape, byline } from './recipe-view.js?v=ink1';
+import { priceTag, breakdown } from './budget.js';
+import { setupPrinting } from "./printing.js?v=ink1";
 import { dictionary } from './glossary.js?v=flow1';
 
 export async function mount(signal,navigate) {
@@ -24,7 +25,6 @@ function notice(recipe){
 const home = document.querySelector('#home');
 const detail = document.querySelector('#recipe');
 const search = document.querySelector('#search');
-const filters = document.querySelector('#filters');
 const grid = document.querySelector('#recipe-grid');
 const count = document.querySelector('#result-count');
 const empty = document.querySelector('#empty');
@@ -60,64 +60,9 @@ async function start() {
   }
   const linkIngredient = ingredientLinks(recipes, escape);
   attachAllergens(preview?[...recipes,preview]:recipes,linkIngredient);
-  const accepts=dietFilter(recipes,undefined,{...account.food,base:profile.diet});
-  const preferred=preferredDiet(account,profile);
+  const {getResults,searchable,refreshChefs,accepts,preferred}=recipeFilters(recipes,search,updateCatalog);
   if(account.owner && empty.querySelector('a'))empty.querySelector('a').hidden=false;
   carousel(seasonalRecipes(recipes.filter(r=>accepts(r.id,preferred) && !warning(r,profile)),new Date().getMonth()+1),signal);
-  const order=document.querySelector('#sort');
-  order.addEventListener('change',updateCatalog);
-  const types=['Apéritifs','Entrées','Plats','Desserts','Sauces','Condiments','Pâtes'];
-  const rank=r=>types.includes(r.category)?types.indexOf(r.category):types.length;
-  const cost=r=>budget(r)?.amount ?? Infinity;
-  function compare({recipe:a},{recipe:b}) {
-    const byName=a.name.localeCompare(b.name,'fr');
-    switch(order.value){
-      case 'name': return byName;
-      case 'chef': return Number(!a.chef)-Number(!b.chef) || (a.chef||'').localeCompare(b.chef||'','fr') || byName;
-      case 'type': return rank(a)-rank(b) || byName;
-      case 'budget': return cost(a)-cost(b) || byName;
-      case 'oldest': return (a.addedAt||'z').localeCompare(b.addedAt||'z') || byName;
-      default: return (b.addedAt||'').localeCompare(a.addedAt||'') || byName;
-    }
-  }
-  const chefFilter=document.querySelector('#chef-filter');
-  function refreshChefs() {
-    const current=chefFilter.value;
-    const options=names(recipes).map(name=>`<option value="${escape(name)}">${escape(name)}</option>`).join('');
-    chefFilter.innerHTML='<option value="">Tous les chefs</option>'+options+'<option value=":none">Sans chef</option>';
-    chefFilter.value=current;
-    document.querySelector('#chef-names').innerHTML=options;
-  }
-  refreshChefs();
-  chefFilter.addEventListener('change',updateCatalog);
-  const dietButtons=['vegetarian','vegan','preferred'].map(id=>document.querySelector('#'+id));
-  let diet=preferred;
-  function paintDiet(){
-    for(const [index,value] of ['vegetarian','vegan',preferred].entries()){
-      const button=dietButtons[index];
-      button.setAttribute?.('aria-pressed',String(diet===value&&diet!=='all'));
-      if(index===2)button.hidden=['all','vegetarian','vegan'].includes(preferred);
-    }
-  }
-  dietButtons.forEach((button,index)=>button.addEventListener('click',()=>{
-    const choice=['vegetarian','vegan',preferred][index];
-    diet=diet===choice?'all':choice;
-    paintDiet();
-    updateCatalog();
-  }));
-  paintDiet();
-  const priceFilter = document.querySelector('#price-filter');
-  priceFilter.addEventListener('change', updateCatalog);
-
-  const favoriteFilter=document.querySelector('#saved-only');
-  favoriteFilter.hidden=!account.user;
-  let savedOnly=false;
-  favoriteFilter.addEventListener('click',()=>{
-    savedOnly=!savedOnly;
-    favoriteFilter.setAttribute('aria-pressed',String(savedOnly));
-    favoriteFilter.textContent=savedOnly?'★':'☆';
-    updateCatalog();
-  });
   document.querySelector('.surprise').addEventListener('click', () => {
     const choices = getResults().map(item => item.recipe).filter(recipe => !recipe.incomplete && !recipe.review);
     const pick = choices[Math.floor(Math.random() * choices.length)];
@@ -127,27 +72,11 @@ async function start() {
   if(preview)byId.set(preview.id,preview);
   const checks = new Map();
   const selectedYield = new Map();
-  const allCategory = 'Tout';
-  const categories = [allCategory, ...new Set([...types,...recipes.flatMap((recipe) => recipe.categories)])];
-  const searchable = recipes.slice().sort((a,b) => Number(a.incomplete) - Number(b.incomplete) || a.name.localeCompare(b.name, "fr")).map((recipe) => ({
-    recipe,
-    text: normalize([recipe.name, recipe.summary, ...recipe.categories,
-      ...recipe.sections['Ingrédients'].map(({text}) => text)].join(' ')),
-  }));
-  let category = allCategory;
   let activeRecipe;
   let homePosition = 0;
   const recipeView = (recipe, printing=false) => renderRecipe(recipe, {member:!!account.user,printing, checks, selectedYield, ingredient: printing ? escape : text => linkIngredient(text, recipe.id)});
   const printRecipes = setupPrinting({signal,selectedYield,searchable, normalize, escape, render: (recipe, options) => renderRecipe(recipe,{printing:true,selectedYield,...options}), current: () => activeRecipe, results: getResults});
 
-  function getResults() {
-    const words = normalize(search.value).trim().split(/\s+/).filter(Boolean);
-    return searchable.filter(({recipe, text}) =>
-      (!chefFilter.value || (recipe.chef || ':none')===chefFilter.value) &&
-      (!priceFilter.value || budget(recipe)?.level === Number(priceFilter.value)) &&
-      accepts(recipe.id,diet) && (!savedOnly || profile.saved.includes(recipe.id)) &&
-      (category === allCategory || recipe.categories.includes(category)) && words.every((word) => text.includes(word) || normalize(recipe.chef || "").includes(word))).sort(compare);
-  }
 
   function updateCatalog() {
     const results = getResults();
@@ -157,13 +86,6 @@ async function start() {
     empty.hidden = results.length > 0;
   }
 
-  filters.innerHTML = categories.map(item =>
-    `<option value="${escape(item)}">${item===allCategory?'Tous les types':escape(item)}</option>`).join('');
-  filters.addEventListener('change', () => {
-    category = filters.value;
-    updateCatalog();
-  });
-  search.addEventListener('input', updateCatalog);
 
   const credit=document.querySelector('#credit');
   const chefInput=document.querySelector('#credit-name');
@@ -244,7 +166,7 @@ async function start() {
     detail.innerHTML = `
       <div class="recipe-actions">
         ${parent ? `<a class="back-link" href="#recette/${escape(parent.id)}">${escape(parent.name)}</a>` : ''}
-        <button class="filter" id="share-one"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V2m-5 5 5-5 5 5M7 10H4v11h16V10h-3"/></svg>Partager</button>
+        <button class="filter" id="share-one" aria-label="Partager">${icon("share")}<span>Partager</span></button>
         ${account.user && recipe!==preview && !recipe.local?'<button class="filter" id="bookmark"></button>':''}
       </div>
       ${recipe===preview?'<p class="eyebrow">Aperçu privé · <a href="carnet/">Mon carnet ↗</a></p>':''}
@@ -254,7 +176,9 @@ async function start() {
       const button=detail.querySelector('#bookmark');
       const saved=()=>profile.saved.includes(recipe.id);
       function label(){
-        button.textContent=saved()?'★ Sauvegardée':'☆ Sauvegarder';
+        const text=saved()?'Sauvegardée':'Sauvegarder';
+        button.innerHTML=icon('save',saved())+'<span>'+text+'</span>';
+        button.setAttribute('aria-label',text);
         button.setAttribute?.('aria-pressed',String(saved()));
       }
       label();
@@ -286,8 +210,6 @@ async function start() {
     const next = Math.max(1, Math.min(100, current + Number(button.dataset.yield)));
     if (next === current) return;
     selectedYield.set(recipe.id, next);
-    const label = detail.querySelector('.portions');
-    if (label) label.textContent = next + ' ' + (next === 1 ? base.unit : base.plural);
     const panel = detail.querySelector('#recipe-budget');
     if (panel) {
       const expanded = panel.querySelector('details')?.open;

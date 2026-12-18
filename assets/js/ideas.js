@@ -1,5 +1,5 @@
 import {account,ready,cloud} from './account.js?v=flow1';
-import {studio} from './studio.js?v=flow1';
+import {studio} from './studio.js?v=ink1';
 import {setupDemo} from './import-demo.js?v=flow1';
 
 export async function mount(signal,navigate) {
