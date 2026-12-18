@@ -1,13 +1,24 @@
-const icons={
-  hat:'M6 15a5 5 0 1 1 1-10 5.5 5.5 0 0 1 10 0 5 5 0 1 1 1 10v6H6v-6Zm0 2h12',
-  close:'M6 6l12 12M6 18 18 6',
-  list:'M9 6h12M9 12h12M9 18h12M3 6h1M3 12h1M3 18h1',
-  back:'M15 5l-7 7 7 7',
-  next:'M9 5l7 7-7 7',
-  done:'M4 13l5 5L20 6'
-};
-const icon=name=>`<svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${icons[name]}"/></svg>`;
+import { icon } from './ink.js';
 const plain=text=>text.replace(/\[([^\]]+)\]\([^)]+\)/g,'$1').trim();
+
+export function cookingSteps(recipe){
+  const steps=[];
+  let group='';
+  for(const line of recipe.sections.Préparation||[]){
+    const text=plain(line.text);
+    if(line.kind==='group')group=text;
+    else if(text)steps.push({group,text});
+  }
+  const heat=/enfour|cuire|cuisson|mijot|grill|poêle|rôtir|bouillir|revenir|dorer|frire/i;
+  const cooked=steps.filter(step=>heat.test(step.text));
+  const cooking=(recipe.sections.Cuisson||[]).map(line=>plain(line.text)).filter(Boolean).join(' ');
+  if(!cooking && cooked.length && cooked.at(-1)!==steps.at(-1)){
+    steps.push({group:'Cuisson · récapitulatif',text:cooked.map(step=>step.text).join(' ')});
+  }else if(cooking && !/\b(?:aucune|sans cuisson|pas de cuisson)\b/i.test(cooking)){
+    steps.push({group:cooked.length?'Cuisson · récapitulatif':'Cuisson',text:cooking});
+  }
+  return steps;
+}
 
 export function cookingMode(detail,signal){
   let active;
@@ -17,13 +28,7 @@ export function cookingMode(detail,signal){
   return recipe=>{
     close();
     if(!recipe)return;
-    const steps=[];
-    let group='';
-    for(const line of recipe.sections.Préparation||[]){
-      const text=plain(line.text);
-      if(line.kind==='group')group=text;
-      else if(text)steps.push({group,text});
-    }
+    const steps=cookingSteps(recipe);
     const start=detail.querySelector('#cook-start');
     if(!steps.length||!start)return;
     let index=progress.get(recipe.id)??0;

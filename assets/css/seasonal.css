@@ -23,13 +23,13 @@
 .feature-title small {font:600 .85rem/1.5 "DM Sans",sans-serif;display:block;letter-spacing:.04em;margin-bottom:.3rem}
 #season-carousel .feature-title {left:44px;right:44px}
 #season-carousel .feature img {transform:none}
-#recettes .filters-row {flex-flow:row nowrap;align-items:center;gap:.55rem;overflow-x:auto;padding:3px 1px 9px;scrollbar-width:thin}
-#recettes .filter-options {display:contents}
-#recettes .filter {flex:none;min-height:44px;padding:.52rem .76rem;white-space:nowrap;font-family:inherit}
-#recettes select.filter {max-width:180px;text-overflow:ellipsis}
-#recettes #sort {order:-1;background:var(--cream)}
-#recettes #result-count {margin-left:auto;white-space:nowrap}
-#recettes .filter:focus-visible {outline-offset:-3px}
+:is(#recettes,#studio) .filters-row {flex-flow:row nowrap;align-items:center;gap:.55rem;overflow-x:auto;padding:3px 1px 9px;scrollbar-width:thin}
+:is(#recettes,#studio) .filter-options {display:contents}
+:is(#recettes,#studio) .filter {flex:none;min-height:44px;padding:.52rem .76rem;white-space:nowrap;font-family:inherit}
+:is(#recettes,#studio) select.filter {max-width:180px;text-overflow:ellipsis}
+:is(#recettes,#studio) #sort {order:-1;background:var(--cream)}
+:is(#recettes,#studio) #result-count {margin-left:auto;white-space:nowrap}
+:is(#recettes,#studio) .filter:focus-visible {outline-offset:-3px}
 #month-cards {display:grid;grid-template-columns:repeat(auto-fill,minmax(min(215px,100%),1fr));gap:1.7rem 1rem}
 #month-cards a {font:600 1.16rem/1.22 var(--serif);overflow-wrap:anywhere}
 #month-cards a:hover {color:var(--accent)}

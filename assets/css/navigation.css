@@ -64,7 +64,7 @@
 .profile-stats strong {display:block;font:650 2rem var(--serif);color:var(--accent)}
 #preferences {display:grid;gap:1rem}
 #preferences label {font-weight:600}
-#preferences input:not([type=checkbox]),#studio input,#studio select {display:block;width:100%;margin-top:6px;border:1px solid var(--border);background:#fffaf4;font-weight:400;font-family:inherit;font-size:16px;color:inherit;padding:.75rem;border-radius:10px}
+#preferences input:not([type=checkbox]),#studio input,#studio .record-tools select {display:block;width:100%;margin-top:6px;border:1px solid var(--border);background:#fffaf4;font-weight:400;font-family:inherit;font-size:16px;color:inherit;padding:.75rem;border-radius:10px}
 #preferences input[type=checkbox] {width:19px;height:19px;vertical-align:middle;accent-color:var(--accent)}
 #preferences .primary-button {margin:0;justify-self:start}
 #favorites {margin-top:2rem;padding-top:2rem;border-top:1px solid var(--border)}
@@ -142,7 +142,7 @@
   color:var(--ink);border:1px solid var(--border);border-radius:24px;background:#fffaf4;
 }
 .choices button[aria-pressed=true],#studio .collection-tabs button[aria-pressed=true],#studio .views button[aria-pressed=true] {
-  background:#355a40;color:white;border-color:#355a40;
+  background:var(--accent);color:white;border-color:var(--accent);
 }
 .choices button:disabled {opacity:.48;cursor:default}
 .choices button[aria-pressed=true]::before {content:'✓ ';font-size:.87em}
@@ -223,13 +223,13 @@
   .masthead .app-header nav a.account-link:only-child {width:auto;flex-direction:row;gap:.45rem}
   .masthead .app-header nav a.account-link:only-child span {font-size:.92rem}
 }
-#recettes .filter.food-icon,#recettes #saved-only {
+:is(#recettes,#studio) .filter.food-icon,:is(#recettes,#studio) #saved-only {
   width:44px;height:44px;padding:0;display:inline-grid;place-items:center;
   border-radius:50%;line-height:1;
 }
-#recettes .food-icon {border-color:#94ab88;color:#345a3b}
-#recettes .food-icon:hover {background:#e5efdc}
-#recettes .food-icon[aria-pressed=true],#recettes #preferred[aria-pressed=true] {background:#355d3d;color:#fff;border-color:#355d3d}
+:is(#recettes,#studio) .food-icon {border-color:#94ab88;color:#345a3b}
+:is(#recettes,#studio) .food-icon:hover {background:#e5efdc}
+:is(#recettes,#studio) .food-icon[aria-pressed=true],:is(#recettes,#studio) #preferred[aria-pressed=true] {background:#355d3d;color:#fff;border-color:#355d3d}
 .footer .footer-inner nav {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem;flex:1;max-width:780px}
 .footer .footer-inner nav a {
   display:flex;gap:.55rem;align-items:center;justify-content:center;text-align:left;

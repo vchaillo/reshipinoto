@@ -1,0 +1,24 @@
+// Slightly bowed strokes and an uneven baseline echo the notebook lettering.
+const strokes = {
+  './':'M2 12q10 1 20-.5-1 8-10 8T2 12m6 9h8M9 10Q8 7 20 2M13 10l9-5M4 9Q2 8 5 5',
+  'carnet/':'M5 4Q13 2 20 3l-.5 17Q12 19 5 21Z M8 4l-.5 16M3 8h3m-3 5h3m-3 4h3M11 9l6-1m-6 4 4-.5',
+  'menu/':'M3 6Q11 4 21 5l-.5 15Q12 19 3 21Z M7 3v4m9-4v4M3 10l17-1M7 14h1m4 0h1m4-1h.5M7 17h1m4 0h1',
+  'panier/':'M2 10q8 1 20-1l-3 11-14 1Z M6 10l5-7m7 6-4-6M8 14l.5 3m4-3v3m4-4-.5 3',
+  'profil/':'M7 8c0-7 10-7 10-.5S7 14 7 8Zm-4 13c1-10 16-11 18-1q-8 1-15 .5M8 6q4 1 6-2',
+  'importer/':'M12 2q-1 7 0 13M7 11l5 5 5-6M3 15l1 6 16-1 1-6',
+  'dictionnaire/':'M12 6Q7 3 2 5l1 14q5-2 9 1 4-3 9-2l1-14q-6-1-10 2v14M5 9l4 1m-4 3 4 1m6-5 4-1m-4 5 3-1',
+  'saisons/':'M12 8C1 3 0 18 8 21q4-1 7 0c8-1 9-17-3-13Zm0 0q1-6 7-6-1 5-7 6Zm0 0L9 3M6 14q0-2 2-3',
+  'nutrition/':'M3 9q9 1 18 0-1 10-9 10T3 9Zm5 12h8M6 9Q6 5 10 6q3-6 7 0 3 0 3 3M9 13l3 3 4-4',
+  share:'M12 15q-.5-6 0-13M7 7l5-5 5 5M7 10l-4 1 1 10 16-1 .5-10H17',
+  save:'M5 4q6-2 14-1l-.5 18-7-5-7 5Z',
+  more:'M4 11a1.2 1.2 0 1 0 .1 0M12 10a1.3 1.3 0 1 0 .1 0M20 11a1.2 1.2 0 1 0 .1 0',
+  close:'M5 6q7 5 14 13M6 19Q13 10 19 5',
+  hat:'M6 15C0 15 0 6 7 6q5-8 10 0c7-1 7 9 1 9v6H6Zm0 2 12-1M9 14l-1-3m7 3 1-3',
+  list:'M9 6l12-1M9 12l11-.5M9 18h12M3 6h1M3 12h1M3 18h1',
+  grid:'M3 4l7-1v7H3Zm11 0 7-1v7h-7ZM3 14h7v7H3Zm11 0 7-1v7l-7 1Z',
+  back:'M15 5l-7 7 7 7',next:'M9 5l7 7-7 7',done:'M4 13l5 5L20 6'
+};
+
+export function icon(name,filled=false){
+  return `<svg width="23" height="23" viewBox="0 0 24 24" fill="${filled?'currentColor':'none'}" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${strokes[name]}"/></svg>`;
+}

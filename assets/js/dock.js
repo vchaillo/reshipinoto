@@ -1,3 +1,4 @@
+import { icon } from './ink.js';
 export function installDock(header,link,account){
   const dock=document.createElement('nav');
   dock.id='app-dock';
@@ -9,7 +10,7 @@ export function installDock(header,link,account){
     <div class="dock-caption">
       <h2 id="dock-title">Plus</h2>
       <button type="button" aria-label="Fermer" autofocus>
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M6 18 18 6"/></svg>
+        ${icon('close')}
       </button>
     </div>
     <nav aria-label="Autres rubriques"></nav>`;
@@ -18,14 +19,14 @@ export function installDock(header,link,account){
   more.setAttribute('aria-controls',sheet.id);
   more.setAttribute('aria-haspopup','dialog');
   more.setAttribute('aria-expanded','false');
-  more.innerHTML='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="4.5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19.5" cy="12" r="2"/></svg><span>Plus</span>';
+  more.innerHTML=icon('more')+'<span>Plus</span>';
   const items=sheet.querySelector('nav');
   const copy=path=>{
     const a=header.querySelector('[href="'+path+'"]').cloneNode(true);
     a.removeAttribute('class');
     return a;
   };
-  dock.append(link('./','Recettes','M4 20V4m-2 0v5q0 3 2 3t2-3V4m14 16V4q-4 3-4 10h4M10 19a7 7 0 0 0 4 0M9 5a7 7 0 0 1 6 0'));
+  dock.append(link('./','Recettes'));
   if(account.user){
     const book=copy('carnet/');
     book.querySelector('span').textContent='Carnet';
@@ -41,7 +42,7 @@ export function installDock(header,link,account){
     items.append(copy('profil/'));
     if(account.owner)items.append(copy('importer/'));
   }else{
-    dock.append(link('saisons/','Saisons','M12 8C1 2 1 19 9 21q3-1 6 0C23 19 23 2 12 8Zm0 0q0-5 6-6-1 5-6 6Zm0 0L9 3'),copy('profil/'));
+    dock.append(link('saisons/','Saisons'),copy('profil/'));
   }
   for(const guide of document.querySelectorAll('.footer nav a')){
     if(account.user||guide.getAttribute('href')!=='saisons/')items.append(guide.cloneNode(true));

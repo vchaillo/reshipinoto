@@ -78,3 +78,53 @@
   .app-compact #app-dock b {left:32%}
   .app-compact #app-dock {width:min(540px,calc(100% - 32px))}
 }
+
+#main .page-title {
+  font:650 clamp(2.6rem,6vw,4.8rem)/1.08 var(--serif);
+  letter-spacing:-.045em;color:var(--ink);margin:.4rem 0;text-align:left;
+}
+#main:is(.planner,.shopping,.account-page,.ideas) {padding-top:2rem}
+#main.account-page .page-title {margin-bottom:1.5rem}
+#main .weekbar {margin-top:1.4rem}
+#main #today,#main #empty-cart {color:var(--accent);min-height:44px;text-decoration:underline;text-underline-offset:4px}
+#main.planner #summary {background:var(--cream);color:var(--ink)}
+#main.planner #summary .full {border-color:var(--border)}
+.planner .meter progress,.planner #compose input {accent-color:var(--accent)}
+.planner :is(#draft p,.slot .course h3,.meal-fields h3,#week-budget,.estimate) {color:var(--accent)}
+.planner #choices>div:has(:checked),.planner #draft label:has(:checked),.planner .slot .meal-actions button:last-child {color:var(--accent);background:var(--cream)}
+#home-title {color:var(--accent);font:italic 600 clamp(2.1rem,5vw,4.5rem)/1.12 var(--serif);margin:0 0 .45rem;letter-spacing:-.045em}
+.hero-copy .kana {font:600 clamp(1.6rem,3.8vw,3.6rem)/1.35 "Hiragino Mincho ProN","Yu Mincho",serif;letter-spacing:.04em}
+#studio .filters-row {min-width:0;max-width:100%}
+#studio .filters-row button.filter:not(.food-icon) {border:1px solid var(--border)}
+#recipe .recipe-actions button {display:inline-flex;align-items:center;justify-content:center;gap:.45rem}
+@media (max-width:680px) {
+  #home-title {font-size:clamp(2rem,11vw,3.75rem)}
+  .hero-copy .kana {font-size:7vw}
+  #recipe {position:relative}
+  #recipe .recipe-actions {position:absolute;right:0;gap:.5rem}
+  #recipe .recipe-actions:has(.back-link),#recipe:has(.recipe-actions + :not(.recipe-header)) .recipe-actions {position:static}
+  #recipe .recipe-actions:has(.back-link) {justify-content:space-between;margin:0 0 .7rem}
+  #recipe .recipe-actions .back-link {width:auto;flex:1;min-width:0}
+  #recipe .recipe-actions button {height:44px;width:44px;padding:0;background:var(--cream);color:var(--accent)}
+  #recipe .recipe-actions button span {display:none}
+  #recipe .recipe-actions svg {width:24px;height:24px}
+  #recipe .recipe-header {display:flex;flex-direction:column;align-items:stretch;gap:0;text-align:left}
+  #recipe .recipe-info {order:1}
+  #recipe .recipe-header>div:first-child {display:contents}
+  #recipe .recipe-header .eyebrow {padding-right:104px;min-height:44px;display:flex;align-items:center}
+  #recipe .recipe-header h1 {clear:both;font-size:clamp(2.35rem,10vw,3.6rem);overflow-wrap:anywhere}
+  #recipe .recipe-header .hero-intro {max-width:none}
+  #recipe .recipe-header :is(img,.no-cover) {width:100%;margin:1rem 0;display:block}
+}
+:is(#recettes,#studio) .filters-row select.filter {font-size:.875rem;font-weight:600;width:auto;border-radius:100px;margin:0}
+#recipe h1[tabindex="-1"]:focus {outline:none}
+#studio .collection-tabs button {display:inline-flex;align-items:center;gap:.25rem}
+#studio .collection-tabs svg {width:17px;height:17px}
+#studio .record-tools .search {width:100%;margin:0}
+#studio .search input {background:none;border:none;padding:.55rem 0;margin:0}
+#studio .record-tools label.search {display:flex;align-items:center;gap:.55rem}
+#studio .search input {min-width:0}
+#studio .filters-row button.food-icon {border:1px solid #94ab88}
+@media (max-width:680px){
+  #studio .record-tools label.search {grid-column:1/-1}
+}
