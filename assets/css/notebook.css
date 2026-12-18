@@ -143,3 +143,35 @@ button:hover i {transform:rotate(-5deg)}
   #alphabet {display:grid;grid-template-columns:repeat(7,1fr)}
 }
 @media print {.recipe-section a.word {text-decoration:none}}
+
+.chapter-title a {display:none}
+@media(min-width:761px) {
+  .nutrition-guide .lead {padding-top:0}
+  .nutrition-guide .lead>div {display:flex;flex-direction:column}
+  .nutrition-guide .tabs {order:-1;margin-bottom:2rem}
+}
+.nutrition-guide .next {
+  display:flex;align-items:center;justify-content:space-between;gap:1rem;
+  padding:1rem 1.3rem;max-width:28rem;border-radius:20px;text-decoration:none;
+  background:var(--solid,var(--accent));color:white;font:650 1.55rem/1.2 var(--serif);
+}
+.nutrition-guide .next small {display:block;font:600 .88rem/1.5 "DM Sans",sans-serif}
+.nutrition-guide .next svg {flex:none}
+@media(max-width:760px) {
+  .nutrition-guide {padding-top:1.25rem}
+  .nutrition-guide .lead {padding:0 0 1.6rem}
+  .chapter-title {display:grid;align-items:center;grid-template-columns:46px 1fr 46px;gap:6px}
+  .chapter-title h1 {margin:0;text-align:center;font-size:clamp(1.6rem,7.7vw,2.7rem);overflow-wrap:anywhere}
+  .chapter-title a {display:grid;place-items:center;height:46px;border-radius:50%;background:var(--cream);color:var(--accent)}
+  .chapter-back svg {transform:rotate(180deg)}
+  .nutrition-guide .tabs {display:flex;justify-content:center;flex-wrap:nowrap;border:none;margin-bottom:.6rem}
+  .nutrition-guide .tabs a {display:grid;place-items:center;width:40px;height:40px;font-size:0;padding:0;border:0}
+  .nutrition-guide .tabs a::before {content:"";width:8px;height:8px;background:var(--muted);opacity:.45;border-radius:10px}
+  .nutrition-guide .tabs a[aria-current]::before {width:26px;opacity:1;background:var(--accent)}
+  .nutrition-guide .next {max-width:none}
+}
+@media(prefers-reduced-motion:no-preference) {
+  .nutrition-guide :is(.next,.chapter-title a) {transition:transform .18s ease}
+  .nutrition-guide .next:active {transform:scale(.975)}
+  .chapter-title a:active {transform:scale(.89)}
+}
