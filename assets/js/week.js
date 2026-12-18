@@ -312,9 +312,33 @@ async function init() {
     el('days').querySelector('[data-slot="'+active+'"]').focus({preventScroll:true});
   };
   window.addEventListener('plan-update',event=>{if(event.detail===weekId())load();},{signal});
-  el('previous').onclick = () => { start = shift(start,-7); load(); };
-  el('next').onclick = () => { start = shift(start,7); load(); };
-  el('today').onclick = () => { start = monday(new Date()); load(); };
+  // Animate only explicit week navigation, not background plan updates.
+  let weekMotion = [];
+  function changeWeek(target, arrow) {
+    const direction = Math.sign(target.getTime() - start.getTime());
+    if (!direction) return;
+    weekMotion.forEach(animation => animation.cancel());
+    weekMotion = [];
+    start = target;
+    load();
+    if (!window.matchMedia('(prefers-reduced-motion: no-preference)').matches) return;
+    const timing = {duration:320,easing:'cubic-bezier(.22,.75,.22,1)'};
+    for (const [id, distance] of [['dates',24],['days',28],['week-count',24],['total-price',16],['week-score',16],['budget-panel',16],['score-panel',16]]) {
+      const node = el(id);
+      if (!node || node.hidden || !node.getClientRects().length || !node.animate) continue;
+      weekMotion.push(node.animate([
+        {transform:'translateX('+direction*distance+'px)',opacity:.25},
+        {transform:'translateX(0)',opacity:1}
+      ],timing));
+    }
+    if (arrow?.animate) weekMotion.push(arrow.animate([
+      {transform:'scale(1)'},{transform:'scale(.88)'},{transform:'scale(1)'}
+    ],{duration:240,easing:'ease-out'}));
+  }
+  signal.addEventListener('abort',()=>weekMotion.forEach(animation=>animation.cancel()),{once:true});
+  el('previous').onclick = () => changeWeek(shift(start,-7),el('previous'));
+  el('next').onclick = () => changeWeek(shift(start,7),el('next'));
+  el('today').onclick = () => changeWeek(monday(new Date()));
   load();
   if(requestedDate&&Number.isFinite(initialDate.getTime())){
     const day=el('days').children[(initialDate.getDay()+6)%7];
