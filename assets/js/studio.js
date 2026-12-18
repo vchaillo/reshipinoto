@@ -3,7 +3,7 @@ import { icon } from './ink.js?v=tiles1';
 import { recipeFilters } from './filters.js?v=rice1';
 import { account,profile,cloud,saveOptions,catalog,writeRecipe,mine,moderate } from './account.js?v=flow1';
 import { ask } from './dialogs.js';
-import { createEditor } from './editor.js?v=prep1';
+import { createEditor } from './editor.js?v=editor4';
 import { escape,cover } from './recipe-view.js?v=rice1';
 
 const get=id=>document.getElementById(id);
