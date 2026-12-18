@@ -62,6 +62,7 @@ if(user){
       button.onclick=()=>{allow[key]=!allow[key];drawDiet();};
     }
     get('diet-info').textContent=descriptions[diet()];
+    // Preserve legacy no-fish preferences until the user chooses another diet.
   }
   drawDiet();
   const controls=fields.map(key=>preferenceField(key));
