@@ -4,7 +4,7 @@ import { suggestMeal, sequence, alternatives } from './single-meal.js?v=prep1';
 import { seasonalRecipes } from './catalog.js?v=season2';
 import { warning } from './preferences.js';
 import { budget, euros } from './budget.js';
-import { escape, cover } from './recipe-view.js?v=ink1';
+import { escape, cover } from './recipe-view.js?v=rice1';
 
 export function setupMealPicker(recipes,accepts,preferred,profile){
   const dialog=document.querySelector('#meal-picker');
@@ -20,16 +20,21 @@ export function setupMealPicker(recipes,accepts,preferred,profile){
   veg.checked=veg.disabled=vegetarian;
   const time=get('time');
   const choicesFor=i=>alternatives(groups[i],selection,i,Number(time.value));
+  const enabled=[false,true,false];
   let groups,selection;
+  const sum=items=>items.reduce((total,r)=>total+(r?minutes(r):0),0);
 
   function render(){
-    const total=selection.reduce((sum,r)=>sum+minutes(r),0);
-    get('total').textContent='≈ '+duration(total)+' hors cuisson et repos';
+    const total=sum(selection);
+    const missing=sequence.filter((_,i)=>enabled[i]&&!selection[i]);
+    get('total').textContent=missing.length?'Augmente la durée ou retire un filtre.':'≈ '+duration(total)+' hors cuisson et repos';
     courses.innerHTML=groups.map((group,i)=>{
-      const choices=choicesFor(i);
-      const r=selection[i];
       const label=sequence[i];
-      if(!r)return '<div class="course-missing">'+label+' · Aucun résultat</div>';
+      const service=i===0?'une entrée':'un dessert';
+      if(!enabled[i])return `<button type="button" class="add-course" data-toggle="${i}"><span aria-hidden="true">＋</span> Ajouter ${service}</button>`;
+      const remove=i===1?'':`<button type="button" data-toggle="${i}" aria-label="Retirer ${service}">${icon('close')}</button>`;
+      const r=selection[i];
+      if(!r)return `<div class="course"><span class="no-choice">${label} · Aucun choix compatible</span>${remove}</div>`;
       const cost=prices.get(r.id);
       return `<div class="course">
         <a href="#recette/${encodeURIComponent(r.id)}">
@@ -37,36 +42,39 @@ export function setupMealPicker(recipes,accepts,preferred,profile){
           <span><small>${label} · ${duration(minutes(r))}</small><strong>${escape(r.name)}</strong>
           ${cost?'<small>≈ '+euros(cost.amount)+' / '+escape(cost.unit)+'</small>':''}</span>
         </a>
-        <button data-change="${i}" aria-label="Changer · ${label}" ${choices.length<2?'disabled':''}>${icon('refresh')}</button>
+        <button data-change="${i}" aria-label="Changer · ${label}" ${choicesFor(i).length<2?'disabled':''}>${icon('refresh')}</button>
+        ${remove}
       </div>`;
     }).join('');
-    again.disabled=groups.every((group,i)=>choicesFor(i).length<2);
-    feedback.textContent=selection.some(r=>!r)?'Retire un filtre pour compléter le repas.':again.disabled?'Une seule combinaison correspond à tes critères.':'';
+    again.disabled=!!missing.length||groups.every((group,i)=>!enabled[i]||choicesFor(i).length<2);
+    feedback.textContent=missing.length?'Aucun choix pour '+missing.join(', '):selection.filter(Boolean).map(r=>r.name).join(', ');
   }
 
   function propose(repeat=false){
     const month=new Date().getMonth()+1;
     const pool=season.checked?seasonalRecipes(eligible,month,{includeUnpictured:true}).map(item=>item.recipe):eligible;
-    const previous=repeat?selection.map(r=>r?.id):[];
-    const result=suggestMeal(pool,{
-      month,previous,limit:Number(time.value)||Infinity,used:new Set(),
-      allowed:id=>(!veg.checked||accepts(id,'vegetarian'))&&(!cheap.checked||prices.get(id)?.level===1)
-    });
-    groups=result.groups;
-    if(result.missing){
-      selection=[];
-      courses.innerHTML='<div class="course-missing">'+(result.tooLong?
-        'Aucun repas complet dans ce délai. Augmente la durée ou retire un filtre.':
-        'Aucun choix pour '+result.missing.join(', ')+'. Retire un filtre.')+'</div>';
-      get('total').textContent='Hors cuisson et repos';
-      feedback.textContent=courses.textContent;
-      again.disabled=true;
-      return;
+    const previous=selection||[];
+    const limit=Number(time.value)||Infinity;
+    const allowed=id=>(!veg.checked||accepts(id,'vegetarian'))&&(!cheap.checked||prices.get(id)?.level===1);
+    const available=pool.filter(r=>allowed(r.id));
+    groups=['Entrées','Plats','Desserts'].map(type=>available.filter(r=>r.category===type));
+    // Reserve enough time for each remaining course before choosing a main.
+    const order=[1,0,2].filter(i=>enabled[i]);
+    const shortest=groups.map(group=>group.reduce((n,r)=>Math.min(n,minutes(r)),Infinity));
+    const feasible=order.reduce((n,i)=>n+shortest[i],0)<=limit;
+    const full=feasible&&enabled.every(Boolean)&&(repeat||!previous[1])?
+      suggestMeal(available,{month,used:new Set(),allowed:()=>true,limit,previous:previous.map(r=>r?.id)}):null;
+    selection=[null,null,null];
+    for(const [pos,i] of order.entries()){
+      const reserve=feasible?order.slice(pos+1).reduce((n,j)=>n+shortest[j],0):0;
+      const candidates=groups[i].filter(r=>sum(selection)+minutes(r)+reserve<=limit);
+      if(!candidates.length)continue;
+      const preferred=candidates.find(r=>r.id===full?.ids?.[i]);
+      const others=candidates.filter(r=>r.id!==previous[i]?.id);
+      const pool=repeat&&others.length?others:candidates;
+      selection[i]=(!repeat&&candidates.includes(previous[i])&&previous[i])||
+        (pool.includes(preferred)&&preferred)||pool[Math.floor(Math.random()*pool.length)];
     }
-    selection=groups.map((group,i)=>group.find(r=>r.id===result.ids[i]));
-    if(repeat)selection.forEach((r,i)=>{
-      if(r.id===previous[i])selection[i]=choicesFor(i).find(item=>item.id!==r.id)||r;
-    });
     get('hint').textContent=[
       season.checked?'Au moins un fruit ou légume du mois par recette.':'',
       cheap.checked?'Moins de 2 € par personne ou par pièce pour chaque recette.':''
@@ -76,6 +84,14 @@ export function setupMealPicker(recipes,accepts,preferred,profile){
 
   courses.onclick=event=>{
     if(event.target.closest('a')){dialog.close();return;}
+    const toggle=event.target.closest('[data-toggle]');
+    if(toggle){
+      const i=Number(toggle.dataset.toggle);
+      enabled[i]=!enabled[i];
+      propose();
+      courses.querySelector('[data-toggle="'+i+'"]').focus({preventScroll:true});
+      return;
+    }
     const button=event.target.closest('[data-change]');
     if(!button)return;
     const i=Number(button.dataset.change);
@@ -89,5 +105,10 @@ export function setupMealPicker(recipes,accepts,preferred,profile){
     dialog.showModal();
   };
   for(const input of [veg,season,cheap,time])input.onchange=()=>propose();
-  again.onclick=()=>propose(true);
+  again.onclick=()=>{
+    if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+      again.querySelector('svg').animate?.([{transform:'rotate(0)'},{transform:'rotate(360deg)'}],{duration:480,easing:'ease-in-out'});
+    }
+    propose(true);
+  };
 }

@@ -1,10 +1,10 @@
 import { prepTag } from './prep.js';
-import { setupMealPicker } from './meal-picker.js?v=prep1';
+import { setupMealPicker } from './meal-picker.js?v=rice1';
 import { icon } from './ink.js?v=tiles1';
 import { cookingMode } from './cooking.js?v=meal1';
 import { suggest } from './missing.js';
 import { recipeScreen } from './screen.js?v=flow1';
-import { recipeFilters } from './filters.js?v=tiles1';
+import { recipeFilters } from './filters.js?v=rice1';
 import { attachAllergens } from './allergens.js';
 import { seasonalRecipes, ingredientLinks } from './catalog.js?v=season2';
 import { carousel } from './carousel.js?v=flow1';
@@ -12,7 +12,7 @@ import { addItems } from './cart.js?v=flow1';
 import { chefFor, setChef } from './chefs.js?v=flow1';
 import { catalog,account,profile,saveProfile,privateRecipe } from './account.js?v=flow1';
 import { warning } from './preferences.js';
-import { renderRecipe, section, cover, escape, byline } from './recipe-view.js?v=tiles1';
+import { renderRecipe, section, cover, escape, byline } from './recipe-view.js?v=rice1';
 import { priceTag, breakdown } from './budget.js?v=tiles1';
 import { setupPrinting } from "./printing.js?v=ink1";
 import { dictionary } from './glossary.js?v=flow1';
@@ -186,7 +186,7 @@ async function start() {
     }
     if (!activeRecipe) {
       parent = undefined;
-      document.title = 'レシピノート';
+      document.title = 'Reshipinoto';
       const target = location.hash === '#recettes' ? document.querySelector('#recettes') : null;
       if (target) target.scrollIntoView();
       else if (wasOpen) window.scrollTo(0, homePosition);
@@ -227,7 +227,7 @@ async function start() {
     cook(recipe);
     detail.querySelector('#share-one').onclick=()=>printRecipes(true);
     parent = undefined;
-    document.title = `${recipe.name} — レシピノート`;
+    document.title = `${recipe.name} — Reshipinoto`;
     detail.querySelector('h1').focus({preventScroll: true});
     window.scrollTo(0, 0);
   }

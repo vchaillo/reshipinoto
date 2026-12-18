@@ -314,3 +314,29 @@ html.app-compact {scroll-padding-top:0}
 #meal-idea,#browse-all {text-wrap:balance}
 .quick-facts>button::after {content:"";width:6px;height:6px;border:solid var(--accent);border-width:0 1.5px 1.5px 0;transform:rotate(45deg);margin:0 0 2px}
 .quick-facts>button[aria-expanded=true]::after {transform:translateY(3px) rotate(225deg)}
+
+/* Optional first and last courses keep the main in the middle. */
+#meal-picker .add-course {align-self:center;display:flex;align-items:center;justify-content:center;gap:.45rem;background:transparent;color:var(--accent);border:1px dashed #ca9679;border-radius:16px;min-height:60px;font:600 .94rem "DM Sans",sans-serif}
+#meal-picker .add-course span {font-size:1.35rem}
+#meal-picker .add-course:is(:hover,:active) {background:var(--cream)}
+#meal-picker .course {gap:0}
+#meal-picker .course .no-choice {flex:1}
+#meal-picker .course button[data-toggle] {color:var(--muted)}
+#meal-picker .course button[data-toggle] svg {width:18px;height:18px}
+#meal-picker .course button[disabled] {display:none}
+#meal-picker .course a {gap:.55rem}
+#meal-again svg {transform-origin:center}
+@media(max-width:380px){
+  #meal-picker .course a img {width:46px}
+  #meal-picker .course strong {font-size:.98rem}
+  #meal-picker .course small {font-size:.72rem}
+}
+#filter-panel .filter-fields {grid-template-columns:repeat(2,minmax(0,1fr))}
+#filter-panel .filter-fields label:last-child:nth-child(odd) {grid-column:1/-1}
+#filter-panel .filter-switches {flex-wrap:nowrap;border:0;padding:4px 3px}
+:is(#recettes,#studio) #filter-panel .filter-switches button.filter:not([hidden]) {flex:1;justify-content:center;padding:0;min-width:44px;background:#fffaf4;color:var(--ink);border:1px solid var(--border);border-radius:14px}
+:is(#recettes,#studio) #filter-panel .filter-switches button.filter[aria-pressed=true]:not([hidden]) {background:var(--accent);border-color:var(--accent);color:white}
+#filter-panel .filter-switches svg {width:23px;height:23px}
+#filter-panel .filter-footer {display:flex;align-items:center;gap:.5rem;border-bottom:1px solid var(--border);padding:.25rem 3px}
+#filter-panel #reset-filters {margin-left:auto;min-height:44px;border:0;background:none;color:var(--accent);font:600 .85rem "DM Sans",sans-serif}
+#filter-panel #preferred:not([hidden]) {font-size:.78rem}

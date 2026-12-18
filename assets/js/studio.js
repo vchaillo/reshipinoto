@@ -1,10 +1,10 @@
 import { minutes, prepTag } from './prep.js';
 import { icon } from './ink.js?v=tiles1';
-import { recipeFilters } from './filters.js?v=tiles1';
+import { recipeFilters } from './filters.js?v=rice1';
 import { account,profile,cloud,saveOptions,catalog,writeRecipe,mine,moderate } from './account.js?v=flow1';
 import { ask } from './dialogs.js';
 import { createEditor } from './editor.js?v=prep1';
-import { escape,cover } from './recipe-view.js?v=ink1';
+import { escape,cover } from './recipe-view.js?v=rice1';
 
 const get=id=>document.getElementById(id);
 const labels={submitted:'Soumise',rejected:'Refusée',find:'À rechercher',try:'À tester',refine:'À peaufiner',incomplete:'Incomplète',review:'À vérifier',private:'Privée',published:'Publiée'};

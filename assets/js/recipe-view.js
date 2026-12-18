@@ -39,7 +39,7 @@ export function byline(recipe, editable=false) {
 
 export function cover(recipe, lazy = false) {
   if(recipe.photo) return `<img src="${escape(recipe.photo)}" alt="${escape(recipe.name)}">`;
-  if (recipe.local || recipe.noPhoto) return '<div class="no-cover"><span aria-hidden="true">✷</span></div>';
+  if (recipe.local || recipe.noPhoto) return '<img class="notebook-cover" src="assets/images/recipe-notebook.webp" alt="">';
   return `<img src="assets/images/${escape(recipe.id)}.webp" alt="${escape(recipe.name)}"${lazy ? ' loading="lazy" decoding="async"' : ''}>`;
 }
 
