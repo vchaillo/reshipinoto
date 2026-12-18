@@ -84,8 +84,6 @@
 #editor #recipe-veg {width:18px;height:18px;vertical-align:middle}
 @media(max-width:600px){.ideas .topline h1 {font-size:2rem}.ideas #create {flex:none}}
 #records a {display:inline-flex;align-items:center;font-size:.9rem;color:var(--leaf);font-weight:600;min-height:44px}
-#rules-panel {margin-bottom:1rem}
-#rules-message {color:var(--muted);font-size:.92rem}
 
 #preferences>div {min-width:0}
 #preferences .tag-field {
@@ -164,7 +162,6 @@
 #records[data-view=grid] .record-link {display:block;flex:auto}
 #records[data-view=grid] .record-photo {width:100%;margin-bottom:.8rem}
 #records[data-view=grid] h3 {font-size:1.52rem}
-#rules-panel {margin-top:3rem;padding-top:1rem;border-top:1px solid var(--border)}
 @media(max-width:690px){
   #studio .record-tools {grid-template-columns:1fr auto}
   #studio-search {grid-column:1/-1}

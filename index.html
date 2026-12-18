@@ -34,7 +34,7 @@
   <link rel="stylesheet" href="assets/css/menu.css?v=night1" data-pages="home menu panier profil" media="not all">
   <link rel="stylesheet" href="assets/css/ideas.css?v=editor4" data-pages="importer carnet" media="not all">
   <link rel="stylesheet" href="assets/css/cooking.css?v=night1" data-pages="home" media="not all">
-  <link rel="stylesheet" href="assets/css/navigation.css?v=mark2">
+  <link rel="stylesheet" href="assets/css/navigation.css?v=book2">
   <link rel="stylesheet" href="assets/css/chefs.css?v=night1" data-pages="home profil importer carnet saisons" media="not all">
   <link rel="stylesheet" href="assets/css/seasonal.css?v=seasonnav3" data-pages="home profil saisons carnet" media="not all">
   <link rel="stylesheet" href="assets/css/shopping.css?v=night1" data-pages="menu panier" media="not all">
@@ -43,7 +43,7 @@
   <link rel="stylesheet" href="assets/css/exports.css?v=night1">
   <link rel="stylesheet" href="assets/css/planner.css?v=week2" data-pages="menu" media="not all">
   <script type="importmap">{"imports":{"./assets/js/account.js?v=flow1":"./assets/js/account.js?v=book1"}}</script>
-  <script type="module" src="assets/js/router.js?v=book1"></script>
+  <script type="module" src="assets/js/router.js?v=book2"></script>
 </head>
 <body>
   <div id="launch-screen" role="status" aria-label="Chargement de Reshipinoto">
@@ -104,7 +104,7 @@
     </div>
   </header>
 
-  <p class="shell" role="alert" id="planner-notice" hidden>Panier et menu en mémoire temporaire. Synchronisation indisponible. Vérifie la connexion et les <a href="carnet/">règles Firestore dans Mon carnet</a>.</p>
+  <p class="shell" role="alert" id="planner-notice" hidden>Panier et menu en mémoire temporaire. Synchronisation indisponible. Vérifie ta connexion et réessaie.</p>
   <div id="route-progress" role="status" aria-label="Chargement" hidden></div>
   <div id="outlet"></div>
   <footer class="footer">
@@ -595,7 +595,6 @@
   </div>
   <p id="studio-status" role="status">Chargement…</p>
   <div id="records"></div>
-  <div id="rules-panel" hidden><button id="copy-rules" class="filter">Copier les règles Firestore</button><p id="rules-message" role="status"></p></div>
 </section>
 </main>
 <dialog id="editor" aria-label="Fiche recette"><form id="draft">
