@@ -54,9 +54,13 @@ with sync_playwright() as runtime:
     expect(page.locator('#cook-group')).to_contain_text('La veille')
     for _ in range(3): page.click('#cook-next')
     expect(page.locator('#cook-group')).to_contain_text('Le jour même')
-    page.set_viewport_size({'width':667,'height':320})
+    for _ in range(7): page.click('#cook-next')
+    expect(page.locator('#cook-text')).to_contain_text('Prélever de fins copeaux')
+    page.set_viewport_size({'width':568,'height':320})
+    page.wait_for_function("!document.querySelector('.cook-copy').getAnimations().length")
     assert page.locator('#cook-next').bounding_box()['y'] < 270
-    assert page.locator('#cook-stage').evaluate('el=>el.scrollHeight>el.clientHeight')
+    assert page.locator('#cook-stage').evaluate('el=>{el.scrollTop=100;return el.scrollTop>0}')
+    assert page.locator('#cook-next').bounding_box()['y'] < 270
     page.set_viewport_size({'width':390,'height':844})
     print('Cooking mode, touch gestures, portions, checklist, resume and landscape passed')
     page.evaluate("location.hash=''")
