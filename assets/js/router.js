@@ -20,6 +20,7 @@ function identify(url){
   return {name:name||'home',path,key:path+url.search,href:path+url.search+url.hash};
 }
 function activeLinks(){
+  window.dispatchEvent(new Event('routechange'));
   for(const a of document.querySelectorAll('.masthead nav a,.footer nav a')){
     if(a.pathname===location.pathname)a.setAttribute('aria-current','page');
     else a.removeAttribute('aria-current');
@@ -92,10 +93,10 @@ async function boot(){
   const route=identify(new URL(location.href));
   history.replaceState(null,'',route.href);
   if(!document.getElementById('outlet')){
-    const response=await fetch(new URL('index.html?v=cook1',root));
+    const response=await fetch(new URL('index.html?v=dock1',root));
     if(!response.ok)throw Error('Missing application shell');
     const shell=new DOMParser().parseFromString(await response.text(),'text/html');
-    for(const node of shell.head.querySelectorAll('meta[name=description],link')){
+    for(const node of shell.head.querySelectorAll('meta[name=description],link:not([rel=manifest]):not([rel=apple-touch-icon])')){
       if(node.getAttribute('href')?.startsWith('assets/css/styles.css'))continue;
       document.head.append(document.importNode(node,true));
     }
@@ -103,7 +104,7 @@ async function boot(){
   }
   progress=document.getElementById('route-progress');
   outlet=document.getElementById('outlet');
-  import('./navigation.js?v=flow1').then(activeLinks).catch(console.error);
+  import('./navigation.js?v=dock1').then(activeLinks).catch(console.error);
   document.addEventListener('click',event=>{
     if(event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
     const anchor=event.target.closest?.('a[href]');
