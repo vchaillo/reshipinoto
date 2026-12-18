@@ -53,13 +53,17 @@ async function initialize(){
     await api.getDocFromServer(api.doc(db,'system/owner'));
   }catch(error){
     if(error.code!=='permission-denied')throw error;
+    account.member=true;
+  }
+  try{ restore((await api.getDocFromServer(profileRef)).data()); }
+  catch(error){
+    if(error.code!=='permission-denied')throw error;
     account.denied=true;
     await identity.signOut(auth);
     return;
   }
-  restore((await api.getDocFromServer(profileRef)).data());
   account.user=user;
-  account.owner=true;
+  account.owner=!account.member;
   await openPlanner(user.uid);
   identity.onAuthStateChanged(auth,next=>{
     if(next?.uid!==user.uid)location.reload();
@@ -97,10 +101,21 @@ export async function disconnect(){
   location.reload();
 }
 export async function saveProfile(changes,food){
-  if(!account.owner || account.error)throw Error('Profile unavailable');
+  if(!account.user || account.error)throw Error('Profile unavailable');
   const next={...profile,...changes};
   if(food)await saveOptions({food},next);
-  else if(cloud)await api.setDoc(profileRef,next);
+  else if(cloud){
+    const removed=changes.saved && profile.saved.filter(id=>!changes.saved.includes(id));
+    const batch=api.writeBatch(db);
+    batch.set(profileRef,next);
+    let book;
+    if(removed?.length && !account.owner){
+      book=await loadBook();
+      batch.update(book.ref,{saved:api.arrayRemove(...removed)});
+    }
+    await batch.commit();
+    if(book)book.saved=book.saved.filter(id=>!removed.includes(id));
+  }
   if(!cloud)localStorage.setItem(profileKey,JSON.stringify(next));
   Object.assign(profile,next);
 }
@@ -128,7 +143,7 @@ function readRecipe(snapshot){
   const amount=Number.isInteger(base)&&base>0&&base<=100?base:0;
   const unit=text(r.yield?.unit)||'personne',plural=text(r.yield?.plural)||'personnes';
   const photo=/^(assets\/images\/[a-z0-9-]+\.webp(?:\?v=\d+)?|data:image\/jpeg;base64,[A-Za-z0-9+/=]+)$/.test(text(r.photo))?r.photo:'';
-  return {id,prepMinutes:Number(r.prepMinutes)||null,ownerId:text(r.ownerId),managed:true,status:text(r.status),name:text(r.name),chef:text(r.chef),
+  return {id,inBook:r.inBook===true,prepMinutes:Number(r.prepMinutes)||null,ownerId:text(r.ownerId),managed:true,status:text(r.status),name:text(r.name),chef:text(r.chef),
     category:text(r.category),categories:[text(r.category)],summary:text(r.summary),photo,noPhoto:!photo,
     source:/^https?:\/\//i.test(text(r.source))?r.source:'',addedAt:text(r.addedAt),sections,
     vegetarian:r.vegetarian===true,incomplete:r.status==='incomplete',review:r.status==='review',
@@ -150,13 +165,19 @@ export async function catalog(manage=false){
 }
 async function readCatalog(manage){
   await ready;
-  if(manage && !account.owner)throw Error('Sign in first');
+  if(manage && !account.user)throw Error('Sign in first');
   if(cloud){
     const ref=api.collection(db,'recipes');
     const load=async constraint=>(await api.getDocsFromServer(api.query(ref,constraint))).docs.map(readRecipe).filter(Boolean);
     if(!manage)return load(api.where('status','==','published'));
+    if(!account.owner){
+      const privateRows=(await api.getDocsFromServer(api.collection(profileRef,'recipes'))).docs.map(readRecipe).filter(Boolean);
+      if(!profile.saved.length)return privateRows;
+      const saved=new Set(profile.saved);
+      return privateRows.concat((await catalog()).filter(r=>saved.has(r.id)));
+    }
     const own=await load(api.where('ownerId','==',account.user.uid));
-    if(!account.owner)return own;
+
     const queue=await load(api.where('status','in',['submitted','published']));
     return [...own,...queue.filter(r=>!mine(r))];
   }
@@ -169,22 +190,37 @@ async function readCatalog(manage){
 }
 export async function privateRecipe(id){
   if(account.owner&&!cloud)return (await catalog(true)).find(r=>r.id===id);
-  if(!account.owner||!cloud||!/^[a-z0-9-]+$/.test(id))return null;
-  const doc=await api.getDocFromServer(api.doc(db,'recipes',id));
+  if(!account.user||!cloud||!/^[a-z0-9-]+$/.test(id))return null;
+  const doc=await api.getDocFromServer(recipeRef(id));
   return doc.exists()?readRecipe(doc):null;
 }
 export async function writeRecipe(recipe,remove=false){
-  if(!account.owner||account.error||(cloud&&!account.seeded))throw Error('Sign in first');
+  if(!account.user||account.error||(cloud&&!account.seeded))throw Error('Sign in first');
   const {managed,allergens,...record}=recipe;
   if(record.ownerId && !mine(record))throw Error('Not your recipe');
   record.ownerId=account.user.uid;
+  if(isDraft(record))record.inBook=false;
   if(cloud){
-    const ref=api.doc(db,'recipes',record.id);
-    if(remove)await api.deleteDoc(ref);
-    else await api.setDoc(ref,record);
+    const ref=recipeRef(record.id);
+    const batch=api.writeBatch(db);
+    if(remove)batch.delete(ref);
+    else batch.set(ref,record);
+    if(!bookState && !account.owner)await loadBook();
+    if(bookState){
+      const entry=api.doc(bookState.ref,'entries',record.id);
+      if(!remove && record.inBook && !isDraft(record)){
+        const {name,category,summary,sections,portions,photo}=record;
+        const lines=key=>(sections[key]||[]).map(line=>String(line.text||''));
+        batch.set(entry,{name,category,summary:summary||'',portions:portions||'',
+          photo:photo||(!record.noPhoto?'assets/images/'+record.id+'.webp':''),
+          ingredients:lines('Ingrédients'),steps:lines('Préparation'),cooking:lines('Cuisson')});
+      }else batch.delete(entry);
+    }else if(record.inBook || recipe.inBook)throw Error('Book unavailable');
+    await batch.commit();
   }else localStorage.setItem(changesKey,JSON.stringify({...changes(),[record.id]:remove?null:record}));
   snapshot=null;
   recipe.ownerId=record.ownerId;
+  recipe.inBook=record.inBook===true;
 }
 export async function moderate(record,status){
   if(!account.owner || !cloud)throw Error('Owner only');
@@ -224,7 +260,7 @@ function updateBasket(cart,options,nextProfile){
   return task;
 }
 export async function saveOptions(options,nextProfile){
-  if(!account.owner)throw Error('Sign in first');
+  if(!account.user)throw Error('Sign in first');
   if(cloud)applyOptions(await updateBasket(null,options,nextProfile));
   else{
     const next={food:account.food,view:account.view,...options};
@@ -313,4 +349,55 @@ export async function appendToWeek(id,index,recipeId){
   plans.set(id,JSON.stringify(result.week));
   window.dispatchEvent(new CustomEvent('plan-update',{detail:id}));
   return result.added;
+}
+
+function recipeRef(id){
+  return account.owner?api.doc(db,'recipes',id):api.doc(profileRef,'recipes',id);
+}
+export function isDraft(r){
+  const hasContent=key=>r.sections?.[key]?.some(line=>line.kind!=='group' && line.text?.trim());
+  return !['private','published'].includes(r.status)||!hasContent('Ingrédients')||!hasContent('Préparation');
+}
+let bookState;
+export async function loadBook(){
+  if(!account.user||!cloud)throw Error('Cloud account required');
+  const pointer=api.doc(profileRef,'books','main');
+  const token=await api.runTransaction(db,async tx=>{
+    const current=await tx.get(pointer);
+    if(current.exists())return current.data().token;
+    const token=crypto.randomUUID();
+    tx.set(pointer,{token});
+    tx.set(api.doc(db,'bookKeys',token),{uid:account.user.uid});
+    tx.set(api.doc(db,'books',token),{title:'Mon carnet',color:'clay',font:'serif',active:false,saved:[]});
+    return token;
+  });
+  const ref=api.doc(db,'books',token);
+  const data=(await api.getDocFromServer(ref)).data();
+  return bookState={...data,ref,token};
+}
+export async function updateBook(settings){
+  if(!bookState)throw Error('No book');
+  await api.updateDoc(bookState.ref,settings);
+  Object.assign(bookState,settings);
+}
+export async function listFavorite(id,include){
+  const update=include?api.arrayUnion(id):api.arrayRemove(id);
+  await api.updateDoc(bookState.ref,{saved:update});
+  bookState.saved=bookState.saved.filter(key=>key!==id);
+  if(include)bookState.saved.push(id);
+}
+export async function readBook(token){
+  if(!cloud||!/^[-a-f0-9]{36}$/.test(token))throw Error('Invalid link');
+  const ref=api.doc(db,'books',token);
+  const data=(await api.getDocFromServer(ref)).data();
+  if(!data?.active)throw Error('Not published');
+  const entries=(await api.getDocsFromServer(api.collection(ref,'entries'))).docs.map(doc=>doc.data());
+  const ids=new Set(data.saved);
+  if(ids.size){
+    for(const recipe of await catalog()){
+      if(ids.has(recipe.id))entries.push({name:recipe.name,category:recipe.category,link:recipe.id,
+        photo:recipe.photo||(!recipe.noPhoto?'assets/images/'+recipe.id+'.webp':'')});
+    }
+  }
+  return {...data,entries};
 }

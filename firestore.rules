@@ -18,8 +18,8 @@ service cloud.firestore {
       allow delete: if owner();
     }
     match /users/{uid} {
-      allow get, delete: if owner() && request.auth.uid == uid;
-      allow create, update: if owner() && request.auth.uid == uid
+      allow get, delete: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null && request.auth.uid == uid
         && request.resource.data.keys().hasOnly(['vegetarian','diet','allergies','intolerances','dislikes','saved'])
         && request.resource.data.get('diet','all') in ['all','noFish','fish','vegetarian','vegan']
         && request.resource.data.vegetarian is bool && request.resource.data.saved is list
@@ -28,7 +28,7 @@ service cloud.firestore {
     }
     match /users/{uid}/planner/{item} {
       function ownPlanner() {
-        return owner() && request.auth.uid == uid;
+        return request.auth != null && request.auth.uid == uid;
       }
       allow read: if ownPlanner();
       allow create, update: if ownPlanner()
@@ -36,6 +36,51 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly(['json'])
         && request.resource.data.json is string
         && request.resource.data.json.size() <= 800000;
+    }
+    function self(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+    match /users/{uid}/recipes/{id} {
+      allow read, delete: if self(uid);
+      allow create, update: if self(uid) && validRecipe(id)
+        && id.matches('recipe-[a-z0-9-]+')
+        && request.resource.data.status != 'published';
+    }
+    match /users/{uid}/books/main {
+      allow get: if self(uid);
+      allow create: if self(uid) && request.resource.data.keys().hasOnly(['token'])
+        && request.resource.data.token.matches('[a-f0-9-]{36}')
+        && getAfter(/databases/$(database)/documents/bookKeys/$(request.resource.data.token)).data.uid == uid;
+    }
+    match /bookKeys/{token} {
+      allow create: if self(request.resource.data.uid)
+        && request.resource.data.keys().hasOnly(['uid'])
+        && getAfter(/databases/$(database)/documents/users/$(request.auth.uid)/books/main).data.token == token;
+    }
+    function manages(token) {
+      return request.auth != null
+        && get(/databases/$(database)/documents/bookKeys/$(token)).data.uid == request.auth.uid;
+    }
+    match /books/{token} {
+      function validBook() {
+        let b = request.resource.data;
+        return b.keys().hasOnly(['title','font','color','active','saved'])
+          && b.title is string && b.title.size() > 0 && b.title.size() <= 60
+          && b.font in ['serif','sans'] && b.color in ['clay','sage','blue']
+          && b.saved is list && b.active is bool;
+      }
+      allow get: if resource.data.active == true || manages(token);
+      allow create: if request.auth != null && validBook() && !request.resource.data.active
+        && getAfter(/databases/$(database)/documents/bookKeys/$(token)).data.uid == request.auth.uid;
+      allow update: if manages(token) && validBook();
+      match /entries/{id} {
+        allow read: if get(/databases/$(database)/documents/books/$(token)).data.active == true || manages(token);
+        allow delete: if manages(token);
+        allow create, update: if manages(token)
+          && request.resource.data.keys().hasOnly(['name','category','summary','photo','portions','ingredients','steps','cooking'])
+          && request.resource.data.ingredients is list && request.resource.data.ingredients.size() > 0
+          && request.resource.data.steps is list && request.resource.data.steps.size() > 0;
+      }
     }
     match /system/catalog {
       allow get: if true;

@@ -1,4 +1,4 @@
-import { account,cloud,ready,connect,disconnect,profile,saveProfile,catalog,mine } from './account.js?v=flow1';
+import { account,cloud,ready,connect,disconnect,profile,saveProfile,catalog,mine,isDraft } from './account.js?v=flow1';
 
 export async function mount(signal,navigate) {
 const get=id=>document.getElementById(id);
@@ -25,7 +25,7 @@ if(!user){
   document.title='Connexion · Reshipinoto';
   get('main').classList.add('welcome');
 }
-get('account-status').textContent=account.denied?'Accès réservé à l’administrateur. Ce compte a été déconnecté.':account.error?'Firestore indisponible. Vérifie la création de la base et ses règles.':cloud&&user&&!account.seeded?'Catalogue en cours de configuration.':'';
+get('account-status').textContent=account.denied?'Les accès membres ne sont pas encore activés dans Firestore.':account.error?'Firestore indisponible. Vérifie la création de la base et ses règles.':cloud&&user&&!account.seeded?'Catalogue en cours de configuration.':'';
 get('guest').hidden=!!user;
 get('member').hidden=!user;
 if(!cloud){
@@ -85,7 +85,7 @@ if(user){
     if(account.user){
       get('created-link').href='carnet/?scope=created';
       get('waiting-link').hidden=false;
-      get('waiting-count').textContent=rows.filter(r=>r.status!=='published').length;
+      get('waiting-count').textContent=rows.filter(r=>mine(r)&&isDraft(r)).length;
     }
   }catch{if(!signal.aborted)get('account-status').textContent='Catalogue indisponible.';}
 }
