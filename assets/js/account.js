@@ -164,19 +164,59 @@ export async function catalog(manage=false){
   }
   return (await snapshot).map(recipe=>({...recipe}));
 }
+// Serve the published edition until an authenticated admin imports it once.
+// Keep a receipt even after deletion so an unpublished dessert cannot reappear.
+const releaseId='entremets-chocolat-clementine';
+const receipt={imported:releaseId};
+const imported=groups=>groups.some(g=>g.imported===releaseId);
+const collectionRef=()=>api.doc(db,'system/collections');
+async function release(){
+  const response=await fetch('data/recipes.json?v=clementine1');
+  if(!response.ok)throw Error('Release unavailable');
+  return (await response.json()).find(r=>r.id===releaseId);
+}
+async function publicEdition(rows){
+  if(rows.some(r=>r.id===releaseId))return rows;
+  try{
+    if(imported((await api.getDocFromServer(collectionRef())).data()?.groups||[]))return rows;
+  }catch(error){if(error.code!=='permission-denied')return rows;}
+  const item=await release().catch(()=>null);
+  return item?[...rows,{...item,managed:true}]:rows;
+}
+async function importEdition(){
+  const ref=recipeRef(releaseId);
+  const registry=collectionRef();
+  const data=(await api.getDocFromServer(registry)).data();
+  if(imported(data?.groups||[]))return;
+  const item=await release();
+  if(!item)return;
+  const book=await loadBook();
+  await api.runTransaction(db,async tx=>{
+    const groups=(await tx.get(registry)).data()?.groups||[];
+    if(imported(groups))return;
+    const existing=await tx.get(ref);
+    if(!existing.exists()){
+      tx.set(ref,{...item,ownerId:account.user.uid});
+      tx.update(book.ref,{saved:api.arrayUnion(releaseId)});
+    }
+    tx.set(registry,{groups:[...groups,receipt]});
+  });
+  snapshot=null;
+}
 async function readCatalog(manage){
   await ready;
   if(manage && !account.user)throw Error('Sign in first');
   if(cloud){
     const ref=api.collection(db,'recipes');
     const load=async constraint=>(await api.getDocsFromServer(api.query(ref,constraint))).docs.map(readRecipe).filter(Boolean);
-    if(!manage)return load(api.where('status','==','published'));
+    if(!manage)return publicEdition(await load(api.where('status','==','published')));
     if(!account.owner){
       const privateRows=(await api.getDocsFromServer(api.collection(profileRef,'recipes'))).docs.map(readRecipe).filter(Boolean);
       if(!profile.saved.length)return privateRows;
       const saved=new Set(profile.saved);
       return privateRows.concat((await catalog()).filter(r=>saved.has(r.id)));
     }
+    await importEdition().catch(error=>console.warn('Catalog import deferred',error.code));
     const own=await load(api.where('ownerId','==',account.user.uid));
 
     const published=await load(api.where('status','==','published'));
@@ -492,7 +532,12 @@ export async function updateBook(settings){
 }
 export async function siteGroups(fallback){
   if(!cloud)return fallback;
-  try{return (await api.getDocFromServer(api.doc(db,'system/collections'))).data()?.groups??fallback;}
+  try{
+    const groups=(await api.getDocFromServer(collectionRef())).data()?.groups;
+    if(!groups)return fallback;
+    const visible=groups.filter(g=>Array.isArray(g.ids));
+    return !visible.length&&imported(groups)&&!groups.some(g=>g.curated)?fallback:visible;
+  }
   catch{return fallback;}
 }
 export async function saveGroup(book,group,remove,rows){
@@ -504,7 +549,9 @@ export async function saveGroup(book,group,remove,rows){
     saved.push({...layoutOf(current),groups});
     if(account.owner){
       const ids=new Set(rows.filter(r=>r.status==='published').map(r=>r.id));
-      tx.set(api.doc(db,'system/collections'),{groups:groups.filter(g=>g.site).map(g=>({id:g.id,name:g.name,ids:g.ids.filter(id=>ids.has(id))})).filter(g=>g.ids.length)});
+      const previous=(await tx.get(collectionRef())).data()?.groups||[];
+      const visible=groups.filter(g=>g.site).map(g=>({id:g.id,name:g.name,ids:g.ids.filter(id=>ids.has(id))})).filter(g=>g.ids.length);
+      tx.set(collectionRef(),{groups:[...previous.filter(g=>g.imported),{curated:true},...visible]});
     }
     tx.update(book.ref,{saved});
     return groups;
