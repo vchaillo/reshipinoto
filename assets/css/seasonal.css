@@ -117,3 +117,15 @@
 .season-page .season-date-heading {flex-direction:row;justify-content:center;align-items:baseline;gap:clamp(5px,1.5vw,12px);white-space:nowrap}
 .season-page .season-date-heading #title {font-size:clamp(1.35rem,5.5vw,2.7rem);letter-spacing:-.035em}
 .season-page .season-date-heading #season {font-size:clamp(.85rem,3.5vw,1.35rem);margin:0;white-space:nowrap}
+
+.season-page .season-period-tabs a {display:grid;place-items:center;min-height:44px;font-weight:600;font-size:.95rem;border-radius:11px}
+.season-page .season-period-tabs a[aria-current=page] {color:var(--accent)}
+.season-page .season-date-heading #title {font-size:clamp(1.6rem,7.7vw,2.7rem);letter-spacing:normal}
+.season-page .season-date-heading #season {font-size:clamp(1rem,4.2vw,1.5rem)}
+.season-page .season-date {gap:3px;grid-template-columns:46px minmax(0,1fr) 46px}
+.season-page .season-date-heading {gap:5px}
+.season-share-row {display:flex;justify-content:flex-end;align-items:center;gap:8px;max-width:560px;margin:0 auto}
+#season-share {display:inline-flex;align-items:center;gap:6px;min-height:44px;color:var(--accent);font-weight:600}
+#share-status {font-size:.8rem;color:var(--muted)}
+.season-page #monthly {display:none!important}
+@media(max-width:390px){.season-page .season-date-heading #title {font-size:clamp(1.5rem,7vw,2.7rem)}.season-page .season-date-heading #season {font-size:1rem}}
