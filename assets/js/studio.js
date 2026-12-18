@@ -1,6 +1,6 @@
-import {gallery,heading,editGroup} from './collections.js?v=albums1';
+import {gallery,heading,editGroup} from './collections.js?v=albums2';
 import {saveGroup} from './account.js?v=flow1';
-import {controls} from './notebook.js?v=albums1';
+import {controls} from './notebook.js?v=albums2';
 import { minutes, prepTag } from './prep.js';
 import { icon } from './ink.js?v=tiles1';
 import { recipeFilters } from './filters.js?v=rice1';
