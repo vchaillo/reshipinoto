@@ -10,19 +10,14 @@
     '<rect x="2" y="4" width="20" height="13" rx="3"/><path d="M12 17v3m-4 0h8"/>'
   ];
   const icon = i => '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+paths[i]+'</svg>';
-  let mode, picker, trigger, timer;
+  let mode, picker, timer;
   function apply(value) {
     mode = modes.includes(value) ? value : 'system';
     const dark = mode === 'system' ? system.matches : mode === 'dark';
     root.dataset.theme = dark ? 'dark' : 'light';
     document.querySelector('meta[name="theme-color"]').content = dark ? '#191715' : '#fcf7ef';
     const index = modes.indexOf(mode);
-    if (trigger) {
-      trigger.innerHTML = icon(index);
-      trigger.setAttribute('aria-label', 'Apparence · '+labels[index]);
-    }
     if (!picker) return;
-    picker.style.setProperty('--choice', index);
     [...picker.children].forEach((button,i) => button.setAttribute('aria-pressed', i === index));
   }
   function restore() {
@@ -32,7 +27,7 @@
   system.addEventListener('change', () => apply(mode));
   window.addEventListener('storage', e => { if (!e.key || e.key === key) restore(); });
   window.addEventListener('pageshow', restore);
-  window.installThemePicker = header => {
+  window.installThemePicker = () => {
     const sheet = document.getElementById('dock-sheet');
     picker = document.createElement('div');
     picker.className = 'theme-picker';
@@ -54,28 +49,14 @@
       };
       picker.append(button);
     });
-    if (sheet) {
-      picker.onclick = event => event.stopPropagation();
-      sheet.append(picker);
+    const footer = document.querySelector('.footer-inner');
+    const compact = matchMedia('(max-width: 1024px)');
+    function placePicker() {
+      (sheet && compact.matches ? sheet : footer).append(picker);
     }
-    else {
-      const host = document.createElement('div');
-      host.className = 'theme-menu';
-      trigger = document.createElement('button');
-      trigger.type = 'button';
-      trigger.title = 'Apparence';
-      function show(open) {
-        picker.hidden = !open;
-        trigger.setAttribute('aria-expanded',open);
-      }
-      show(false);
-      trigger.onclick = () => show(picker.hidden);
-      document.addEventListener('pointerdown', e => { if (!host.contains(e.target)) show(false); });
-      host.onfocusout = e => { if (e.relatedTarget && !host.contains(e.relatedTarget)) show(false); };
-      host.onkeydown = e => { if (e.key === 'Escape') { show(false); trigger.focus(); } };
-      host.append(trigger,picker);
-      header.append(host);
-    }
+    picker.onclick = event => event.stopPropagation();
+    compact.addEventListener('change', placePicker);
+    placePicker();
     apply(mode);
   };
 })();

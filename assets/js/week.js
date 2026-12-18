@@ -119,7 +119,7 @@ async function init() {
         const compact=main ? name(main) : '+';
         const extra=ids.length>1 ? '<sup>+'+(ids.length-1)+'</sup>' : '';
         return `<div class="slot"><button data-slot="${index}" aria-label="${title} · ${day}" aria-description="${ids.map(name).join(', ').replaceAll('"','&quot;')}"><b class="short-meal"><span>${compact}</span>${extra}</b><b class="period">${title}</b><span>${ids.length ? meal(ids).score+'/3 · Modifier' : '＋ Ajouter'}</span></button>
-          <button data-single="${index}" aria-label="Composer · ${title} · ${day}">✷ Composer</button>
+          <button data-single="${index}" aria-label="Composer · ${title} · ${day}">Composer</button>
           ${groupsAt(index).map(({title,ids})=>`<div class="course"><h3>${title}</h3>${ids.map(id => lookup.has(id) ? `<a href="./#recette/${encodeURIComponent(id)}">${lookup.get(id).noPhoto?'':'<img loading="lazy" alt="" src="'+escape(lookup.get(id).photo||'assets/images/'+id+'.webp')+'">'}${name(id)}${flag(id)}</a>` : extras[id] ? `<details class="example"><summary>${name(id)} · Exemple</summary><p>${extras[id][1].join(', ')} par personne. ${extras[id][2]}</p></details>` : `<p>+ ${name(id)}</p>`).join('')}</div>`).join('')}
           ${ids.length ? `<div class="estimate">${price([ids])} · ${prep(ids)}</div><small>${hint(ids)}</small>
             <div class="meal-actions">
@@ -321,7 +321,7 @@ async function init() {
     weekMotion = [];
     start = target;
     load();
-    if (!window.matchMedia('(prefers-reduced-motion: no-preference)').matches) return;
+    if (!window.matchMedia?.('(prefers-reduced-motion: no-preference)')?.matches) return;
     const timing = {duration:320,easing:'cubic-bezier(.22,.75,.22,1)'};
     for (const [id, distance] of [['dates',24],['days',28],['week-count',24],['total-price',16],['week-score',16],['budget-panel',16],['score-panel',16]]) {
       const node = el(id);

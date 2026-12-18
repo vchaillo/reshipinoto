@@ -1,5 +1,6 @@
 import { icon } from './ink.js';
 import './dialogs.js';
+import { installDock } from './dock.js?v=toque1';
 import { readCart } from './basket-store.js?v=flow1';
 
 const header=document.querySelector('.masthead-inner');
@@ -28,6 +29,9 @@ function navLink(file,title,iconOnly=false){
   a.innerHTML=icon(file)+(iconOnly?'':'<span>'+title+'</span>');
   return a;
 }
+for(const link of document.querySelectorAll('.footer nav a')){
+  link.insertAdjacentHTML('afterbegin',icon(link.getAttribute('href')));
+}
 await ready;
 const accountLink=navLink('profil/',account.user?'Profil':'Connexion');
 accountLink.className='account-link';
@@ -43,14 +47,10 @@ if(!account.user){
   if(account.owner)nav.insertBefore(navLink('importer/','Importer une recette'),basket);
 }
 
-for(const link of document.querySelectorAll('.masthead nav a, .footer nav a')){
+for(const link of document.querySelectorAll('.masthead nav a')){
   const svg=link.querySelector('svg');
   if(svg)svg.outerHTML=icon(link.getAttribute('href'));
 }
 
-// Keep the normal website navigation when the app is opened in a browser tab.
-if(navigator.standalone || matchMedia('(display-mode: standalone)').matches){
-  const {installDock}=await import('./dock.js?v=toque1');
-  installDock(nav,navLink,account);
-}
-window.installThemePicker?.(header);
+installDock(nav,navLink,account);
+window.installThemePicker?.();

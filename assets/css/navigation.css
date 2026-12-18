@@ -18,7 +18,7 @@
 .footer .footer-inner {padding-block:1.5rem;gap:1.25rem}
 .footer nav {display:flex;align-items:center;gap:clamp(1rem,3vw,2.5rem);font-size:.94rem;font-weight:600}
 .footer nav a {display:flex;align-items:center;min-height:44px}
-.footer nav a:is(:hover,:focus-visible,[aria-current]) {text-decoration:underline;text-underline-offset:.3em}
+.footer nav a:is(:hover,:focus-visible,[aria-current]) {color:var(--accent);text-decoration:none}
 @media (max-width:960px) {
   .footer .footer-inner {flex-direction:column;align-items:stretch;gap:1rem}
   .footer .brand {align-self:flex-start}
@@ -187,9 +187,11 @@
 .masthead .app-header nav a,.masthead .app-header .account-link {
   display:inline-flex;align-items:center;justify-content:center;line-height:1;
   gap:.45rem;width:auto;min-height:48px;padding:0;white-space:nowrap;
-  border-bottom:2px solid transparent;
+  border-bottom:0;text-decoration:none;
 }
-.masthead .app-header nav a[aria-current] {color:var(--accent);border-color:currentColor}
+.masthead .app-header nav a[aria-current],.footer nav a[aria-current] {color:var(--accent)}
+:is(.masthead,.footer) nav a[aria-current] svg {stroke-width:2.2}
+:is(.masthead,.footer) a:focus-visible {outline:2px solid var(--accent);outline-offset:4px}
 .masthead .app-header nav svg {display:block;width:22px;height:22px;flex-shrink:0}
 .masthead .app-header nav span {display:block}
 @media(max-width:980px){
@@ -235,7 +237,7 @@
   display:flex;gap:.55rem;align-items:center;justify-content:center;text-align:left;
   min-height:68px;line-height:1.3;font-size:.94rem;
 }
-.footer .footer-inner nav svg {flex:none;width:56px;height:auto;transition:transform .2s ease}
+.footer .footer-inner nav svg {flex:none;width:32px;height:auto;transition:transform .2s ease}
 .footer .footer-inner nav span {max-width:9rem}
 @media(prefers-reduced-motion:no-preference){
   .footer .footer-inner nav a:hover svg {transform:rotate(-7deg) translateY(-3px)}
@@ -244,7 +246,7 @@
   .footer .footer-inner {align-items:center}
   .footer .footer-inner nav {width:100%;gap:.35rem}
   .footer .footer-inner nav a {flex-direction:column;justify-content:start;text-align:center;font-size:clamp(.76rem,3vw,.92rem);padding:0 .2rem;overflow-wrap:anywhere}
-  .footer .footer-inner nav svg {width:52px}
+  .footer .footer-inner nav svg {width:32px}
 }
 .lost-page {margin:auto;padding:clamp(2rem,5vw,4.5rem) 0;text-align:center}
 .lost-code {display:flex;align-items:center;justify-content:center;gap:.06em;font:italic 600 clamp(7rem,15vw,12rem)/1 var(--serif);color:var(--accent)}
@@ -285,3 +287,5 @@
   .welcome-tools h2 {font-size:1.42rem}
   .welcome-tools p {font-size:.9rem}
 }
+
+

@@ -2,7 +2,8 @@
 .masthead nav,.book nav,.topline,.date,.foods {display:flex;align-items:center;gap:1.6rem;flex-wrap:wrap}
 .masthead nav,.book nav {font-weight:600;font-size:.95rem}
 .masthead nav a,.book nav a {padding:.6rem 0;border-bottom:2px solid transparent}
-.masthead nav a:hover,.book nav a:hover,nav a[aria-current]:not([aria-current=false]) {color:var(--accent);border-color:currentColor}
+.masthead nav a:hover {color:var(--accent)}
+.book nav a:hover,.book nav a[aria-current]:not([aria-current=false]) {color:var(--accent);border-color:currentColor}
 .book {padding-block:2rem 4rem;--leaf:var(--green,#406244)}
 .book h1,.book h2,.sum strong,.columns b {font:650 clamp(2.15rem,4vw,3rem)/1.08 var(--serif);letter-spacing:-.045em}
 .book h1 {font-size:clamp(3rem,7vw,6rem);margin:.8rem 0 1.3rem}
@@ -144,13 +145,13 @@ button:hover i {transform:rotate(-5deg)}
 }
 @media print {.recipe-section a.word {text-decoration:none}}
 
-.chapter-title a {display:none}
+
 @media(min-width:761px) {
   .nutrition-guide .lead {padding-top:0}
   .nutrition-guide .lead>div {display:flex;flex-direction:column}
   .nutrition-guide .page-title span:last-child {display:none}
   .nutrition-guide .chapter-title h2 {font-size:clamp(2.5rem,5vw,4rem)}
-  .nutrition-guide .tabs {order:-1;margin-bottom:2rem}
+
 }
 .nutrition-guide .next {
   display:flex;align-items:center;justify-content:space-between;gap:1rem;
@@ -162,16 +163,16 @@ button:hover i {transform:rotate(-5deg)}
 @media(max-width:760px) {
   .nutrition-guide .page-title span:first-child {display:none}
   .nutrition-guide .lead {padding:0 0 1.6rem}
-  .chapter-title {display:grid;align-items:center;grid-template-columns:46px 1fr 46px;gap:6px}
-  .chapter-title h2 {margin:0;text-align:center;font-size:clamp(1.6rem,7.7vw,2.7rem);overflow-wrap:anywhere}
-  .chapter-title a {display:grid;place-items:center;height:46px;border-radius:50%;background:var(--cream);color:var(--accent)}
-  .chapter-back svg {transform:rotate(180deg)}
-  .nutrition-guide .tabs {display:flex;justify-content:center;flex-wrap:nowrap;border:none;margin-bottom:.6rem}
-  .nutrition-guide .tabs a {display:grid;place-items:center;width:40px;height:40px;font-size:0;padding:0;border:0}
-  .nutrition-guide .tabs a::before {content:"";width:8px;height:8px;background:var(--muted);opacity:.45;border-radius:10px}
-  .nutrition-guide .tabs a[aria-current]::before {width:26px;opacity:1;background:var(--accent)}
   .nutrition-guide .next {max-width:none}
 }
+.chapter-title {display:grid;align-items:center;grid-template-columns:46px 1fr 46px;gap:6px}
+.chapter-title h2 {margin:0;text-align:center;font-size:clamp(1.6rem,7.7vw,2.7rem);overflow-wrap:anywhere}
+.chapter-title a {display:grid;place-items:center;height:46px;border-radius:50%;background:var(--cream);color:var(--accent)}
+.chapter-back svg {transform:rotate(180deg)}
+.nutrition-guide .tabs {display:flex;justify-content:center;flex-wrap:nowrap;border:none;margin-bottom:.6rem}
+.nutrition-guide .tabs a {display:grid;place-items:center;width:40px;height:40px;font-size:0;padding:0;border:0}
+.nutrition-guide .tabs a::before {content:"";width:8px;height:8px;background:var(--muted);opacity:.45;border-radius:10px}
+.nutrition-guide .tabs a[aria-current]::before {width:26px;opacity:1;background:var(--accent)}
 @media(prefers-reduced-motion:no-preference) {
   .nutrition-guide :is(.next,.chapter-title a) {transition:transform .18s ease}
   .nutrition-guide .next:active {transform:scale(.975)}
