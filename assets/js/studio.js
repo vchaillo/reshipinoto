@@ -1,10 +1,10 @@
-import {gallery,heading,editGroup} from './collections.js?v=albums2';
+import {gallery,heading,editGroup} from './collections.js?v=review1';
 import {saveGroup} from './account.js?v=flow1';
-import {controls} from './notebook.js?v=albums2';
+import {controls} from './notebook.js?v=review1';
 import { minutes, prepTag } from './prep.js';
 import { icon } from './ink.js?v=tiles1';
 import { recipeFilters } from './filters.js?v=rice1';
-import { account,profile,cloud,isDraft,listFavorite,saveOptions,catalog,writeRecipe,mine,moderate } from './account.js?v=flow1';
+import { account,profile,cloud,isDraft,listFavorite,saveOptions,catalog,writeRecipe,mine,proposals,propose,decide } from './account.js?v=flow1';
 import { ask } from './dialogs.js';
 import { createEditor } from './editor.js?v=editor4';
 import { escape,cover } from './recipe-view.js?v=rice1';
@@ -67,6 +67,48 @@ export async function studio(notebook,signal,navigate){
   const book=notebook?await controls(signal,rows):null;
   if(signal.aborted)return;
   const tabs=document.querySelectorAll('[data-tab]');
+  let inbox=[];
+  const feedback=document.createElement('div');
+  feedback.setAttribute('role','status');
+  feedback.className='review-feedback';
+  const review=document.createElement('section');
+  review.className='review-list';
+  if(notebook&&cloud){
+    get('book-state').after(feedback,review);
+    try{inbox=await proposals();}
+    catch{feedback.textContent='Propositions momentanément indisponibles.';}
+    if(signal.aborted)return;
+    if(admin)paintInbox();
+  }
+  function paintInbox(){
+    review.hidden=!inbox.length;
+    review.innerHTML='<h2>À valider · '+inbox.length+'</h2>'+inbox.map(({recipe:r},i)=>{
+      if(!r)return '';
+      return `<details><summary>${escape(r.name)}</summary>
+        <p>${[r.category,r.chef,r.portions,r.prepMinutes?r.prepMinutes+' min':'',r.source].filter(Boolean).map(escape).join(' · ')}</p>
+        ${r.photo?cover(r):''}<p>${escape(r.summary)}</p>
+        ${['Ingrédients','Préparation','Cuisson'].map(key=>r.sections[key].length?
+          '<h3>'+key+'</h3><ul>'+r.sections[key].map(line=>'<li>'+escape(line.text)+'</li>').join('')+'</ul>':'').join('')}
+        <div class="album-bar" data-index="${i}"><button class="filter">Refuser</button>
+        <button class="book-cta" data-approve>Accepter et publier</button></div></details>`;
+    }).join('');
+    review.onclick=async event=>{
+      const button=event.target.closest('button');
+      if(!button||!book)return;
+      const item=inbox[Number(button.parentElement.dataset.index)];
+      const accept=button.hasAttribute('data-approve');
+      if(!await ask(button.textContent+' « '+item.recipe.name+' » ?',button.textContent)||signal.aborted)return;
+      button.disabled=true;
+      try{
+        const published=await decide(item,accept,book);
+        if(signal.aborted)return;
+        inbox=inbox.filter(entry=>entry!==item);
+        if(published){rows.unshift(published);setupFilters();draw();}
+        paintInbox();
+        feedback.textContent=published?'Recette ajoutée au site et à ton carnet.':'Proposition refusée.';
+      }catch{feedback.textContent='Décision impossible. Recharge le carnet pour vérifier la proposition.';button.disabled=false;}
+    };
+  }
   const draft=r=>mine(r)&&isDraft(r);
   const privateCard=r=>{
     if(draft(r)||!book)return !!r.privateInBook;
@@ -83,9 +125,9 @@ export async function studio(notebook,signal,navigate){
   }
   function editAlbum(group){
     editGroup(group,available(),async (item,remove)=>{
-      await saveGroup(book,item,remove);
+      await saveGroup(book,item,remove,rows);
       if(!signal.aborted)openGroup(remove?null:item);
-    },signal);
+    },signal,admin);
   }
   for(const tab of tabs)tab.onclick=()=>{
     browsing=tab.dataset.tab==='groups';
@@ -122,18 +164,20 @@ export async function studio(notebook,signal,navigate){
     );
     status.textContent=visible.length+' fiche'+(visible.length===1?'':'s');
     list.innerHTML=visible.map(r=>{
-      const owned=mine(r),published=r.status==='published',waiting=r.status==='submitted';
+      const owned=mine(r),published=r.status==='published';
+      const decision=!admin&&owned?inbox.find(item=>item.sourceId===r.id)?.status:null;
+      const label={pending:'En attente de validation',accepted:'Acceptée sur le site',rejected:'Proposition refusée'}[decision];
       const editable=owned;
       const url='./'+(published?'':'?preview=1')+'#recette/'+encodeURIComponent(r.id);
       return `<article><a class="record-link" href="${url}">
         <div class="record-photo">${cover(r,true)}</div>
-        <div><small>${draft(r)?escape(labels[r.status]&&r.status!=='private'?labels[r.status]:'Incomplète'):!owned?'Sauvegardée':published?'Publiée sur le site':'Personnelle'}${!draft(r)&&privateCard(r)?' <span class="private-tag">Privée</span>':''}</small><h3>${escape(r.name)}</h3>${prepTag(r)}</div>
+        <div><small>${draft(r)?escape(labels[r.status]&&r.status!=='private'?labels[r.status]:'Incomplète'):!owned?'Sauvegardée':published?'Publiée sur le site':'Personnelle'}${!draft(r)&&privateCard(r)?' <span class="private-tag">Privée</span>':''}${label?' · '+label:''}</small><h3>${escape(r.name)}</h3>${prepTag(r)}</div>
         </a><div data-id="${escape(r.id)}">
         ${admin&&r.status==='find'?'<button data-op="find">Rechercher ↗</button>':''}
         ${editable?'<button data-op="edit">Modifier</button>':''}
         ${book&&!draft(r)&&!owned?`<button data-op="privacy" aria-pressed="${privateCard(r)}">${privateCard(r)?'Rendre publique':'Garder privée'}</button>`:''}
-        ${admin?`<button data-op="toggle">${published?'Dépublier du site':waiting?'Accepter et publier':'Publier sur le site'}</button>`:''}
-        ${admin&&!owned&&waiting?'<button data-op="reject">Refuser</button>':''}
+        ${admin?`<button data-op="toggle">${published?'Dépublier du site':'Publier sur le site'}</button>`:''}
+        ${cloud&&!admin&&owned&&decision!=='accepted'&&(!draft(r)||decision==='pending')?`<button data-op="submit">${decision==='pending'?'Retirer la proposition':decision==='rejected'?'Proposer à nouveau':'Proposer au site'}</button>`:''}
         ${editable?'<button data-op="delete">Supprimer</button>':''}</div></article>`;
     }).join('') || (blank?`<div class="blank-book">
       <span class="brand-icon" aria-hidden="true"></span>
@@ -144,8 +188,7 @@ export async function studio(notebook,signal,navigate){
       active&&!available().some(r=>active.ids.includes(r.id))?'<p class="fine">Collection vide. Utilise « Modifier » pour ajouter des recettes.</p>':'<p class="fine">Aucune recette ne correspond à ces filtres.</p>');
   }
   async function save(record,remove=false){
-    if(mine(record)||!record.ownerId)await writeRecipe(record,remove);
-    else await moderate(rows.find(r=>r.id===record.id),record.status);
+    await writeRecipe(record,remove);
     if(signal.aborted)return;
     if(!notebook){
       navigate('carnet/?status='+encodeURIComponent(record.status));
@@ -162,7 +205,7 @@ export async function studio(notebook,signal,navigate){
   }
   function edit(r=null,idea=null){
     get('stage').replaceChildren(...Object.entries(labels).filter(([v])=>v!=='rejected'&&v!=='submitted'&&(admin||v!=='published')).map(([v,t])=>new Option(t,v)));
-    const data=r?editable(r):{...idea,stage:idea?.stage==='done'?'refine':idea?.stage||'private'};
+    const data=r?editable(r):{...idea,stage:idea?.stage==='done'?'refine':idea?.stage||(admin?'published':'private')};
     if(['submitted','rejected'].includes(data.stage)||data.stage==='incomplete'&&!complete(r||{}))data.stage='private';
     const privacy=get('private-recipe');
     if(admin)privacy.closest('label').querySelector('small').textContent='Masquée dans ce carnet uniquement';
@@ -181,7 +224,7 @@ export async function studio(notebook,signal,navigate){
     });
   }
   if(!notebook)return item=>edit(null,item);
-  filter.append(...Object.entries(labels).filter(([v])=>admin||!['published','submitted','rejected'].includes(v)).map(([v,t])=>new Option(t,v)));
+  filter.append(...Object.entries(labels).filter(([v])=>!['submitted','rejected'].includes(v)&&(admin||v!=='published')).map(([v,t])=>new Option(t,v)));
   const initial=params.get('status');
   if(initial && [...filter.options].some(o=>o.value===initial))filter.value=initial;
   for(const button of scopeButtons)button.onclick=()=>{
@@ -211,19 +254,37 @@ export async function studio(notebook,signal,navigate){
       catch{status.textContent='Modification impossible. Réessaie.';button.disabled=false;}
       return;
     }
+    if(op==='submit'){
+      const cancel=inbox.some(item=>item.sourceId===r.id&&item.status==='pending');
+      const message=cancel?'Retirer la proposition ? Ta recette restera dans ton carnet.':
+        'Envoyer une copie de « '+r.name+' » à l’admin ? Après validation, elle pourra être publiée sur le site avec la photo et le nom du chef. Tes notes personnelles restent privées. Les modifications ultérieures ne changent pas la copie envoyée.';
+      if(!await ask(message,button.textContent)||signal.aborted)return;
+      button.disabled=true;
+      try{
+        await propose(r,cancel);
+        inbox=await proposals();
+        if(signal.aborted)return;
+        draw();
+        feedback.textContent=cancel?'Proposition retirée.':'Proposition envoyée.';
+      }catch{feedback.textContent='Action impossible. Recharge le carnet et réessaie.';button.disabled=false;}
+      return;
+    }
     if(op==='edit')return edit(r);
     if(op==='find'){
       navigate('importer/?title='+encodeURIComponent(r.name));
       return;
     }
     const remove=op==='delete';
-    const next=op==='reject'?'rejected':op==='submit'?(r.status==='submitted'?'private':'submitted'):
-      r.status==='published'?'private':'published';
-    if(!remove && ['submitted','published'].includes(next) && !complete(r)){
-      status.textContent='Ingrédients et préparation requis avant envoi.';
+    if(remove&&inbox.some(item=>item.sourceId===r.id&&item.status==='pending')){
+      feedback.textContent='Retire la proposition avant de supprimer la recette.';
       return;
     }
-    const prompt=button.textContent+' « '+r.name+' » ?'+(next==='submitted'?' La fiche complète sera visible par le responsable du carnet et pourra devenir publique.':'');
+    const next=r.status==='published'?'private':'published';
+    if(!remove&&next==='published'&&!complete(r)){
+      status.textContent='Ingrédients et préparation requis avant publication.';
+      return;
+    }
+    const prompt=button.textContent+' « '+r.name+' » ?';
     if(!await ask(prompt,button.textContent))return;
     button.disabled=true;
     try{await save({...r,status:next,privateInBook:next!=='published',review:false,incomplete:false},remove);}

@@ -42,13 +42,14 @@ export function heading(host,group,back,edit){
   };
 }
 
-export function editGroup(group,recipes,save,signal){
+export function editGroup(group,recipes,save,signal,admin=false){
   const dialog=document.createElement('dialog');
   dialog.className='book-dialog album-dialog';
   dialog.setAttribute('aria-labelledby','album-title');
   dialog.innerHTML=`<form><header><h2 id="album-title">${group?'Modifier la collection':'Nouvelle collection'}</h2>
     <button type="button" aria-label="Fermer">×</button></header>
     <input required maxlength="60" aria-label="Nom de la collection" placeholder="Nom de la collection" autofocus>
+    ${admin?'<label class="site-group"><input type="checkbox" name="site"> Afficher les recettes publiées de cette collection sur le site</label>':''}
     <p class="fine">Si tu publies ton carnet, seuls le nom et les recettes publiques de cette collection seront visibles.</p>
     <input type="search" aria-label="Chercher une recette" placeholder="Chercher une recette…">
     <output></output><div class="album-picker"></div>
@@ -58,6 +59,7 @@ export function editGroup(group,recipes,save,signal){
   const form=dialog.querySelector('form'),name=form.querySelector('input'),search=form.querySelector('[type=search]');
   const choices=form.querySelector('.album-picker'),selected=new Set(group?.ids);
   name.value=group?.name||'';
+  if(admin)form.elements.site.checked=group?!!group.site:true;
   const count=()=>form.querySelector('output').textContent=selected.size+' sélectionnée'+(selected.size===1?'':'s');
   const list=recipes.slice().sort((a,b)=>Number(selected.has(b.id))-Number(selected.has(a.id)));
   function draw(){
@@ -78,7 +80,7 @@ export function editGroup(group,recipes,save,signal){
     const buttons=form.querySelectorAll('button');
     buttons.forEach(b=>b.disabled=true);
     try{
-      await save({id:group?.id||crypto.randomUUID(),name:name.value.trim(),ids:[...selected]},remove);
+      await save({id:group?.id||crypto.randomUUID(),name:name.value.trim(),site:admin&&form.elements.site.checked,ids:[...selected]},remove);
       dialog.close();
     }catch{error.textContent='Enregistrement impossible. Réessaie après avoir rechargé le carnet.';}
     finally{buttons.forEach(b=>b.disabled=false);}

@@ -32,6 +32,24 @@ try{
   const privateRef=db=>doc(db,'users','writer','recipes',id);
   await assertSucceeds(setDoc(privateRef(writer),recipe));
   await assertFails(updateDoc(privateRef(writer),{status:'published'}));
+  const proposal=db=>doc(db,'submissions','writer_'+id);
+  const pending={sourceId:id,ownerId:'writer',status:'pending',recipe,version:crypto.randomUUID()};
+  await assertFails(setDoc(proposal(other),pending));
+  await assertSucceeds(setDoc(proposal(writer),pending));
+  await assertFails(getDoc(proposal(other)));
+  await assertFails(getDoc(proposal(publicDb)));
+  await assertFails(updateDoc(proposal(writer),{status:'accepted'}));
+  await assertSucceeds(getDocs(query(collection(admin,'submissions'),where('status','==','pending'))));
+  await assertSucceeds(getDocs(query(collection(writer,'submissions'),where('ownerId','==','writer'))));
+  await assertSucceeds(deleteDoc(proposal(writer)));
+  await assertSucceeds(setDoc(proposal(writer),pending));
+  await assertSucceeds(updateDoc(proposal(admin),{status:'rejected'}));
+  await assertSucceeds(setDoc(proposal(writer),{...pending,version:crypto.randomUUID()}));
+  await assertSucceeds(updateDoc(proposal(admin),{status:'accepted'}));
+  await assertFails(setDoc(proposal(writer),pending));
+  await assertFails(setDoc(doc(writer,'system','collections'),{groups:[]}));
+  await assertSucceeds(setDoc(doc(admin,'system','collections'),{groups:[]}));
+  await assertSucceeds(getDoc(doc(publicDb,'system','collections')));
   const token=crypto.randomUUID();
   const book=db=>doc(db,'books',token);
   const items=db=>collection(book(db),'entries');
@@ -83,3 +101,4 @@ try{
   await assertFails(setDoc(ref(writer),recipe));
   console.log('Admin-only writes, diets and public reads passed');
 }finally{await env.cleanup();}
+

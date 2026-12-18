@@ -179,8 +179,20 @@ async function readCatalog(manage){
     }
     const own=await load(api.where('ownerId','==',account.user.uid));
 
-    const queue=await load(api.where('status','in',['submitted','published']));
-    return [...own,...queue.filter(r=>!mine(r))];
+    const published=await load(api.where('status','==','published'));
+    const external=published.filter(r=>!mine(r));
+    // Only claim records still published at commit time. Never touch member documents.
+    for(const row of external){
+      const ref=api.doc(db,'recipes',row.id);
+      const claimed=await api.runTransaction(db,async tx=>{
+        const current=await tx.get(ref);
+        if(current.data()?.status!=='published')return null;
+        tx.update(ref,{ownerId:account.user.uid});
+        return {...readRecipe(current),ownerId:account.user.uid};
+      });
+      if(claimed)own.push(claimed);
+    }
+    return own;
   }
   const rows=await originals();
   if(!account.owner)return [...rows,...localRecipes()];
@@ -198,6 +210,7 @@ export async function privateRecipe(id){
 export async function writeRecipe(recipe,remove=false){
   if(!account.user||account.error||(cloud&&!account.seeded))throw Error('Sign in first');
   const {managed,allergens,...record}=recipe;
+  if(!account.owner&&record.status==='published')throw Error('Admin required');
   if(record.ownerId && !mine(record))throw Error('Not your recipe');
   record.ownerId=account.user.uid;
   record.inBook=!isDraft(record) && record.privateInBook!==true;
@@ -225,15 +238,45 @@ export async function writeRecipe(recipe,remove=false){
   recipe.inBook=record.inBook;
   recipe.privateInBook=record.privateInBook;
 }
-export async function moderate(record,status){
-  if(!account.owner || !cloud)throw Error('Owner only');
-  const ref=api.doc(db,'recipes',record.id);
-  await api.runTransaction(db,async transaction=>{
-    const current=await transaction.get(ref);
-    if(!current.exists() || JSON.stringify(readRecipe(current))!==JSON.stringify(record))throw Error('Recipe changed');
-    transaction.update(ref,{status});
+export async function proposals(){
+  if(!account.user||!cloud)return [];
+  const constraint=account.owner?api.where('status','==','pending'):api.where('ownerId','==',account.user.uid);
+  const docs=await api.getDocsFromServer(api.query(api.collection(db,'submissions'),constraint));
+  return docs.docs.map(doc=>{
+    const {sourceId,status,version,recipe}=doc.data();
+    return {key:doc.id,sourceId,status,version,recipe:readRecipe({id:sourceId,data:()=>recipe})};
   });
-  snapshot=null;
+}
+export async function propose(row,cancel){
+  if(account.owner||!mine(row)||(!cancel&&isDraft(row)))throw Error('Invalid proposal');
+  const ownerId=account.user.uid;
+  const ref=api.doc(db,'submissions',ownerId+'_'+row.id);
+  if(cancel)return api.deleteDoc(ref);
+  const {name,category,summary,chef,source,photo,portions,vegetarian,prepMinutes}=row;
+  const recipe=JSON.parse(JSON.stringify({name,category,summary,chef,source,photo,portions,vegetarian,prepMinutes,
+    yield:row.yield,sections:{...row.sections,Notes:[]}}));
+  await api.setDoc(ref,{sourceId:row.id,ownerId,recipe,status:'pending',version:crypto.randomUUID()});
+}
+export async function decide(item,accept,book){
+  if(!account.owner||!book)throw Error('Admin required');
+  const ref=api.doc(db,'submissions',item.key);
+  const id='recipe-'+crypto.randomUUID();
+  const result=await api.runTransaction(db,async tx=>{
+    const current=(await tx.get(ref)).data();
+    if(current?.status!=='pending'||current.version!==item.version)throw Error('Stale proposal');
+    tx.update(ref,{status:accept?'accepted':'rejected'});
+    if(!accept)return null;
+    const record=readRecipe({id,data:()=>current.recipe});
+    Object.assign(record,{status:'published',ownerId:account.user.uid,addedAt:new Date().toISOString(),
+      incomplete:false,review:false,inBook:true,privateInBook:false});
+    record.sections.Notes=[];
+    if(isDraft(record)||!record.name.trim())throw Error('Incomplete recipe');
+    tx.set(recipeRef(id),record);
+    tx.update(book.ref,{saved:api.arrayUnion(id)});
+    return record;
+  });
+  if(result){book.saved.push(id);snapshot=null;}
+  return result;
 }
 
 // One account document per week and one for the shopping list.
@@ -399,6 +442,22 @@ export async function loadBook(rows){
     const included=new Set(entries.docs.map(d=>d.id));
     for(const row of rows)if(mine(row))row.inBook=included.has(row.id);
   }
+  if(rows&&account.owner){
+    const {featured}=await import('./collections.js?v=review1');
+    const defaults=featured(rows.filter(r=>r.status==='published'));
+    data=await api.runTransaction(db,async tx=>{
+      const current=(await tx.get(ref)).data();
+      const options=layoutOf(current);
+      if(options?.adminCatalog)return current;
+      const saved=new Set(decodeBook(current).saved);
+      for(const row of rows)if(row.status==='published'&&!row.privateInBook)saved.add(row.id);
+      const groups=decodeBook(current).groups;
+      for(const group of defaults)if(!groups.some(g=>g.id===group.id||g.name===group.name))groups.push({...group,site:true});
+      const next=[...saved,{...options,adminCatalog:true,groups}];
+      tx.update(ref,{saved:next});
+      return {...current,saved:next};
+    });
+  }
   return bookState={...decodeBook(data),ref,token};
 }
 
@@ -409,7 +468,7 @@ const layoutOf=data=>data.saved.find(value=>value?.kind==='layout');
 function decodeBook(data){
   const options=layoutOf(data);
   return {...data,color:typeof options?.accent==='string'?options.accent:data.color,
-    groups:Array.isArray(options?.groups)?options.groups.filter(g=>g&&typeof g.id==='string'&&typeof g.name==='string'&&Array.isArray(g.ids)).map(g=>({id:g.id,name:g.name.slice(0,60),ids:g.ids.filter(id=>typeof id==='string')})):[],
+    groups:Array.isArray(options?.groups)?options.groups.filter(g=>g&&typeof g.id==='string'&&typeof g.name==='string'&&Array.isArray(g.ids)).map(g=>({id:g.id,site:g.site===true,name:g.name.slice(0,60),ids:g.ids.filter(id=>typeof id==='string')})):[],
     shortcuts:options?.shortcuts===true,saved:data.saved.filter(id=>typeof id==='string')};
 }
 function publicEntry(record){
@@ -426,18 +485,27 @@ export async function updateBook(settings){
   else await api.runTransaction(db,async tx=>{
     const current=(await tx.get(book.ref)).data();
     const saved=current.saved.filter(id=>typeof id==='string');
-    saved.push({...layout(settings.color,settings.shortcuts),groups:decodeBook(current).groups});
+    saved.push({...layoutOf(current),...layout(settings.color,settings.shortcuts),groups:decodeBook(current).groups});
     tx.update(book.ref,{title:settings.title,font:settings.font,saved});
   });
   Object.assign(book,settings);
 }
-export async function saveGroup(book,group,remove){
+export async function siteGroups(fallback){
+  if(!cloud)return fallback;
+  try{return (await api.getDocFromServer(api.doc(db,'system/collections'))).data()?.groups??fallback;}
+  catch{return fallback;}
+}
+export async function saveGroup(book,group,remove,rows){
   book.groups=await api.runTransaction(db,async tx=>{
     const current=(await tx.get(book.ref)).data();
     const groups=decodeBook(current).groups.filter(item=>item.id!==group.id);
     if(!remove)groups.unshift(group);
     const saved=current.saved.filter(id=>typeof id==='string');
     saved.push({...layoutOf(current),groups});
+    if(account.owner){
+      const ids=new Set(rows.filter(r=>r.status==='published').map(r=>r.id));
+      tx.set(api.doc(db,'system/collections'),{groups:groups.filter(g=>g.site).map(g=>({id:g.id,name:g.name,ids:g.ids.filter(id=>ids.has(id))})).filter(g=>g.ids.length)});
+    }
     tx.update(book.ref,{saved});
     return groups;
   });

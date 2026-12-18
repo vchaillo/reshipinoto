@@ -4,7 +4,7 @@ from playwright.sync_api import expect
 
 def check_notebooks(browser, root):
     fixture = """
-    export const account={user:{uid:'demo'},owner:false,seeded:true};
+    export const account={user:{uid:'demo'},owner:location.search.includes("admin"),seeded:true};
     export const profile={saved:[],diet:'all',allergies:'',intolerances:'',dislikes:''};
     export const ready=Promise.resolve(), cloud=true;
     export function readPlan(){return null}
@@ -12,7 +12,11 @@ def check_notebooks(browser, root):
     export function saveOptions(){}
     export function saveProfile(){}
     export function privateRecipe(){}
-    export function moderate(){}
+    export async function siteGroups(groups){return groups}
+    let pending=account.owner;
+    export async function proposals(){return pending?[{sourceId:'recipe-0',status:'pending',recipe:(await readBook()).recipes[0]}]:[]}
+    export function propose(row,cancel){pending=!cancel}
+    export function decide(item,accept){return accept?{...item.recipe,ownerId:'demo'}:null}
     export function writeRecipe(){}
     export async function saveGroup(book,item,remove){book.groups=remove?[]:[item]}
     export function listFavorite(){}
@@ -22,7 +26,9 @@ def check_notebooks(browser, root):
     export async function loadBook(){return book}
     export async function updateBook(values){Object.assign(book,values)}
     export function isDraft(r){return r.status==='try'}
-    export async function catalog(){return location.search.includes('filled')?(await readBook()).recipes:[]}
+    export async function catalog(){
+      if(location.search.includes('writer'))return [{...(await readBook()).recipes[0],status:'private',ownerId:'demo'}];
+      return location.search.includes('filled')?(await readBook()).recipes:[]}
     export async function readBook(){
       const recipes=['Tarte aux pommes','Salade de riz'].map((name,i)=>({
         id:'recipe-'+i,name,category:'Plats',categories:['Plats'],status:'published',managed:true,
@@ -63,6 +69,19 @@ def check_notebooks(browser, root):
         expect(page.locator('#send-book')).to_be_visible()
         page.keyboard.press('Escape')
         expect(page.locator('#book-state')).to_contain_text('En ligne')
+        page.goto(root+'carnet/?writer')
+        expect(page.locator('[data-op=toggle]')).to_have_count(0)
+        page.click('[data-op=submit]')
+        page.click('.confirmation .primary-button')
+        expect(page.locator('#records')).to_contain_text('En attente de validation')
+        page.click('[data-op=submit]')
+        page.click('.confirmation .primary-button')
+        expect(page.locator('[data-op=submit]')).to_have_text('Proposer au site')
+        page.goto(root+'carnet/?admin')
+        page.click('.review-list summary')
+        page.click('[data-approve]')
+        page.click('.confirmation .primary-button')
+        expect(page.locator('#records')).to_contain_text('Publiée sur le site')
         page.goto(root+'carnet/?filled')
         page.click('[data-tab=groups]')
         page.click('[data-add]')

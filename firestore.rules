@@ -82,6 +82,37 @@ service cloud.firestore {
           && request.resource.data.steps is list && request.resource.data.steps.size() > 0;
       }
     }
+    match /system/collections {
+      allow get: if true;
+      allow create, update: if owner()
+        && request.resource.data.keys().hasOnly(['groups'])
+        && request.resource.data.groups is list;
+    }
+    match /submissions/{key} {
+      function author() {
+        return request.auth != null && resource.data.ownerId == request.auth.uid;
+      }
+      function proposal() {
+        let d = request.resource.data;
+        return request.auth != null && d.ownerId == request.auth.uid
+          && d.keys().hasOnly(['ownerId','sourceId','status','recipe','version'])
+          && d.sourceId.matches('recipe-[a-z0-9-]+')
+          && key == request.auth.uid + '_' + d.sourceId
+          && d.status == 'pending' && d.version is string && d.version.size() == 36
+          && d.recipe is map && d.recipe.name is string && d.recipe.name.size() > 0
+          && d.recipe.name.size() <= 160 && d.recipe.category is string
+          && d.recipe.sections is map && d.recipe.sections['Ingrédients'] is list
+          && d.recipe.sections['Préparation'] is list
+          && exists(/databases/$(database)/documents/users/$(request.auth.uid)/recipes/$(d.sourceId));
+      }
+      allow read: if owner() || author();
+      allow create: if proposal();
+      allow update: if (author() && resource.data.status == 'rejected' && proposal())
+        || (owner() && resource.data.status == 'pending'
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
+          && request.resource.data.status in ['accepted','rejected']);
+      allow delete: if author() && resource.data.status == 'pending';
+    }
     match /system/catalog {
       allow get: if true;
       allow create: if owner() && request.resource.data.keys().hasOnly(['count','createdAt']);

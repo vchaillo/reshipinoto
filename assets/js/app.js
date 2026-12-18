@@ -1,7 +1,7 @@
-import {gallery,heading,featured} from './collections.js?v=albums2';
+import {gallery,heading,featured} from './collections.js?v=review1';
 import { openCalendar } from './recipe-calendar.js';
 import { prepTag } from './prep.js';
-import { setupMealPicker } from './meal-picker.js?v=albums2';
+import { setupMealPicker } from './meal-picker.js?v=review1';
 import { icon } from './ink.js?v=tiles1';
 import { cookingMode } from './cooking.js?v=meal1';
 import { suggest } from './missing.js';
@@ -12,7 +12,7 @@ import { seasonalRecipes, ingredientLinks } from './catalog.js?v=season2';
 import { carousel } from './carousel.js?v=export1';
 import { addItems } from './cart.js?v=flow1';
 import { chefFor, setChef } from './chefs.js?v=flow1';
-import { catalog,account,profile,saveProfile,privateRecipe,readBook } from './account.js?v=flow1';
+import { catalog,account,profile,saveProfile,privateRecipe,readBook,siteGroups } from './account.js?v=flow1';
 import { warning } from './preferences.js';
 import { renderRecipe, section, cover, escape, byline } from './recipe-view.js?v=date1';
 import { priceTag, breakdown } from './budget.js?v=date1';
@@ -74,7 +74,7 @@ async function start() {
       return;
     }
     if(signal.aborted)return;
-    const {styleBook}=await import('./notebook.js?v=albums2');
+    const {styleBook}=await import('./notebook.js?v=review1');
     if(signal.aborted)return;
     const host=home.closest('main');
     host.classList.add('public-catalog');
@@ -108,7 +108,8 @@ async function start() {
   }
   const linkIngredient = ingredientLinks(recipes, escape);
   attachAllergens(preview?[...recipes,preview]:recipes,linkIngredient);
-  const groups=book?(book.groups||[]):featured(recipes);
+  const groups=book?(book.groups||[]):await siteGroups(featured(recipes));
+  if(signal.aborted)return;
   const albumHost=document.querySelector('#albums'),sections=document.querySelector('.catalog-sections');
   const ids=new Set(recipes.map(r=>r.id));
   sections.hidden=!groups.some(g=>g.ids.some(id=>ids.has(id)));
