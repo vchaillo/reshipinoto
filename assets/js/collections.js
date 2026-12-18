@@ -4,8 +4,8 @@ import {ask} from './dialogs.js';
 const fold=value=>value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replaceAll('œ','oe');
 export function featured(recipes){
   return [['Noël',/noel|buche|gravlax|wellington|pain d.epices|foie gras/],
-    ['Les œufs',/oeuf|omelette|huevos|shakshuka|chakchouka|frittata/],
-    ['Tout chocolat',/chocolat|cacao|brownie/],['Les pâtes',/pates|lasagne|spaghetti|linguine|raviol|tagliatelle|penne/]]
+    ['Les œufs',/\boeufs?\b|omelette|huevos|shakshuka|chakchouka|frittata/],
+    ['Tout chocolat',/chocolat|cacao|brownie/],['Les pâtes',/\bpasta\b|pates|lasagne|spaghetti|linguine|raviol|tagliatelle|penne/]]
     .map(([name,re],i)=>({id:String(i),name,ids:recipes.filter(r=>re.test(fold(r.name))).map(r=>r.id)}))
     .filter(group=>group.ids.length);
 }
