@@ -1,5 +1,5 @@
 import { firebaseConfig } from './firebase-config.js';
-import { chefFor } from './chefs.js';
+import { chefFor } from './chefs.js?v=flow1';
 import { localRecipes } from './local-recipes.js?v=dates1';
 
 export const cloud=Boolean(firebaseConfig && typeof window!=='undefined' && window.document);
@@ -65,10 +65,21 @@ async function initialize(){
     if(next?.uid!==user.uid)location.reload();
   });
 }
-export const ready=initialize().then(()=>{
-  if(account.user){
-    try{account.food=JSON.parse(localStorage.getItem('reshipinoto.food.'+account.user.uid)||'{}');}catch{}
+export const ready=initialize().then(async()=>{
+  if(!account.user)return;
+  if(!cloud){
+    applyOptions(JSON.parse(localStorage.getItem(demoKey+'.options')||'{}'));
+    return;
   }
+  // Migrate only preferences scoped to the authenticated user, never a guest cart.
+  if(!plannerRef||account.food)return;
+  const key='reshipinoto.food.'+account.user.uid;
+  try{
+    const previous=JSON.parse(localStorage.getItem(key)||'null');
+    if(!previous)return;
+    await saveOptions({food:{noEggs:!!previous.noEggs,noDairy:!!previous.noDairy}});
+    localStorage.removeItem(key);
+  }catch{ /* Storage may be disabled or the previous browser value invalid. */ }
 }).catch(()=>{account.error=true;});
 export async function connect(){
   if(cloud && !auth)throw Error("Unavailable");
@@ -85,19 +96,12 @@ export async function disconnect(){
   else localStorage.removeItem(demoKey);
   location.reload();
 }
-export async function saveProfile(changes){
+export async function saveProfile(changes,food){
   if(!account.owner || account.error)throw Error('Profile unavailable');
   const next={...profile,...changes};
-  if(cloud){
-    try{await api.setDoc(profileRef,next);}
-    catch(error){
-      // Stay compatible with the previous rules during the deployment.
-      if(error.code!=='permission-denied'||!['all','vegetarian'].includes(next.diet))throw error;
-      const {diet,...legacy}=next;
-      await api.setDoc(profileRef,legacy);
-    }
-  }
-  else localStorage.setItem(profileKey,JSON.stringify(next));
+  if(food)await saveOptions({food},next);
+  else if(cloud)await api.setDoc(profileRef,next);
+  if(!cloud)localStorage.setItem(profileKey,JSON.stringify(next));
   Object.assign(profile,next);
 }
 async function originals(){
@@ -196,6 +200,38 @@ export async function moderate(record,status){
 // One account document per week and one for the shopping list.
 const plans=new Map();
 let plannerRef;
+let writes=Promise.resolve();
+let pendingCart=0;
+function applyOptions(options){
+  if(options?.food)account.food=options.food;
+  account.view=options?.view==='list'?'list':'grid';
+}
+// The deployed rules allow a single non-week document. Keep settings separate
+// from its grocery fields, including when a different device empties the cart.
+function updateBasket(cart,options,nextProfile){
+  if(!plannerRef)return Promise.reject(Error('Planner unavailable'));
+  const ref=api.doc(plannerRef,'basket');
+  const task=writes.then(()=>api.runTransaction(db,async transaction=>{
+    const snapshot=await transaction.get(ref);
+    const previous=JSON.parse(snapshot.data()?.json||'{}');
+    const settings={...previous.settings,...options};
+    const value={...(cart??previous),settings};
+    transaction.set(ref,{json:JSON.stringify(value)});
+    if(nextProfile)transaction.set(profileRef,nextProfile);
+    return settings;
+  }));
+  writes=task.catch(plannerWarning);
+  return task;
+}
+export async function saveOptions(options,nextProfile){
+  if(!account.owner)throw Error('Sign in first');
+  if(cloud)applyOptions(await updateBasket(null,options,nextProfile));
+  else{
+    const next={food:account.food,view:account.view,...options};
+    localStorage.setItem(demoKey+'.options',JSON.stringify(next));
+    applyOptions(next);
+  }
+}
 function plannerWarning(){
   const notice=document.getElementById('planner-notice');
   if(notice)notice.hidden=false;
@@ -212,13 +248,18 @@ async function openPlanner(uid){
       if(snapshot.metadata.fromCache)return;
       clearTimeout(timeout);
       plannerRef=ref;
-      for(const change of snapshot.docChanges()){
-        const {id}=change.doc;
-        if(change.doc.metadata.hasPendingWrites)continue;
-        const json=change.type==='removed'?undefined:change.doc.data().json;
+      for(const doc of snapshot.docs){
+        const {id}=doc;
+        if(doc.metadata.hasPendingWrites)continue;
+        let json=doc.data().json;
+        if(id==='basket'){
+          const {settings,...cart}=JSON.parse(json);
+          applyOptions(settings);
+          if(pendingCart)continue;
+          json=JSON.stringify(cart);
+        }
         if(plans.get(id)===json)continue;
-        if(json===undefined)plans.delete(id);
-        else plans.set(id,json);
+        plans.set(id,json);
         window.dispatchEvent(new CustomEvent('plan-update',{detail:id}));
       }
       resolve();
@@ -241,5 +282,8 @@ export function savePlan(id,value){
   if(!account.user)throw Error('Sign in first');
   plans.set(id,json);
   if(!plannerRef){plannerWarning();return;}
-  api.setDoc(api.doc(plannerRef,id),{json}).catch(plannerWarning);
+  if(id==='basket'){
+    pendingCart++;
+    updateBasket(JSON.parse(json)).finally(()=>pendingCart--).catch(plannerWarning);
+  }else api.setDoc(api.doc(plannerRef,id),{json}).catch(plannerWarning);
 }

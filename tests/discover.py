@@ -100,6 +100,8 @@ with sync_playwright() as runtime:
     expect(page.locator('#records img')).to_have_count(1)
     page.click('[data-view=list]:is(button)')
     expect(page.locator('#records')).to_have_attribute('data-view','list')
+    page.reload()
+    expect(page.locator('#records')).to_have_attribute('data-view','list')
     page.click('[data-scope=all]')
     page.fill('#studio-search','aioli')
     expect(page.locator('#records')).to_contain_text('Aïoli')
