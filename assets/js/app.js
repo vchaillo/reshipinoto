@@ -1,6 +1,7 @@
+import {gallery,heading,featured} from './collections.js?v=albums1';
 import { openCalendar } from './recipe-calendar.js';
 import { prepTag } from './prep.js';
-import { setupMealPicker } from './meal-picker.js?v=library3';
+import { setupMealPicker } from './meal-picker.js?v=albums1';
 import { icon } from './ink.js?v=tiles1';
 import { cookingMode } from './cooking.js?v=meal1';
 import { suggest } from './missing.js';
@@ -57,6 +58,7 @@ async function start() {
       browse.parentElement.children[i].insertAdjacentHTML('afterbegin',icon(name));
     }
     browse.onclick=()=>{
+      document.querySelector('.catalog-sections button')?.click();
       document.querySelector('#catalog-title').focus({preventScroll:true});
       document.querySelector('#recettes').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
     };
@@ -72,7 +74,7 @@ async function start() {
       return;
     }
     if(signal.aborted)return;
-    const {styleBook}=await import('./notebook.js?v=library3');
+    const {styleBook}=await import('./notebook.js?v=albums1');
     if(signal.aborted)return;
     const host=home.closest('main');
     host.classList.add('public-catalog');
@@ -106,7 +108,26 @@ async function start() {
   }
   const linkIngredient = ingredientLinks(recipes, escape);
   attachAllergens(preview?[...recipes,preview]:recipes,linkIngredient);
-  const {getResults,searchable,refreshChefs,accepts,preferred}=recipeFilters(recipes,search,updateCatalog);
+  const groups=book?(book.groups||[]):featured(recipes);
+  const albumHost=document.querySelector('#albums'),sections=document.querySelector('.catalog-sections');
+  const ids=new Set(recipes.map(r=>r.id));
+  sections.hidden=!groups.some(g=>g.ids.some(id=>ids.has(id)));
+  let selection=null;
+  function showGroups(browse,group=null){
+    selection=group?new Set(group.ids):null;
+    const overview=browse&&!group;
+    sections.querySelector('button:first-child').setAttribute('aria-pressed',String(!browse));
+    sections.querySelector('button:last-child').setAttribute('aria-pressed',String(browse));
+    albumHost.hidden=!browse;
+    if(overview)gallery(albumHost,groups,recipes,g=>showGroups(true,g));
+    if(group)heading(albumHost,group,()=>showGroups(true));
+    document.querySelector('#recettes').classList.toggle('albums-only',overview);
+    updateCatalog();
+  }
+  sections.querySelector('button:first-child').onclick=()=>showGroups(false);
+  sections.querySelector('button:last-child').onclick=()=>showGroups(true);
+  const getResults=()=>allResults().filter(({recipe})=>!selection||selection.has(recipe.id));
+  const {getResults:allResults,searchable,refreshChefs,accepts,preferred}=recipeFilters(recipes,search,updateCatalog);
   if(book)document.querySelector('#saved-only').hidden=true;
   if(!book && account.owner && empty.querySelector('a'))empty.querySelector('a').hidden=false;
   setupMealPicker(recipes,accepts,preferred,profile);

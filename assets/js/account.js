@@ -409,6 +409,7 @@ const layoutOf=data=>data.saved.find(value=>value?.kind==='layout');
 function decodeBook(data){
   const options=layoutOf(data);
   return {...data,color:typeof options?.accent==='string'?options.accent:data.color,
+    groups:Array.isArray(options?.groups)?options.groups.filter(g=>g&&typeof g.id==='string'&&typeof g.name==='string'&&Array.isArray(g.ids)).map(g=>({id:g.id,name:g.name.slice(0,60),ids:g.ids.filter(id=>typeof id==='string')})):[],
     shortcuts:options?.shortcuts===true,saved:data.saved.filter(id=>typeof id==='string')};
 }
 function publicEntry(record){
@@ -425,10 +426,21 @@ export async function updateBook(settings){
   else await api.runTransaction(db,async tx=>{
     const current=(await tx.get(book.ref)).data();
     const saved=current.saved.filter(id=>typeof id==='string');
-    saved.push(layout(settings.color,settings.shortcuts));
+    saved.push({...layout(settings.color,settings.shortcuts),groups:decodeBook(current).groups});
     tx.update(book.ref,{title:settings.title,font:settings.font,saved});
   });
   Object.assign(book,settings);
+}
+export async function saveGroup(book,group,remove){
+  book.groups=await api.runTransaction(db,async tx=>{
+    const current=(await tx.get(book.ref)).data();
+    const groups=decodeBook(current).groups.filter(item=>item.id!==group.id);
+    if(!remove)groups.unshift(group);
+    const saved=current.saved.filter(id=>typeof id==='string');
+    saved.push({...layoutOf(current),groups});
+    tx.update(book.ref,{saved});
+    return groups;
+  });
 }
 export async function listFavorite(id,include){
   const update=include?api.arrayUnion(id):api.arrayRemove(id);
