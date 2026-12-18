@@ -37,8 +37,8 @@
   <link rel="stylesheet" href="assets/css/chefs.css?v=flow1" data-pages="home profil importer carnet saisons" media="not all">
   <link rel="stylesheet" href="assets/css/seasonal.css?v=ink1" data-pages="home profil saisons carnet" media="not all">
   <link rel="stylesheet" href="assets/css/shopping.css?v=flow1" data-pages="menu panier" media="not all">
-  <link rel="stylesheet" href="assets/css/dock.css?v=meal1">
-  <script type="module" src="assets/js/router.js?v=meal1"></script>
+  <link rel="stylesheet" href="assets/css/dock.css?v=prep1">
+  <script type="module" src="assets/js/router.js?v=prep1"></script>
 </head>
 <body>
   <div id="launch-screen" role="status" aria-label="Chargement de Reshipinoto">
@@ -162,6 +162,11 @@
             <button type="button" class="filter food-icon" id="vegan" aria-label="Végan" aria-pressed="false" title="Végan"><svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 7 8 14 7-13M11 20l1-8C9 5 16 2 22 2c0 6-3 10-10 10"/></svg></button>
             <button type="button" class="filter" id="preferred" aria-pressed="false" hidden>Mes préférences ×</button>
             <button type="button" class="filter" id="saved-only" hidden aria-pressed="false" aria-label="Recettes sauvegardées" title="Recettes sauvegardées">☆</button>
+            <select class="filter" id="prep-filter" aria-label="Temps de préparation">
+              <option value="">Toutes durées</option><option value="15">15 min max.</option>
+              <option value="30">30 min max.</option><option value="45">45 min max.</option>
+              <option value="long">Plus de 45 min</option>
+            </select>
             <select class="filter" id="season-filter" aria-label="Filtrer par saison">
               <option value="">Toutes saisons</option><option value="now">En ce moment</option>
               <option value="3">Printemps</option><option value="6">Été</option>
@@ -174,6 +179,7 @@
             <select class="filter" id="sort" aria-label="Trier les recettes">
               <option value="recent">Plus récentes</option><option value="oldest">Plus anciennes</option>
               <option value="type">Type de recette</option><option value="budget">Budget croissant</option>
+              <option value="fast">Préparation la plus courte</option><option value="slow">Préparation la plus longue</option>
               <option value="chef">Chef · A à Z</option><option value="name">Nom · A à Z</option>
             </select>
           </div>
@@ -194,6 +200,14 @@
       <label><input type="checkbox" id="meal-veg">Végétarien</label>
       <label><input type="checkbox" id="meal-cheap">Petit budget</label>
     </div>
+    <label class="prep-limit">Préparation totale
+      <select id="meal-time" class="filter">
+        <option value="">Sans limite</option><option value="15">15 min max.</option>
+        <option value="30">30 min max.</option><option value="45">45 min max.</option>
+        <option value="60">1 h max.</option><option value="90">1 h 30 max.</option>
+      </select>
+    </label>
+    <p class="prep-note" id="meal-total" role="status">Hors cuisson et repos</p>
     <p class="fine" id="meal-hint"></p>
     <div id="meal-courses"></div>
     <p role="status" id="meal-feedback"></p>
@@ -271,6 +285,14 @@
     <p class="eyebrow" id="single-date"></p>
     <h2 id="single-heading">Composer le repas</h2>
     <label>Régime <select class="filter diet-select" aria-label="Régime du menu" id="single-veg"><option value="all">Tous régimes</option><option value="noFish">Sans poisson</option><option value="fish">Pescétarien</option><option value="vegetarian">Végétarien</option><option value="vegan">Végan</option></select></label>
+    <label class="prep-limit">Préparation totale
+      <select id="single-time" class="filter">
+        <option value="">Sans limite</option><option value="15">15 min max.</option>
+        <option value="30">30 min max.</option><option value="45">45 min max.</option>
+        <option value="60">1 h max.</option><option value="90">1 h 30 max.</option>
+      </select>
+    </label>
+    <p class="prep-note">Temps actif estimé, hors cuisson et repos.</p>
     <div id="single-courses"></div>
     <p id="single-info" role="status"></p>
     <p class="fine" id="single-note"></p>
@@ -281,6 +303,14 @@
     <h2 id="plan-heading">Composer ma semaine</h2>
     <select id="period" aria-label="Repas à composer"><option value="both">Déjeuners et dîners</option><option value="0">Déjeuners uniquement</option><option value="1">Dîners uniquement</option></select>
     <label>Régime <select class="filter diet-select" aria-label="Régime du menu" id="veg-week"><option value="all">Tous régimes</option><option value="noFish">Sans poisson</option><option value="fish">Pescétarien</option><option value="vegetarian">Végétarien</option><option value="vegan">Végan</option></select></label>
+    <label class="prep-limit">Préparation par repas
+      <select id="week-time" class="filter">
+        <option value="">Sans limite</option><option value="15">15 min max.</option>
+        <option value="30">30 min max.</option><option value="45">45 min max.</option>
+        <option value="60">1 h max.</option><option value="90">1 h 30 max.</option>
+      </select>
+    </label>
+    <p class="prep-note">Temps actif estimé, hors cuisson et repos.</p>
     <label><input id="replace-week" type="checkbox"> Remplacer les repas déjà prévus sur ces créneaux</label>
     <p class="fine">Chaque proposition réunit les trois familles du carnet. Les exemples complètent les recettes disponibles.</p>
     <p id="proposal-count" role="status"></p><div id="proposal"></div>
@@ -501,6 +531,7 @@
 <h1><textarea id="name" rows="1" required maxlength="160" placeholder="Nom de la recette" aria-label="Nom de la recette"></textarea></h1>
 <label id="veg-label" hidden><input type="checkbox" id="recipe-veg"> Végétarienne</label><label class="chef-field">Chef<input id="chef" list="chef-names" maxlength="80" placeholder="Maman, Paul Bocuse…"></label>
 <textarea id="summary" class="hero-intro" rows="1" placeholder="Ajouter une description…" aria-label="Description"></textarea>
+<label class="prep-field">Préparation <input type="number" id="prepMinutes" min="1" max="1440" placeholder="Auto"> min · hors cuisson et repos</label>
 <label class="portions"><input id="servings" type="number" min="1" max="100" placeholder="—"> personnes</label>
 </div>
 <div class="picture"><img id="photo" hidden alt="Aperçu de la recette"><label>＋ Photo<input type="file" id="upload" accept="image/*"></label><button type="button" id="remove-photo" hidden>Retirer</button></div>
@@ -552,6 +583,7 @@
 <h1><textarea id="name" rows="1" required maxlength="160" placeholder="Nom de la recette" aria-label="Nom de la recette"></textarea></h1>
 <label id="veg-label" hidden><input type="checkbox" id="recipe-veg"> Végétarienne</label><label class="chef-field">Chef<input id="chef" list="chef-names" maxlength="80" placeholder="Maman, Paul Bocuse…"></label>
 <textarea id="summary" class="hero-intro" rows="1" placeholder="Ajouter une description…" aria-label="Description"></textarea>
+<label class="prep-field">Préparation <input type="number" id="prepMinutes" min="1" max="1440" placeholder="Auto"> min · hors cuisson et repos</label>
 <label class="portions"><input id="servings" type="number" min="1" max="100" placeholder="—"> personnes</label>
 </div>
 <div class="picture"><img id="photo" hidden alt="Aperçu de la recette"><label>＋ Photo<input type="file" id="upload" accept="image/*"></label><button type="button" id="remove-photo" hidden>Retirer</button></div>

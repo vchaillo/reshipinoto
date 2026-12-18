@@ -128,7 +128,7 @@ function readRecipe(snapshot){
   const amount=Number.isInteger(base)&&base>0&&base<=100?base:0;
   const unit=text(r.yield?.unit)||'personne',plural=text(r.yield?.plural)||'personnes';
   const photo=/^(assets\/images\/[a-z0-9-]+\.webp(?:\?v=\d+)?|data:image\/jpeg;base64,[A-Za-z0-9+/=]+)$/.test(text(r.photo))?r.photo:'';
-  return {id,ownerId:text(r.ownerId),managed:true,status:text(r.status),name:text(r.name),chef:text(r.chef),
+  return {id,prepMinutes:Number(r.prepMinutes)||null,ownerId:text(r.ownerId),managed:true,status:text(r.status),name:text(r.name),chef:text(r.chef),
     category:text(r.category),categories:[text(r.category)],summary:text(r.summary),photo,noPhoto:!photo,
     source:/^https?:\/\//i.test(text(r.source))?r.source:'',addedAt:text(r.addedAt),sections,
     vegetarian:r.vegetarian===true,incomplete:r.status==='incomplete',review:r.status==='review',

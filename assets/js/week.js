@@ -1,10 +1,11 @@
+import { minutes, duration, mealMinutes, prepTag } from './prep.js';
 import { dietFilter,preferredDiet } from './diet.js?v=book2';
-import { suggestMeal,sequence } from './single-meal.js';
+import { suggestMeal,sequence,alternatives } from './single-meal.js?v=prep1';
 import { catalog,profile,account,readPlan,savePlan } from './account.js?v=flow1';
 import { conflicts,warning } from './preferences.js';
 import { courses, courseFor, sections, openMenu } from './meal-menu.js?v=ink';
 import { planPrice } from './estimates.js';
-import { generate, extras, shoppingItems, sideAmounts } from './plan.js?v=account1';
+import { generate, extras, shoppingItems, sideAmounts } from './plan.js?v=prep1';
 import { addItems, readCart } from './cart.js?v=flow1';
 import { families, sides, meal, week, hint } from './balance.js?v=flow1';
 import { priceTag } from './budget.js?v=prices1';
@@ -29,6 +30,7 @@ async function init() {
   const preferred=preferredDiet(account,profile,el('veg-week'),el('single-veg'));
   el('veg-week').value=preferred;
   const lookup = new Map(recipes.map(r => [r.id,r]));
+  const prep=ids=>'Prépa ≈ '+duration(mealMinutes(ids,lookup));
   const titleOf = id => lookup.get(id)?.name ?? sides[id][0];
   const accepts=dietFilter(recipes,id=>extras[id]?.[1]||sideAmounts[id]||[],{...account.food,base:profile.diet});
   const conflict=id=>lookup.has(id)?warning(lookup.get(id),profile):conflicts(extras[id]?.[1]||sideAmounts[id]||[],profile);
@@ -86,7 +88,7 @@ async function init() {
         return `<div class="slot"><button data-slot="${index}" aria-label="${title} · ${day}">${title} <span>${ids.length ? meal(ids).score+'/3 · Modifier' : '＋ Ajouter'}</span></button>
           <button data-single="${index}" aria-label="Composer · ${title} · ${day}">✷ Composer</button>
           ${groupsAt(index).map(({title,ids})=>`<div class="course"><h3>${title}</h3>${ids.map(id => lookup.has(id) ? `<a href="./#recette/${encodeURIComponent(id)}">${lookup.get(id).noPhoto?'':'<img loading="lazy" alt="" src="'+escape(lookup.get(id).photo||'assets/images/'+id+'.webp')+'">'}${name(id)}${flag(id)}</a>` : extras[id] ? `<details class="example"><summary>${name(id)} · Exemple</summary><p>${extras[id][1].join(', ')} par personne. ${extras[id][2]}</p></details>` : `<p>+ ${name(id)}</p>`).join('')}</div>`).join('')}
-          ${ids.length ? `<div class="estimate">${price([ids])}</div><small>${hint(ids)}</small>
+          ${ids.length ? `<div class="estimate">${price([ids])} · ${prep(ids)}</div><small>${hint(ids)}</small>
             <div class="meal-actions">
               <button data-share="${index}" aria-label="Partager le repas · ${title} · ${day}">Partager ↗</button>
               <button data-buy="${index}" aria-label="Ajouter au panier · ${title} · ${day}">＋ Panier</button>
@@ -100,7 +102,7 @@ async function init() {
   function choices() {
     const query = clean(el('find').value);
     const filtered = recipes.filter(r => clean(r.name+' '+r.category).includes(query)).sort((a,b) => Number(draft.has(b.id))-Number(draft.has(a.id)));
-    el('choices').innerHTML = filtered.map(r => `<div>${choice(r.id)}${priceTag(r)}<small>${meal([r.id]).score}/3 · ${hint([r.id])}</small></div>`).join('') || 'Aucun résultat';
+    el('choices').innerHTML = filtered.map(r => `<div>${choice(r.id)}${prepTag(r)}${priceTag(r)}<small>${meal([r.id]).score}/3 · ${hint([r.id])}</small></div>`).join('') || 'Aucun résultat';
   }
   function preview() {
     const ids = [...draft];
@@ -116,10 +118,12 @@ async function init() {
   }
   let target,selection;
   function describe(){
-    el('single-info').textContent=meal(selection).score+'/3 · '+price([selection]);
+    el('single-info').textContent=meal(selection).score+'/3 · '+price([selection])+' · '+prep(selection);
   }
   function propose(){
+    const limit=Number(el('single-time').value)||Infinity;
     const result=suggestMeal(recipes,{
+      limit,
       veg:false,allowed:id=>accepts(id,el('single-veg').value)&&!conflict(id),
       used:new Set(slots.flat()),month:shift(start,Math.floor(target/2)).getMonth()+1,previous:selection
     });
@@ -127,21 +131,30 @@ async function init() {
     el('apply-single').disabled=el('reshuffle').disabled=!!result.missing;
     container.replaceChildren();
     if(result.missing){
-      el('single-info').textContent='Choix insuffisant pour ces services · '+result.missing.join(', ')+'. Tu peux composer le repas à la main avec Ajouter ou Modifier.';
+      el('single-info').textContent=result.tooLong?'Aucun repas complet dans ce délai. Augmente la durée.':'Choix insuffisant pour ces services · '+result.missing.join(', ')+'. Tu peux composer le repas à la main avec Ajouter ou Modifier.';
       return;
     }
     selection=result.ids;
-    result.groups.forEach((group,i)=>{
+    const selects=result.groups.map((group,i)=>{
       const label=document.createElement('label');
       label.textContent=sequence[i];
       const select=document.createElement('select');
-      for(const r of group)select.add(new Option(r.name,r.id));
+      for(const r of group)select.add(new Option(duration(minutes(r))+" · "+r.name,r.id));
       select.value=selection[i];
-      select.onchange=()=>{selection[i]=select.value;describe();};
+      select.onchange=()=>{selection[i]=select.value;refreshChoices();};
       label.append(select);
       container.append(label);
+      return select;
     });
-    describe();
+    function refreshChoices(){
+      const selected=selection.map(id=>lookup.get(id));
+      selects.forEach((select,i)=>{
+        const valid=new Set(alternatives(result.groups[i],selected,i,limit).map(r=>r.id));
+        for(const option of select.options)option.disabled=!valid.has(option.value);
+      });
+      describe();
+    }
+    refreshChoices();
   }
   function single(index){
     target=index;
@@ -154,7 +167,7 @@ async function init() {
     propose();
     el('single').showModal();
   }
-  el('single-veg').onchange=el('reshuffle').onclick=propose;
+  el('single-time').onchange=el('single-veg').onchange=el('reshuffle').onclick=propose;
   el('apply-single').onclick=()=>{
     slots[target]=selection.slice();
     assignments[target]=Object.fromEntries(selection.map((id,i)=>[id,sequence[i]]));
@@ -201,13 +214,14 @@ async function init() {
   function suggest() {
     const period=el('period').value;
     const diet=el('veg-week').value;
-    suggestion=generate(slots,recipes,period,['vegetarian','vegan'].includes(diet),el('replace-week').checked,id=>accepts(id,diet)&&!conflict(id));
+    suggestion=generate(slots,recipes,period,['vegetarian','vegan'].includes(diet),el('replace-week').checked,id=>accepts(id,diet)&&!conflict(id),
+      ids=>!el('week-time').value||mealMinutes(ids,lookup)<=Number(el('week-time').value));
     const {indices,next}=suggestion;
     el('confirm-week').disabled=!indices.length;
     el('proposal').innerHTML=indices.map(i=>{
       const ids=next[i];
       return `<div><small>${dayName(shift(start,Math.floor(i/2)))} · ${periods[i%2]}</small>
-      <strong>${ids.map(name).join(' + ')}</strong><div class="estimate">${price([ids])}</div>${extras[ids[0]]?'<em>Exemple</em>':''}</div>`;
+      <strong>${ids.map(name).join(' + ')}</strong><div class="estimate">${price([ids])} · ${prep(ids)}</div>${extras[ids[0]]?'<em>Exemple</em>':''}</div>`;
     }).join('') || '<p>Ces créneaux sont déjà remplis. Coche « Remplacer » pour les recomposer.</p>';
     if(suggestion.blocked)el('proposal').textContent='Aucune suggestion compatible trouvée. Compose les repas manuellement.';
     else if(profile.allergies||profile.intolerances)el('proposal').insertAdjacentHTML('afterbegin','<p>Vérifie les ingrédients et les traces éventuelles avant de valider.</p>');

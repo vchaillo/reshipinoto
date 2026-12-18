@@ -1,5 +1,6 @@
+import { minutes, duration } from './prep.js';
 import { icon } from './ink.js';
-import { suggestMeal, sequence } from './single-meal.js?v=meal1';
+import { suggestMeal, sequence, alternatives } from './single-meal.js?v=prep1';
 import { seasonalRecipes } from './catalog.js?v=season2';
 import { warning } from './preferences.js';
 import { budget, euros } from './budget.js';
@@ -17,10 +18,15 @@ export function setupMealPicker(recipes,accepts,preferred,profile){
   const prices=new Map(eligible.map(r=>[r.id,budget(r)]));
   const vegetarian=['vegetarian','vegan'].includes(preferred)||(preferred==='custom'&&profile.diet==='vegetarian');
   veg.checked=veg.disabled=vegetarian;
+  const time=get('time');
+  const choicesFor=i=>alternatives(groups[i],selection,i,Number(time.value));
   let groups,selection;
 
   function render(){
-    courses.innerHTML=groups.map((choices,i)=>{
+    const total=selection.reduce((sum,r)=>sum+minutes(r),0);
+    get('total').textContent='≈ '+duration(total)+' hors cuisson et repos';
+    courses.innerHTML=groups.map((group,i)=>{
+      const choices=choicesFor(i);
       const r=selection[i];
       const label=sequence[i];
       if(!r)return '<div class="course-missing">'+label+' · Aucun résultat</div>';
@@ -28,13 +34,13 @@ export function setupMealPicker(recipes,accepts,preferred,profile){
       return `<div class="course">
         <a href="#recette/${encodeURIComponent(r.id)}">
           ${cover(r)}
-          <span><small>${label}</small><strong>${escape(r.name)}</strong>
+          <span><small>${label} · ${duration(minutes(r))}</small><strong>${escape(r.name)}</strong>
           ${cost?'<small>≈ '+euros(cost.amount)+' / '+escape(cost.unit)+'</small>':''}</span>
         </a>
         <button data-change="${i}" aria-label="Changer · ${label}" ${choices.length<2?'disabled':''}>${icon('refresh')}</button>
       </div>`;
     }).join('');
-    again.disabled=groups.every(group=>group.length<2);
+    again.disabled=groups.every((group,i)=>choicesFor(i).length<2);
     feedback.textContent=selection.some(r=>!r)?'Retire un filtre pour compléter le repas.':again.disabled?'Une seule combinaison correspond à tes critères.':'';
   }
 
@@ -43,14 +49,23 @@ export function setupMealPicker(recipes,accepts,preferred,profile){
     const pool=season.checked?seasonalRecipes(eligible,month,{includeUnpictured:true}).map(item=>item.recipe):eligible;
     const previous=repeat?selection.map(r=>r?.id):[];
     const result=suggestMeal(pool,{
-      month,previous,used:new Set(),
+      month,previous,limit:Number(time.value)||Infinity,used:new Set(),
       allowed:id=>(!veg.checked||accepts(id,'vegetarian'))&&(!cheap.checked||prices.get(id)?.level===1)
     });
     groups=result.groups;
-    selection=groups.map((choices,i)=>{
-      const chosen=choices.find(r=>r.id===result.ids?.[i])||choices[0];
-      if(!repeat||choices.length<2||chosen.id!==previous[i])return chosen;
-      return choices.find(r=>r.id!==previous[i]);
+    if(result.missing){
+      selection=[];
+      courses.innerHTML='<div class="course-missing">'+(result.tooLong?
+        'Aucun repas complet dans ce délai. Augmente la durée ou retire un filtre.':
+        'Aucun choix pour '+result.missing.join(', ')+'. Retire un filtre.')+'</div>';
+      get('total').textContent='Hors cuisson et repos';
+      feedback.textContent=courses.textContent;
+      again.disabled=true;
+      return;
+    }
+    selection=groups.map((group,i)=>group.find(r=>r.id===result.ids[i]));
+    if(repeat)selection.forEach((r,i)=>{
+      if(r.id===previous[i])selection[i]=choicesFor(i).find(item=>item.id!==r.id)||r;
     });
     get('hint').textContent=[
       season.checked?'Au moins un fruit ou légume du mois par recette.':'',
@@ -64,7 +79,7 @@ export function setupMealPicker(recipes,accepts,preferred,profile){
     const button=event.target.closest('[data-change]');
     if(!button)return;
     const i=Number(button.dataset.change);
-    const choices=groups[i];
+    const choices=choicesFor(i);
     selection[i]=choices[(choices.indexOf(selection[i])+1)%choices.length];
     render();
     courses.querySelector('[data-change="'+i+'"]').focus({preventScroll:true});
@@ -73,6 +88,6 @@ export function setupMealPicker(recipes,accepts,preferred,profile){
     if(!selection)propose();
     dialog.showModal();
   };
-  for(const input of [veg,season,cheap])input.onchange=()=>propose();
+  for(const input of [veg,season,cheap,time])input.onchange=()=>propose();
   again.onclick=()=>propose(true);
 }

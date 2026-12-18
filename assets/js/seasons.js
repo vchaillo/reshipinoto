@@ -1,5 +1,6 @@
+import { minutes, duration } from './prep.js';
 import { setupPrinting } from './printing.js?v=flow1';
-import { renderRecipe,escape } from './recipe-view.js?v=flow1';
+import { renderRecipe,escape } from './recipe-view.js?v=prep1';
 import { attachAllergens } from './allergens.js';
 import { ingredientLinks } from './catalog.js?v=month2';
 import { produce, icons } from '../../data/produce.js';
@@ -90,7 +91,7 @@ async function showRecipes(month,annual){
       img.src=recipe.photo||'assets/images/'+recipe.id+'.webp';
       img.alt='';img.loading='lazy';a.append(img);
     }
-    label.textContent=inSeason.join(' · ');
+    label.textContent='Prépa ≈ '+duration(minutes(recipe))+' · '+inSeason.join(' · ');
     a.append(label,recipe.name);
     return a;
   }));

@@ -1,3 +1,4 @@
+import { minutes, duration } from './prep.js';
 import { icon } from './ink.js';
 import { allergens } from './allergens.js';
 import { nutrition } from './nutrition.js?v=flow1';
@@ -113,6 +114,7 @@ export function renderRecipe(recipe, {member=false, printing=false, showPrice=fa
           <h1 tabindex="-1">${escape(recipe.name)}</h1>
           ${byline(recipe,!recipe.managed && !printing && !preview && !recipe.local)}
           ${recipe.summary ? `<p class="hero-intro">${escape(recipe.summary)}</p>` : ''}
+          <p class="prep-detail">Préparation ≈ ${duration(minutes(recipe))} <small>hors cuisson et repos</small></p>
           ${printing ? portions : ''}${review}
           </div>
           <div class="recipe-info">

@@ -1,15 +1,16 @@
+import { minutes, prepTag } from './prep.js';
 import { icon } from './ink.js';
-import { recipeFilters } from './filters.js';
+import { recipeFilters } from './filters.js?v=prep1';
 import { account,profile,cloud,saveOptions,catalog,writeRecipe,mine,moderate } from './account.js?v=flow1';
 import { ask } from './dialogs.js';
-import { createEditor } from './editor.js?v=flow1';
+import { createEditor } from './editor.js?v=prep1';
 import { escape,cover } from './recipe-view.js?v=ink1';
 
 const get=id=>document.getElementById(id);
 const labels={submitted:'Soumise',rejected:'Refusée',find:'À rechercher',try:'À tester',refine:'À peaufiner',incomplete:'Incomplète',review:'À vérifier',private:'Privée',published:'Publiée'};
 const fields={ingredients:['Ingrédients','check'],notes:['Préparation','step'],tips:['Notes','text'],cooking:['Cuisson','text']};
 function editable(r){
-  const values={name:r.name,summary:r.summary,chef:r.chef,stage:r.status,category:r.category,url:r.source,
+  const values={prepMinutes:minutes(r),name:r.name,summary:r.summary,chef:r.chef,stage:r.status,category:r.category,url:r.source,
     servings:r.yield?.unit==='personne'?r.yield.base:'',vegetarian:r.vegetarian,
     photo:r.noPhoto?'':r.photo||'assets/images/'+r.id+'.webp'};
   for(const [key,[section]] of Object.entries(fields)){
@@ -20,7 +21,7 @@ function editable(r){
 function merge(draft,r){
   const original=r?editable(r):{};
   const next=r?structuredClone(r):{id:'recipe-'+crypto.randomUUID(),addedAt:new Date().toISOString(),sections:{},yield:null,portions:''};
-  Object.assign(next,{name:draft.name,chef:draft.chef,source:draft.url,summary:draft.summary,photo:draft.photo,
+  Object.assign(next,{prepMinutes:Number(draft.prepMinutes)||null,name:draft.name,chef:draft.chef,source:draft.url,summary:draft.summary,photo:draft.photo,
     noPhoto:!draft.photo,category:draft.category,vegetarian:draft.vegetarian,status:draft.stage,
     review:draft.stage==='review',incomplete:draft.stage==='incomplete'});
   if(!r || r.category!==draft.category)next.categories=[draft.category];
@@ -73,7 +74,7 @@ export async function studio(notebook,signal,navigate){
       const url='./'+(published?'':'?preview=1')+'#recette/'+encodeURIComponent(r.id);
       return `<article><a class="record-link" href="${url}">
         <div class="record-photo">${cover(r,true)}</div>
-        <div><small>${profile.saved.includes(r.id)?'★ ':''}${labels[r.status]||'À vérifier'}${owned?'':' · Contribution'}</small><h3>${escape(r.name)}</h3></div>
+        <div><small>${profile.saved.includes(r.id)?'★ ':''}${labels[r.status]||'À vérifier'}${owned?'':' · Contribution'}</small><h3>${escape(r.name)}</h3>${prepTag(r)}</div>
         </a><div data-id="${escape(r.id)}">
         ${r.status==='find'?'<button data-op="find">Rechercher ↗</button>':''}
         ${editable?'<button data-op="edit">Modifier</button>':''}

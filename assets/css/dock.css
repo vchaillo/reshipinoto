@@ -211,3 +211,22 @@
 @media(max-width:420px) {
   .app-compact .account-page:not(.welcome) #profile-heading {font-size:clamp(1.8rem,8vw,2.6rem)}
 }
+
+.prep-time,.prep-detail {display:block;color:var(--accent);font:600 .88rem/1.45 "DM Sans",sans-serif;margin:.4rem 0}
+.prep-detail {margin-top:1rem;font-size:1rem}
+.prep-detail small,.prep-note {font:400 .83rem/1.35 "DM Sans",sans-serif;color:var(--muted)}
+#editor .prep-field {display:block;font-size:.9rem;margin:.5rem 0}
+#editor #prepMinutes {width:4em;text-align:center;border-bottom:1px dashed var(--border);font-size:16px}
+#meal-picker[open] {height:min(610px,calc(100dvh - 32px));grid-template-rows:44px auto auto auto minmax(0,1fr) auto;gap:8px}
+#meal-picker .prep-limit,.plan-dialog .prep-limit {display:flex;align-items:center;justify-content:space-between;font-size:.92rem;font-weight:600;gap:.45rem;grid-column:1/-1}
+.prep-limit select.filter {width:auto;min-height:42px;font:inherit;margin:0;padding:.4rem .65rem;background:var(--cream)}
+#meal-picker #meal-total {grid-column:1/-1;margin:0 0 .25rem;font-size:.85rem}
+#meal-courses .course-missing {grid-row:1/-1;align-self:center;line-height:1.55}
+@media(max-height:500px){
+  #meal-picker[open] {display:block;overflow:auto}
+  #meal-picker form {float:right}
+  #meal-courses {overflow:visible}
+}
+#single-date {padding-right:86px;line-height:1.45}
+#single-heading {padding-right:0;min-height:auto}
+#single-info {text-wrap:balance}
