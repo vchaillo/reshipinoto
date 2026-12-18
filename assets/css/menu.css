@@ -1,6 +1,6 @@
 .price-tag {display:flex;flex-wrap:wrap;gap:.2rem .8rem;align-items:center;font-size:.86rem;color:var(--ink);font-weight:500;letter-spacing:normal}
-.level-1 {color:#35633e}
-.level-2 {color:#825415}
+.level-1 {color:var(--green,#35633e)}
+.level-2 {color:var(--warm,#825415)}
 .level-3 {color:var(--accent)}
 .budget {margin:1rem 0;font: .9rem/1.5 system-ui;color:var(--muted)}
 .budget summary,.balance summary,#guide summary {cursor:pointer;color:var(--accent)}
@@ -13,12 +13,12 @@
 #price-filter {max-width:100%;font-family:inherit}
 .filters-row {flex-wrap:wrap}
 .balance {border-top:1px solid var(--border);padding-top:1rem;margin-top:1rem;font: .94rem/1.5 system-ui}
-.balance strong,.planner em {color:#406244}
+.balance strong,.planner em {color:var(--green,#406244)}
 .balance a {display:inline-block;margin-top:.6rem;font-weight:bold;color:var(--accent)}
 .planner .weekbar {display:flex;align-items:center;gap:1em;font-size:1.08rem;margin-bottom:.6rem}
 .planner .weekbar button {font-size:1.25rem;border:1px solid var(--border);border-radius:50%;width:44px;height:44px;flex-shrink:0}
 .planner #today {text-decoration:underline;text-underline-offset:5px}
-#summary {background:#e8ebdd;color:#304c37;border-radius:20px;display:grid;grid-template-columns:1fr 1.4fr;align-items:center;gap:1rem;padding:1.5rem;margin:1.3rem 0 1rem}
+#summary {background:var(--sage,#e8ebdd);color:var(--green,#304c37);border-radius:20px;display:grid;grid-template-columns:1fr 1.4fr;align-items:center;gap:1rem;padding:1.5rem;margin:1.3rem 0 1rem}
 #summary strong {font:italic 600 2.4rem var(--serif)}
 #summary .full {grid-column:1/-1;border-top:1px solid #40624440;padding-top:.85rem;font-size:.92rem}
 .meter {display:grid;grid-template-columns:8.5rem 1fr 3rem;gap:.6rem;align-items:center;font-size:.9rem}
@@ -27,7 +27,7 @@
 #guide p {max-width:75ch;margin:.7rem 0}
 .day {display:grid;grid-template-columns:1fr 2fr 2fr;gap:1rem;padding:1.1rem 0;border-top:1px solid var(--border)}
 .planner .day h2 {font:600 1.85rem Caveat,cursive;letter-spacing:0;margin:.35rem 0;color:var(--accent)}
-.slot {padding:.6rem 1rem;border-radius:14px;background:#fffcf8;border:1px solid var(--border);min-width:0}
+.slot {padding:.6rem 1rem;border-radius:14px;background:var(--surface,#fffcf8);border:1px solid var(--border);min-width:0}
 .planner .slot button,.slot a {display:flex;gap:.5rem;align-items:center;min-height:44px;text-align:left;width:100%;font-weight:600}
 .planner .slot button {justify-content:space-between}
 .slot button span {color:var(--accent);font-size:.86rem}
@@ -38,7 +38,7 @@
 #compose::backdrop {background:#30271c77}
 #compose form {position:absolute;right:1rem;top:1rem}
 #compose h2 {font:600 1.3rem var(--serif);padding-right:5.5rem}
-#draft p {color:#406244;font-weight:bold;font-size:.9rem}
+#draft p {color:var(--green,#406244);font-weight:bold;font-size:.9rem}
 #draft>div {display:flex;flex-wrap:wrap;gap:.35rem;margin-top:.5rem}
 #compose label {display:flex;align-items:center;cursor:pointer;gap:.4rem;font-weight:bold}
 #draft label {font-size:.81rem;border:1px solid var(--border);border-radius:30px;padding:5px 8px}
@@ -48,7 +48,7 @@
 #choices>div {padding:.6rem 0;border-top:1px solid var(--border)}
 #choices input {width:18px;height:18px}
 #choices .price-tag,#choices small {margin-left:1.55rem}
-#choices>div:has(:checked),#draft label:has(:checked) {background:#e8ebdd}
+#choices>div:has(:checked),#draft label:has(:checked) {background:var(--sage,#e8ebdd)}
 #save {margin:0;border:0;flex:none}
 @media(max-width:780px){
   .day,#summary {grid-template-columns:1fr;gap:.6rem}
@@ -60,24 +60,24 @@
 
 /* Meal cards and per-recipe course selectors */
 .slot {display:flex;flex-direction:column}
-.slot .course h3,.meal-fields h3 {margin:.5rem 0 .25rem;font:600 .75rem/1.35 "DM Sans",sans-serif;text-transform:uppercase;letter-spacing:.11em;color:#406244}
+.slot .course h3,.meal-fields h3 {margin:.5rem 0 .25rem;font:600 .75rem/1.35 "DM Sans",sans-serif;text-transform:uppercase;letter-spacing:.11em;color:var(--green,#406244)}
 .slot .course img {object-fit:cover}
 .slot .course p {margin:.2rem 0}
 .slot .course a {overflow-wrap:anywhere}
 .slot .estimate {margin-top:.65rem}
 .meal-actions {margin-top:auto;display:flex;gap:.5rem;padding-top:.45rem}
 .planner .slot .meal-actions button {color:var(--accent);justify-content:center;flex:1;background:var(--paper);border-radius:11px;font-size:.9rem}
-.planner .slot .meal-actions button:last-child {color:#35513a;background:#edf0e6}
+.planner .slot .meal-actions button:last-child {color:var(--green,#35513a);background:var(--sage,#edf0e6)}
 .meal-actions button:hover {filter:brightness(.96)}
 #compose #draft {max-height:36dvh;overflow:auto;flex-shrink:0;overscroll-behavior:contain}
 .meal-fields {padding:.4rem 0}
 #compose .meal-field {border:0;border-bottom:1px dotted var(--border);border-radius:0;padding:4px 0;font-size:.87rem;justify-content:space-between}
 .meal-field span {overflow-wrap:anywhere;min-width:0}
-.meal-field select {font:inherit;font-weight:500;max-width:49%;min-height:40px;border-radius:10px;padding:0 .4rem;color:var(--ink);background:#fffaf5;border:1px solid var(--border)}
+.meal-field select {font:inherit;font-weight:500;max-width:49%;min-height:40px;border-radius:10px;padding:0 .4rem;color:var(--ink);background:var(--surface,#fffaf5);border:1px solid var(--border)}
 #compose #save {position:sticky;bottom:0}
 #meal-share {overflow-y:auto;align-items:stretch}
 #meal-share>* {flex-shrink:0}
-.menu-preview {max-height:52dvh;overflow:auto;overscroll-behavior:contain;background:#e8e7dd;border-radius:14px;padding:14px;text-align:center}
+.menu-preview {max-height:52dvh;overflow:auto;overscroll-behavior:contain;background:var(--sage,#e8e7dd);border-radius:14px;padding:14px;text-align:center}
 #menu-card {display:block;width:min(100%,360px);margin:auto;box-shadow:0 3px 12px #31251520}
 #menu-text {width:100%}
 #meal-share .plan-actions {justify-content:center}
@@ -90,12 +90,12 @@
   #compose[open] {gap:.4rem}
 }
 .menu-name {display:grid;gap:5px;color:var(--muted);font-size:.88rem}
-#menu-name {width:100%;min-width:0;background:#fffdf9;border:1px solid var(--border);border-radius:10px;padding:10px 12px;font:400 16px "DM Sans",sans-serif;color:var(--ink)}
-#meal-share .menu-preview {background:#e8e4db}
+#menu-name {width:100%;min-width:0;background:var(--surface,#fffdf9);border:1px solid var(--border);border-radius:10px;padding:10px 12px;font:400 16px "DM Sans",sans-serif;color:var(--ink)}
+#meal-share .menu-preview {background:var(--sage,#e8e4db)}
 #menu-card {width:auto;max-width:100%;max-height:calc(52dvh - 28px)}
 .planner .slot [data-single] {width:fit-content;font-size:.9rem;min-height:40px;color:var(--leaf);margin-top:-.25rem}
 .planner .slot [data-single]:hover {text-decoration:underline;text-underline-offset:4px}
 #single-courses label {display:grid;gap:5px;color:var(--leaf);font-weight:600;margin-bottom:12px}
-#single-courses select {min-width:0;width:100%;font-size:16px;background:#fffcf8;color:var(--ink);border-radius:11px;padding:.65rem;border:1px solid var(--border);text-overflow:ellipsis}
+#single-courses select {min-width:0;width:100%;font-size:16px;background:var(--surface,#fffcf8);color:var(--ink);border-radius:11px;padding:.65rem;border:1px solid var(--border);text-overflow:ellipsis}
 #single-info {font-weight:600}
 #single .plan-actions {margin-top:0}
