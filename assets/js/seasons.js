@@ -23,7 +23,26 @@ const recipes = import('./account.js?v=flow1').then(async m=>{await m.ready;admi
   return rows;
 }).catch(()=>null);
 const monthly=[];
-let previousMonth, motion;
+let previousMonth, motion, titleMotion;
+const compact = () => document.documentElement.classList.contains('app-compact');
+const date = get('title').parentElement;
+const arrows = document.createElement('div');
+arrows.className = 'season-month-arrows';
+const arrow = (direction,label) => `<button type="button" aria-label="${label}" style="display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:var(--cream);color:var(--ink)"><svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${direction<0?'M20 12H4m7-7-7 7 7 7':'M4 12h16m-7-7 7 7-7 7'}"/></svg></button>`;
+arrows.innerHTML = arrow(-1,'Mois précédent')+arrow(1,'Mois suivant');
+arrows.style.cssText='display:flex;gap:4px;align-items:center;flex:none';
+date.append(arrows);
+[...arrows.children].forEach((button,i)=>button.onclick=()=>{const month=previousMonth===13?current:previousMonth||current;location.hash=String((month-1+(i?1:11))%12+1);});
+function syncNavigation(){
+  const annual=location.hash==='#annee';
+  get('month').hidden=compact();
+  arrows.hidden=!compact()||annual;
+  arrows.style.display=arrows.hidden?'none':'flex';
+  date.style.flexWrap=compact()?'wrap':'';
+}
+const observer=new MutationObserver(syncNavigation);
+observer.observe(document.documentElement,{attributes:true,attributeFilter:['class']});
+signal.addEventListener('abort',()=>{observer.disconnect();titleMotion?.cancel();},{once:true});
 function slide(direction){
   motion?.cancel();
   if(!window.matchMedia?.('(prefers-reduced-motion: no-preference)').matches)return;
@@ -105,6 +124,7 @@ function draw(){
   get('title').textContent = annual ? 'Toute l’année' : months[m-1];
   get('season').textContent = annual ? Object.keys(calendar).length+' produits' : ['Hiver','Printemps','Été','Automne'][Math.floor(m%12/3)];
   get('month').innerHTML = months.map((label,i)=>'<a aria-label="'+label+'" href="saisons/#'+(i+1)+'" '+(!annual && m===i+1?'aria-current="date"':'')+'>'+(i===5?'Juin':i===6?'Juil':label.slice(0,3))+'</a>').join('');
+  syncNavigation();
   get('annual').setAttribute('aria-current',annual?'page':'false');
   get('query').hidden = !annual;
   get('lists').innerHTML = produce.map((group,i)=>{
@@ -118,7 +138,13 @@ function draw(){
   const position=annual?13:m;
   if(previousMonth && position!==previousMonth){
     const step=position-previousMonth;
-    slide(Math.abs(step)===11&&!annual&&previousMonth!==13?-Math.sign(step):Math.sign(step));
+    const direction=Math.abs(step)===11&&!annual&&previousMonth!==13?-Math.sign(step):Math.sign(step);
+    slide(direction);
+    titleMotion?.cancel();
+    if(compact() && window.matchMedia('(prefers-reduced-motion: no-preference)').matches){
+      titleMotion=get('title').animate([{transform:'translateX('+direction*24+'px)',opacity:.25},{transform:'translateX(0)',opacity:1}],{duration:320,easing:'cubic-bezier(.22,.75,.22,1)'});
+      get('season').animate([{transform:'translateX('+direction*24+'px)',opacity:.25},{transform:'translateX(0)',opacity:1}],{duration:320,easing:'cubic-bezier(.22,.75,.22,1)'});
+    }
   }
   previousMonth=position;
 }
