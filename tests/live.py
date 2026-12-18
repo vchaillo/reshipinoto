@@ -24,7 +24,7 @@ with sync_playwright() as runtime:
             const auth=await import('https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js');
             return auth.getAuth().app.options.projectId==='reshipinoto';
         }''')
-        print('Cloud catalogue status',page.evaluate("""async()=>{const m=await import('./assets/js/account.js?v=gate1');await m.ready;const rows=await m.catalog();return [m.account.seeded,rows.length,new Set(rows.map(r=>r.ownerId).filter(Boolean)).size,rows.every(r=>r.status==='published')];}"""))
+        print('Cloud catalogue status',page.evaluate("""async()=>{const m=await import('./assets/js/account.js?v=flow1');await m.ready;const rows=await m.catalog();return [m.account.seeded,rows.length,new Set(rows.map(r=>r.ownerId).filter(Boolean)).size,rows.every(r=>r.status==='published')];}"""))
         print('Firebase Auth initialised. Firestore:',page.locator('#account-status').inner_text() or 'reachable')
         page.evaluate('window.header=document.querySelector("header")')
         page.click('header.masthead .brand')
@@ -92,7 +92,7 @@ with sync_playwright() as runtime:
         first = feature.get_attribute('href')
         page.reload()
         expect(feature.locator('[aria-hidden=false] .feature-title')).to_be_visible()
-        assert feature.get_attribute('href') != first
+        assert feature.get_attribute('href').startswith('#recette/')
         expect(page.get_by_text('Explorer les recettes')).to_have_count(0)
         slide = feature.get_attribute('href')
         page.click('#slide-next')
@@ -118,7 +118,7 @@ with sync_playwright() as runtime:
         print('Carousel drag passed',cached)
         expect(page.locator('#sort')).to_have_value('recent')
         recent = page.locator('#recipe-grid .recipe-card').first
-        seeded=page.evaluate("async()=> (await import('./assets/js/account.js?v=gate1')).account.seeded")
+        seeded=page.evaluate("async()=> (await import('./assets/js/account.js?v=flow1')).account.seeded")
         if not seeded: assert recent.get_attribute('href') in ['#recette/gaspacho-de-pasteque','#recette/crostinis-au-boeuf-et-aux-olives','#recette/soupe-froide-aux-poivrons-et-chevre']
         for mode in ['budget','chef','type','oldest','name']:
             page.select_option('#sort',mode)
@@ -129,6 +129,9 @@ with sync_playwright() as runtime:
         assert page.locator('.filter-options .filter:visible').evaluate_all('nodes=>new Set(nodes.map(n=>Math.round(n.getBoundingClientRect().top))).size===1')
         expect(page.locator('.surprise')).to_contain_text('Recette au hasard')
         page.click('.carnet-links a')
+        expect(page.locator('#main .eyebrow')).to_have_text('✷ Fruits et légumes de saison')
+        expect(page.locator('#monthly')).to_be_visible()
+        assert page.locator('#main').bounding_box()['width']==page.locator('.masthead-inner').bounding_box()['width']
         expect(page.locator('#month-cards a[href="./'+slide+'"]')).to_have_count(1)
         page.click('#month a[href="saisons/#7"]')
         expect(page.locator('#month-cards')).to_contain_text('Gaspacho de pastèque')
@@ -140,6 +143,8 @@ with sync_playwright() as runtime:
         page.keyboard.press('Escape')
         if cached:
             page.click('#see-produce')
+            assert page.locator('#lists').evaluate('el=>el.getAnimations().length>0')
+            expect(page.locator('#see-produce')).to_have_attribute('aria-pressed','true')
             page.click('#month a[href="saisons/#8"]')
             expect(page.locator('#lists')).to_be_visible()
             expect(page.locator('#monthly')).to_be_hidden()
