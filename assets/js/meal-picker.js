@@ -1,3 +1,4 @@
+import { icon } from './ink.js';
 import { suggestMeal, sequence } from './single-meal.js?v=meal1';
 import { seasonalRecipes } from './catalog.js?v=season2';
 import { warning } from './preferences.js';
@@ -10,6 +11,8 @@ export function setupMealPicker(recipes,accepts,preferred,profile){
   const get=id=>dialog.querySelector('#meal-'+id);
   const veg=get('veg'),season=get('season'),cheap=get('cheap');
   const courses=get('courses'),again=get('again'),feedback=get('feedback');
+  dialog.querySelector('form button').innerHTML=icon('close');
+  again.innerHTML=icon('refresh')+'<span>Un autre repas</span>';
   const eligible=recipes.filter(r=>!r.incomplete&&!r.review&&!warning(r,profile)&&accepts(r.id,preferred));
   const prices=new Map(eligible.map(r=>[r.id,budget(r)]));
   const vegetarian=['vegetarian','vegan'].includes(preferred)||(preferred==='custom'&&profile.diet==='vegetarian');
@@ -28,7 +31,7 @@ export function setupMealPicker(recipes,accepts,preferred,profile){
           <span><small>${label}</small><strong>${escape(r.name)}</strong>
           ${cost?'<small>≈ '+euros(cost.amount)+' / '+escape(cost.unit)+'</small>':''}</span>
         </a>
-        <button data-change="${i}" aria-label="Changer · ${label}" ${choices.length<2?'disabled':''}>Changer</button>
+        <button data-change="${i}" aria-label="Changer · ${label}" ${choices.length<2?'disabled':''}>${icon('refresh')}</button>
       </div>`;
     }).join('');
     again.disabled=groups.every(group=>group.length<2);
