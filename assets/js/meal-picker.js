@@ -1,4 +1,4 @@
-import {shareText} from './notebook.js?v=book1';
+import {shareText} from './notebook.js?v=library3';
 import { minutes, duration } from './prep.js';
 import { icon } from './ink.js';
 import { suggestMeal, sequence, alternatives } from './single-meal.js?v=prep1';
@@ -29,7 +29,7 @@ export function setupMealPicker(recipes,accepts,preferred,profile){
   send.innerHTML=icon('share')+'<span>Partager</span>';
   send.onclick=async()=>{
     const text=selection.map((recipe,i)=>recipe&&enabled[i] ?
-      sequence[i]+' · '+recipe.name+'\n'+new URL('./#recette/'+encodeURIComponent(recipe.id),document.baseURI).href:''
+      sequence[i]+' · '+recipe.name+'\n'+new URL('#recette/'+encodeURIComponent(recipe.id),location.href).href:''
     ).filter(Boolean).join('\n\n');
     try{
       const message=await shareText('On mange quoi ?',text);

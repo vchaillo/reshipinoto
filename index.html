@@ -39,11 +39,11 @@
   <link rel="stylesheet" href="assets/css/seasonal.css?v=seasonnav3" data-pages="home profil saisons carnet" media="not all">
   <link rel="stylesheet" href="assets/css/shopping.css?v=night1" data-pages="menu panier" media="not all">
   <link rel="stylesheet" href="assets/css/dock.css?v=seasonnav3">
-  <link rel="stylesheet" href="assets/css/book.css?v=book1">
+  <link rel="stylesheet" href="assets/css/book.css?v=library3">
   <link rel="stylesheet" href="assets/css/exports.css?v=night1">
   <link rel="stylesheet" href="assets/css/planner.css?v=week2" data-pages="menu" media="not all">
-  <script type="importmap">{"imports":{"./assets/js/account.js?v=flow1":"./assets/js/account.js?v=book1"}}</script>
-  <script type="module" src="assets/js/router.js?v=book2"></script>
+  <script type="importmap">{"imports":{"./assets/js/account.js?v=flow1":"./assets/js/account.js?v=library3"}}</script>
+  <script type="module" src="assets/js/router.js?v=library3"></script>
 </head>
 <body>
   <div id="launch-screen" role="status" aria-label="Chargement de Reshipinoto">
@@ -553,6 +553,7 @@
 <div id="form-view">
 <header class="recipe-header"><div><select aria-label="Catégorie" id="category"><option>Autres</option><option>Apéritifs</option><option>Entrées</option><option>Plats</option><option>Desserts</option><option>Sauces</option><option>Condiments</option><option>Pâtes</option></select>
 <h1><textarea id="name" rows="1" required maxlength="160" placeholder="Nom de la recette" aria-label="Nom de la recette"></textarea></h1>
+<label class="privacy-field"><input type="checkbox" id="private-recipe"> Recette privée <small>Exclue du carnet public</small></label>
 <label class="chef-field">Chef<input id="chef" list="chef-names" maxlength="80" placeholder="Maman, Paul Bocuse…"></label>
 <textarea id="summary" class="hero-intro" rows="1" placeholder="Ajouter une description…" aria-label="Description"></textarea>
 <label class="prep-field">Préparation <input type="number" id="prepMinutes" min="1" max="1440" placeholder="Auto"> min · hors cuisson et repos</label>
@@ -584,6 +585,7 @@
     <button data-scope="all">Toutes</button>
     <button data-scope="created">Mes recettes</button>
     <button data-scope="saved">★ Sauvegardées</button>
+    <button data-scope="hidden">Privées</button>
   </div>
   <div class="record-tools">
     <input id="studio-search" type="search" aria-label="Chercher dans mon carnet" placeholder="Recette, ingrédient, chef…">
@@ -607,6 +609,7 @@
 <div id="form-view">
 <header class="recipe-header"><div><select aria-label="Catégorie" id="category"><option>Autres</option><option>Apéritifs</option><option>Entrées</option><option>Plats</option><option>Desserts</option><option>Sauces</option><option>Condiments</option><option>Pâtes</option></select>
 <h1><textarea id="name" rows="1" required maxlength="160" placeholder="Nom de la recette" aria-label="Nom de la recette"></textarea></h1>
+<label class="privacy-field"><input type="checkbox" id="private-recipe"> Recette privée <small>Exclue du carnet public</small></label>
 <label class="chef-field">Chef<input id="chef" list="chef-names" maxlength="80" placeholder="Maman, Paul Bocuse…"></label>
 <textarea id="summary" class="hero-intro" rows="1" placeholder="Ajouter une description…" aria-label="Description"></textarea>
 <label class="prep-field">Préparation <input type="number" id="prepMinutes" min="1" max="1440" placeholder="Auto"> min · hors cuisson et repos</label>

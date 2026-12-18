@@ -1,4 +1,4 @@
-import {controls} from './notebook.js?v=book2';
+import {controls} from './notebook.js?v=library3';
 import { minutes, prepTag } from './prep.js';
 import { icon } from './ink.js?v=tiles1';
 import { recipeFilters } from './filters.js?v=rice1';
@@ -58,14 +58,18 @@ export async function studio(notebook,signal,navigate){
   const params=new URLSearchParams(location.search);
   let scope=['saved','created'].includes(params.get('scope'))?params.get('scope'):'all';
 
-  const inScope=(r,key)=>key==='all'||(key==='saved'?profile.saved.includes(r.id):mine(r));
-  let rows=[];
+  const inScope=(r,key)=>key==='all'||(key==='hidden'?privateCard(r):key==='saved'?profile.saved.includes(r.id):mine(r));
+  let rows=notebook?(await catalog(true)).sort((a,b)=>a.name.localeCompare(b.name,'fr')):[];
+  if(signal.aborted)return;
   let drafts=params.get('tab')==='drafts'||['pending','find','try','refine','review','incomplete'].includes(params.get('status'));
-  const book=notebook?await controls(signal):null;
+  const book=notebook?await controls(signal,rows):null;
   if(signal.aborted)return;
   const tabs=document.querySelectorAll('[data-tab]');
   const draft=r=>mine(r)&&isDraft(r);
-  const listed=r=>mine(r)?r.inBook:book?.saved.includes(r.id);
+  const privateCard=r=>{
+    if(draft(r)||!book)return !!r.privateInBook;
+    return !book.saved.includes(r.id)&&!(mine(r)&&r.inBook);
+  };
   for(const tab of tabs)tab.onclick=()=>{
     drafts=tab.dataset.tab==='drafts';
     scope='all';filter.value='all';search.value='';draw();
@@ -77,7 +81,10 @@ export async function studio(notebook,signal,navigate){
       tab.setAttribute('aria-pressed',String(pending===drafts));
       tab.textContent=(pending?'Brouillons':'Carnet')+' · '+rows.filter(r=>draft(r)===pending).length;
     }
-    document.querySelector('.collection-tabs').hidden=drafts;
+    const blank=!rows.some(r=>draft(r)===drafts);
+    document.querySelector('.collection-tabs').hidden=drafts||blank;
+    document.querySelector('.record-tools').hidden=blank;
+    document.querySelector('#studio .filters-row').hidden=blank;
     if(drafts)scope='all';
     for(const button of scopeButtons){
       button.setAttribute('aria-pressed',String(button.dataset.scope===scope));
@@ -92,15 +99,21 @@ export async function studio(notebook,signal,navigate){
       const url='./'+(published?'':'?preview=1')+'#recette/'+encodeURIComponent(r.id);
       return `<article><a class="record-link" href="${url}">
         <div class="record-photo">${cover(r,true)}</div>
-        <div><small>${profile.saved.includes(r.id)?'★ ':''}${!owned?'Recette du site':draft(r)?'Brouillon':published?'Publiée sur le site':'Personnelle'}${book&&!draft(r)?listed(r)?' · Sur le lien':' · Hors lien':''}</small><h3>${escape(r.name)}</h3>${prepTag(r)}</div>
+        <div><small>${draft(r)?escape(labels[r.status]&&r.status!=='private'?labels[r.status]:'Incomplète'):!owned?'Sauvegardée':published?'Publiée sur le site':'Personnelle'}${!draft(r)&&privateCard(r)?' <span class="private-tag">Privée</span>':''}</small><h3>${escape(r.name)}</h3>${prepTag(r)}</div>
         </a><div data-id="${escape(r.id)}">
         ${admin&&r.status==='find'?'<button data-op="find">Rechercher ↗</button>':''}
         ${editable?'<button data-op="edit">Modifier</button>':''}
-        ${book&&!draft(r)?`<button data-op="visibility">${listed(r)?'Retirer du partage':'Partager dans le carnet'}</button>`:''}
+        ${book&&!draft(r)&&!owned?`<button data-op="privacy" aria-pressed="${privateCard(r)}">${privateCard(r)?'Rendre publique':'Garder privée'}</button>`:''}
         ${admin?`<button data-op="toggle">${published?'Dépublier du site':waiting?'Accepter et publier':'Publier sur le site'}</button>`:''}
         ${admin&&!owned&&waiting?'<button data-op="reject">Refuser</button>':''}
         ${editable?'<button data-op="delete">Supprimer</button>':''}</div></article>`;
-    }).join('') || (drafts?'<p class="fine">Aucun brouillon pour cette sélection.</p>':'<p class="fine">Crée une recette ou sauvegarde une fiche du site.</p><a class="action" href="./">Explorer les recettes</a>');
+    }).join('') || (blank?`<div class="blank-book">
+      <span class="brand-icon" aria-hidden="true"></span>
+      <h2>${drafts?'Aucun brouillon':'À toi de remplir ces pages'}</h2>
+      <p>${drafts?'Tes recettes en cours d’écriture apparaîtront ici.':'Sauvegarde tes coups de cœur du site ou écris ta première recette.'}</p>
+      <div>${drafts?'':'<a class="book-cta" href="./">Explorer les recettes</a>'}
+      <button data-new type="button" class="book-secondary">＋ Nouvelle recette</button></div></div>`:
+      '<p class="fine">Aucune recette ne correspond à ces filtres.</p>');
   }
   async function save(record,remove=false){
     if(mine(record)||!record.ownerId)await writeRecipe(record,remove);
@@ -123,8 +136,13 @@ export async function studio(notebook,signal,navigate){
     get('stage').replaceChildren(...Object.entries(labels).filter(([v])=>v!=='rejected'&&v!=='submitted'&&(admin||v!=='published')).map(([v,t])=>new Option(t,v)));
     const data=r?editable(r):{...idea,stage:idea?.stage==='done'?'refine':idea?.stage||'private'};
     if(['submitted','rejected'].includes(data.stage)||data.stage==='incomplete'&&!complete(r||{}))data.stage='private';
+    const privacy=get('private-recipe');
+    if(admin)privacy.closest('label').querySelector('small').textContent='Masquée dans ce carnet uniquement';
+    privacy.checked=r?privateCard(r):false;
     openEditor(data,{editing:!!r,managed:true},async draft=>{
       const record=merge(draft,r);
+      if(notebook&&cloud&&!book)throw Error('Impossible de vérifier la confidentialité. Recharge le carnet avant de réessayer.');
+      record.privateInBook=privacy.checked;
       if(record.status==='published'&&isDraft(record))throw Error('Ajoute des ingrédients et une préparation avant publication.');
       if(isDraft(record)){
         if(record.status==='private')record.status='incomplete';
@@ -135,7 +153,7 @@ export async function studio(notebook,signal,navigate){
     });
   }
   if(!notebook)return item=>edit(null,item);
-  filter.append(...Object.entries(labels).map(([v,t])=>new Option(t,v)));
+  filter.append(...Object.entries(labels).filter(([v])=>admin||!['published','submitted','rejected'].includes(v)).map(([v,t])=>new Option(t,v)));
   const initial=params.get('status');
   if(initial && [...filter.options].some(o=>o.value===initial))filter.value=initial;
   for(const button of scopeButtons)button.onclick=()=>{
@@ -155,17 +173,14 @@ export async function studio(notebook,signal,navigate){
   list.onclick=async event=>{
     const button=event.target.closest('button');
     if(!button)return;
+    if(button.hasAttribute('data-new'))return edit();
     const r=rows.find(item=>item.id===button.parentElement.dataset.id);
     if(!r)return;
     const op=button.dataset.op;
-    if(op==='visibility'&&book&&!draft(r)){
-      const include=!listed(r);
-      if(include&&book.active&&!await ask('Cette recette sera visible immédiatement par toutes les personnes ayant le lien.','Inclure'))return;
+    if(op==='privacy'&&book&&!mine(r)&&!draft(r)){
       button.disabled=true;
-      try{
-        if(mine(r))await save({...r,inBook:include});
-        else {await listFavorite(r.id,include);draw();}
-      }catch{status.textContent='Modification impossible. Réessaie.';button.disabled=false;}
+      try{await listFavorite(r.id,privateCard(r));draw();}
+      catch{status.textContent='Modification impossible. Réessaie.';button.disabled=false;}
       return;
     }
     if(op==='edit')return edit(r);
@@ -183,7 +198,7 @@ export async function studio(notebook,signal,navigate){
     const prompt=button.textContent+' « '+r.name+' » ?'+(next==='submitted'?' La fiche complète sera visible par le responsable du carnet et pourra devenir publique.':'');
     if(!await ask(prompt,button.textContent))return;
     button.disabled=true;
-    try{await save({...r,status:next,review:false,incomplete:false},remove);}
+    try{await save({...r,status:next,privateInBook:next!=='published',review:false,incomplete:false},remove);}
     catch{status.textContent='Action impossible. Recharge la fiche et réessaie.';button.disabled=false;}
   };
   filter.onchange=draw;
@@ -201,7 +216,7 @@ export async function studio(notebook,signal,navigate){
     tools.after(bar);
     options=recipeFilters(rows,search,draw,{notebook:true});
   }
-  rows=(await catalog(true)).sort((a,b)=>a.name.localeCompare(b.name,'fr'));
+
   if(signal.aborted)return;
   setupFilters();
   draw();

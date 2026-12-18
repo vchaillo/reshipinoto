@@ -105,16 +105,17 @@ export async function saveProfile(changes,food){
   const next={...profile,...changes};
   if(food)await saveOptions({food},next);
   else if(cloud){
-    const removed=changes.saved && profile.saved.filter(id=>!changes.saved.includes(id));
     const batch=api.writeBatch(db);
     batch.set(profileRef,next);
-    let book;
-    if(removed?.length && !account.owner){
-      book=await loadBook();
-      batch.update(book.ref,{saved:api.arrayRemove(...removed)});
-    }
-    await batch.commit();
-    if(book)book.saved=book.saved.filter(id=>!removed.includes(id));
+    const removed=changes.saved?profile.saved.filter(id=>!changes.saved.includes(id)):[];
+    const added=changes.saved?changes.saved.filter(id=>!profile.saved.includes(id)):[];
+    if(!account.owner && (removed.length || added.length)){
+      const book=await loadBook();
+      if(removed.length)batch.update(book.ref,{saved:api.arrayRemove(...removed)});
+      if(added.length)batch.update(book.ref,{saved:api.arrayUnion(...added)});
+      await batch.commit();
+      book.saved=book.saved.filter(id=>!removed.includes(id)).concat(added);
+    }else await batch.commit();
   }
   if(!cloud)localStorage.setItem(profileKey,JSON.stringify(next));
   Object.assign(profile,next);
@@ -143,7 +144,7 @@ function readRecipe(snapshot){
   const amount=Number.isInteger(base)&&base>0&&base<=100?base:0;
   const unit=text(r.yield?.unit)||'personne',plural=text(r.yield?.plural)||'personnes';
   const photo=/^(assets\/images\/[a-z0-9-]+\.webp(?:\?v=\d+)?|data:image\/jpeg;base64,[A-Za-z0-9+/=]+)$/.test(text(r.photo))?r.photo:'';
-  return {id,inBook:r.inBook===true,prepMinutes:Number(r.prepMinutes)||null,ownerId:text(r.ownerId),managed:true,status:text(r.status),name:text(r.name),chef:text(r.chef),
+  return {id,privateInBook:r.privateInBook===true,inBook:r.inBook===true,prepMinutes:Number(r.prepMinutes)||null,ownerId:text(r.ownerId),managed:true,status:text(r.status),name:text(r.name),chef:text(r.chef),
     category:text(r.category),categories:[text(r.category)],summary:text(r.summary),photo,noPhoto:!photo,
     source:/^https?:\/\//i.test(text(r.source))?r.source:'',addedAt:text(r.addedAt),sections,
     vegetarian:r.vegetarian===true,incomplete:r.status==='incomplete',review:r.status==='review',
@@ -199,28 +200,30 @@ export async function writeRecipe(recipe,remove=false){
   const {managed,allergens,...record}=recipe;
   if(record.ownerId && !mine(record))throw Error('Not your recipe');
   record.ownerId=account.user.uid;
-  if(isDraft(record))record.inBook=false;
+  record.inBook=!isDraft(record) && record.privateInBook!==true;
+  record.privateInBook=record.privateInBook===true;
   if(cloud){
     const ref=recipeRef(record.id);
     const batch=api.writeBatch(db);
     if(remove)batch.delete(ref);
     else batch.set(ref,record);
-    if(!bookState && !account.owner)await loadBook();
-    if(bookState){
-      const entry=api.doc(bookState.ref,'entries',record.id);
-      if(!remove && record.inBook && !isDraft(record)){
-        const {name,category,summary,sections,portions,photo}=record;
-        const lines=key=>(sections[key]||[]).map(line=>String(line.text||''));
-        batch.set(entry,{name,category,summary:summary||'',portions:portions||'',
-          photo:photo||(!record.noPhoto?'assets/images/'+record.id+'.webp':''),
-          ingredients:lines('Ingrédients'),steps:lines('Préparation'),cooking:lines('Cuisson')});
-      }else batch.delete(entry);
-    }else if(record.inBook || recipe.inBook)throw Error('Book unavailable');
+    const book=bookState||await loadBook();
+    const entry=api.doc(book.ref,'entries',record.id);
+    // Site recipes use references, so unpublishing a source cannot leave a public copy.
+    const reference=record.status==='published' && record.inBook && !remove;
+    if(account.owner)batch.update(book.ref,{saved:reference?api.arrayUnion(record.id):api.arrayRemove(record.id)});
+    if(!remove && record.inBook && !reference)batch.set(entry,publicEntry(record));
+    else batch.delete(entry);
     await batch.commit();
+    if(account.owner){
+      book.saved=book.saved.filter(id=>id!==record.id);
+      if(reference)book.saved.push(record.id);
+    }
   }else localStorage.setItem(changesKey,JSON.stringify({...changes(),[record.id]:remove?null:record}));
   snapshot=null;
   recipe.ownerId=record.ownerId;
-  recipe.inBook=record.inBook===true;
+  recipe.inBook=record.inBook;
+  recipe.privateInBook=record.privateInBook;
 }
 export async function moderate(record,status){
   if(!account.owner || !cloud)throw Error('Owner only');
@@ -359,7 +362,7 @@ export function isDraft(r){
   return !['private','published'].includes(r.status)||!hasContent('Ingrédients')||!hasContent('Préparation');
 }
 let bookState;
-export async function loadBook(){
+export async function loadBook(rows){
   if(!account.user||!cloud)throw Error('Cloud account required');
   const pointer=api.doc(profileRef,'books','main');
   const token=await api.runTransaction(db,async tx=>{
@@ -372,13 +375,60 @@ export async function loadBook(){
     return token;
   });
   const ref=api.doc(db,'books',token);
-  const data=(await api.getDocFromServer(ref)).data();
-  return bookState={...data,ref,token};
+  let data=(await api.getDocFromServer(ref)).data();
+  // Upgrade once. Never expose a previously hidden card on an existing live link.
+  if(rows && !layoutOf(data)){
+    await api.runTransaction(db,async tx=>{
+      const current=(await tx.get(ref)).data();
+      if(layoutOf(current))return;
+      const saved=new Set(current.saved);
+      if(!current.active){
+        for(const row of rows){
+          if(isDraft(row)||row.privateInBook)continue;
+          if(row.status==='published')saved.add(row.id);
+          else if(!account.owner && mine(row)){
+            tx.set(api.doc(ref,'entries',row.id),publicEntry(row));
+            tx.update(recipeRef(row.id),{inBook:true});
+          }
+        }
+      }
+      tx.update(ref,{saved:[...saved,layout(current.color,false)]});
+    });
+    data=(await api.getDocFromServer(ref)).data();
+    const entries=await api.getDocsFromServer(api.collection(ref,'entries'));
+    const included=new Set(entries.docs.map(d=>d.id));
+    for(const row of rows)if(mine(row))row.inBook=included.has(row.id);
+  }
+  return bookState={...decodeBook(data),ref,token};
+}
+
+// The public index accepts recipe IDs and one versioned presentation record.
+// Keep this compatible with previously published books and their access rules.
+const layout=(accent,shortcuts)=>({kind:'layout',version:2,accent,shortcuts});
+const layoutOf=data=>data.saved.find(value=>value?.kind==='layout');
+function decodeBook(data){
+  const options=layoutOf(data);
+  return {...data,color:typeof options?.accent==='string'?options.accent:data.color,
+    shortcuts:options?.shortcuts===true,saved:data.saved.filter(id=>typeof id==='string')};
+}
+function publicEntry(record){
+  const {name,category,summary,sections,photo}=record;
+  const lines=key=>(sections[key]||[]).map(({text,kind})=>({text:String(text||''),kind:kind||'text'}));
+  return {name,category,summary:summary||'',photo:photo||(!record.noPhoto?'assets/images/'+record.id+'.webp':''),
+    portions:{label:record.portions||'',base:record.yield?.base||0},
+    ingredients:lines('Ingrédients'),steps:lines('Préparation'),cooking:lines('Cuisson')};
 }
 export async function updateBook(settings){
-  if(!bookState)throw Error('No book');
-  await api.updateDoc(bookState.ref,settings);
-  Object.assign(bookState,settings);
+  const book=bookState;
+  if(!book)throw Error('No book');
+  if('active' in settings)await api.updateDoc(book.ref,{active:settings.active});
+  else await api.runTransaction(db,async tx=>{
+    const current=(await tx.get(book.ref)).data();
+    const saved=current.saved.filter(id=>typeof id==='string');
+    saved.push(layout(settings.color,settings.shortcuts));
+    tx.update(book.ref,{title:settings.title,font:settings.font,saved});
+  });
+  Object.assign(book,settings);
 }
 export async function listFavorite(id,include){
   const update=include?api.arrayUnion(id):api.arrayRemove(id);
@@ -386,18 +436,35 @@ export async function listFavorite(id,include){
   bookState.saved=bookState.saved.filter(key=>key!==id);
   if(include)bookState.saved.push(id);
 }
+function sharedRecipe(doc){
+  const data=doc.data();
+  if(!/^[a-z0-9-]+$/.test(doc.id))return null;
+  const text=v=>typeof v==='string'?v:'';
+  const lines=(values,kind)=>(Array.isArray(values)?values:[]).map(line=>({
+    kind:line?.kind==='group'?'group':kind,text:text(line?.text??line)
+  })).filter(line=>line.text);
+  const sections={Ingrédients:lines(data.ingredients,'check'),Préparation:lines(data.steps,'step'),Cuisson:lines(data.cooking,'text'),Notes:[]};
+  const portions=text(data.portions?.label??data.portions);
+  const base=Number(data.portions?.base||portions.match(/^(\d+) personnes?$/)?.[1]);
+  const photo=/^(assets\/images\/[a-z0-9-]+\.webp(?:\?v=\d+)?|data:image\/jpeg;base64,[A-Za-z0-9+/=]+)$/.test(text(data.photo))?data.photo:'';
+  const category=text(data.category)||'Autres';
+  const recipe={id:doc.id,name:text(data.name),category,categories:[category],summary:text(data.summary),managed:true,
+    photo,noPhoto:!photo,portions,sections,status:'published',chef:'',source:'',addedAt:'',
+    yield:Number.isInteger(base)&&base>0&&base<=100?{base,unit:'personne',plural:'personnes'}:null};
+  return recipe.name&&!isDraft(recipe)?recipe:null;
+}
 export async function readBook(token){
+  await ready;
   if(!cloud||!/^[-a-f0-9]{36}$/.test(token))throw Error('Invalid link');
   const ref=api.doc(db,'books',token);
   const data=(await api.getDocFromServer(ref)).data();
   if(!data?.active)throw Error('Not published');
-  const entries=(await api.getDocsFromServer(api.collection(ref,'entries'))).docs.map(doc=>doc.data());
-  const ids=new Set(data.saved);
-  if(ids.size){
-    for(const recipe of await catalog()){
-      if(ids.has(recipe.id))entries.push({name:recipe.name,category:recipe.category,link:recipe.id,
-        photo:recipe.photo||(!recipe.noPhoto?'assets/images/'+recipe.id+'.webp':'')});
-    }
+  const book=decodeBook(data);
+  const entries=(await api.getDocsFromServer(api.collection(ref,'entries'))).docs.map(sharedRecipe).filter(Boolean);
+  const recipes=new Map(entries.map(r=>[r.id,r]));
+  const ids=new Set(book.saved);
+  if(ids.size)for(const recipe of await catalog()){
+    if(ids.has(recipe.id)&&!isDraft(recipe))recipes.set(recipe.id,recipe);
   }
-  return {...data,entries};
+  return {...book,recipes:[...recipes.values()]};
 }
