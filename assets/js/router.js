@@ -5,7 +5,7 @@ const pages=new Map(Object.entries({
   assiette:'learn',etiquettes:'learn'
 }));
 const aliases={index:'',semaine:'menu',idees:'importer'};
-const load=name=>name==='menu'?import('./week.js?v=week2'):name==='home'?import('./app.js?v=export1'):import('./'+pages.get(name)+'.js?v=export1');
+const load=name=>name==='menu'?import('./week.js?v=motion3'):name==='home'?import('./app.js?v=export1'):import('./'+pages.get(name)+'.js?v=motion3');
 const base=document.querySelector('base');
 base.href=root.href;
 let current,controller,progress,outlet;
