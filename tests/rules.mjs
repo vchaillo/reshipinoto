@@ -1,6 +1,6 @@
 import {readFileSync} from 'node:fs';
 import {initializeTestEnvironment,assertFails,assertSucceeds} from '@firebase/rules-unit-testing';
-import {collection,query,getDocs,where,getDoc,doc,setDoc,updateDoc,deleteDoc} from 'firebase/firestore';
+import {writeBatch,collection,query,getDocs,where,getDoc,doc,setDoc,updateDoc,deleteDoc} from 'firebase/firestore';
 const rules=readFileSync('firestore.rules','utf8').replace('REMPLACER_PAR_MON_UID','admin');
 const env=await initializeTestEnvironment({projectId:'demo-reshipinoto',firestore:{rules}});
 const [admin,writer,other]=['admin','writer','other'].map(uid=>env.authenticatedContext(uid).firestore());
@@ -20,14 +20,50 @@ try{
     await assertFails(getDocs(planner(db)));
     await assertFails(getDoc(doc(planner(db),'basket')));
     await assertFails(setDoc(doc(planner(db),'basket'),data));
-    await assertFails(setDoc(doc(planner(db,'writer'),'basket'),data));
+    if(db!==writer)await assertFails(setDoc(doc(planner(db,'writer'),'basket'),data));
   }
   console.log('Private planner access passed');
   const own={...recipe,ownerId:'admin'};
   const profile={vegetarian:false,diet:'fish',allergies:'',intolerances:'',dislikes:'',saved:[]};
   await assertSucceeds(setDoc(doc(admin,'users','admin'),profile));
   await assertFails(updateDoc(doc(admin,'users','admin'),{diet:'unknown'}));
-  await assertFails(setDoc(doc(writer,'users','writer'),profile));
+  await assertSucceeds(setDoc(doc(writer,'users','writer'),profile));
+  await assertSucceeds(setDoc(doc(planner(writer,'writer'),'basket'),data));
+  const privateRef=db=>doc(db,'users','writer','recipes',id);
+  await assertSucceeds(setDoc(privateRef(writer),recipe));
+  await assertFails(updateDoc(privateRef(writer),{status:'published'}));
+  const token=crypto.randomUUID();
+  const book=db=>doc(db,'books',token);
+  const items=db=>collection(book(db),'entries');
+  const batch=writeBatch(writer);
+  batch.set(doc(writer,'users','writer','books','main'),{token});
+  batch.set(doc(writer,'bookKeys',token),{uid:'writer'});
+  batch.set(book(writer),{active:false,title:'Notebook',font:'serif',color:'sage',saved:[]});
+  await assertSucceeds(batch.commit());
+  const item={name:'Soup',ingredients:['Water'],steps:['Heat']};
+  await assertSucceeds(setDoc(doc(items(writer),id),item));
+  await assertFails(updateDoc(doc(items(writer),id),{notes:'Private'}));
+  for(const db of [admin,other,publicDb]){
+    await assertFails(getDoc(doc(db,'users','writer')));
+    await assertFails(getDoc(privateRef(db)));
+    await assertFails(setDoc(privateRef(db),recipe));
+    await assertFails(getDoc(book(db)));
+    await assertFails(getDocs(items(db)));
+  }
+  await assertSucceeds(updateDoc(book(writer),{active:true}));
+  for(const db of [publicDb,other]){
+    await assertSucceeds(getDoc(book(db)));
+    await assertSucceeds(getDocs(items(db)));
+    await assertFails(getDocs(collection(db,'books')));
+    await assertFails(getDoc(doc(db,'bookKeys',token)));
+    await assertFails(updateDoc(book(db),{title:'Changed'}));
+    await assertFails(setDoc(doc(items(db),id),item));
+    await assertFails(deleteDoc(doc(items(db),id)));
+  }
+  await assertSucceeds(updateDoc(book(writer),{active:false}));
+  await assertFails(getDocs(items(publicDb)));
+  await assertFails(getDoc(doc(items(publicDb),id)));
+  console.log('Private notebooks, read-only sharing and unpublishing passed');
   await assertSucceeds(getDoc(doc(admin,'system','owner')));
   await assertSucceeds(setDoc(ref(admin),own));
   for(const db of [writer,other,publicDb]){
