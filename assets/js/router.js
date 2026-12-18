@@ -5,7 +5,7 @@ const pages=new Map(Object.entries({
   assiette:'learn',etiquettes:'learn'
 }));
 const aliases={index:'',semaine:'menu',idees:'importer'};
-const load=name=>name==='home'?import('./app.js?v=tiles1'):import('./'+pages.get(name)+'.js?v=tiles1');
+const load=name=>name==='home'?import('./app.js?v=rice1'):import('./'+pages.get(name)+'.js?v=rice1');
 const base=document.querySelector('base');
 base.href=root.href;
 let current,controller,progress,outlet;
@@ -93,7 +93,7 @@ async function boot(){
   const route=identify(new URL(location.href));
   history.replaceState(null,'',route.href);
   if(!document.getElementById('outlet')){
-    const response=await fetch(new URL('index.html?v=tiles1',root));
+    const response=await fetch(new URL('index.html?v=rice1',root));
     if(!response.ok)throw Error('Missing application shell');
     const shell=new DOMParser().parseFromString(await response.text(),'text/html');
     for(const node of shell.head.querySelectorAll('meta[name=description],link:not([rel=manifest]):not([rel=apple-touch-icon])')){
@@ -104,6 +104,14 @@ async function boot(){
     shell.getElementById('launch-screen')?.remove();
     document.body.replaceChildren(...Array.from(shell.body.children,node=>document.importNode(node,true)));
   }
+  document.addEventListener('error',event=>{
+    const img=event.target;
+    if(!(img instanceof HTMLImageElement)||!img.matches('.card-photo img,.record-photo img,#recipe .recipe-header img,#meal-courses img,#season-carousel img,#month-cards img,.course img'))return;
+    if(img.classList.contains('notebook-cover')||img.src.endsWith('/recipe-notebook.webp'))return;
+    img.classList.add('notebook-cover');
+    img.alt='';
+    img.src='assets/images/recipe-notebook.webp';
+  },true);
   progress=document.getElementById('route-progress');
   outlet=document.getElementById('outlet');
   import('./navigation.js?v=ink1').then(activeLinks).catch(console.error);

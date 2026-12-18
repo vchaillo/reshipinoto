@@ -12,13 +12,11 @@ const normalize = (value) => value.toLocaleLowerCase('fr')
 export function recipeFilters(recipes,search,updateCatalog,{notebook=false}={}){
   const filters=document.querySelector('#filters');
   const season=document.querySelector('#season-filter');
-  let seasonal;
-  season.addEventListener('change',()=>{
-    const first=Number(season.value);
-    const months=first?[first,first%12+1,(first+1)%12+1]:[new Date().getMonth()+1];
-    seasonal=season.value?new Set(months.flatMap(month=>
-      seasonalRecipes(recipes,month,{includeUnpictured:true}).map(item=>item.recipe.id)
-    )):null;
+  let seasonal=false;
+  season.innerHTML=icon('saisons/');
+  season.addEventListener('click',()=>{
+    seasonal=!seasonal;
+    season.setAttribute('aria-pressed',String(seasonal));
     updateCatalog();
   });
   const accepts=dietFilter(recipes,undefined,{...account.food,base:profile.diet});
@@ -73,13 +71,13 @@ export function recipeFilters(recipes,search,updateCatalog,{notebook=false}={}){
   priceFilter.addEventListener('change', updateCatalog);
 
   const favoriteFilter=document.querySelector('#saved-only');
-  favoriteFilter.hidden=notebook||!account.user;
+  favoriteFilter.hidden=!account.user;
   favoriteFilter.innerHTML=icon('save');
   let savedOnly=false;
   favoriteFilter.addEventListener('click',()=>{
     savedOnly=!savedOnly;
     favoriteFilter.setAttribute('aria-pressed',String(savedOnly));
-    favoriteFilter.innerHTML=icon('save',savedOnly)+'Sauvegardées';
+    favoriteFilter.innerHTML=icon('save',savedOnly);
     updateCatalog();
   });
   const allCategory = 'Tout';
@@ -92,8 +90,10 @@ export function recipeFilters(recipes,search,updateCatalog,{notebook=false}={}){
   let category = allCategory;
   function getResults() {
     const words = normalize(search.value).trim().split(/\s+/).filter(Boolean);
+    const current=seasonal?new Set(seasonalRecipes(recipes,new Date().getMonth()+1,
+      {includeUnpictured:true}).map(item=>item.recipe.id)):null;
     return searchable.filter(({recipe, text}) =>
-      (!seasonal || seasonal.has(recipe.id)) &&
+      (!current || current.has(recipe.id)) &&
       (!chefFilter.value || (recipe.chef || ':none')===chefFilter.value) &&
       fitsTime(recipe,prep.value) &&
       (!priceFilter.value || budget(recipe)?.level === Number(priceFilter.value)) &&
@@ -115,15 +115,12 @@ export function recipeFilters(recipes,search,updateCatalog,{notebook=false}={}){
     const panel=bar.querySelector('#filter-panel');
     const badge=toggle.querySelector('b');
     const workflow=bar.querySelector('#workflow');
-    const selects=[filters,prep,season,chefFilter,priceFilter];
+    const selects=[filters,prep,chefFilter,priceFilter];
     toggle.insertAdjacentHTML('afterbegin',icon('sliders'));
     order.parentNode.insertAdjacentHTML('afterbegin',icon('sort'));
-    for(const button of [dietButtons[0],dietButtons[1],favoriteFilter]){
-      button.append(button===favoriteFilter?'Sauvegardées':button.getAttribute('aria-label'));
-    }
     const paint=()=>{
       const count=selects.filter(select=>select.selectedIndex>0).length+
-        Number(diet!=='all')+Number(savedOnly)+Number(!!workflow&&workflow.value!=='all');
+        Number(diet!=='all')+Number(savedOnly)+Number(seasonal)+Number(!!workflow&&workflow.value!=='all');
       badge.hidden=!count;
       badge.textContent=String(count);
       toggle.classList.toggle('active',count>0);
@@ -142,10 +139,11 @@ export function recipeFilters(recipes,search,updateCatalog,{notebook=false}={}){
       for(const select of selects)select.selectedIndex=0;
       if(workflow)workflow.value='all';
       category=allCategory;
-      seasonal=null;
+      seasonal=false;
+      season.setAttribute('aria-pressed','false');
       savedOnly=false;
       favoriteFilter.setAttribute('aria-pressed','false');
-      favoriteFilter.innerHTML=icon('save')+'Sauvegardées';
+      favoriteFilter.innerHTML=icon('save');
       diet='all';
       paintDiet();
       updateCatalog();

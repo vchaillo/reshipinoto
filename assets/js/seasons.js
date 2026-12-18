@@ -1,6 +1,6 @@
 import { minutes, duration } from './prep.js';
 import { setupPrinting } from './printing.js?v=flow1';
-import { renderRecipe,escape } from './recipe-view.js?v=prep1';
+import { renderRecipe,escape } from './recipe-view.js?v=rice1';
 import { attachAllergens } from './allergens.js';
 import { ingredientLinks } from './catalog.js?v=month2';
 import { produce, icons } from '../../data/produce.js';
@@ -84,8 +84,8 @@ async function showRecipes(month,annual){
     const a=document.createElement('a'),label=document.createElement('span');
     a.href='./#recette/'+encodeURIComponent(recipe.id);
     if(recipe.noPhoto || (recipe.local&&!recipe.photo)){
-      const placeholder=document.createElement('b');
-      placeholder.textContent='✷';placeholder.setAttribute('aria-hidden','true');a.append(placeholder);
+      const placeholder=document.createElement('img');
+      placeholder.src='assets/images/recipe-notebook.webp';placeholder.alt='';placeholder.setAttribute('aria-hidden','true');a.append(placeholder);
     }else{
       const img=document.createElement('img');
       img.src=recipe.photo||'assets/images/'+recipe.id+'.webp';
