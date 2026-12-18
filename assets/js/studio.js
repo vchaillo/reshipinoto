@@ -1,4 +1,4 @@
-import {controls} from './notebook.js?v=book1';
+import {controls} from './notebook.js?v=book2';
 import { minutes, prepTag } from './prep.js';
 import { icon } from './ink.js?v=tiles1';
 import { recipeFilters } from './filters.js?v=rice1';
@@ -184,7 +184,7 @@ export async function studio(notebook,signal,navigate){
     if(!await ask(prompt,button.textContent))return;
     button.disabled=true;
     try{await save({...r,status:next,review:false,incomplete:false},remove);}
-    catch{status.textContent='Action impossible. Recharge la fiche et vérifie les règles Firestore.';button.disabled=false;}
+    catch{status.textContent='Action impossible. Recharge la fiche et réessaie.';button.disabled=false;}
   };
   filter.onchange=draw;
   let options;

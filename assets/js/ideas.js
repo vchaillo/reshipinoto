@@ -1,5 +1,5 @@
-import {account,ready,cloud} from './account.js?v=flow1';
-import {studio} from './studio.js?v=book1';
+import {account,ready} from './account.js?v=flow1';
+import {studio} from './studio.js?v=book2';
 import {setupDemo} from './import-demo.js?v=flow1';
 
 export async function mount(signal,navigate) {
@@ -9,7 +9,7 @@ await ready;
 if(signal.aborted)return;
 const token=new URLSearchParams(location.search).get('book');
 if(token && get('studio')){
-  const {visitBook}=await import('./notebook.js?v=book1');
+  const {visitBook}=await import('./notebook.js?v=book2');
   if(!signal.aborted)await visitBook(token,signal);
   return;
 }
@@ -28,7 +28,7 @@ async function start(){
   const notebook=!!get('studio');
   const edit=await studio(notebook,signal,navigate);
   if(signal.aborted)return;
-  if(notebook){if(account.owner)configureRules();return;}
+  if(notebook)return;
   if(!edit)throw Error('Missing editor');
   const stop=setupDemo((item,id)=>edit({...item,photo:id?'assets/images/'+id+'.webp':item.photo}));
   signal.addEventListener('abort',()=>{stop();request?.abort();request=null;},{once:true});
@@ -95,24 +95,5 @@ async function search() {
   } catch {
     if (request===controller) get('status').textContent='Wikilivres indisponible. Les liens ci-dessus restent accessibles.';
   } finally { clearTimeout(timeout); }
-}
-
-function configureRules(){
-  if(!cloud)return;
-  get('rules-panel').hidden=false;
-  if(get('book-settings').disabled)get('book-state').after(get('rules-panel'));
-  const rules=fetch('firestore.rules?v=book1').then(async response=>{
-    if(!response.ok)return '';
-    const source=await response.text();
-    return source.includes('REMPLACER_PAR_MON_UID')?source.replace('REMPLACER_PAR_MON_UID',account.user.uid):'';
-  }).catch(()=>'');
-  get('copy-rules').onclick=async()=>{
-    try{
-      const text=await rules;
-      if(!text)throw Error('Missing rules');
-      await navigator.clipboard.writeText(text);
-      get('rules-message').textContent='Règles copiées avec ton identifiant. Colle-les dans Firestore puis clique sur Publier.';
-    }catch{get('rules-message').textContent='Copie impossible. Utilise le fichier firestore.rules du dépôt avec ton UID.';}
-  };
 }
 }

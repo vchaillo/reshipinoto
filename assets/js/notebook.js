@@ -23,7 +23,7 @@ export async function controls(signal){
   let book;
   try{book=await loadBook();}
   catch{
-    state.textContent=cloud?'Partage indisponible. Les règles du carnet doivent être activées.':'Le partage nécessite une connexion Google.';
+    state.textContent=cloud?'Les paramètres et le partage sont indisponibles. Recharge le carnet pour réessayer.':'Le partage nécessite une connexion Google.';
     return null;
   }
   if(signal.aborted)return null;

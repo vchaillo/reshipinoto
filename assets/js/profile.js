@@ -13,7 +13,7 @@ function action(id,run){
         'auth/operation-not-allowed':'Active Google dans Firebase Authentication.',
         'auth/popup-blocked':'Autorise les fenêtres de connexion pour ce site.',
         'auth/popup-closed-by-user':'Connexion annulée.'
-      })[error.code]||'Action impossible. Vérifie ta connexion et les règles Firebase. '+(error.code||'');
+      })[error.code]||'Action impossible. Vérifie ta connexion et réessaie. '+(error.code||'');
     }
     finally{button.disabled=false;}
   };
@@ -25,7 +25,7 @@ if(!user){
   document.title='Connexion · Reshipinoto';
   get('main').classList.add('welcome');
 }
-get('account-status').textContent=account.denied?'Les accès membres ne sont pas encore activés dans Firestore.':account.error?'Firestore indisponible. Vérifie la création de la base et ses règles.':cloud&&user&&!account.seeded?'Catalogue en cours de configuration.':'';
+get('account-status').textContent=account.denied?'Accès refusé pour ce compte.':account.error?'Profil indisponible. Vérifie ta connexion et réessaie.':cloud&&user&&!account.seeded?'Catalogue en cours de configuration.':'';
 get('guest').hidden=!!user;
 get('member').hidden=!user;
 if(!cloud){
@@ -73,7 +73,7 @@ if(user){
       await saveProfile({diet:diet(),vegetarian:['vegetarian','vegan'].includes(diet()),...Object.fromEntries(controls.map(read=>read()))},
         {noDairy:!allow.dairy,noEggs:!allow.eggs});
       out.textContent='Préférences enregistrées.';
-    }catch(error){out.textContent=error.code==='permission-denied'?'Mets à jour les règles Firestore depuis Mon carnet.':'Enregistrement impossible.';}
+    }catch(error){out.textContent=error.code==='permission-denied'?'Tu ne peux pas modifier ce profil avec ce compte.':'Enregistrement impossible.';}
   };
   try{
     const rows=await catalog(true);
