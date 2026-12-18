@@ -5,7 +5,7 @@ const pages=new Map(Object.entries({
   assiette:'learn',etiquettes:'learn'
 }));
 const aliases={index:'',semaine:'menu',idees:'importer'};
-const load=name=>name==='menu'?import('./week.js?v=mark2'):name==='home'?import('./app.js?v=mark2'):import('./'+pages.get(name)+'.js?v=seasonnav3');
+const load=name=>name==='menu'?import('./week.js?v=mark2'):name==='home'?import('./app.js?v=book1'):import('./'+pages.get(name)+'.js?v=book1');
 const base=document.querySelector('base');
 base.href=root.href;
 let current,controller,progress,outlet;
@@ -42,7 +42,8 @@ async function render(route, direction=0){
   outlet.inert=true;
   activeLinks();
   try{
-    if(['menu','panier','importer','carnet'].includes(route.name)){
+    const reading=route.name==='carnet' && new URLSearchParams(location.search).get('book');
+    if(!reading && ['menu','panier','importer','carnet'].includes(route.name)){
       const {account,ready}=await import('./account.js?v=flow1');
       await ready;
       if(signal.aborted)return;
@@ -102,7 +103,7 @@ async function boot(){
   const route=identify(new URL(location.href));
   history.replaceState(null,'',route.href);
   if(!document.getElementById('outlet')){
-    const response=await fetch(new URL('index.html?v=mark2',root));
+    const response=await fetch(new URL('index.html?v=book1',root));
     if(!response.ok)throw Error('Missing application shell');
     const shell=new DOMParser().parseFromString(await response.text(),'text/html');
     for(const node of shell.head.querySelectorAll('meta[name=description],link:not([rel=manifest]):not([rel=apple-touch-icon])')){

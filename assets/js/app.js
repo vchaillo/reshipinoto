@@ -1,6 +1,6 @@
 import { openCalendar } from './recipe-calendar.js';
 import { prepTag } from './prep.js';
-import { setupMealPicker } from './meal-picker.js?v=toque1';
+import { setupMealPicker } from './meal-picker.js?v=book1';
 import { icon } from './ink.js?v=tiles1';
 import { cookingMode } from './cooking.js?v=meal1';
 import { suggest } from './missing.js';

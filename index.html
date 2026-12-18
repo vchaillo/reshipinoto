@@ -39,9 +39,11 @@
   <link rel="stylesheet" href="assets/css/seasonal.css?v=seasonnav3" data-pages="home profil saisons carnet" media="not all">
   <link rel="stylesheet" href="assets/css/shopping.css?v=night1" data-pages="menu panier" media="not all">
   <link rel="stylesheet" href="assets/css/dock.css?v=seasonnav3">
+  <link rel="stylesheet" href="assets/css/book.css?v=book1">
   <link rel="stylesheet" href="assets/css/exports.css?v=night1">
   <link rel="stylesheet" href="assets/css/planner.css?v=week2" data-pages="menu" media="not all">
-  <script type="module" src="assets/js/router.js?v=mark2"></script>
+  <script type="importmap">{"imports":{"./assets/js/account.js?v=flow1":"./assets/js/account.js?v=book1"}}</script>
+  <script type="module" src="assets/js/router.js?v=book1"></script>
 </head>
 <body>
   <div id="launch-screen" role="status" aria-label="Chargement de Reshipinoto">
@@ -217,7 +219,7 @@
     <p class="fine" id="meal-hint"></p>
     <div id="meal-courses"></div>
     <p role="status" id="meal-feedback"></p>
-    <button class="primary-button" id="meal-again">Un autre repas</button>
+    <div class="meal-actions-row"><button class="primary-button" id="meal-again">Un autre repas</button><button id="meal-send" class="filter" aria-label="Partager le repas" title="Partager le repas"></button></div>
   </dialog>
   <dialog id="definition" aria-labelledby="word-title">
     <form method="dialog"><button aria-label="Fermer" autofocus>×</button></form>
@@ -435,7 +437,7 @@
   <section id="guest" hidden>
     <p class="welcome-copy">De la première idée à la liste de courses, retrouve toute ta cuisine au même endroit.</p>
     <button id="login" class="primary-button"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3h6v18h-6M3 12h12m-5-5 5 5-5 5"/></svg>Se connecter avec Google</button>
-    <p class="fine">Connexion réservée pour le moment à l’administrateur.</p>
+    <p class="fine">Ton carnet est privé par défaut. Choisis ensuite les recettes à partager.</p>
     <p class="fine" id="demo-note" hidden>Simulation sur ce navigateur. Les modifications restent locales. Utilise des données fictives pour tester le profil.</p>
     <div class="welcome-tools">
       <article>
@@ -487,7 +489,7 @@
     <a class="notebook-link" href="carnet/">Mon carnet <svg class="profile-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a><div class="profile-stats">
       <a href="carnet/?scope=saved"><strong id="saved-count">—</strong>Sauvegardées<svg class="profile-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a>
       <a id="created-link"><strong id="created-count">—</strong>Créées<svg class="profile-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a>
-      <a href="carnet/?status=pending" id="waiting-link" hidden><strong id="waiting-count">—</strong>En attente<svg class="profile-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a>
+      <a href="carnet/?tab=drafts" id="waiting-link" hidden><strong id="waiting-count">—</strong>Brouillons<svg class="profile-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a>
     </div>
     <form id="preferences">
       <h2>Préférences alimentaires</h2>
@@ -572,7 +574,11 @@
 
 <template id="view-carnet" data-title="Mon carnet · Reshipinoto" data-description="Mon carnet · Les carnets de Reshipinoto.">
 <main class="shell book ideas" id="main" hidden>
-<div class="topline"><h1 class="page-title">Mon carnet</h1><button id="create" class="action" disabled>＋ Nouvelle recette</button></div>
+<div class="topline"><h1 class="page-title">Mon carnet</h1><div class="book-actions"><button id="create" class="action" disabled>＋ Nouvelle recette</button>
+<button id="book-settings" title="Paramètres du carnet" aria-label="Paramètres du carnet" disabled></button>
+<button id="book-share" title="Partager le carnet" aria-label="Partager le carnet" disabled></button></div></div>
+<div class="book-tabs" role="group" aria-label="Sections du carnet"><button data-tab="book">Carnet</button><button data-tab="drafts">Brouillons</button></div>
+<p class="fine" id="book-state" role="status"></p>
 <section id="studio" aria-label="Mes recettes">
   <div class="collection-tabs" role="group" aria-label="Collection">
     <button data-scope="all">Toutes</button>

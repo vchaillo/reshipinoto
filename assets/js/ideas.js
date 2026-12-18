@@ -1,5 +1,5 @@
 import {account,ready,cloud} from './account.js?v=flow1';
-import {studio} from './studio.js?v=editor4';
+import {studio} from './studio.js?v=book1';
 import {setupDemo} from './import-demo.js?v=flow1';
 
 export async function mount(signal,navigate) {
@@ -7,7 +7,13 @@ const get=id=>document.getElementById(id);
 let results=[],request;
 await ready;
 if(signal.aborted)return;
-if(!account.owner||account.error){
+const token=new URLSearchParams(location.search).get('book');
+if(token && get('studio')){
+  const {visitBook}=await import('./notebook.js?v=book1');
+  if(!signal.aborted)await visitBook(token,signal);
+  return;
+}
+if(!account.user||account.error){
   return navigate('profil/',true);
 }else if(location.hash==='#studio'){
   return navigate('carnet/',true);
@@ -22,7 +28,7 @@ async function start(){
   const notebook=!!get('studio');
   const edit=await studio(notebook,signal,navigate);
   if(signal.aborted)return;
-  if(notebook){configureRules();return;}
+  if(notebook){if(account.owner)configureRules();return;}
   if(!edit)throw Error('Missing editor');
   const stop=setupDemo((item,id)=>edit({...item,photo:id?'assets/images/'+id+'.webp':item.photo}));
   signal.addEventListener('abort',()=>{stop();request?.abort();request=null;},{once:true});
@@ -94,7 +100,8 @@ async function search() {
 function configureRules(){
   if(!cloud)return;
   get('rules-panel').hidden=false;
-  const rules=fetch('firestore.rules?v=flow1').then(async response=>{
+  if(get('book-settings').disabled)get('book-state').after(get('rules-panel'));
+  const rules=fetch('firestore.rules?v=book1').then(async response=>{
     if(!response.ok)return '';
     const source=await response.text();
     return source.includes('REMPLACER_PAR_MON_UID')?source.replace('REMPLACER_PAR_MON_UID',account.user.uid):'';

@@ -1,13 +1,14 @@
+import {controls} from './notebook.js?v=book1';
 import { minutes, prepTag } from './prep.js';
 import { icon } from './ink.js?v=tiles1';
 import { recipeFilters } from './filters.js?v=rice1';
-import { account,profile,cloud,saveOptions,catalog,writeRecipe,mine,moderate } from './account.js?v=flow1';
+import { account,profile,cloud,isDraft,listFavorite,saveOptions,catalog,writeRecipe,mine,moderate } from './account.js?v=flow1';
 import { ask } from './dialogs.js';
 import { createEditor } from './editor.js?v=editor4';
 import { escape,cover } from './recipe-view.js?v=rice1';
 
 const get=id=>document.getElementById(id);
-const labels={submitted:'Soumise',rejected:'Refusée',find:'À rechercher',try:'À tester',refine:'À peaufiner',incomplete:'Incomplète',review:'À vérifier',private:'Privée',published:'Publiée'};
+const labels={submitted:'Soumise',rejected:'Refusée',find:'À rechercher',try:'À tester',refine:'À peaufiner',incomplete:'Brouillon',review:'À vérifier',private:'Terminée',published:'Publiée sur le site'};
 const fields={ingredients:['Ingrédients','check'],notes:['Préparation','step'],tips:['Notes','text'],cooking:['Cuisson','text']};
 function editable(r){
   const values={prepMinutes:minutes(r),name:r.name,summary:r.summary,chef:r.chef,stage:r.status,category:r.category,url:r.source,
@@ -37,12 +38,12 @@ function merge(draft,r){
   }
   return next;
 }
-const complete=r=>r.sections.Ingrédients?.some(l=>l.kind==='check')&&r.sections.Préparation?.some(l=>l.kind!=='group');
+const complete=r=>!isDraft({...r,status:'private'});
 export async function studio(notebook,signal,navigate){
   const openEditor=createEditor(signal);
   const filter=get('workflow'),search=get('studio-search'),list=get('records'),status=get('studio-status');
   const admin=account.owner;
-  if(!admin)return;
+  if(!account.user)return;
   if(cloud&&!account.seeded)throw Error('Missing catalogue');
   const scopeButtons=document.querySelectorAll('[data-scope]');
   const views=document.querySelectorAll('[data-view]');
@@ -59,30 +60,47 @@ export async function studio(notebook,signal,navigate){
 
   const inScope=(r,key)=>key==='all'||(key==='saved'?profile.saved.includes(r.id):mine(r));
   let rows=[];
+  let drafts=params.get('tab')==='drafts'||['pending','find','try','refine','review','incomplete'].includes(params.get('status'));
+  const book=notebook?await controls(signal):null;
+  if(signal.aborted)return;
+  const tabs=document.querySelectorAll('[data-tab]');
+  const draft=r=>mine(r)&&isDraft(r);
+  const listed=r=>mine(r)?r.inBook:book?.saved.includes(r.id);
+  for(const tab of tabs)tab.onclick=()=>{
+    drafts=tab.dataset.tab==='drafts';
+    scope='all';filter.value='all';search.value='';draw();
+  };
   if(!cloud)status.title='Démo locale';
   function draw(){
+    for(const tab of tabs){
+      const pending=tab.dataset.tab==='drafts';
+      tab.setAttribute('aria-pressed',String(pending===drafts));
+      tab.textContent=(pending?'Brouillons':'Carnet')+' · '+rows.filter(r=>draft(r)===pending).length;
+    }
+    document.querySelector('.collection-tabs').hidden=drafts;
+    if(drafts)scope='all';
     for(const button of scopeButtons){
       button.setAttribute('aria-pressed',String(button.dataset.scope===scope));
     }
     const visible=options.getResults().map(item=>item.recipe).filter(r=>
-      inScope(r,scope) && (filter.value==='all' || (filter.value==='pending'?r.status!=='published':r.status===filter.value))
+      draft(r)===drafts && inScope(r,scope) && (filter.value==='all' || (filter.value==='pending'?r.status!=='published':r.status===filter.value))
     );
     status.textContent=visible.length+' fiche'+(visible.length===1?'':'s');
     list.innerHTML=visible.map(r=>{
       const owned=mine(r),published=r.status==='published',waiting=r.status==='submitted';
-      const editable=owned&&(admin||!published);
+      const editable=owned;
       const url='./'+(published?'':'?preview=1')+'#recette/'+encodeURIComponent(r.id);
       return `<article><a class="record-link" href="${url}">
         <div class="record-photo">${cover(r,true)}</div>
-        <div><small>${profile.saved.includes(r.id)?'★ ':''}${labels[r.status]||'À vérifier'}${owned?'':' · Contribution'}</small><h3>${escape(r.name)}</h3>${prepTag(r)}</div>
+        <div><small>${profile.saved.includes(r.id)?'★ ':''}${!owned?'Recette du site':draft(r)?'Brouillon':published?'Publiée sur le site':'Personnelle'}${book&&!draft(r)?listed(r)?' · Sur le lien':' · Hors lien':''}</small><h3>${escape(r.name)}</h3>${prepTag(r)}</div>
         </a><div data-id="${escape(r.id)}">
-        ${r.status==='find'?'<button data-op="find">Rechercher ↗</button>':''}
+        ${admin&&r.status==='find'?'<button data-op="find">Rechercher ↗</button>':''}
         ${editable?'<button data-op="edit">Modifier</button>':''}
-        ${admin?`<button data-op="toggle">${published?'Dépublier':waiting?'Accepter et publier':'Publier'}</button>`:
-          editable?`<button data-op="submit">${waiting?'Retirer la proposition':'Soumettre'}</button>`:''}
+        ${book&&!draft(r)?`<button data-op="visibility">${listed(r)?'Retirer du partage':'Partager dans le carnet'}</button>`:''}
+        ${admin?`<button data-op="toggle">${published?'Dépublier du site':waiting?'Accepter et publier':'Publier sur le site'}</button>`:''}
         ${admin&&!owned&&waiting?'<button data-op="reject">Refuser</button>':''}
         ${editable?'<button data-op="delete">Supprimer</button>':''}</div></article>`;
-    }).join('') || '<p class="fine">Aucune fiche pour cette sélection.</p><a class="action" href="importer/">Importer une recette</a>';
+    }).join('') || (drafts?'<p class="fine">Aucun brouillon pour cette sélection.</p>':'<p class="fine">Crée une recette ou sauvegarde une fiche du site.</p><a class="action" href="./">Explorer les recettes</a>');
   }
   async function save(record,remove=false){
     if(mine(record)||!record.ownerId)await writeRecipe(record,remove);
@@ -94,7 +112,8 @@ export async function studio(notebook,signal,navigate){
     }
     rows=rows.filter(r=>r.id!==record.id);
     if(!remove && (mine(record)||record.status==='published'))rows.unshift(record);
-    filter.value=remove?filter.value:record.status==='published'?'published':'pending';
+    if(!remove)drafts=draft(record);
+    filter.value='all';
     search.value='';
     setupFilters();
     draw();
@@ -102,11 +121,15 @@ export async function studio(notebook,signal,navigate){
   }
   function edit(r=null,idea=null){
     get('stage').replaceChildren(...Object.entries(labels).filter(([v])=>v!=='rejected'&&v!=='submitted'&&(admin||v!=='published')).map(([v,t])=>new Option(t,v)));
-    const data=r?editable(r):{...idea,stage:idea?.stage==='done'?'refine':idea?.stage||'find'};
-    if(['submitted','rejected'].includes(data.stage))data.stage='private';
+    const data=r?editable(r):{...idea,stage:idea?.stage==='done'?'refine':idea?.stage||'private'};
+    if(['submitted','rejected'].includes(data.stage)||data.stage==='incomplete'&&!complete(r||{}))data.stage='private';
     openEditor(data,{editing:!!r,managed:true},async draft=>{
       const record=merge(draft,r);
-      if(record.status==='published'&&!complete(record))throw Error('Ajoute des ingrédients et une préparation avant publication.');
+      if(record.status==='published'&&isDraft(record))throw Error('Ajoute des ingrédients et une préparation avant publication.');
+      if(isDraft(record)){
+        if(record.status==='private')record.status='incomplete';
+        record.inBook=false;
+      }
       await save(record);
       return true;
     });
@@ -135,6 +158,16 @@ export async function studio(notebook,signal,navigate){
     const r=rows.find(item=>item.id===button.parentElement.dataset.id);
     if(!r)return;
     const op=button.dataset.op;
+    if(op==='visibility'&&book&&!draft(r)){
+      const include=!listed(r);
+      if(include&&book.active&&!await ask('Cette recette sera visible immédiatement par toutes les personnes ayant le lien.','Inclure'))return;
+      button.disabled=true;
+      try{
+        if(mine(r))await save({...r,inBook:include});
+        else {await listFavorite(r.id,include);draw();}
+      }catch{status.textContent='Modification impossible. Réessaie.';button.disabled=false;}
+      return;
+    }
     if(op==='edit')return edit(r);
     if(op==='find'){
       navigate('importer/?title='+encodeURIComponent(r.name));

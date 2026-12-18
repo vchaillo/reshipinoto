@@ -1,3 +1,4 @@
+import {shareText} from './notebook.js?v=book1';
 import { minutes, duration } from './prep.js';
 import { icon } from './ink.js';
 import { suggestMeal, sequence, alternatives } from './single-meal.js?v=prep1';
@@ -24,7 +25,19 @@ export function setupMealPicker(recipes,accepts,preferred,profile){
   let groups,selection;
   const sum=items=>items.reduce((total,r)=>total+(r?minutes(r):0),0);
 
+  const send=get('send');
+  send.innerHTML=icon('share')+'<span>Partager</span>';
+  send.onclick=async()=>{
+    const text=selection.map((recipe,i)=>recipe&&enabled[i] ?
+      sequence[i]+' · '+recipe.name+'\n'+new URL('./#recette/'+encodeURIComponent(recipe.id),document.baseURI).href:''
+    ).filter(Boolean).join('\n\n');
+    try{
+      const message=await shareText('On mange quoi ?',text);
+      if(message)get('total').textContent=message;
+    }catch{get('total').textContent='Partage indisponible sur ce navigateur.';}
+  };
   function render(){
+    send.disabled=!selection.some(Boolean);
     const total=sum(selection);
     const missing=sequence.filter((_,i)=>enabled[i]&&!selection[i]);
     get('total').textContent=!enabled.some(Boolean)?'Choisis au moins un service.':missing.length?'Augmente la durée ou retire un filtre.':'≈ '+duration(total)+' hors cuisson et repos';
