@@ -23,14 +23,13 @@ const credits = {
   gougeres:'Maman',
   'gratin-dauphinois':'Paul Bocuse',
 };
-const key = id => 'reshipinoto.chef.'+id;
+const overrides=new Map();
 export function chefFor(id) {
-  try { return localStorage.getItem(key(id)) ?? credits[id] ?? ''; }
-  catch { return credits[id] || ''; }
+  return overrides.get(id) ?? credits[id] ?? '';
 }
 export function setChef(id, name) {
-  if(name) localStorage.setItem(key(id),name);
-  else localStorage.removeItem(key(id));
+  if(name) overrides.set(id,name);
+  else overrides.delete(id);
   return chefFor(id);
 }
 export function names(recipes) {

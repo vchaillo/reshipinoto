@@ -24,7 +24,7 @@ img { display: block; width: 100%; object-fit: cover; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
 .skip { position: absolute; z-index: 4; left: 1rem; top: -8rem; background: var(--paper); padding: 1rem; }
 .skip:focus { top: 1rem; }
-.shell { width: min(1200px, calc(100% - 104px)); margin-inline: auto; }
+.shell { max-width:1200px; width: calc(100% - 104px); margin-inline: auto; }
 .masthead { border-bottom: 1px solid var(--border); }
 .masthead-inner, .footer-inner { min-height: 76px; display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
 .brand { display: inline-flex; gap: .55rem; align-items: center; white-space: nowrap; font: 750 1.65rem/1 var(--serif); letter-spacing: -.05em; }

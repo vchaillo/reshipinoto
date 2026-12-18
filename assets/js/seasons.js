@@ -1,5 +1,5 @@
-import { setupPrinting } from './printing.js?v=gate1';
-import { renderRecipe,escape } from './recipe-view.js?v=gate1';
+import { setupPrinting } from './printing.js?v=flow1';
+import { renderRecipe,escape } from './recipe-view.js?v=flow1';
 import { attachAllergens } from './allergens.js';
 import { ingredientLinks } from './catalog.js?v=month2';
 import { produce, icons } from '../../data/produce.js';
@@ -17,15 +17,31 @@ const button = name => `<button data-food="${name}">${art(name)}<span>${name}</s
 const norm = s => s.toLowerCase().normalize('NFD').replace(/\p{Diacritic}/gu,'');
 const calendar = Object.assign({},...produce);
 let admin=false;
-const recipes = import('./account.js?v=gate1').then(async m=>{await m.ready;admin=m.account.owner;return m.catalog();}).then(rows=>{
+const recipes = import('./account.js?v=flow1').then(async m=>{await m.ready;admin=m.account.owner;return m.catalog();}).then(rows=>{
   attachAllergens(rows,ingredientLinks(rows,escape));
   return rows;
 }).catch(()=>null);
 const monthly=[];
-function selectView(view){
+let previousMonth, motion;
+function slide(direction){
+  motion?.cancel();
+  if(!window.matchMedia?.('(prefers-reduced-motion: no-preference)').matches)return;
+  const panel=get('spread').dataset.view==='recipes'?'monthly':'lists';
+  const target=get('spread').classList.contains('annual')||window.matchMedia('(min-width:821px)').matches
+    ? get('spread') : get(panel);
+  motion=target.animate([
+    {transform:'translateX('+direction*(target===get('spread')?5:28)+'%)',opacity:.25},
+    {transform:'translateX(0)',opacity:1}
+  ],{duration:320,easing:'cubic-bezier(.22,.75,.22,1)'});
+}
+signal.addEventListener('abort',()=>motion?.cancel(),{once:true});
+function selectView(view,animate=true){
+  if(get('spread').dataset.view===view)return;
+  get('season-switch').dataset.view=view;
   get('spread').dataset.view=view;
   get('see-recipes').setAttribute('aria-pressed',String(view==='recipes'));
   get('see-produce').setAttribute('aria-pressed',String(view==='produce'));
+  if(animate)slide(view==='recipes'?1:-1);
 }
 get('see-recipes').onclick=()=>selectView('recipes');
 get('see-produce').onclick=()=>selectView('produce');
@@ -83,6 +99,7 @@ async function showRecipes(month,annual){
 function draw(){
   const annual = location.hash === '#annee';
   const m = months[Number(location.hash.slice(1))-1] ? Number(location.hash.slice(1)) : current;
+  if(location.hash==='#recettes')selectView('recipes',false);
   showRecipes(m,annual);
   get('title').textContent = annual ? 'Toute l’année' : months[m-1];
   get('season').textContent = annual ? Object.keys(calendar).length+' produits' : ['Hiver','Printemps','Été','Automne'][Math.floor(m%12/3)];
@@ -97,6 +114,12 @@ function draw(){
     return '<section>'+title+'<table><thead><tr><th>Produit</th>'+months.map(n=>'<th scope="col"><abbr title="'+n+'">'+n[0]+'</abbr></th>').join('')+'</tr></thead><tbody>'+names.map(n=>'<tr><th scope="row">'+button(n)+'</th>'+months.map((label,j)=>group[n].includes(j+1)?'<td aria-label="'+label+'">●</td>':'<td></td>').join('')+'</tr>').join('')+'</tbody></table></section>';
   }).join('') || '<p>Aucun produit trouvé.</p>';
   get('lists').classList.toggle('year',annual);
+  const position=annual?13:m;
+  if(previousMonth && position!==previousMonth){
+    const step=position-previousMonth;
+    slide(Math.abs(step)===11&&!annual&&previousMonth!==13?-Math.sign(step):Math.sign(step));
+  }
+  previousMonth=position;
 }
 document.addEventListener('click',async e=>{
   const name = e.target.closest('[data-food]')?.dataset.food;

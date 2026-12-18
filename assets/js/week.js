@@ -1,12 +1,12 @@
 import { dietFilter,preferredDiet } from './diet.js?v=book2';
 import { suggestMeal,sequence } from './single-meal.js';
-import { catalog,profile,account,readPlan,savePlan } from './account.js?v=gate1';
+import { catalog,profile,account,readPlan,savePlan } from './account.js?v=flow1';
 import { conflicts,warning } from './preferences.js';
 import { courses, courseFor, sections, openMenu } from './meal-menu.js?v=ink';
 import { planPrice } from './estimates.js';
 import { generate, extras, shoppingItems, sideAmounts } from './plan.js?v=account1';
-import { addItems, readCart } from './cart.js?v=gate1';
-import { families, sides, meal, week, hint } from './balance.js?v=gate1';
+import { addItems, readCart } from './cart.js?v=flow1';
+import { families, sides, meal, week, hint } from './balance.js?v=flow1';
 import { priceTag } from './budget.js?v=prices1';
 
 export async function mount(signal,navigate) {

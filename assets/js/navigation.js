@@ -1,5 +1,5 @@
 import './dialogs.js';
-import { readCart } from './basket-store.js?v=gate1';
+import { readCart } from './basket-store.js?v=flow1';
 
 const header=document.querySelector('.masthead-inner');
 const basket=header.querySelector('.basket');
@@ -15,7 +15,7 @@ refreshBasket();
 header.querySelector('nav').append(basket);
 header.classList.add('app-header');
 
-import {account,ready} from './account.js?v=gate1';
+import {account,ready} from './account.js?v=flow1';
 const nav=header.querySelector('nav');
 function navLink(file,title,path,iconOnly=false){
   const a=document.createElement('a');

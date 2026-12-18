@@ -2,7 +2,7 @@ import { ask } from './dialogs.js';
 import { groceries } from './groceries.js';
 import { euros } from './budget.js?v=prices1';
 import { estimate, priceLine } from './estimates.js';
-import { readCart, persist, shoppingList } from './cart.js?v=gate1';
+import { readCart, persist, shoppingList } from './cart.js?v=flow1';
 
 export async function mount(signal,navigate) {
 const el=id=>document.getElementById(id);

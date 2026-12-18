@@ -1,5 +1,5 @@
-import { catalog as published } from './account.js?v=gate1';
-import { chefFor } from './chefs.js';
+import { catalog as published } from './account.js?v=flow1';
+import { chefFor } from './chefs.js?v=flow1';
 import { budget, euros } from './budget.js';
 import { meal } from './balance.js';
 const get = id=>document.getElementById(id);

@@ -1,17 +1,17 @@
 import { suggest } from './missing.js';
-import { recipeScreen } from './screen.js?v=gate1';
+import { recipeScreen } from './screen.js?v=flow1';
 import { dietFilter,preferredDiet } from './diet.js?v=book2';
 import { attachAllergens } from './allergens.js';
 import { seasonalRecipes, ingredientLinks } from './catalog.js?v=season2';
-import { carousel } from './carousel.js?v=gate1';
-import { addItems } from './cart.js?v=gate1';
-import { chefFor, setChef, names } from './chefs.js';
-import { catalog,account,profile,saveProfile,privateRecipe } from './account.js?v=gate1';
+import { carousel } from './carousel.js?v=flow1';
+import { addItems } from './cart.js?v=flow1';
+import { chefFor, setChef, names } from './chefs.js?v=flow1';
+import { catalog,account,profile,saveProfile,privateRecipe } from './account.js?v=flow1';
 import { warning } from './preferences.js';
-import { renderRecipe, section, cover, escape, byline } from './recipe-view.js?v=gate1';
+import { renderRecipe, section, cover, escape, byline } from './recipe-view.js?v=flow1';
 import { budget, priceTag, breakdown } from './budget.js';
-import { setupPrinting } from "./printing.js?v=gate1";
-import { dictionary } from './glossary.js?v=gate1';
+import { setupPrinting } from "./printing.js?v=flow1";
+import { dictionary } from './glossary.js?v=flow1';
 
 export async function mount(signal,navigate) {
 function notice(recipe){
@@ -178,7 +178,7 @@ async function start() {
     event.preventDefault();
     if(!activeRecipe || activeRecipe.local)return;
     try { activeRecipe.chef=setChef(activeRecipe.id,chefInput.value.trim()); }
-    catch { chefError.textContent='Enregistrement impossible sur ce navigateur.'; return; }
+    catch { chefError.textContent='Enregistrement impossible.'; return; }
     credit.close();
     detail.querySelector('#edit-chef').outerHTML=byline(activeRecipe,true);
     detail.querySelector('#edit-chef').focus({preventScroll:true});
@@ -192,7 +192,7 @@ async function start() {
     const count=selectedYield.get(activeRecipe.id) ?? activeRecipe.yield?.base ?? 1;
     const ok=addItems([{recipe:activeRecipe,count}]);
     detail.querySelector('#basket-status').innerHTML=ok
-      ? 'Ajout effectué · <a href="panier/">Voir le panier →</a>' : 'Enregistrement impossible sur ce navigateur.';
+      ? 'Ajout effectué · <a href="panier/">Voir le panier →</a>' : 'Enregistrement impossible.';
   });
 
   let parent;

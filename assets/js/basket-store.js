@@ -1,4 +1,4 @@
-import {readPlan,savePlan} from './account.js?v=gate1';
+import {readPlan,savePlan} from './account.js?v=flow1';
 export function readCart(){
   try{
     const saved=readPlan('basket');

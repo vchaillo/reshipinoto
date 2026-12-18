@@ -3,7 +3,7 @@
 .masthead nav,.book nav {font-weight:600;font-size:.95rem}
 .masthead nav a,.book nav a {padding:.6rem 0;border-bottom:2px solid transparent}
 .masthead nav a:hover,.book nav a:hover,nav a[aria-current]:not([aria-current=false]) {color:var(--accent);border-color:currentColor}
-.book {max-width:1080px;padding-block:2rem 4rem;--leaf:#406244}
+.book {padding-block:2rem 4rem;--leaf:#406244}
 .book h1,.book h2,.sum strong,.columns b {font:650 clamp(2.15rem,4vw,3rem)/1.08 var(--serif);letter-spacing:-.045em}
 .book h1 {font-size:clamp(3rem,7vw,6rem);margin:.8rem 0 1.3rem}
 .book h2 {margin:1.8rem 0 1rem}
@@ -36,7 +36,7 @@ button:hover i {transform:rotate(-5deg)}
 .book .tabs {grid-template-columns:repeat(4,1fr)}
 .lead {align-items:center;border-bottom:1px solid var(--border);padding:2rem 0}
 .lead p:not(.eyebrow) {font-size:1.2rem;line-height:1.55;color:var(--muted)}
-.book article {max-width:850px;margin:auto;font-size:1.08rem;line-height:1.7}
+.book article {margin:auto;font-size:1.08rem;line-height:1.7}
 .lab,.columns,.portion {margin:1.8rem 0}
 .lab {background:#f4eadb;border-radius:1rem;padding:clamp(1rem,4vw,2.4rem);align-items:center}
 .book label {display:block;font-weight:600;--tone:#ac4026}
@@ -73,7 +73,7 @@ button:hover i {transform:rotate(-5deg)}
 .year td,.year th {padding:.6rem 0}
 .book article {font-size:1rem}
 }
-.lead {max-width:850px;margin:auto;padding-block:clamp(2rem,5vw,4rem)}
+.lead {margin:auto;padding-block:clamp(2rem,5vw,4rem)}
 .lead p:not(.eyebrow) {max-width:57ch}
 .book i {display:block;aspect-ratio:1;background-size:300% 400%;mix-blend-mode:multiply;flex:none;width:100%;transition:transform .2s}
 #lists:not(.year) section {border-top:2px solid var(--accent);margin-top:1.75rem}
