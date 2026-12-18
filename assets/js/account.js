@@ -287,3 +287,30 @@ export function savePlan(id,value){
     updateBasket(JSON.parse(json)).finally(()=>pendingCart--).catch(plannerWarning);
   }else api.setDoc(api.doc(plannerRef,id),{json}).catch(plannerWarning);
 }
+
+// Append to the latest week, including changes made on another device.
+export async function appendToWeek(id,index,recipeId){
+  if(!account.user||!/^week-\d{4}-\d{2}-\d{2}$/.test(id)||!Number.isInteger(index)||index<0||index>=14)throw Error('Invalid planner slot');
+  function merge(state){
+    const slots=Array.from({length:14},(_,i)=>[...(state?.slots?.[i]||[])]);
+    const added=!slots[index].includes(recipeId);
+    if(added)slots[index].push(recipeId);
+    return {added,week:{people:2,assignments:Array.from({length:14},()=>({})),...state,slots}};
+  }
+  if(!cloud){
+    const result=merge(readPlan(id));
+    if(result.added)savePlan(id,result.week);
+    return result.added;
+  }
+  if(!plannerRef)throw Error('Planner unavailable');
+  const ref=api.doc(plannerRef,id);
+  const result=await api.runTransaction(db,async transaction=>{
+    const snapshot=await transaction.get(ref);
+    const next=merge(JSON.parse(snapshot.data()?.json||'null'));
+    if(next.added)transaction.set(ref,{json:JSON.stringify(next.week)});
+    return next;
+  });
+  plans.set(id,JSON.stringify(result.week));
+  window.dispatchEvent(new CustomEvent('plan-update',{detail:id}));
+  return result.added;
+}

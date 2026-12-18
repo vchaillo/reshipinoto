@@ -20,7 +20,9 @@ const clean = str => str.toLowerCase().normalize('NFD').replace(/\p{Diacritic}/g
 const escape = text => text.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
 const periods = ['Déjeuner','Dîner'];
 
-let start = monday(new Date()), slots, active, draft, pending;
+const requestedDate=new URLSearchParams(location.search).get('date');
+const initialDate=/^\d{4}-\d{2}-\d{2}$/.test(requestedDate)?new Date(requestedDate+'T12:00:00'):new Date();
+let start=monday(Number.isNaN(initialDate.getTime())?new Date():initialDate), slots, active, draft, pending;
 const key = () => 'reshipinoto.week.'+format(start,{year:'numeric',month:'2-digit',day:'2-digit'});
 const storageError = () => el('storage').textContent = 'Stockage indisponible. Les changements seront perdus en fermant cette page.';
 
@@ -283,6 +285,11 @@ async function init() {
   el('next').onclick = () => { start = shift(start,7); load(); };
   el('today').onclick = () => { start = monday(new Date()); load(); };
   load();
+  if(requestedDate&&Number.isFinite(initialDate.getTime())){
+    const day=el('days').children[(initialDate.getDay()+6)%7];
+    day?.classList.add('scheduled-day');
+    day?.scrollIntoView({block:'center'});
+  }
   el('generate').disabled=false;
 }
 await init().catch(() => { el('days').textContent = 'Impossible de charger le carnet. Recharge la page.'; });

@@ -1,3 +1,4 @@
+import { openCalendar } from './recipe-calendar.js';
 import { prepTag } from './prep.js';
 import { setupMealPicker } from './meal-picker.js?v=rice1';
 import { icon } from './ink.js?v=tiles1';
@@ -12,8 +13,8 @@ import { addItems } from './cart.js?v=flow1';
 import { chefFor, setChef } from './chefs.js?v=flow1';
 import { catalog,account,profile,saveProfile,privateRecipe } from './account.js?v=flow1';
 import { warning } from './preferences.js';
-import { renderRecipe, section, cover, escape, byline } from './recipe-view.js?v=rice1';
-import { priceTag, breakdown } from './budget.js?v=tiles1';
+import { renderRecipe, section, cover, escape, byline } from './recipe-view.js?v=date1';
+import { priceTag, breakdown } from './budget.js?v=date1';
 import { setupPrinting } from "./printing.js?v=ink1";
 import { dictionary } from './glossary.js?v=flow1';
 
@@ -124,6 +125,8 @@ async function start() {
   });
 
   detail.addEventListener('click',event=>{
+    const calendar=event.target.closest('#open-calendar');
+    if(calendar&&activeRecipe)return openCalendar(calendar,activeRecipe,signal);
     const fact=event.target.closest('.quick-facts button');
     if(fact){
       const expand=fact.getAttribute('aria-expanded')!=='true';
@@ -167,6 +170,7 @@ async function start() {
   const cook=cookingMode(detail,signal);
   const keepAwake=recipeScreen(signal);
   function route() {
+    document.querySelector('#recipe-calendar')?.close?.();
     cook(null);
     if(credit.open)credit.close();
     const prefix = '#recette/';
@@ -243,7 +247,7 @@ async function start() {
     selectedYield.set(recipe.id, next);
     const panel = detail.querySelector('#recipe-budget');
     if (panel) {
-      panel.innerHTML = breakdown(recipe,next,true);
+      panel.innerHTML = breakdown(recipe,next);
     }
     detail.querySelector('#yield-output').textContent = `${next} ${next === 1 ? base.unit : base.plural}`;
     detail.querySelector('[data-yield="-1"]').disabled = next <= 1;

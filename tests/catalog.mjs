@@ -309,3 +309,22 @@ for(const limit of [15,30,45,60,90]){
   assert.equal(weekPlan.indices.length,14);
   for(const ids of weekPlan.next)assert(prep.mealMinutes(ids,lookup)<=limit);
 }
+
+// Weeks start on Monday even when the selected date belongs to a new year.
+const {slotFor}=await import('../assets/js/recipe-calendar.js');
+const planner=await import('../assets/js/account.js?v=flow1');
+const friday=slotFor(new Date(2027,0,1,12),1);
+assert.deepEqual(friday,{week:'week-2026-12-28',index:9});
+assert.deepEqual(slotFor(new Date(2027,0,3,12),0),{week:friday.week,index:12});
+assert.deepEqual(slotFor(new Date(2027,0,4,12),0),{week:'week-2027-01-04',index:0});
+assert.deepEqual(slotFor(new Date(2028,1,29,12),1),{week:'week-2028-02-28',index:3});
+planner.account.user={uid:'demo'};
+const planned={people:4,slots:Array.from({length:14},()=>[]),assignments:Array.from({length:14},()=>({}))};
+planned.slots[9]=['risotto'];
+planned.assignments[9]={risotto:'Plat'};
+planned.slots[8]=['houmous'];
+planner.savePlan(friday.week,planned);
+assert.equal(await planner.appendToWeek(friday.week,9,'cake-citron-pavot'),true);
+assert.equal(await planner.appendToWeek(friday.week,9,'cake-citron-pavot'),false);
+planned.slots[9].push('cake-citron-pavot');
+assert.deepEqual(planner.readPlan(friday.week),planned);
