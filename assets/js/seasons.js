@@ -52,7 +52,7 @@ function syncNavigation(){
   back.style.display=forward.style.display=annual?'none':'grid';
   get('period-month').setAttribute('aria-current',annual?'false':'page');
   get('return-month').hidden=annual||m===current;
-  get('see-recipes').disabled=annual;
+  get('period-month').parentElement.dataset.view=annual?'recipes':'produce';
 }
 signal.addEventListener('abort',()=>titleMotion?.cancel(),{once:true});
 function slide(direction){
@@ -67,17 +67,6 @@ function slide(direction){
   ],{duration:320,easing:'cubic-bezier(.22,.75,.22,1)'});
 }
 signal.addEventListener('abort',()=>motion?.cancel(),{once:true});
-function selectView(view,animate=true){
-  if(get('spread').dataset.view===view)return;
-  get('season-switch').dataset.view=view;
-  get('spread').dataset.view=view;
-  get('see-recipes').setAttribute('aria-pressed',String(view==='recipes'));
-  get('see-produce').setAttribute('aria-pressed',String(view==='produce'));
-  if(animate)slide(view==='recipes'?1:-1);
-}
-get('see-recipes').onclick=()=>selectView('recipes');
-get('see-produce').onclick=()=>selectView('produce');
-
 function importButton(name){
   const a=document.createElement('a');
   a.href=admin?'importer/'+(name?'?ingredient='+encodeURIComponent(name):''):'https://www.google.com/search?q='+encodeURIComponent('recette '+(name||'de saison'));
@@ -89,7 +78,7 @@ let revision=0;
 async function showRecipes(month,annual){
   const version=++revision;
   get('monthly').hidden=annual;
-  if(annual)selectView('produce',false);
+
   get('spread').classList.toggle('annual',annual);
   get('print-picker').disabled=true;
   monthly.length=0;
@@ -131,8 +120,9 @@ async function showRecipes(month,annual){
 function draw(){
   const annual = location.hash === '#annee';
   const m = months[Number(location.hash.slice(1))-1] ? Number(location.hash.slice(1)) : current;
-  if(location.hash==='#recettes')selectView('recipes',false);
-  showRecipes(m,annual);
+
+  get('spread').classList.toggle('annual',annual);
+  get('monthly').hidden=true;
   get('title').textContent = annual ? 'Toute l’année' : months[m-1];
   get('season').textContent = annual ? Object.keys(calendar).length+' produits' : ['Hiver','Printemps','Été','Automne'][Math.floor(m%12/3)];
   get('month').innerHTML = months.map((label,i)=>'<a aria-label="'+label+'" href="saisons/#'+(i+1)+'" '+(!annual && m===i+1?'aria-current="date"':'')+'>'+(i===5?'Juin':i===6?'Juil':label.slice(0,3))+'</a>').join('');
@@ -189,6 +179,16 @@ setupPrinting({signal,
   render:(recipe,options)=>renderRecipe(recipe,{...options,printing:true}),
   batchTitle:()=>'Recettes · '+get('title').textContent
 });
+get('season-share').onclick=async()=>{
+  const annual=location.hash==='#annee';
+  const url=new URL(location.href);
+  if(!annual)url.hash=String(previousMonth||current);
+  const title='Fruits et légumes de saison · '+get('title').textContent;
+  try {
+    if(navigator.share)await navigator.share({title,url:url.href});
+    else {await navigator.clipboard.writeText(url.href);get('share-status').textContent='Lien copié';}
+  } catch(error){if(error.name!=='AbortError')get('share-status').textContent='Partage indisponible';}
+};
 get('query').oninput=draw;
 window.addEventListener('hashchange',draw,{signal});
 draw();
