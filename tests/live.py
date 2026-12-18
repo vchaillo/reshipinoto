@@ -245,4 +245,23 @@ with sync_playwright() as runtime:
         assert not errors,errors
         print('Live week, recipe and shopping list passed.')
         page.close()
+    app=browser.new_page(viewport={'width':390,'height':844},has_touch=True)
+    app.add_init_script("Object.defineProperty(navigator,'standalone',{value:true})")
+    app.goto(base+'saisons/?verify='+version)
+    dock=app.locator('#app-dock')
+    expect(dock).to_be_visible(timeout=16000)
+    expect(dock.locator('span')).to_have_text(['Recettes','Saisons','Connexion','Plus'])
+    expect(app.locator('.footer')).to_be_hidden()
+    dock.locator('button').click()
+    app.click('#dock-sheet a[href="dictionnaire/"]')
+    expect(app.locator('#definitions')).to_be_visible()
+    expect(dock.locator('.selected')).to_have_text('Plus')
+    dock.locator('[href="./"]').click()
+    expect(app.locator('#recipe-grid a').first).to_be_visible()
+    expect(dock.locator('.selected')).to_have_text('Recettes')
+    manifest=app.request.get(base+'assets/site.webmanifest').json()
+    assert manifest['display']=='standalone'
+    for icon in manifest['icons']:
+        assert app.request.get(base+'assets/'+icon['src']).body().startswith(b'\x89PNG')
+    print('Live standalone navigation and manifest passed')
     browser.close()
