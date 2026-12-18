@@ -1,3 +1,4 @@
+import { cookingMode } from './cooking.js';
 import { suggest } from './missing.js';
 import { recipeScreen } from './screen.js?v=flow1';
 import { dietFilter,preferredDiet } from './diet.js?v=book2';
@@ -8,7 +9,7 @@ import { addItems } from './cart.js?v=flow1';
 import { chefFor, setChef, names } from './chefs.js?v=flow1';
 import { catalog,account,profile,saveProfile,privateRecipe } from './account.js?v=flow1';
 import { warning } from './preferences.js';
-import { renderRecipe, section, cover, escape, byline } from './recipe-view.js?v=flow1';
+import { renderRecipe, section, cover, escape, byline } from './recipe-view.js?v=cook1';
 import { budget, priceTag, breakdown } from './budget.js';
 import { setupPrinting } from "./printing.js?v=flow1";
 import { dictionary } from './glossary.js?v=flow1';
@@ -210,8 +211,10 @@ async function start() {
     }
   });
 
+  const cook=cookingMode(detail,signal);
   const keepAwake=recipeScreen(signal);
   function route() {
+    cook(null);
     if(credit.open)credit.close();
     const prefix = '#recette/';
     const wasOpen = Boolean(activeRecipe);
@@ -266,6 +269,7 @@ async function start() {
         finally{button.disabled=false;}
       };
     }
+    cook(recipe);
     detail.querySelector('#share-one').onclick=()=>printRecipes(true);
     parent = undefined;
     document.title = `${recipe.name} — レシピノート`;
