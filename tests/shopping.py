@@ -57,6 +57,7 @@ with sync_playwright() as runtime:
     page.reload()
     expect(page.locator('#days')).to_contain_text('Houmous')
     expect(page.locator('.slot .estimate')).to_have_count(14)
+    page.click('#budget-toggle')
     before = page.locator('#week-budget').inner_text()
     page.fill('#guests','4')
     assert before != page.locator('#week-budget').inner_text()

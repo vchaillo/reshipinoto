@@ -137,11 +137,12 @@ export async function studio(notebook,signal,navigate){
     const data=r?editable(r):{...idea,stage:idea?.stage==='done'?'refine':idea?.stage||'private'};
     if(['submitted','rejected'].includes(data.stage)||data.stage==='incomplete'&&!complete(r||{}))data.stage='private';
     const privacy=get('private-recipe');
+    if(admin)privacy.closest('label').querySelector('small').textContent='Masquée dans ce carnet uniquement';
     privacy.checked=r?privateCard(r):false;
     openEditor(data,{editing:!!r,managed:true},async draft=>{
       const record=merge(draft,r);
+      if(notebook&&cloud&&!book)throw Error('Impossible de vérifier la confidentialité. Recharge le carnet avant de réessayer.');
       record.privateInBook=privacy.checked;
-      if(record.status==='published'&&privacy.checked)throw Error('Ajoute le statut « Terminée » pour garder la recette privée et la retirer du site.');
       if(record.status==='published'&&isDraft(record))throw Error('Ajoute des ingrédients et une préparation avant publication.');
       if(isDraft(record)){
         if(record.status==='private')record.status='incomplete';
