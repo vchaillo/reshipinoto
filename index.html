@@ -36,12 +36,12 @@
   <link rel="stylesheet" href="assets/css/cooking.css?v=night1" data-pages="home" media="not all">
   <link rel="stylesheet" href="assets/css/navigation.css?v=night1">
   <link rel="stylesheet" href="assets/css/chefs.css?v=night1" data-pages="home profil importer carnet saisons" media="not all">
-  <link rel="stylesheet" href="assets/css/seasonal.css?v=night1" data-pages="home profil saisons carnet" media="not all">
+  <link rel="stylesheet" href="assets/css/seasonal.css?v=seasonnav1" data-pages="home profil saisons carnet" media="not all">
   <link rel="stylesheet" href="assets/css/shopping.css?v=night1" data-pages="menu panier" media="not all">
   <link rel="stylesheet" href="assets/css/dock.css?v=week2">
   <link rel="stylesheet" href="assets/css/exports.css?v=night1">
   <link rel="stylesheet" href="assets/css/planner.css?v=week2" data-pages="menu" media="not all">
-  <script type="module" src="assets/js/router.js?v=editor4"></script>
+  <script type="module" src="assets/js/router.js?v=seasonnav1"></script>
 </head>
 <body>
   <div id="launch-screen" role="status" aria-label="Chargement de Reshipinoto">
@@ -629,15 +629,16 @@
 </template>
 
 <template id="view-saisons" data-title="Fruits et légumes de saison · Reshipinoto" data-description="Fruits et légumes de saison · Les carnets de Reshipinoto.">
-<main id="main" class="shell book"><div class="topline"><span class="eyebrow">✷ Fruits et légumes de saison</span><nav><a href="saisons/#mois">Ce mois-ci</a><a id="annual" href="saisons/#annee">Toute l’année</a></nav></div>
-<div class="date"><h1 id="title"></h1><span class="hand" id="season"></span></div>
-<nav id="month" aria-label="Mois"></nav>
-
-<input type="search" id="query" placeholder="Chercher un fruit ou un légume…" aria-label="Chercher un produit" hidden>
-<div id="season-switch" class="season-switch" data-view="produce" role="group" aria-label="Afficher pour le mois">
+<main id="main" class="shell book season-page"><h1 class="page-title">Fruits et légumes de saison</h1>
+<div id="season-switch" class="season-switch" data-view="produce" role="group" aria-label="Contenu">
   <button id="see-produce" aria-controls="lists" aria-pressed="true">Fruits et légumes</button>
   <button id="see-recipes" aria-controls="monthly" aria-pressed="false">Recettes</button>
 </div>
+<nav class="season-period" aria-label="Période"><a id="period-month" href="saisons/#mois">Par mois</a><a id="annual" href="saisons/#annee">Toute l’année</a></nav>
+<div class="date"><h2 id="title"></h2><span class="hand" id="season"></span></div>
+<a id="return-month" href="saisons/#mois" hidden>Revenir à ce mois-ci</a>
+<nav id="month" aria-label="Mois" hidden></nav>
+<input type="search" id="query" placeholder="Chercher un fruit ou un légume…" aria-label="Chercher un produit" hidden>
 <div class="season-spread" id="spread" data-view="produce">
   <div id="lists"></div>
   <section id="monthly" aria-labelledby="month-heading">
