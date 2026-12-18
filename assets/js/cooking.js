@@ -1,3 +1,5 @@
+import { annotate } from './glossary.js?v=flow1';
+import { escape } from './recipe-view.js?v=ink1';
 import { icon } from './ink.js';
 const plain=text=>text.replace(/\[([^\]]+)\]\([^)]+\)/g,'$1').trim();
 
@@ -70,7 +72,7 @@ export function cookingMode(detail,signal){
       if(!list.hidden){
         find('#cook-yield').textContent=detail.querySelector('#yield-output, .portions')?.textContent||'';
         const copy=source.firstElementChild.cloneNode(true);
-        for(const link of copy.querySelectorAll('a,button'))link.replaceWith(link.textContent);
+        for(const link of copy.querySelectorAll('a:not([data-word]),button'))link.replaceWith(link.textContent);
         items.append(copy);
         items.onchange=event=>{
           const input=event.target;
@@ -99,7 +101,7 @@ export function cookingMode(detail,signal){
         const {group,text}=steps[index];
         find('#cook-count').textContent='Étape '+(index+1)+' sur '+steps.length;
         find('#cook-group').textContent=group;
-        find('#cook-text').textContent=text;
+        find('#cook-text').innerHTML=annotate(text,escape);
         find('.cook-track span').style.transform='scaleX('+((index+1)/steps.length)+')';
         stage.scrollTop=0;
         prev.disabled=index===0;
@@ -133,7 +135,7 @@ export function cookingMode(detail,signal){
         }
       };
       stage.onpointerdown=event=>{
-        if(!event.isPrimary||event.button!==0){drag=null;return;}
+        if(event.target.closest('a')||!event.isPrimary||event.button!==0){drag=null;return;}
         stage.setPointerCapture(event.pointerId);
         drag={x:event.clientX,y:event.clientY};
       };

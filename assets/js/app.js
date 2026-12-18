@@ -1,5 +1,6 @@
+import { setupMealPicker } from './meal-picker.js';
 import { icon } from './ink.js';
-import { cookingMode } from './cooking.js?v=ink1';
+import { cookingMode } from './cooking.js?v=meal1';
 import { suggest } from './missing.js';
 import { recipeScreen } from './screen.js?v=flow1';
 import { recipeFilters } from './filters.js';
@@ -62,6 +63,7 @@ async function start() {
   attachAllergens(preview?[...recipes,preview]:recipes,linkIngredient);
   const {getResults,searchable,refreshChefs,accepts,preferred}=recipeFilters(recipes,search,updateCatalog);
   if(account.owner && empty.querySelector('a'))empty.querySelector('a').hidden=false;
+  setupMealPicker(recipes,accepts,preferred,profile);
   carousel(seasonalRecipes(recipes.filter(r=>accepts(r.id,preferred) && !warning(r,profile)),new Date().getMonth()+1),signal);
   document.querySelector('.surprise').addEventListener('click', () => {
     const choices = getResults().map(item => item.recipe).filter(recipe => !recipe.incomplete && !recipe.review);

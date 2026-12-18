@@ -12,7 +12,7 @@ export function suggestMeal(recipes,{veg,allowed,used,month,previous=[]}){
   const valid=recipes.filter(r=>!r.incomplete && !r.review && (!veg||r.vegetarian===true) && allowed(r.id));
   const groups=categories.map(type=>valid.filter(r=>r.category===type));
   const missing=sequence.filter((_,i)=>!groups[i].length);
-  if(missing.length)return {missing};
+  if(missing.length)return {missing,groups};
   const seasonal=new Set(seasonalRecipes(valid,month).map(x=>x.recipe.id));
   const rank=r=>Number(seasonal.has(r.id))*2-Number(used.has(r.id))*3-Number(previous.includes(r.id))*5+Math.random()*4;
   let best=-Infinity,pair;

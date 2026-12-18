@@ -22,8 +22,8 @@
   <link rel="stylesheet" href="assets/css/chefs.css?v=flow1" data-pages="home profil importer carnet saisons" media="not all">
   <link rel="stylesheet" href="assets/css/seasonal.css?v=ink1" data-pages="home profil saisons carnet" media="not all">
   <link rel="stylesheet" href="assets/css/shopping.css?v=flow1" data-pages="menu panier" media="not all">
-  <link rel="stylesheet" href="assets/css/dock.css?v=ink1">
-  <script type="module" src="assets/js/router.js?v=ink1"></script>
+  <link rel="stylesheet" href="assets/css/dock.css?v=meal1">
+  <script type="module" src="assets/js/router.js?v=meal1"></script>
 </head>
 <body>
   <a class="skip" href="#main">Aller au contenu</a>
@@ -61,20 +61,22 @@
     <div id="home">
       <section class="hero shell" aria-labelledby="home-title">
         <div class="hero-copy">
-          <h1 id="home-title">Reshipinoto</h1>
-          <p class="kana" lang="ja">レシピノート</p>
-
+          <p class="roman-name">Reshipinoto</p>
+          <h1 id="home-title" lang="ja">レシピノート</h1>
+        </div>
+        <div class="featured-meal">
+          <div id="season-carousel" role="region" aria-roledescription="carrousel" aria-label="Recettes de saison">
+            <a class="feature"></a>
+            <div id="slide-controls" hidden>
+              <button id="slide-back" aria-label="Recette précédente"></button>
+              <button id="slide-next" aria-label="Recette suivante"></button>
+              <button id="slide-auto" aria-label="Suspendre le défilement">Ⅱ</button>
+            </div>
+          </div>
           <div class="carnet-links">
             <button class="surprise" type="button">Au hasard</button>
             <a href="saisons/#recettes">De saison</a>
-          </div>
-        </div>
-        <div id="season-carousel" role="region" aria-roledescription="carrousel" aria-label="Recettes de saison">
-          <a class="feature"></a>
-          <div id="slide-controls" hidden>
-            <button id="slide-back" aria-label="Recette précédente"></button>
-            <button id="slide-next" aria-label="Recette suivante"></button>
-            <button id="slide-auto" aria-label="Suspendre le défilement">Ⅱ</button>
+            <button type="button" id="meal-idea" aria-haspopup="dialog">On mange quoi ?</button>
           </div>
         </div>
       </section>
@@ -120,6 +122,19 @@
     </div>
     <article id="recipe" class="shell recipe-view" hidden></article>
   </main>
+  <dialog id="meal-picker" aria-labelledby="meal-heading">
+    <form method="dialog"><button aria-label="Fermer" autofocus>×</button></form>
+    <h2 id="meal-heading">On mange quoi ?</h2>
+    <div class="meal-options">
+      <label><input type="checkbox" id="meal-season">De saison</label>
+      <label><input type="checkbox" id="meal-veg">Végétarien</label>
+      <label><input type="checkbox" id="meal-cheap">Petit budget</label>
+    </div>
+    <p class="fine" id="meal-hint"></p>
+    <div id="meal-courses"></div>
+    <p role="status" id="meal-feedback"></p>
+    <button class="primary-button" id="meal-again">Un autre repas</button>
+  </dialog>
   <dialog id="definition" aria-labelledby="word-title">
     <form method="dialog"><button aria-label="Fermer" autofocus>×</button></form>
     <p class="eyebrow" id="word-type"></p>
@@ -176,7 +191,7 @@
     <div class="weekbar"><button id="previous" aria-label="Semaine précédente">←</button><strong id="dates"></strong><button id="next" aria-label="Semaine suivante">→</button></div>
     <button id="today">Cette semaine</button>
     <div class="plan-actions"><button class="action" id="generate" disabled>✷ Composer ma semaine</button><button id="week-cart" disabled>Ajouter la semaine au panier</button></div>
-    <p id="storage" class="fine">Menu personnel · synchronisation avec ton compte</p>
+    <p id="storage" class="fine"></p>
     <section id="summary" aria-live="polite"></section>
     <div class="cost-band"><label><span id="party-label">Personnes par repas</span> <input id="guests" type="number" min="1" max="100" value="2" required></label><div id="week-budget" aria-live="polite"></div></div>
     <details id="guide"><summary>Comment lire l’indice ?</summary>
