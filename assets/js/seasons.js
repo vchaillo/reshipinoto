@@ -26,19 +26,31 @@ const monthly=[];
 let previousMonth, motion, titleMotion;
 const compact = () => document.documentElement.classList.contains('app-compact');
 const date = get('title').parentElement;
-const arrows = document.createElement('div');
-arrows.className = 'season-month-arrows';
-const arrow = (direction,label) => `<button type="button" aria-label="${label}" style="display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:var(--cream);color:var(--ink)"><svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${direction<0?'M20 12H4m7-7-7 7 7 7':'M4 12h16m-7-7 7 7-7 7'}"/></svg></button>`;
-arrows.innerHTML = arrow(-1,'Mois précédent')+arrow(1,'Mois suivant');
-arrows.style.cssText='display:flex;gap:4px;align-items:center;flex:none';
-date.append(arrows);
-[...arrows.children].forEach((button,i)=>button.onclick=()=>{const month=previousMonth===13?current:previousMonth||current;location.hash=String((month-1+(i?1:11))%12+1);});
+const heading = document.createElement('div');
+heading.style.cssText='display:flex;align-items:center;gap:6px;min-width:0;justify-content:center;flex-wrap:wrap';
+const title=get('title'), season=get('season');
+const arrow = (direction,label) => {
+  const button=document.createElement('button');
+  button.type='button';
+  button.setAttribute('aria-label',label);
+  button.style.cssText='display:grid;place-items:center;width:46px;height:46px;flex:none;padding:0;border:0;border-radius:50%;background:var(--cream);color:var(--accent)';
+  button.innerHTML='<svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="'+(direction<0?'M20 12H4m7-7-7 7 7 7':'M4 12h16m-7-7 7 7-7 7')+'"/></svg>';
+  button.onclick=()=>{const month=previousMonth===13?current:previousMonth||current;location.hash=String((month-1+direction+12)%12+1);};
+  return button;
+};
+const back=arrow(-1,'Mois précédent'), forward=arrow(1,'Mois suivant');
 function syncNavigation(){
-  const annual=location.hash==='#annee';
-  get('month').hidden=compact();
-  arrows.hidden=!compact()||annual;
-  arrows.style.display=arrows.hidden?'none':'flex';
-  date.style.flexWrap=compact()?'wrap':'';
+  const annual=location.hash==='#annee', mobile=compact();
+  get('month').hidden=mobile;
+  get('month').style.display=mobile?'none':'';
+  if(mobile&&!annual){
+    if(heading.parentElement!==date){date.append(back,heading,forward);heading.append(title,season);}
+    date.style.cssText='display:grid;grid-template-columns:46px minmax(0,1fr) 46px;gap:6px;align-items:center';
+    title.style.cssText='margin:0;text-align:center;font-size:clamp(1.6rem,7.7vw,2.7rem)';
+  }else{
+    if(heading.parentElement===date){date.append(title,season);back.remove();heading.remove();forward.remove();}
+    date.style.cssText='';title.style.cssText='';
+  }
 }
 const observer=new MutationObserver(syncNavigation);
 observer.observe(document.documentElement,{attributes:true,attributeFilter:['class']});
