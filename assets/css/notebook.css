@@ -148,6 +148,8 @@ button:hover i {transform:rotate(-5deg)}
 @media(min-width:761px) {
   .nutrition-guide .lead {padding-top:0}
   .nutrition-guide .lead>div {display:flex;flex-direction:column}
+  .nutrition-guide .page-title span:last-child {display:none}
+  .nutrition-guide .chapter-title h2 {font-size:clamp(2.5rem,5vw,4rem)}
   .nutrition-guide .tabs {order:-1;margin-bottom:2rem}
 }
 .nutrition-guide .next {
@@ -158,10 +160,10 @@ button:hover i {transform:rotate(-5deg)}
 .nutrition-guide .next small {display:block;font:600 .88rem/1.5 "DM Sans",sans-serif}
 .nutrition-guide .next svg {flex:none}
 @media(max-width:760px) {
-  .nutrition-guide {padding-top:1.25rem}
+  .nutrition-guide .page-title span:first-child {display:none}
   .nutrition-guide .lead {padding:0 0 1.6rem}
   .chapter-title {display:grid;align-items:center;grid-template-columns:46px 1fr 46px;gap:6px}
-  .chapter-title h1 {margin:0;text-align:center;font-size:clamp(1.6rem,7.7vw,2.7rem);overflow-wrap:anywhere}
+  .chapter-title h2 {margin:0;text-align:center;font-size:clamp(1.6rem,7.7vw,2.7rem);overflow-wrap:anywhere}
   .chapter-title a {display:grid;place-items:center;height:46px;border-radius:50%;background:var(--cream);color:var(--accent)}
   .chapter-back svg {transform:rotate(180deg)}
   .nutrition-guide .tabs {display:flex;justify-content:center;flex-wrap:nowrap;border:none;margin-bottom:.6rem}

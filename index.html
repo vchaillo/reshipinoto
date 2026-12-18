@@ -29,7 +29,7 @@
   </style>
   <script>document.documentElement.classList.add('launching');</script>
   <link rel="stylesheet" href="assets/css/styles.css?v=night1">
-  <link rel="stylesheet" href="assets/css/notebook.css?v=chap1">
+  <link rel="stylesheet" href="assets/css/notebook.css?v=week2">
   <link rel="stylesheet" href="assets/css/print.css?v=night1" data-pages="home profil saisons" media="not all">
   <link rel="stylesheet" href="assets/css/menu.css?v=night1" data-pages="home menu panier profil" media="not all">
   <link rel="stylesheet" href="assets/css/ideas.css?v=night1" data-pages="importer carnet" media="not all">
@@ -38,9 +38,10 @@
   <link rel="stylesheet" href="assets/css/chefs.css?v=night1" data-pages="home profil importer carnet saisons" media="not all">
   <link rel="stylesheet" href="assets/css/seasonal.css?v=night1" data-pages="home profil saisons carnet" media="not all">
   <link rel="stylesheet" href="assets/css/shopping.css?v=night1" data-pages="menu panier" media="not all">
-  <link rel="stylesheet" href="assets/css/dock.css?v=night1">
+  <link rel="stylesheet" href="assets/css/dock.css?v=week2">
   <link rel="stylesheet" href="assets/css/exports.css?v=night1">
-  <script type="module" src="assets/js/router.js?v=night1"></script>
+  <link rel="stylesheet" href="assets/css/planner.css?v=week2" data-pages="menu" media="not all">
+  <script type="module" src="assets/js/router.js?v=week2"></script>
 </head>
 <body>
   <div id="launch-screen" role="status" aria-label="Chargement de Reshipinoto">
@@ -282,17 +283,37 @@
 <main id="main" class="shell book planner">
 
     <h1 class="page-title">Mon menu</h1>
-    <div class="weekbar"><button id="previous" aria-label="Semaine précédente">←</button><strong id="dates"></strong><button id="next" aria-label="Semaine suivante">→</button></div>
-    <button id="today">Cette semaine</button>
-    <div class="plan-actions"><button class="action" id="generate" disabled>✷ Composer ma semaine</button><button id="week-cart" disabled>Ajouter la semaine au panier</button></div>
+    <div class="weekbar"><button id="previous" aria-label="Semaine précédente"><svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button><strong id="dates"></strong><button id="next" aria-label="Semaine suivante"><svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button></div>
+    <div class="week-tools">
+      <button id="today">Cette semaine</button>
+      <button id="generate" aria-label="Composer ma semaine" disabled>Composer</button>
+      <button id="week-cart" aria-label="Ajouter la semaine au panier" disabled>Au panier</button>
+    </div>
     <p id="storage" class="fine"></p>
-    <section id="summary" aria-live="polite"></section>
+    <div class="week-facts">
+      <button id="budget-toggle" aria-expanded="false" aria-controls="budget-panel">Budget<strong id="total-price">—</strong></button>
+      <button id="score-toggle" aria-expanded="false" aria-controls="score-panel">Nutrition<strong id="week-score">— / 3</strong></button>
+    </div>
+    <div id="budget-panel" hidden>
     <div class="cost-band"><label><span id="party-label">Personnes par repas</span> <input id="guests" type="number" min="1" max="100" value="2" required></label><div id="week-budget" aria-live="polite"></div></div>
+    </div>
+    <div id="score-panel" hidden>
+    <section id="summary" aria-live="polite"></section>
     <details id="guide"><summary>Comment lire l’indice ?</summary>
       <p>Un point par famille présente dans le repas, même avec plusieurs recettes. Les trois familles sont les fruits et légumes, les sources de protéines et les féculents. La moyenne des repas renseignés donne l’indice de la semaine. Les garnitures décoratives et les desserts seuls ne remplissent aucune famille.</p>
       <p>Ces repères du carnet sont indicatifs. Un 3/3 signale la présence des trois familles. Les quantités, le sel, les sucres et les matières grasses restent à prendre en compte. Pense à varier les protéines et à privilégier les céréales complètes.</p>
       <p>Pour aller plus loin · <a href="assiette/">Mon assiette</a> · <a href="https://www.mangerbouger.fr/manger-mieux/se-faire-plaisir-en-mangeant-equilibre/manger-equilibre-ca-veut-dire-quoi-et-comment-y-arriver/comment-varier-son-alimentation-sur-la-semaine">Manger Bouger</a> · <a href="https://guide-alimentaire.canada.ca/fr/conseils-pour-alimentation-saine/utilisez-assiette-du-guide-alimentaire-canadien-pour-preparer/">Guide alimentaire canadien</a></p>
     </details>
+    </div>
+    <p id="pending-recipe"></p>
+    <div class="view-row">
+      <strong id="week-count" aria-live="polite"></strong>
+      <div class="week-mode" role="group" aria-label="Affichage de la semaine">
+        <label><input type="radio" name="week-mode" id="compact-view" checked>Compact</label>
+        <label><input type="radio" name="week-mode" id="detail-view">Détails</label>
+      </div>
+    </div>
+    <div class="week-columns"><span>Jour</span><span>Déjeuner</span><span>Dîner</span></div>
     <div id="days">Chargement du carnet…</div>
   </main>
   
@@ -467,7 +488,7 @@
   </section>
   <div id="member" hidden>
     <section class="identity"><div><h2 id="display-name"></h2><p id="email"></p></div>
-      <button id="logout" class="filter">Déconnexion</button>
+      <button id="logout" class="filter" aria-label="Déconnexion"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 4H4v16h6m-1-8h12m-5-5 5 5-5 5"/></svg><span>Déconnexion</span></button>
     </section>
     <p id="demo-active" class="fine" hidden>Profil de démonstration · Les changements restent sur ce navigateur.</p>
     <a class="notebook-link" href="carnet/">Mon carnet <svg class="profile-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a><div class="profile-stats">
@@ -654,7 +675,7 @@
 
 <template id="view-dictionnaire" data-title="Dictionnaire culinaire · Reshipinoto" data-description="Dictionnaire culinaire · Les carnets de Reshipinoto.">
 <main class="shell book lexicon" id="main">
-    <h1>Dictionnaire <em>culinaire</em></h1>
+    <h1 class="page-title">Dictionnaire</h1>
     <div class="lookup-row">
       <input type="search" id="lookup" aria-label="Rechercher dans le dictionnaire" placeholder="Émincer, écaler, maryse…" autocomplete="off">
       <button id="reset">Réinitialiser</button>
@@ -667,7 +688,7 @@
 </template>
 
 <template id="view-nutrition" data-title="Les calories · Reshipinoto" data-description="Les calories · Les carnets de Reshipinoto.">
-<main id="main" class="shell book nutrition-guide"><div class="lead"><div><div class="chapter-title"><a class="chapter-back" href="etiquettes/" aria-label="Fiche précédente · Les étiquettes"><svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a><h1>Les calories</h1><a class="chapter-forward" href="nutriments/" aria-label="Fiche suivante · Les nutriments"><svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a></div>
+<main id="main" class="shell book nutrition-guide"><h1 class="page-title"><span>Comprendre la nutrition</span><span>Nutrition</span></h1><div class="lead"><div><div class="chapter-title"><a class="chapter-back" href="etiquettes/" aria-label="Fiche précédente · Les étiquettes"><svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a><h2>Les calories</h2><a class="chapter-forward" href="nutriments/" aria-label="Fiche suivante · Les nutriments"><svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a></div>
 <nav class="tabs" aria-label="Chapitres"><a href="nutrition/" aria-current="page">01 · Les calories</a><a href="nutriments/" >02 · Les nutriments</a><a href="assiette/" >03 · À table</a><a href="etiquettes/" >04 · Les étiquettes</a></nav><p>Une calorie mesure de l’énergie. Ton corps en dépense même au repos, pour respirer, garder sa température et faire battre ton cœur.</p></div></div>
 <article><h2>Dans une bouchée</h2><p>Sur un emballage, les « calories » sont des kilocalories (kcal). Bouge les curseurs pour composer un aliment imaginaire et voir d’où vient son énergie.</p>
 <div class="lab"><div><label>Glucides <output></output><input type="range" min="0" max="60" value="30" aria-label="Glucides en grammes"></label><label>Protéines <output></output><input type="range" min="0" max="60" value="12" aria-label="Protéines en grammes"></label><label>Lipides <output></output><input type="range" min="0" max="60" value="8" aria-label="Lipides en grammes"></label></div>
@@ -678,7 +699,7 @@
 </template>
 
 <template id="view-nutriments" data-title="Les nutriments · Reshipinoto" data-description="Les nutriments · Les carnets de Reshipinoto.">
-<main id="main" class="shell book nutrition-guide"><div class="lead"><div><div class="chapter-title"><a class="chapter-back" href="nutrition/" aria-label="Fiche précédente · Les calories"><svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a><h1>Les nutriments</h1><a class="chapter-forward" href="assiette/" aria-label="Fiche suivante · À table"><svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a></div>
+<main id="main" class="shell book nutrition-guide"><h1 class="page-title"><span>Comprendre la nutrition</span><span>Nutrition</span></h1><div class="lead"><div><div class="chapter-title"><a class="chapter-back" href="nutrition/" aria-label="Fiche précédente · Les calories"><svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a><h2>Les nutriments</h2><a class="chapter-forward" href="assiette/" aria-label="Fiche suivante · À table"><svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a></div>
 <nav class="tabs" aria-label="Chapitres"><a href="nutrition/" >01 · Les calories</a><a href="nutriments/" aria-current="page">02 · Les nutriments</a><a href="assiette/" >03 · À table</a><a href="etiquettes/" >04 · Les étiquettes</a></nav><p>Une lentille apporte à la fois de l’amidon, des protéines, des fibres et du fer. Un aliment peut jouer plusieurs rôles.</p></div></div>
 <article><h2>Les trois grandes familles</h2><div class="columns"><section><b>Glucides</b><p>Les sucres et l’amidon fournissent de l’énergie. Le pain, les fruits et les lentilles en apportent sous des formes différentes.</p></section><section><b>Protéines</b><p>Leurs acides aminés servent à renouveler les tissus et fabriquer des enzymes. Pense aux œufs, au poisson, au tofu ou aux haricots.</p></section><section><b>Lipides</b><p>Ils participent aux membranes des cellules et à l’absorption des vitamines A, D, E et K. Varie les huiles d’olive, de noix et de colza.</p></section></div><details><summary>Fibres et digestion</summary><p>Les fibres échappent en grande partie à la digestion. Certaines nourrissent le microbiote intestinal. Pour en manger davantage, essaie le pain complet et ajoute peu à peu des pois chiches à tes salades, en buvant régulièrement de l’eau.</p></details><details><summary>Sucres et glycémie</summary><p>La glycémie est la quantité de glucose dans le sang. La cuisson, les fibres et le reste du repas modifient la vitesse à laquelle elle monte. Un fruit entier conserve davantage de fibres qu’un jus filtré.</p></details><details><summary>Oméga-3 et graisses saturées</summary><p>Les noix et le colza fournissent un oméga-3 végétal. Les poissons gras apportent notamment de l’EPA et du DHA. Remplacer une partie du beurre par une huile végétale riche en graisses insaturées aide à varier les apports.</p></details><details><summary>Fer, calcium et vitamines</summary><p>Le fer aide au transport de l’oxygène. Associe lentilles et poivron ou citron, car la vitamine C facilite l’absorption du fer végétal. Le calcium contribue à la solidité des os et la vitamine D favorise son absorption.</p></details><details><summary>Et si je mange végétarien ?</summary><p>Varie légumes secs, céréales, noix et sources de protéines au fil de la journée. En alimentation végétalienne, prévois une source fiable de vitamine B12, généralement une supplémentation, à définir avec un professionnel de santé.</p></details>
 <a class="next" href="assiette/"><span><small>Fiche suivante</small>À table</span><svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
@@ -686,7 +707,7 @@
 </template>
 
 <template id="view-assiette" data-title="À table · Reshipinoto" data-description="À table · Les carnets de Reshipinoto.">
-<main id="main" class="shell book nutrition-guide"><div class="lead"><div><div class="chapter-title"><a class="chapter-back" href="nutriments/" aria-label="Fiche précédente · Les nutriments"><svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a><h1>À table</h1><a class="chapter-forward" href="etiquettes/" aria-label="Fiche suivante · Les étiquettes"><svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a></div>
+<main id="main" class="shell book nutrition-guide"><h1 class="page-title"><span>Comprendre la nutrition</span><span>Nutrition</span></h1><div class="lead"><div><div class="chapter-title"><a class="chapter-back" href="nutriments/" aria-label="Fiche précédente · Les nutriments"><svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a><h2>À table</h2><a class="chapter-forward" href="etiquettes/" aria-label="Fiche suivante · Les étiquettes"><svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a></div>
 <nav class="tabs" aria-label="Chapitres"><a href="nutrition/" >01 · Les calories</a><a href="nutriments/" >02 · Les nutriments</a><a href="assiette/" aria-current="page">03 · À table</a><a href="etiquettes/" >04 · Les étiquettes</a></nav><p>Pour improviser un repas, commence par ce que tu as sous la main. Ajoute de la couleur, une source de protéines et un féculent selon ton appétit.</p></div></div>
 <article><h2>Compose ton assiette</h2><p>Choisis un ingrédient dans chaque colonne pour créer une idée de repas.</p><div class="columns"><label>Légumes<select><option>Carottes rôties</option><option>Courgettes grillées</option><option>Poireaux fondants</option></select></label><label>Protéines<select><option>Lentilles</option><option>Œufs mollets</option><option>Sardines</option><option>Tofu doré</option></select></label><label>Féculents<select><option>Pain complet</option><option>Riz semi-complet</option><option>Pommes de terre</option></select></label></div><p class="note" id="meal" aria-live="polite"></p>
 <h2>Au fil de la semaine</h2><p>Des repères pour les adultes en France. L’équilibre se construit sur plusieurs repas.</p><details><summary>Chaque jour</summary><p>Vise au moins cinq portions de fruits et légumes au total. Une portion correspond à environ 80 à 100 g, par exemple une petite pomme. Ajoute une petite poignée de fruits à coque non salés et choisis au moins un féculent complet. Pour les adultes, le repère courant est de deux produits laitiers par jour.</p></details><details><summary>Chaque semaine</summary><p>Pense aux légumes secs au moins deux fois. Si tu manges du poisson, le repère est de deux fois, dont une fois un poisson gras comme la sardine. Varie espèces et provenances.</p></details><details><summary>À limiter</summary><p>Pour les viandes hors volaille, reste sous 500 g par semaine et limite la charcuterie à 150 g par semaine. Réduis progressivement les boissons sucrées et les aliments très salés.</p></details><details><summary>Boire et assaisonner</summary><p>Garde de l’eau à portée de main. Une eau aromatisée maison à la menthe peut remplacer un soda. Pour réduire le sel, goûte avant de saler et essaie le citron, les herbes ou les épices.</p></details><details><summary>Avec un petit budget</summary><p>Les légumes surgelés nature et les conserves de légumineuses sont pratiques. Rince les pois chiches en boîte, ajoute une carotte râpée, du riz et une vinaigrette. Retrouve les produits du moment dans le calendrier.</p></details>
@@ -695,7 +716,7 @@
 </template>
 
 <template id="view-etiquettes" data-title="Les étiquettes · Reshipinoto" data-description="Les étiquettes · Les carnets de Reshipinoto.">
-<main id="main" class="shell book nutrition-guide"><div class="lead"><div><div class="chapter-title"><a class="chapter-back" href="assiette/" aria-label="Fiche précédente · À table"><svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a><h1>Les étiquettes</h1><a class="chapter-forward" href="nutrition/" aria-label="Fiche suivante · Les calories"><svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a></div>
+<main id="main" class="shell book nutrition-guide"><h1 class="page-title"><span>Comprendre la nutrition</span><span>Nutrition</span></h1><div class="lead"><div><div class="chapter-title"><a class="chapter-back" href="assiette/" aria-label="Fiche précédente · À table"><svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a><h2>Les étiquettes</h2><a class="chapter-forward" href="nutrition/" aria-label="Fiche suivante · Les calories"><svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a></div>
 <nav class="tabs" aria-label="Chapitres"><a href="nutrition/" >01 · Les calories</a><a href="nutriments/" >02 · Les nutriments</a><a href="assiette/" >03 · À table</a><a href="etiquettes/" aria-current="page">04 · Les étiquettes</a></nav><p>Pour comparer deux produits similaires, regarde la même quantité. Pour savoir ce que tu manges, regarde ensuite la taille de ta portion.</p></div></div>
 <article><h2>Le goûter à la loupe</h2><p>Exemple fictif de biscuits. Change le poids de la portion pour lire les deux colonnes.</p><label class="portion">Ma portion <output id="grams"></output><input aria-label="Poids en grammes" type="range" min="10" max="150" step="5" value="30"></label><table><thead><tr><th>Sur le paquet</th><th>100 g</th><th>Ma portion</th></tr></thead><tbody id="labelRows"></tbody></table><details><summary>« Dont sucres » signifie-t-il « sucres ajoutés » ?</summary><p>Cette ligne inclut les sucres naturellement présents, comme le lactose du lait, et ceux ajoutés. Ils font déjà partie des glucides. Ne les additionne pas une seconde fois.</p></details><details><summary>Par où commencer ?</summary><p>Les ingrédients sont généralement classés du plus lourd au plus léger au moment de la fabrication. Compare ensuite les fibres, les sucres, les acides gras saturés et le sel pour 100 g ou 100 ml.</p></details><details><summary>À quoi sert le Nutri-Score ?</summary><p>Les lettres de A à E résument plusieurs caractéristiques nutritionnelles. Ce repère aide surtout à comparer des produits similaires. Il ne renseigne ni sur les allergènes ni sur la quantité que tu vas consommer.</p></details><details><summary>Petit défi • 30 g de biscuits</summary><p>Si les biscuits contiennent 20 g de sucres pour 100 g, combien dans 30 g ? Multiplie 20 par 30 puis divise par 100. Tu obtiens 6 g de sucres.</p></details>
 <a class="next" href="nutrition/"><span><small>Revenir au début</small>Les calories</span><svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
