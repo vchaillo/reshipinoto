@@ -1,3 +1,4 @@
+import { icon } from './ink.js';
 import { minutes, duration, mealMinutes, prepTag } from './prep.js';
 import { dietFilter,preferredDiet } from './diet.js?v=book2';
 import { suggestMeal,sequence,alternatives } from './single-meal.js?v=prep1';
@@ -50,6 +51,26 @@ async function init() {
   const requested = new URLSearchParams(location.search).get('recipe');
   pending = lookup.has(requested) ? requested : null;
 
+  const modes = ['compact-view','detail-view'];
+  try {
+    if(localStorage.getItem('reshipinoto.weekView')==='detail-view') el('detail-view').checked=true;
+  } catch { /* Keep the default view. */ }
+  for(const id of modes) el(id).onchange=()=>{
+    try { localStorage.setItem('reshipinoto.weekView',id); } catch { /* Session only */ }
+  };
+  for(const [id,glyph] of Object.entries({today:'menu/',generate:'dice','week-cart':'panier/','budget-toggle':'coin','score-toggle':'nutrition/'})){
+    el(id).insertAdjacentHTML?.('afterbegin',icon(glyph));
+  }
+  for(const key of ['score','budget']){
+    el(key+'-toggle').onclick=()=>{
+      const open=el(key+'-panel').hidden;
+      for(const section of ['score','budget']){
+        const selected=open && section===key;
+        el(section+'-panel').hidden=!selected;
+        el(section+'-toggle').setAttribute('aria-expanded',String(selected));
+      }
+    };
+  }
   let people = 2;
   const price = (menu, size = people) => planPrice(menu, lookup, size);
   function setPeople(size) {
@@ -77,17 +98,27 @@ async function init() {
     const end = shift(start,6);
     el('dates').textContent = format(start,{day:'numeric',month:'short'})+' au '+format(end,{day:'numeric',month:'long',year:'numeric'});
     const w = week(slots);
-    el('week-budget').textContent = w.count ? 'Semaine ' + price(slots) : 'Budget à estimer';
+    const budget = w.count ? price(slots) : '';
+    el('week-budget').textContent = budget || 'Budget à estimer';
+    el('total-price').textContent = budget ? budget.split(' · ')[0]+(budget.includes('partiel')?' (partiel)':'') : '—';
+    el('week-count').textContent = w.count+' / 14 repas';
+    el('pending-recipe').textContent = pending ? 'Choisis un repas pour ajouter '+titleOf(pending)+'.' : '';
     el('week-cart').disabled=!w.count;
     const average = w.count ? w.mean.toFixed(1).replace('.',',')+' / 3' : '— / 3';
+    el('week-score').textContent=average;
     el('summary').innerHTML = `<div><strong>${average}</strong><br>Indice de la semaine · ${w.count}/14 repas</div>
       <div>${Object.entries(families).map(([k,label]) => `<div class="meter">${label}<progress value="${w.totals[k]}" max="${w.count||1}"></progress>${w.totals[k]}/${w.count||'–'}</div>`).join('')}</div>
       <div class="full">${pending ? 'Choisis un repas pour ajouter '+name(pending)+'.' : w.count ? `Repas avec légumes secs · ${w.legumes} &nbsp; / &nbsp; Poisson · ${w.fish} &nbsp; / &nbsp; Charcuterie · ${w.processed}` : 'Choisis un créneau pour composer ton premier repas.'}</div>`;
     el('days').innerHTML = Array.from({length:7},(_,i) => {
       const day = dayName(shift(start,i));
-      return `<section class="day"><h2>${day}</h2>${periods.map((title,j) => {
+      const date=shift(start,i);
+      const current=date.toDateString()===new Date().toDateString();
+      return `<section class="day${current?' current-day':''}"><h2><span>${day}</span><b>${day.slice(0,3)}<em>${date.getDate()}</em></b></h2>${periods.map((title,j) => {
         const index = i*2+j, ids = slots[index];
-        return `<div class="slot"><button data-slot="${index}" aria-label="${title} · ${day}">${title} <span>${ids.length ? meal(ids).score+'/3 · Modifier' : '＋ Ajouter'}</span></button>
+        const main=groupsAt(index).find(group=>group.title==='Plat')?.ids[0] || ids[0];
+        const compact=main ? name(main) : '+';
+        const extra=ids.length>1 ? '<sup>+'+(ids.length-1)+'</sup>' : '';
+        return `<div class="slot"><button data-slot="${index}" aria-label="${title} · ${day}" aria-description="${ids.map(name).join(', ').replaceAll('"','&quot;')}"><b class="short-meal"><span>${compact}</span>${extra}</b><b class="period">${title}</b><span>${ids.length ? meal(ids).score+'/3 · Modifier' : '＋ Ajouter'}</span></button>
           <button data-single="${index}" aria-label="Composer · ${title} · ${day}">✷ Composer</button>
           ${groupsAt(index).map(({title,ids})=>`<div class="course"><h3>${title}</h3>${ids.map(id => lookup.has(id) ? `<a href="./#recette/${encodeURIComponent(id)}">${lookup.get(id).noPhoto?'':'<img loading="lazy" alt="" src="'+escape(lookup.get(id).photo||'assets/images/'+id+'.webp')+'">'}${name(id)}${flag(id)}</a>` : extras[id] ? `<details class="example"><summary>${name(id)} · Exemple</summary><p>${extras[id][1].join(', ')} par personne. ${extras[id][2]}</p></details>` : `<p>+ ${name(id)}</p>`).join('')}</div>`).join('')}
           ${ids.length ? `<div class="estimate">${price([ids])} · ${prep(ids)}</div><small>${hint(ids)}</small>

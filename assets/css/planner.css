@@ -1,0 +1,81 @@
+.planner {--week-grid:clamp(44px,11vw,100px) repeat(2,minmax(0,1fr))}
+#main.planner .weekbar {justify-content:space-between;text-align:center;gap:6px;margin:1.1rem auto .85rem;max-width:560px}
+.planner .weekbar button {display:grid;place-items:center;border:0;background:var(--cream);color:var(--accent);width:46px;height:46px}
+#previous svg {transform:rotate(180deg)}
+.week-tools,.week-facts {display:grid;gap:8px;grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:12px}
+#main.planner .week-tools button,.week-facts button {
+  display:flex;align-items:center;justify-content:center;gap:6px;font-size:.92rem;font-weight:600;
+  min-height:46px;border:1px solid var(--border);border-radius:16px;background:var(--surface,#fffaf4);
+  text-decoration:none;color:var(--accent);padding:8px 2px;line-height:1.2;
+}
+#main.planner .week-tools #generate {color:white;background:var(--solid,var(--accent));border-color:transparent}
+.week-tools button:disabled {opacity:.55;cursor:default}
+.week-tools svg,.week-facts svg {width:21px;height:21px}
+.week-facts {grid-template-columns:repeat(2,minmax(0,1fr));gap:0;border:1px solid var(--border);background:var(--surface,#fffaf4);border-radius:18px;padding:4px}
+.week-facts button {position:relative;display:grid;grid-template-columns:auto auto;align-content:center;column-gap:7px;row-gap:2px;min-height:70px;border:0;color:var(--muted);background:none;font-size:.82rem}
+.week-facts button svg {grid-row:span 2;color:var(--accent);box-sizing:content-box;background:var(--tint,#f6e5d6);border-radius:50%;padding:8px}
+#score-toggle svg {color:var(--green,#406244);background:var(--sage,#e8ebdd)}
+.week-facts strong {font-size:1rem;color:var(--ink);overflow-wrap:anywhere}
+.week-facts button:after {content:"";position:absolute;right:9px;top:44%;width:6px;height:6px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}
+.week-facts button[aria-expanded=true] {background:var(--cream)}
+.week-facts button[aria-expanded=true]:after {transform:rotate(225deg)}
+#main.planner #summary {padding:1rem;margin:.5rem 0 0}
+#summary strong {font:650 1.5rem var(--serif)}
+#guide {margin-bottom:0}
+#pending-recipe:not(:empty) {padding:.6rem 0;color:var(--accent)}
+.view-row,.week-mode {display:flex;align-items:center}
+.view-row {justify-content:space-between;margin:1rem 0 .45rem;font-size:.88rem}
+.week-mode {padding:3px;background:var(--cream);border-radius:24px;position:relative;isolation:isolate}
+.week-mode:before {content:"";position:absolute;inset:3px auto 3px 3px;width:calc(50% - 3px);border-radius:22px;background:var(--paper);box-shadow:0 1px 5px #2610001c;z-index:-1}
+.week-mode:has(#detail-view:checked):before {transform:translateX(100%)}
+.week-mode label {position:relative;display:grid;place-items:center;min-height:38px;width:clamp(75px,22vw,110px);font-size:.84rem;font-weight:600;color:var(--muted)}
+.week-mode input {position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.week-mode label:has(:checked) {color:var(--accent)}
+.week-mode label:has(:focus-visible) {outline:2px solid var(--accent);border-radius:20px}
+.week-columns,.short-meal,.day h2 b {display:none}
+.planner:has(#compact-view:checked) :is(.week-columns,.day) {display:grid;grid-template-columns:var(--week-grid);gap:6px;text-align:center;align-items:stretch;padding:3px 0;border:none}
+.week-columns {font-size:.8rem;color:var(--muted);font-weight:600;margin-bottom:3px}
+.planner:has(#compact-view:checked) .day h2 {display:grid;place-items:center;font:600 .76rem/1.2 "DM Sans",sans-serif;text-transform:capitalize;letter-spacing:0;color:var(--muted);margin:0}
+.day h2 em {display:block;font:650 1.16rem var(--serif);color:var(--ink)}
+.current-day h2 b {background:var(--tint,#fae3d4);padding:4px;border-radius:12px;width:100%}
+.current-day h2 b em {color:var(--accent)}
+.planner:has(#compact-view:checked) .day h2 b {display:block}
+.planner:has(#compact-view:checked) :is(.day h2>span,.slot>:not([data-slot]),.slot [data-slot]>:not(.short-meal)) {display:none}
+.planner:has(#compact-view:checked) .slot {padding:0;overflow:hidden}
+.planner:has(#compact-view:checked) .slot button {flex:1;justify-content:center;min-height:50px;padding:4px 6px}
+.planner:has(#compact-view:checked) .short-meal {display:flex;align-items:center;gap:3px;min-width:0}
+.slot .short-meal span {display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;color:var(--ink);font:600 .84rem/1.25 "DM Sans",sans-serif}
+.slot .short-meal sup {color:var(--accent);font-size:.72rem}
+.slot button[aria-description=""] .short-meal span {color:var(--accent);font-size:1.35rem;font-weight:400}
+@media(max-width:760px){
+  #main.planner .week-tools button {flex-direction:column;gap:4px;font-size:clamp(.69rem,3vw,.84rem)}
+  .week-tools {gap:5px}
+  .week-facts button {padding-right:14px}
+  .week-facts button svg {padding:5px;width:18px;height:18px}
+  .planner .meter {grid-template-columns:auto 1fr auto;font-size:.8rem}
+  .planner .day h2 {font:650 1.35rem var(--serif);text-transform:capitalize}
+  .planner .day {gap:8px;grid-template-columns:minmax(0,1fr)}
+  .planner .slot {padding:.5rem .85rem}
+}
+@media(max-width:360px){
+  .week-facts button {grid-template-columns:1fr}
+  .week-facts button svg {display:none}
+}
+@media(prefers-reduced-motion:no-preference){
+  .week-mode:before {transition:transform .32s cubic-bezier(.2,.8,.25,1.15)}
+  .planner button {transition:transform .18s,background-color .2s}
+  .planner button:enabled:active {transform:scale(.96)}
+  #score-panel,#budget-panel {animation:week-in .22s ease-out}
+  @keyframes week-in {from {transform:translateY(-5px);opacity:0}}
+}
+#main.planner :is(.week-tools,.week-facts) button:hover {text-decoration:none}
+@media(max-width:760px){
+  #main.planner .weekbar {margin:10px auto}
+  .week-tools {margin-bottom:8px}
+  .week-facts {margin-bottom:0}
+  .week-facts button {min-height:58px}
+  .view-row {margin:8px 0 2px}
+  .planner:has(#compact-view:checked) .slot button {min-height:44px}
+  .planner:has(#compact-view:checked) .day {padding:2px 0}
+  .current-day h2 b {padding:2px}
+}
