@@ -328,3 +328,9 @@ assert.equal(await planner.appendToWeek(friday.week,9,'cake-citron-pavot'),true)
 assert.equal(await planner.appendToWeek(friday.week,9,'cake-citron-pavot'),false);
 planned.slots[9].push('cake-citron-pavot');
 assert.deepEqual(planner.readPlan(friday.week),planned);
+
+const {featured}=await import('../assets/js/collections.js');
+const examples=['Bœuf Wellington','Œuf poché','Oeufs mimosa','Pasta alla carbonara'].map((name,id)=>({name,id}));
+const selections=featured(examples);
+assert.deepEqual(selections.find(group=>group.name==='Les œufs').ids,[1,2]);
+assert.deepEqual(selections.find(group=>group.name==='Les pâtes').ids,[3]);
