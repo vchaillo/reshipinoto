@@ -1,4 +1,4 @@
-import { sharing } from './recipe-share.js?v=a4';
+import { sharing } from './recipe-share.js?v=export1';
 export function setupPrinting({ signal, selectedYield, searchable, normalize, escape, render, current, results, batchTitle }) {
   const dialog = document.querySelector('#binder');
   const list = document.querySelector('#pick-list');
@@ -21,7 +21,7 @@ export function setupPrinting({ signal, selectedYield, searchable, normalize, es
   function showOptions(mode){
     sharingMode=mode;
     dialog.classList?.toggle('sharing',mode);
-    if(sharingPanel && dialog.append) (mode?sharingPanel.querySelector('.send-row'):dialog).append(submit);
+    submit.hidden=mode;
     document.querySelector('#print-help').hidden=mode;
     if(sharingPanel)sharingPanel.hidden=!mode;
     document.querySelector('#export-title').textContent=mode?'Partager la recette':'Reshipinoto · A4';
@@ -40,8 +40,22 @@ export function setupPrinting({ signal, selectedYield, searchable, normalize, es
     }
     return render(recipe,{selectedYield:amounts,showPrice:price.checked,showNutrition:nutrition.checked});
   }
+  const minus=document.querySelector('#export-minus'),plus=document.querySelector('#export-plus');
+  function step(delta){
+    quantity.value=String(Math.max(1,Math.min(100,Number(quantity.value)+delta)));
+    refresh();
+  }
+  if(minus)minus.onclick=()=>step(-1);
+  if(plus)plus.onclick=()=>step(1);
   function refresh(){
     count();
+    const unit=current()?.yield;
+    if(sharingMode&&unit){
+      const n=Number(quantity.value);
+      document.querySelector('#export-output').textContent=n+' '+(n===1?unit.unit:unit.plural);
+      minus.disabled=n<=1;
+      plus.disabled=n>=100;
+    }
     if(sharingMode)share.refresh(current(),quantity.checkValidity()?output(current()):'');
   }
   quantity.addEventListener('input',refresh);
@@ -135,6 +149,7 @@ export function setupPrinting({ signal, selectedYield, searchable, normalize, es
   }
   submit.addEventListener('click', printRecipes);
   window.addEventListener('beforeprint', () => {
+    if(document.getElementById?.('print-output')?.isConnected)return;
     if (!preparing) prepare();
     fit();
   },{signal});

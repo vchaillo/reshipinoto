@@ -1,0 +1,70 @@
+.sticky-recipe-name {display:none}
+@media screen and (max-width:680px){
+  #recipe .recipe-actions.pinned {
+    position:fixed!important;inset:0 0 auto;z-index:20;margin:0;
+    padding:calc(env(safe-area-inset-top) + 5px) 14px 5px;flex-wrap:nowrap;
+    background:#fcf7eff5;backdrop-filter:blur(16px);border-bottom:1px solid var(--border);
+  }
+  .pinned .sticky-recipe-name {display:block;flex:1;min-width:0;font:650 1.13rem/1.2 var(--serif);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .pinned .back-link {display:none}
+  #recipe .pinned button.filter {border:0;background:transparent}
+  html:has(#recipe .pinned) .masthead {visibility:hidden}
+}
+.export-dialog:is(#share,#meal-share),#binder.sharing[open] {
+  width:min(96vw,560px);max-height:94dvh;padding:18px;border:0;border-radius:26px;
+  color:var(--ink);background:var(--paper);overflow:auto;overscroll-behavior:contain;
+}
+#binder.sharing[open],#meal-share.export-dialog[open] {display:flex;flex-direction:column;gap:12px}
+.export-dialog>* {flex-shrink:0}
+.export-dialog::backdrop {background:#30271c80;backdrop-filter:blur(5px)}
+.export-dialog:is(#meal-share,#share) form[method=dialog],#binder.sharing form {top:10px;right:10px}
+.export-dialog:is(#meal-share,#share) form button,#binder.sharing form button {
+  display:grid;place-items:center;min-height:44px;width:44px;padding:0;border:0;background:none;color:var(--ink)
+}
+#binder.sharing #binder-title,.export-dialog:is(#meal-share,#share) h2 {
+  font:650 1.42rem/1.22 var(--serif);letter-spacing:-.03em;padding-right:40px;min-height:28px;overflow-wrap:anywhere;
+}
+#binder.sharing #export-title,#binder.sharing legend {display:none}
+#binder.sharing #export-size {justify-content:center}
+#binder.sharing .portion-picker {margin:0;gap:.45rem;background:#fffaf4}
+#binder.sharing .portion-picker button {border:1px solid var(--border);background:var(--paper);color:var(--ink);padding:0}
+#binder.sharing .print-options {display:flex;align-items:center;justify-content:center;gap:8px;margin:0;padding:0;border:0}
+#binder.sharing .print-options label,#share .pending-option {position:relative;display:flex;align-items:center;justify-content:center;border:1px solid var(--border);border-radius:24px;font-weight:600;min-height:44px;padding:.5rem .85rem;font-size:.86rem;background:#fffaf4;cursor:pointer}
+#binder.sharing .print-options input,#share .pending-option input {position:absolute;width:1px;height:1px;opacity:0}
+#binder.sharing .print-options label:has(:checked),#share .pending-option:has(:checked) {background:#f9e3d6;border-color:#c98163;color:var(--accent)}
+.export-dialog label:has(:focus-visible) {outline:2px solid var(--accent)}
+#recipe-sharing:not([hidden]) {display:contents}
+.export-dialog .preview-stage {width:100%;margin:0;aspect-ratio:210/297;background:#f5eede;box-shadow:0 2px 12px #3a251a1c}
+.export-dialog .preview-stage canvas,#meal-share.export-dialog #menu-card {display:block;width:100%;max-width:none;height:auto;aspect-ratio:210/297;margin:0;box-shadow:none}
+#meal-share.export-dialog .menu-name {display:block;font-size:.86rem}
+#meal-share.export-dialog #menu-name {margin-top:5px}
+.export-dialog [role=status]:empty {display:none}
+.export-dialog [role=status] {font-size:.88rem;color:var(--muted)}
+.export-dialog .export-actions {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;position:sticky;bottom:-18px;z-index:2;background:var(--paper);padding:10px 0 16px;margin-bottom:-14px}
+.export-dialog:is(#meal-share,#share,#binder) .export-actions :is(a,button) {
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:68px;
+  padding:6px 0;border-radius:17px;border:1px solid var(--border);background:#fffaf4;color:var(--accent);
+  font:600 clamp(.71rem,3.2vw,.86rem) "DM Sans",sans-serif;text-decoration:none;
+}
+.export-dialog:is(#meal-share,#share,#binder) .export-actions button:first-child {background:var(--accent);border-color:var(--accent);color:white}
+.export-actions :is(:disabled,[aria-disabled=true]) {opacity:.55;pointer-events:none}
+#share .exports:not([hidden]) {display:block}
+#share .export-actions {position:static;margin:0}
+#share #plain {width:100%;height:min(33dvh,310px);font-size:1rem;background:#fffaf4}
+#share #reminders {justify-content:center;gap:8px}
+#share #reminder-help {width:44px}
+@media(max-width:420px){
+  .export-dialog:is(#share,#meal-share),#binder.sharing[open] {padding:14px;gap:9px}
+  .export-dialog .export-actions {bottom:-14px}
+  #binder.sharing .print-options label {font-size:.79rem;padding:.4rem .58rem}
+}
+#print-output {display:none}
+@media print {
+  @page {size:A4 portrait;margin:0}
+  html:has(#print-output),body:has(#print-output) {padding:0!important;margin:0!important;overflow:visible!important;height:auto!important;background:white}
+  body:has(#print-output)>*:not(#print-output),body:has(#print-output) dialog,dialog::backdrop {display:none!important}
+  body #print-output {display:block!important;box-sizing:border-box}
+  canvas#print-output {width:210mm;height:296.8mm}
+  section#print-output {padding:15mm;white-space:pre-wrap;overflow-wrap:anywhere}
+  section#print-output p {font:12pt/1.6 sans-serif;padding:2mm 0;border-bottom:1px solid #ccc;break-inside:avoid}
+}

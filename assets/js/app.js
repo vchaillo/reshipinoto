@@ -8,14 +8,14 @@ import { recipeScreen } from './screen.js?v=flow1';
 import { recipeFilters } from './filters.js?v=rice1';
 import { attachAllergens } from './allergens.js';
 import { seasonalRecipes, ingredientLinks } from './catalog.js?v=season2';
-import { carousel } from './carousel.js?v=flow1';
+import { carousel } from './carousel.js?v=export1';
 import { addItems } from './cart.js?v=flow1';
 import { chefFor, setChef } from './chefs.js?v=flow1';
 import { catalog,account,profile,saveProfile,privateRecipe } from './account.js?v=flow1';
 import { warning } from './preferences.js';
 import { renderRecipe, section, cover, escape, byline } from './recipe-view.js?v=date1';
 import { priceTag, breakdown } from './budget.js?v=date1';
-import { setupPrinting } from "./printing.js?v=ink1";
+import { setupPrinting } from "./printing.js?v=export1";
 import { dictionary } from './glossary.js?v=flow1';
 
 export async function mount(signal,navigate) {
@@ -169,7 +169,14 @@ async function start() {
 
   const cook=cookingMode(detail,signal);
   const keepAwake=recipeScreen(signal);
+  let sticky;
+  function stopSticky(){
+    sticky?.disconnect();
+    sticky=null;
+  }
+  signal.addEventListener('abort',stopSticky,{once:true});
   function route() {
+    stopSticky();
     document.querySelector('#recipe-calendar')?.close?.();
     cook(null);
     if(credit.open)credit.close();
@@ -200,6 +207,7 @@ async function start() {
     const recipe = activeRecipe;
     detail.innerHTML = `
       <div class="recipe-actions">
+        <strong class="sticky-recipe-name" aria-hidden="true">${escape(recipe.name)}</strong>
         ${parent ? `<a class="back-link" href="#recette/${escape(parent.id)}">${escape(parent.name)}</a>` : ''}
         <button class="filter" id="share-one" aria-label="Partager">${icon("share")}<span>Partager</span></button>
         ${account.user && recipe!==preview && !recipe.local?'<button class="filter" id="bookmark"></button>':''}
@@ -227,6 +235,13 @@ async function start() {
         }catch{button.textContent='Échec · Réessayer';}
         finally{button.disabled=false;}
       };
+    }
+    if(typeof IntersectionObserver!=='undefined'){
+      const actions=detail.querySelector('.recipe-actions');
+      sticky=new IntersectionObserver(([entry])=>{
+        actions.classList.toggle('pinned',!entry.isIntersecting&&entry.boundingClientRect.bottom<=entry.rootBounds?.top);
+      });
+      sticky.observe(detail.querySelector('.recipe-header h1'));
     }
     cook(recipe);
     detail.querySelector('#share-one').onclick=()=>printRecipes(true);

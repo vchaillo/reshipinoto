@@ -1,3 +1,4 @@
+import { decorate, printOnly } from './exports.js';
 import { ask } from './dialogs.js';
 import { groceries } from './groceries.js';
 import { euros } from './budget.js?v=prices1';
@@ -121,17 +122,24 @@ function updateShare() {
   el('reminder-count').textContent=list.length+' rappel'+(list.length===1?'':'s')+' à créer. Chaque envoi ajoute de nouveaux rappels, même pour les articles déjà envoyés.';
   el('run-reminders').href='shortcuts://run-shortcut?name=Courses%20Reshipinoto&input=text&text='+encodeURIComponent(rawText);
   el('plain').value=text;
-  el('wa').href='https://wa.me/?text='+encodeURIComponent(text);
-  el('mail').href='mailto:?subject=Liste%20de%20courses&body='+encodeURIComponent(text);
   el('export-info').textContent=text?'':'Tout est coché. Décoche le filtre pour partager la liste complète.';
   document.querySelector('.exports').hidden=!text;
-  el('native').hidden=!navigator.share;
-  releaseFiles();
-  if(text) {
-    el('txt').href=URL.createObjectURL(new Blob([text],{type:'text/plain;charset=utf-8'}));
-    prepareImage(rows);
-  }
+  el('native').disabled=!navigator.share;
+  el('native').title=navigator.share?'Partager':'Partage indisponible sur ce navigateur';
 }
+decorate(el('share'));
+el('print-list').onclick=()=>{
+  const paper=document.createElement('section');
+  const title=document.createElement('h1');
+  title.textContent='Liste de courses';
+  paper.append(title);
+  for(const line of el('plain').value.split('\n')){
+    const item=document.createElement('p');
+    item.textContent=line;
+    paper.append(item);
+  }
+  printOnly(paper);
+};
 el('export').onclick=()=>{
   el('pending').checked=cart.checked.length<lines.length;
   updateShare();
@@ -159,66 +167,7 @@ function help(show){
   el('reminder-help').setAttribute('aria-expanded',String(show));
 }
 el('reminder-help').onclick=()=>help(el('shortcut-help').hidden);
-function releaseFiles() {
-  revision++;
-  for (const id of ['txt','png']) {
-    const link=el(id);
-    if(link.hasAttribute('href')) URL.revokeObjectURL(link.href);
-    link.removeAttribute('href');
-  }
-}
-el('share').onclose=()=>{if(signal.aborted)return;releaseFiles();help(false);};
-let revision=0;
-function prepareImage(items) {
-  const request=++revision;
-  el('png').hidden=true;
-  const canvas=document.createElement('canvas');
-  canvas.width=1000;
-  const ctx=canvas.getContext('2d');
-  ctx.font='32px sans-serif';
-  let y=166;
-  const rows=items.map(({line,checked})=>{
-    const wrapped=[];
-    let current='';
-    for(const word of line.split(' ')) {
-      if(current && ctx.measureText(current+' '+word).width>818) {wrapped.push(current);current='';}
-      current=current?current+' '+word:word;
-    }
-    wrapped.push(current);
-    const top=y;
-    y+=wrapped.length*44+28;
-    return {wrapped,checked,top};
-  });
-  if(y>15900) {
-    el('export-info').textContent='Liste trop longue pour une image. Utilise le fichier texte.';
-    return;
-  }
-  canvas.height=y+40;
-  ctx.fillStyle='#fcf7ef';ctx.fillRect(0,0,canvas.width,canvas.height);
-  ctx.fillStyle='#a63d27';ctx.font='bold 56px Georgia, serif';ctx.fillText('Mes courses',60,96);
-  ctx.font='26px Georgia, serif';ctx.fillText('Reshipinoto',800,90);
-  ctx.font='32px sans-serif';
-  ctx.lineCap='round';
-  for(const {wrapped,checked,top} of rows){
-    ctx.lineWidth=1;ctx.strokeStyle='#ded1bf';
-    ctx.beginPath();ctx.moveTo(60,top-28);ctx.lineTo(940,top-28);ctx.stroke();
-    ctx.strokeStyle='#406244';ctx.lineWidth=3;
-    ctx.strokeRect(63,top,28,28);
-    if(checked){
-      ctx.beginPath();ctx.moveTo(69,top+14);ctx.lineTo(76,top+21);ctx.lineTo(93,top-3);ctx.stroke();
-    }
-    ctx.fillStyle=checked?'#746f64':'#29211e';
-    wrapped.forEach((value,i)=>ctx.fillText(value,116,top+26+44*i,818));
-  }
-  canvas.toBlob(blob=>{
-    if(request!==revision || !el('share').open) return;
-    if(blob) {
-      el('png').href=URL.createObjectURL(blob);
-      el('png').hidden=false;
-    }
-    else el('export-info').textContent='Image indisponible. Utilise le fichier texte.';
-  });
-};
+el('share').onclose=()=>{if(!signal.aborted)help(false);};
 el('empty-cart').onclick=async()=>{
   if(await ask('Vider le panier et sa liste de courses ?', 'Vider le panier')){
     cart={entries:[],checked:[]};save();draw();
@@ -228,5 +177,5 @@ window.addEventListener('plan-update',event=>{if(event.detail==='basket'){cart=r
 for(const event of ['pageshow']) window.addEventListener(event,()=>{cart=readCart();draw();},{signal});
 draw();
 
-signal.addEventListener('abort',releaseFiles,{once:true});
+
 }

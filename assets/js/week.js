@@ -3,7 +3,7 @@ import { dietFilter,preferredDiet } from './diet.js?v=book2';
 import { suggestMeal,sequence,alternatives } from './single-meal.js?v=prep1';
 import { catalog,profile,account,readPlan,savePlan } from './account.js?v=flow1';
 import { conflicts,warning } from './preferences.js';
-import { courses, courseFor, sections, openMenu } from './meal-menu.js?v=ink';
+import { courses, courseFor, sections, openMenu } from './meal-menu.js?v=export1';
 import { planPrice } from './estimates.js';
 import { generate, extras, shoppingItems, sideAmounts } from './plan.js?v=prep1';
 import { addItems, readCart } from './cart.js?v=flow1';
