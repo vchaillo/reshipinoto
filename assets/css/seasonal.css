@@ -105,3 +105,15 @@
 .season-page .season-spread #lists:not(.year) {grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}
 .season-page .season-spread #month-cards {grid-template-columns:repeat(auto-fill,minmax(min(150px,45%),1fr))}
 @media(prefers-reduced-motion:no-preference){.season-page .season-switch::before {transition:transform 320ms cubic-bezier(.22,.75,.22,1)}}
+
+/* Restore the original segmented tabs; keep the period control secondary. */
+.season-page .season-switch {border-radius:14px}
+.season-page .season-switch::before {border-radius:11px;background:var(--surface,#fffaf4);box-shadow:0 2px 6px #40210014}
+.season-page .season-switch button {border-radius:11px}
+.season-page .season-switch [aria-pressed=true] {color:var(--accent)}
+.season-page .season-period {background:transparent;border-radius:0;padding:0;gap:18px;margin:0 auto .8rem;border-bottom:1px solid var(--border)}
+.season-page .season-period a {border-radius:0;padding:.45rem .25rem .55rem;color:var(--muted);font-size:.85rem;border-bottom:2px solid transparent;box-shadow:none;background:transparent}
+.season-page .season-period a[aria-current=page] {background:transparent;box-shadow:none;color:var(--accent);border-bottom-color:var(--accent)}
+.season-page .season-date-heading {flex-direction:row;justify-content:center;align-items:baseline;gap:clamp(5px,1.5vw,12px);white-space:nowrap}
+.season-page .season-date-heading #title {font-size:clamp(1.35rem,5.5vw,2.7rem);letter-spacing:-.035em}
+.season-page .season-date-heading #season {font-size:clamp(.85rem,3.5vw,1.35rem);margin:0;white-space:nowrap}
