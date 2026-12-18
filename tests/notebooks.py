@@ -1,0 +1,76 @@
+"""Exercise both notebook layouts with an isolated account and no remote writes."""
+from playwright.sync_api import expect
+
+
+def check_notebooks(browser, root):
+    fixture = """
+    export const account={user:{uid:'demo'},owner:false,seeded:true};
+    export const profile={saved:[],diet:'all',allergies:'',intolerances:'',dislikes:''};
+    export const ready=Promise.resolve(), cloud=true;
+    export function readPlan(){return null}
+    export function savePlan(){}
+    export function saveOptions(){}
+    export function saveProfile(){}
+    export function privateRecipe(){}
+    export function moderate(){}
+    export function writeRecipe(){}
+    export function listFavorite(){}
+    export function mine(r){return r.ownerId==='demo'}
+    const book={title:'Cuisine du marché',color:'sage',font:'serif',active:false,shortcuts:false,
+      token:'11111111-2222-3333-4444-555555555555',saved:[]};
+    export async function loadBook(){return book}
+    export async function updateBook(values){Object.assign(book,values)}
+    export function isDraft(r){return r.status==='try'}
+    export async function catalog(){return []}
+    export async function readBook(){
+      const recipes=['Tarte aux pommes','Salade de riz'].map((name,i)=>({
+        id:'recipe-'+i,name,category:'Plats',categories:['Plats'],status:'published',managed:true,
+        noPhoto:true,chef:'',summary:'',source:'',addedAt:'',portions:'',
+        sections:{Ingrédients:[{kind:'check',text:'1 pomme'}],Préparation:[{kind:'step',text:'Couper.'}],Cuisson:[],Notes:[]}
+      }));
+      return {...book,recipes,shortcuts:location.search.includes('shortcuts')};
+    }
+    """
+    for width in [390, 1366]:
+        page=browser.new_page(viewport={'width':width,'height':844})
+        page.set_default_timeout(5000)
+        errors=[]
+        page.on('pageerror',lambda error: errors.append(str(error)))
+        page.route('**/account.js*',lambda route:route.fulfill(body=fixture,content_type='text/javascript'))
+        page.goto(root+'carnet/')
+        expect(page.locator('.blank-book a')).to_be_visible()
+        page.click('#book-settings')
+        page.fill('.book-dialog input[name=title]','Mes bons plats')
+        page.keyboard.press('Escape')
+        page.locator('.pending-settings .book-secondary').click()
+        expect(page.locator('#main h1').first).to_have_text('Cuisine du marché')
+        page.click('#book-settings')
+        page.fill('.book-dialog input[name=title]','Mon marché')
+        page.locator('.book-option input').check()
+        page.mouse.click(4,4)
+        page.locator('.pending-settings .book-cta').click()
+        expect(page.locator('#main h1').first).to_have_text('Mon marché')
+        page.click('#book-share')
+        page.click('#publish-book')
+        expect(page.locator('#copy-book')).to_be_visible()
+        expect(page.locator('#send-book')).to_be_visible()
+        page.keyboard.press('Escape')
+        expect(page.locator('#book-state')).to_contain_text('En ligne')
+        page.goto(root+'carnet/?book=demo')
+        expect(page.locator('#home-title')).to_have_text('Cuisine du marché')
+        expect(page.locator('#season-carousel')).to_have_count(0)
+        expect(page.locator('.carnet-links')).to_be_hidden()
+        page.fill('#search','tarte')
+        expect(page.locator('.recipe-card')).to_have_count(1)
+        page.locator('.recipe-card').click()
+        expect(page.locator('#recipe h1')).to_have_text('Tarte aux pommes')
+        assert '?book=demo#recette/recipe-0' in page.url
+        page.locator('.back-link').click()
+        expect(page.locator('#search')).to_have_value('tarte')
+        page.goto(root+'carnet/?book=shortcuts')
+        expect(page.locator('.carnet-links')).to_be_visible()
+        page.click('.surprise')
+        expect(page.locator('#recipe h1')).to_be_visible()
+        assert not errors,errors
+        page.close()
+        print('Notebook checks passed at',width)

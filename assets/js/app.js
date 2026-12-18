@@ -1,6 +1,6 @@
 import { openCalendar } from './recipe-calendar.js';
 import { prepTag } from './prep.js';
-import { setupMealPicker } from './meal-picker.js?v=book1';
+import { setupMealPicker } from './meal-picker.js?v=library3';
 import { icon } from './ink.js?v=tiles1';
 import { cookingMode } from './cooking.js?v=meal1';
 import { suggest } from './missing.js';
@@ -11,14 +11,14 @@ import { seasonalRecipes, ingredientLinks } from './catalog.js?v=season2';
 import { carousel } from './carousel.js?v=export1';
 import { addItems } from './cart.js?v=flow1';
 import { chefFor, setChef } from './chefs.js?v=flow1';
-import { catalog,account,profile,saveProfile,privateRecipe } from './account.js?v=flow1';
+import { catalog,account,profile,saveProfile,privateRecipe,readBook } from './account.js?v=flow1';
 import { warning } from './preferences.js';
 import { renderRecipe, section, cover, escape, byline } from './recipe-view.js?v=date1';
 import { priceTag, breakdown } from './budget.js?v=date1';
 import { setupPrinting } from "./printing.js?v=export1";
 import { dictionary } from './glossary.js?v=flow1';
 
-export async function mount(signal,navigate) {
+export async function mount(signal,navigate,token=null) {
 function notice(recipe){
   const found=warning(recipe,profile);
   return found?'<span class="food-warning">⚠ '+escape(found)+'</span>':'';
@@ -61,7 +61,39 @@ async function start() {
       document.querySelector('#recettes').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
     };
   }
-  const recipes=await catalog();
+  let book;
+  if(token){
+    try{book=await readBook(token);}
+    catch{
+      if(signal.aborted)return;
+      document.title='Carnet indisponible';
+      home.className='shell book';
+      home.innerHTML='<h1>Carnet indisponible</h1><p>Ce lien est privé, invalide ou temporairement inaccessible.</p><a class="filter" href="./">Voir les recettes</a>';
+      return;
+    }
+    if(signal.aborted)return;
+    const {styleBook}=await import('./notebook.js?v=library3');
+    if(signal.aborted)return;
+    const host=home.closest('main');
+    host.classList.add('public-catalog');
+    home.querySelector('.roman-name').remove();
+    home.querySelector('#season-carousel').remove();
+    home.querySelector('#home-title').removeAttribute('lang');
+    home.querySelector('.featured-meal').hidden=!book.shortcuts;
+    home.querySelector('.hero').classList.toggle('title-only',!book.shortcuts);
+    styleBook(host,book);
+    const season=home.querySelector('.carnet-links a');
+    season.href=location.pathname+location.search+'#recettes';
+    season.onclick=event=>{
+      event.preventDefault();
+      event.stopPropagation();
+      const toggle=document.querySelector('#season-filter');
+      if(toggle.getAttribute('aria-pressed')!=='true')toggle.click();
+      browse.click();
+    };
+    empty.textContent='Aucune recette à afficher.';
+  }
+  const recipes=book?book.recipes:await catalog();
   if(signal.aborted)return;
   let preview;
   if(location.search==='?preview=1' && location.hash.startsWith('#recette/')){
@@ -75,9 +107,10 @@ async function start() {
   const linkIngredient = ingredientLinks(recipes, escape);
   attachAllergens(preview?[...recipes,preview]:recipes,linkIngredient);
   const {getResults,searchable,refreshChefs,accepts,preferred}=recipeFilters(recipes,search,updateCatalog);
-  if(account.owner && empty.querySelector('a'))empty.querySelector('a').hidden=false;
+  if(book)document.querySelector('#saved-only').hidden=true;
+  if(!book && account.owner && empty.querySelector('a'))empty.querySelector('a').hidden=false;
   setupMealPicker(recipes,accepts,preferred,profile);
-  carousel(seasonalRecipes(recipes.filter(r=>accepts(r.id,preferred) && !warning(r,profile)),new Date().getMonth()+1),signal);
+  if(!book)carousel(seasonalRecipes(recipes.filter(r=>accepts(r.id,preferred) && !warning(r,profile)),new Date().getMonth()+1),signal);
   document.querySelector('.surprise').addEventListener('click', () => {
     const choices = getResults().map(item => item.recipe).filter(recipe => !recipe.incomplete && !recipe.review);
     const pick = choices[Math.floor(Math.random() * choices.length)];
@@ -89,7 +122,7 @@ async function start() {
   const selectedYield = new Map();
   let activeRecipe;
   let homePosition = 0;
-  const recipeView = (recipe, printing=false) => renderRecipe(recipe, {member:!!account.user,printing, checks, selectedYield, ingredient: printing ? escape : text => linkIngredient(text, recipe.id)});
+  const recipeView = (recipe, printing=false) => renderRecipe(recipe, {member:!!account.user&&!book,printing, checks, selectedYield, ingredient: printing ? escape : text => linkIngredient(text, recipe.id)});
   const printRecipes = setupPrinting({signal,selectedYield,searchable, normalize, escape, render: (recipe, options) => renderRecipe(recipe,{printing:true,selectedYield,...options}), current: () => activeRecipe, results: getResults});
 
 
@@ -97,6 +130,9 @@ async function start() {
     const results = getResults();
     document.querySelector('.surprise').disabled = !results.some(({recipe}) => !recipe.incomplete && !recipe.review);
     grid.innerHTML = results.map(({recipe}) => card(recipe)).join('');
+    if(book)for(const link of grid.querySelectorAll('a.recipe-card')){
+      link.href=location.pathname+location.search+link.hash;
+    }
     count.textContent = `${results.length} recette${results.length === 1 ? '' : 's'}`;
     empty.hidden = results.length > 0;
   }
@@ -191,13 +227,14 @@ async function start() {
       detail.hidden=false;
       document.title='Recette introuvable · Reshipinoto';
       detail.replaceChildren(document.getElementById('missing-content').content.cloneNode(true));
-      suggest(detail,recipes);
+      if(book)detail.innerHTML='<h1>Recette indisponible</h1><a class="back-link" href="carnet/?book='+token+'">Retour au carnet</a>';
+      else suggest(detail,recipes);
       window.scrollTo(0,0);
       return;
     }
     if (!activeRecipe) {
       parent = undefined;
-      document.title = 'Reshipinoto';
+      document.title = book?.title||'Reshipinoto';
       const target = location.hash === '#recettes' ? document.querySelector('#recettes') : null;
       if (target) target.scrollIntoView();
       else if (wasOpen) window.scrollTo(0, homePosition);
@@ -209,13 +246,14 @@ async function start() {
       <div class="recipe-actions">
         <strong class="sticky-recipe-name" aria-hidden="true">${escape(recipe.name)}</strong>
         ${parent ? `<a class="back-link" href="#recette/${escape(parent.id)}">${escape(parent.name)}</a>` : ''}
+        ${book&&!parent?`<a class="back-link" href="carnet/?book=${token}">‹ Retour au carnet</a>`:''}
         <button class="filter" id="share-one" aria-label="Partager">${icon("share")}<span>Partager</span></button>
-        ${account.user && recipe!==preview && !recipe.local?'<button class="filter" id="bookmark"></button>':''}
+        ${!book && account.user && recipe!==preview && !recipe.local?'<button class="filter" id="bookmark"></button>':''}
       </div>
       ${recipe===preview?'<p class="eyebrow">Aperçu privé · <a href="carnet/">Mon carnet ↗</a></p>':''}
       ${notice(recipe)}${recipeView(recipe)}
       `;
-    if(account.user && recipe!==preview && !recipe.local){
+    if(!book && account.user && recipe!==preview && !recipe.local){
       const button=detail.querySelector('#bookmark');
       const saved=()=>profile.saved.includes(recipe.id);
       function label(){
@@ -236,6 +274,14 @@ async function start() {
         finally{button.disabled=false;}
       };
     }
+    if(book){
+      const back=detail.querySelector('.back-link[href^="carnet/"]');
+      if(back)back.onclick=event=>{
+        event.preventDefault();
+        event.stopPropagation();
+        location.hash='';
+      };
+    }
     if(typeof IntersectionObserver!=='undefined'){
       const actions=detail.querySelector('.recipe-actions');
       sticky=new IntersectionObserver(([entry])=>{
@@ -246,7 +292,7 @@ async function start() {
     cook(recipe);
     detail.querySelector('#share-one').onclick=()=>printRecipes(true);
     parent = undefined;
-    document.title = `${recipe.name} — Reshipinoto`;
+    document.title = `${recipe.name} — ${book?.title||'Reshipinoto'}`;
     detail.querySelector('h1').focus({preventScroll: true});
     window.scrollTo(0, 0);
   }

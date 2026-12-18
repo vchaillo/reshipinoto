@@ -1,11 +1,31 @@
-import {loadBook,updateBook,readBook,cloud} from './account.js?v=flow1';
+import {loadBook,updateBook,cloud} from './account.js?v=flow1';
 import {icon} from './ink.js';
 import {ask} from './dialogs.js';
 
 const byId=id=>document.getElementById(id);
-function styleBook(host,book){
-  host.dataset.paper=book.color;
-  host.dataset.type=book.font;
+const colors={
+  clay:['Terre cuite','#a63d27','#ffab94'],
+  amber:['Miel','#91500c','#ffbe65'],
+  olive:['Olive','#646629','#ccd574'],
+  sage:['Sauge','#38634d','#a9d8b8'],
+  teal:['Lagune','#106968','#77d5cc'],
+  blue:['Bleu encre','#355982','#a8cdfb'],
+  iris:['Iris','#5e509b','#c4b8ff'],
+  plum:['Prune','#7b3d73','#eeb2e4'],
+  berry:['Framboise','#9d3159','#ffaac6'],
+  cherry:['Cerise','#9f2538','#ff9d9a'],
+  cocoa:['Cacao','#674333','#e6bb9f'],
+  slate:['Ardoise','#465461','#bfd2dc']
+};
+function palette(host,color,font){
+  const [,day,night]=colors[Object.hasOwn(colors,color)?color:'clay'];
+  host.dataset.paper=color;
+  host.dataset.type=font;
+  host.style.setProperty('--book-day',day);
+  host.style.setProperty('--book-night',night);
+}
+export function styleBook(host,book){
+  palette(host,book.color,book.font);
   host.querySelector('h1').textContent=book.title;
 }
 export async function shareText(title,text,url){
@@ -16,14 +36,14 @@ export async function shareText(title,text,url){
   await navigator.clipboard.writeText(url||text);
   return url?'Lien copié.':'Repas copié.';
 }
-export async function controls(signal){
+export async function controls(signal,rows){
   const settings=byId('book-settings'),share=byId('book-share'),state=byId('book-state');
   settings.innerHTML=icon('sliders');
   share.innerHTML=icon('share');
   let book;
-  try{book=await loadBook();}
+  try{book=await loadBook(rows);}
   catch{
-    state.textContent=cloud?'Les paramètres et le partage sont indisponibles. Recharge le carnet pour réessayer.':'Le partage nécessite une connexion Google.';
+    state.textContent=cloud?'Paramètres indisponibles. Recharge le carnet pour réessayer.':'Le partage nécessite une connexion Google.';
     return null;
   }
   if(signal.aborted)return null;
@@ -35,57 +55,104 @@ export async function controls(signal){
   const url=new URL('carnet/?book='+book.token,document.baseURI).href;
   function refresh(){
     styleBook(host,book);
-    state.textContent=book.active?'Publié · Lecture seule avec le lien':'Carnet privé · Toi uniquement';
+    state.hidden=!book.active;
+    state.innerHTML=book.active?`<span><i></i> En ligne</span><a href="${url}" target="_blank" rel="noopener">Voir mon carnet public ${icon("next")}</a>`:'';
+    share.classList.toggle('live',book.active);
   }
   refresh();
+  let busy=false;
   function open(config){
-    dialog.innerHTML='<header><h2 id="book-heading"></h2><button aria-label="Fermer">'+icon('close')+'</button></header>'+
+    dialog.innerHTML=`<header><h2 id="book-heading">${config?'Paramètres du carnet':'Partager le carnet'}</h2><button aria-label="Fermer">${icon('close')}</button></header>`+
       (config?`<form>
       <label>Titre du carnet<input required maxlength="60" name="title"></label>
-      <label>Couleur<select name="color"><option value="clay">Terre cuite</option><option value="sage">Sauge</option><option value="blue">Bleu encre</option></select></label>
+      <fieldset><legend>Couleur · <span id="current-color"></span></legend>
+      <div class="book-swatches">${Object.entries(colors).map(([key,[name,day,night]])=>`<label title="${name}" style="--day:${day};--night:${night}"><input type="radio" name="color" value="${key}" aria-label="${name}"><span></span></label>`).join('')}</div></fieldset>
       <label>Typographie<select name="font"><option value="serif">Classique</option><option value="sans">Moderne</option></select></label>
-      <button class="primary-button">Enregistrer</button></form>`:
-      `<p>Choisis « Partager dans le carnet » sur chaque fiche à inclure. Seules les fiches marquées « Sur le lien » seront visibles. Les brouillons et les notes personnelles restent privés.</p>
-      ${book.active?'<input aria-label="Lien du carnet" readonly><button id="send-book" class="primary-button">Partager le lien</button>':''}
-      <button id="publish-book" class="${book.active?'filter':'primary-button'}">${book.active?'Dépublier le carnet':'Publier sur le Web'}</button>`)+
+      <label class="book-option"><input name="shortcuts" type="checkbox"><span>Afficher les raccourcis<small>Au hasard, De saison, On mange quoi ? et Toutes les recettes</small></span></label>
+      <button type="submit" class="book-cta">Enregistrer</button></form>`:
+      book.active?`<p>Ton carnet est en ligne. Toute personne ayant le lien peut le consulter sans compte.</p>
+        <div class="book-url"><input aria-label="Lien du carnet" readonly>
+        <button id="copy-book" title="Copier le lien" aria-label="Copier le lien">${icon('copy')}</button>
+        <button id="send-book" title="Partager le lien" aria-label="Partager le lien">${icon('share')}</button></div>
+        <button id="publish-book" class="book-danger">Dépublier le carnet</button>`:
+        `<p>Publier ce carnet sur le Web ?</p><p>Toute personne ayant le lien pourra lire tes recettes terminées et tes favoris, y compris les prochains ajouts. Les recettes privées, les brouillons et les notes personnelles resteront masqués.</p>
+        <button id="publish-book" class="book-cta">Publier le carnet</button>`)+
       '<p role="status"></p>';
-    dialog.querySelector('h2').textContent=config?'Paramètres du carnet':'Partager le carnet';
-    dialog.querySelector('header button').onclick=()=>dialog.close();
     const report=dialog.querySelector('[role=status]');
-    async function save(button,values){
-      button.disabled=true;
+    const form=dialog.querySelector('form');
+    const values=()=>({title:form.elements.namedItem('title').value.trim(),color:form.elements.namedItem('color').value,
+      font:form.elements.namedItem('font').value,shortcuts:form.elements.namedItem('shortcuts').checked});
+    function close(){
+      if(busy)return;
+      if(form && Object.entries(values()).some(([key,value])=>value!==book[key])){
+        if(dialog.querySelector('.pending-settings'))return;
+        form.hidden=true;
+        report.textContent='';
+        const prompt=document.createElement('section');
+        prompt.className='pending-settings';
+        prompt.innerHTML='<p>Enregistrer les modifications du carnet ?</p><button class="book-cta">Enregistrer</button><button class="book-secondary">Ne pas enregistrer</button><button class="resume">Continuer à modifier</button>';
+        dialog.append(prompt);
+        const [save,discard,resume]=prompt.querySelectorAll('button');
+        resume.onclick=()=>{prompt.remove();form.hidden=false;form.querySelector('input').focus();};
+        save.onclick=()=>{resume.click();form.requestSubmit();};
+        discard.onclick=()=>dialog.close();
+        save.focus();
+      }else dialog.close();
+    }
+    dialog.oncancel=event=>{event.preventDefault();close();};
+    dialog.querySelector('header button').onclick=close;
+    dialog.onclick=event=>{
+      if(event.target!==dialog)return;
+      const rect=dialog.getBoundingClientRect();
+      if(event.clientX<rect.left||event.clientX>rect.right||event.clientY<rect.top||event.clientY>rect.bottom){
+        event.stopPropagation();close();
+      }
+    };
+    async function save(button,changes){
+      if(busy)return;
+      busy=true;button.disabled=true;
       try{
-        await updateBook(values);
+        await updateBook(changes);
         if(signal.aborted)return;
         refresh();
         dialog.close();
-        if(values.active)open(false);
+        if(changes.active)open(false);
       }catch{report.textContent='Enregistrement impossible. Vérifie ta connexion.';}
-      finally{button.disabled=false;}
+      finally{busy=false;button.disabled=false;}
     }
     if(config){
-      const form=dialog.querySelector('form');
       for(const key of ['title','color','font'])form.elements.namedItem(key).value=book[key];
+      form.elements.namedItem('shortcuts').checked=book.shortcuts;
+      form.oninput=()=>{
+        const draft=values();
+        palette(dialog,draft.color,draft.font);
+        byId('current-color').textContent=colors[draft.color][0];
+      };
+      form.oninput();
       form.onsubmit=event=>{
         event.preventDefault();
-        const values=Object.fromEntries(new FormData(form));
-        values.title=values.title.trim();
-        if(!values.title){report.textContent='Choisis un titre.';return;}
-        save(form.querySelector('button'),values);
+        const draft=values();
+        if(!draft.title){report.textContent='Choisis un titre.';return;}
+        save(form.querySelector('button'),draft);
       };
     }else{
+      palette(dialog,book.color,book.font);
       if(book.active){
-        dialog.querySelector('input').value=url;
+        const field=dialog.querySelector('input');
+        field.value=url;
+        field.onclick=()=>field.select();
+        const manual=()=>{report.textContent='Sélectionne le lien pour le copier.';field.select();};
+        byId('copy-book').onclick=async()=>{
+          try{await navigator.clipboard.writeText(url);report.textContent='Lien copié.';}catch{manual();}
+        };
         byId('send-book').onclick=async()=>{
-          try{report.textContent=await shareText(book.title,book.title,url);}
-          catch{report.textContent='Sélectionne le lien pour le copier.';dialog.querySelector('input').select();}
+          try{report.textContent=await shareText(book.title,book.title,url);}catch{manual();}
         };
       }
       byId('publish-book').onclick=async event=>{
-        const button=event.currentTarget,active=!book.active;
-        if(await ask(active?'Toute personne disposant du lien pourra lire le carnet et les recettes sélectionnées, sans compte. Elle ne pourra rien modifier. Publier ce carnet ?':'Le lien ne donnera plus accès au carnet. Tu conserves tes fiches et ta sélection.',active?'Publier':'Dépublier')){
-          await save(button,{active});
-        }
+        const button=event.currentTarget;
+        if(book.active&&!await ask('Le lien ne donnera plus accès au carnet. Tes recettes seront conservées.','Dépublier'))return;
+        if(!signal.aborted)await save(button,{active:!book.active});
       };
     }
     dialog.showModal();
@@ -94,47 +161,4 @@ export async function controls(signal){
   settings.onclick=()=>open(true);
   share.onclick=()=>open(false);
   return book;
-}
-export async function visitBook(token,signal){
-  const main=byId('main');
-  main.hidden=false;
-  main.className='shell book shared-book';
-  main.innerHTML='<p role="status">Ouverture du carnet…</p>';
-  document.title='Carnet partagé · Reshipinoto';
-  try{
-    const book=await readBook(token);
-    if(signal.aborted)return;
-    main.innerHTML='<p class="eyebrow">Carnet partagé · Lecture seule</p><h1 class="page-title"></h1><div class="book-pages"></div>';
-    styleBook(main,book);
-    const pages=main.querySelector('.book-pages');
-    const add=(parent,tag,text)=>{
-      const el=document.createElement(tag);
-      if(text!=null)el.textContent=String(text);
-      parent.append(el);
-      return el;
-    };
-    if(!book.entries.length)add(pages,'p','Aucune recette partagée pour le moment.');
-    for(const entry of book.entries.sort((a,b)=>String(a.name).localeCompare(String(b.name),'fr'))){
-      const card=add(pages,entry.link?'a':'details');
-      if(entry.link)card.href='./#recette/'+encodeURIComponent(entry.link);
-      const head=add(card,entry.link?'div':'summary');
-      if(/^(assets\/images\/[a-z0-9-]+\.webp(?:\?v=\d+)?|data:image\/jpeg;base64,[A-Za-z0-9+/=]+)$/.test(entry.photo)){
-        const photo=add(head,'img');
-        photo.alt='';photo.loading='lazy';photo.src=entry.photo;
-      }
-      const title=add(head,'span');
-      add(title,'small',entry.category);
-      add(title,'strong',entry.name);
-      add(head,'span',entry.link?'↗':'+');
-      if(entry.link)continue;
-      if(entry.summary)add(card,'p',entry.summary);
-      if(entry.portions)add(card,'p',entry.portions);
-      for(const [key,label] of [['ingredients','Ingrédients'],['steps','Préparation'],['cooking','Cuisson']]){
-        if(!Array.isArray(entry[key])||!entry[key].length)continue;
-        add(card,'h3',label);
-        const list=add(card,key==='steps'?'ol':'ul');
-        for(const line of entry[key])add(list,'li',line);
-      }
-    }
-  }catch{main.innerHTML='<h1>Carnet indisponible</h1><p>Ce lien est privé, invalide ou temporairement inaccessible.</p><a class="filter" href="./">Voir les recettes</a>';}
 }

@@ -10,6 +10,8 @@ with sync_playwright() as runtime:
     errors=[]
     page.on('pageerror',lambda error: errors.append(str(error)))
     root='http://127.0.0.1:8123/'
+    from notebooks import check_notebooks
+    check_notebooks(browser, root)
     page.route('**/assets/js/portions.js',lambda route:route.fulfill(body='export function scaleIngredient(text){return text}',content_type='text/javascript'))
     page.route('**/firebase-config.js',lambda route:route.fulfill(body='export const firebaseConfig=null;',content_type='text/javascript'))
     # Publish the reviewed fixtures used in the test dinner in this isolated catalogue.
@@ -20,7 +22,7 @@ with sync_playwright() as runtime:
                 row['review'] = False
         route.fulfill(json=rows)
     page.route('**/data/recipes.json', dinner_catalog)
-    page.add_init_script("localStorage.setItem('reshipinoto.demo','1')")
+    page.add_init_script("localStorage.setItem('reshipinoto.demo','1');localStorage.setItem('reshipinoto.weekView','detail-view')")
     page.goto(root+'semaine.html')
     expect(page.locator('[data-single]')).to_have_count(14)
     page.click('[data-single="1"]')

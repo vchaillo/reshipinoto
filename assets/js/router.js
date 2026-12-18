@@ -5,7 +5,7 @@ const pages=new Map(Object.entries({
   assiette:'learn',etiquettes:'learn'
 }));
 const aliases={index:'',semaine:'menu',idees:'importer'};
-const load=name=>name==='menu'?import('./week.js?v=mark2'):name==='home'?import('./app.js?v=book1'):import('./'+pages.get(name)+'.js?v=book2');
+const load=name=>name==='menu'?import('./week.js?v=mark2'):name==='home'?import('./app.js?v=library3'):import('./'+pages.get(name)+'.js?v=library3');
 const base=document.querySelector('base');
 base.href=root.href;
 let current,controller,progress,outlet;
@@ -49,13 +49,14 @@ async function render(route, direction=0){
       if(signal.aborted)return;
       if(!account.user||(route.name==='importer'&&!account.owner))return navigate('profil/',true);
     }
-    const {mount}=await load(route.name);
+    const view=reading?'home':route.name;
+    const {mount}=await load(view);
     if(signal.aborted)return;
-    const template=document.getElementById('view-'+route.name);
+    const template=document.getElementById('view-'+view);
     document.title=template.dataset.title;
     document.querySelector('meta[name=description]').content=template.dataset.description;
     for(const style of document.querySelectorAll('link[data-pages]')){
-      style.media=style.dataset.pages.split(' ').includes(route.name)?'all':'not all';
+      style.media=style.dataset.pages.split(' ').includes(view)?'all':'not all';
     }
     outlet.replaceChildren(document.importNode(template.content,true));
     outlet.inert=false;
@@ -63,7 +64,7 @@ async function render(route, direction=0){
     const main=document.getElementById('main');
     main.tabIndex=-1;
     main.focus({preventScroll:true});
-    await mount(signal,navigate);
+    await mount(signal,navigate,reading||null);
     if(signal.aborted)return;
     // Keep chapter arrows stationary while the new chapter slides into place.
     if(direction && window.matchMedia('(prefers-reduced-motion: no-preference)').matches){
@@ -103,7 +104,7 @@ async function boot(){
   const route=identify(new URL(location.href));
   history.replaceState(null,'',route.href);
   if(!document.getElementById('outlet')){
-    const response=await fetch(new URL('index.html?v=book2',root));
+    const response=await fetch(new URL('index.html?v=library3',root));
     if(!response.ok)throw Error('Missing application shell');
     const shell=new DOMParser().parseFromString(await response.text(),'text/html');
     for(const node of shell.head.querySelectorAll('meta[name=description],link:not([rel=manifest]):not([rel=apple-touch-icon])')){

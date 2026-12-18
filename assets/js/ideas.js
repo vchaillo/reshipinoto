@@ -1,5 +1,5 @@
 import {account,ready} from './account.js?v=flow1';
-import {studio} from './studio.js?v=book2';
+import {studio} from './studio.js?v=library3';
 import {setupDemo} from './import-demo.js?v=flow1';
 
 export async function mount(signal,navigate) {
@@ -7,12 +7,6 @@ const get=id=>document.getElementById(id);
 let results=[],request;
 await ready;
 if(signal.aborted)return;
-const token=new URLSearchParams(location.search).get('book');
-if(token && get('studio')){
-  const {visitBook}=await import('./notebook.js?v=book2');
-  if(!signal.aborted)await visitBook(token,signal);
-  return;
-}
 if(!account.user||account.error){
   return navigate('profil/',true);
 }else if(location.hash==='#studio'){
