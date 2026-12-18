@@ -143,6 +143,7 @@ export const references = {
   "misc": ["Autres ingrédients et assaisonnements", "cent", 0.01],
 };
 export const bills = {
+  "entremets-chocolat-clementine": {"egg":2,"butter":60,"sugar":90,"flour":20,"chocolate":280,"cream":450,"milk":170,"gelatin":4,"hazelnuts":75,"praline":65,"misc":570},
   "gaspacho-de-pasteque": {"watermelon":300,"olive":30,"slicedBacon":75,"bread":100,"ricotta":50,"misc":1},
   "soupe-froide-aux-poivrons-et-chevre": {"roastpepper":250,"goat":150,"cucumber":0.5,"breadsticks":4,"spices":1,"misc":1},
   "crostinis-au-boeuf-et-aux-olives": {"carpaccio":2,"bread":125,"tapenade":45,"herbs":15,"olive":45,"misc":1},
