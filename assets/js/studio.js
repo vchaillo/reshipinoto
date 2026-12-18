@@ -1,4 +1,6 @@
-import {controls} from './notebook.js?v=library3';
+import {gallery,heading,editGroup} from './collections.js?v=albums1';
+import {saveGroup} from './account.js?v=flow1';
+import {controls} from './notebook.js?v=albums1';
 import { minutes, prepTag } from './prep.js';
 import { icon } from './ink.js?v=tiles1';
 import { recipeFilters } from './filters.js?v=rice1';
@@ -70,19 +72,45 @@ export async function studio(notebook,signal,navigate){
     if(draft(r)||!book)return !!r.privateInBook;
     return !book.saved.includes(r.id)&&!(mine(r)&&r.inBook);
   };
+  const albums=get('my-albums');
+  let browsing=false,active=null;
+  const available=()=>rows.filter(r=>!draft(r)&&!privateCard(r));
+  function openGroup(group){
+    active=group;
+    scope='all';filter.value='all';search.value='';
+    setupFilters();
+    draw();
+  }
+  function editAlbum(group){
+    editGroup(group,available(),async (item,remove)=>{
+      await saveGroup(book,item,remove);
+      if(!signal.aborted)openGroup(remove?null:item);
+    },signal);
+  }
   for(const tab of tabs)tab.onclick=()=>{
+    browsing=tab.dataset.tab==='groups';
+    active=null;
     drafts=tab.dataset.tab==='drafts';
     scope='all';filter.value='all';search.value='';draw();
   };
   if(!cloud)status.title='Démo locale';
   function draw(){
     for(const tab of tabs){
+      if(tab.dataset.tab==='groups'){
+        tab.hidden=!book;
+        tab.setAttribute('aria-pressed',String(browsing));
+        continue;
+      }
       const pending=tab.dataset.tab==='drafts';
-      tab.setAttribute('aria-pressed',String(pending===drafts));
+      tab.setAttribute('aria-pressed',String(!browsing&&pending===drafts));
       tab.textContent=(pending?'Brouillons':'Carnet')+' · '+rows.filter(r=>draft(r)===pending).length;
     }
-    const blank=!rows.some(r=>draft(r)===drafts);
-    document.querySelector('.collection-tabs').hidden=drafts||blank;
+    albums.hidden=!browsing;
+    get('studio').hidden=browsing&&!active;
+    if(browsing&&!active)return gallery(albums,book.groups||[],available(),openGroup,editAlbum);
+    if(active)heading(albums,active,()=>openGroup(null),editAlbum);
+    const blank=!active&&!rows.some(r=>draft(r)===drafts);
+    document.querySelector('.collection-tabs').hidden=drafts||blank||!!active;
     document.querySelector('.record-tools').hidden=blank;
     document.querySelector('#studio .filters-row').hidden=blank;
     if(drafts)scope='all';
@@ -90,7 +118,7 @@ export async function studio(notebook,signal,navigate){
       button.setAttribute('aria-pressed',String(button.dataset.scope===scope));
     }
     const visible=options.getResults().map(item=>item.recipe).filter(r=>
-      draft(r)===drafts && inScope(r,scope) && (filter.value==='all' || (filter.value==='pending'?r.status!=='published':r.status===filter.value))
+      (!active||active.ids.includes(r.id)&&!privateCard(r)) && draft(r)===drafts && inScope(r,scope) && (filter.value==='all' || (filter.value==='pending'?r.status!=='published':r.status===filter.value))
     );
     status.textContent=visible.length+' fiche'+(visible.length===1?'':'s');
     list.innerHTML=visible.map(r=>{
@@ -113,7 +141,7 @@ export async function studio(notebook,signal,navigate){
       <p>${drafts?'Tes recettes en cours d’écriture apparaîtront ici.':'Sauvegarde tes coups de cœur du site ou écris ta première recette.'}</p>
       <div>${drafts?'':'<a class="book-cta" href="./">Explorer les recettes</a>'}
       <button data-new type="button" class="book-secondary">＋ Nouvelle recette</button></div></div>`:
-      '<p class="fine">Aucune recette ne correspond à ces filtres.</p>');
+      active&&!available().some(r=>active.ids.includes(r.id))?'<p class="fine">Collection vide. Utilise « Modifier » pour ajouter des recettes.</p>':'<p class="fine">Aucune recette ne correspond à ces filtres.</p>');
   }
   async function save(record,remove=false){
     if(mine(record)||!record.ownerId)await writeRecipe(record,remove);

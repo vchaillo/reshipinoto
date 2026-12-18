@@ -39,11 +39,11 @@
   <link rel="stylesheet" href="assets/css/seasonal.css?v=seasonnav3" data-pages="home profil saisons carnet" media="not all">
   <link rel="stylesheet" href="assets/css/shopping.css?v=night1" data-pages="menu panier" media="not all">
   <link rel="stylesheet" href="assets/css/dock.css?v=seasonnav3">
-  <link rel="stylesheet" href="assets/css/book.css?v=library3">
+  <link rel="stylesheet" href="assets/css/book.css?v=albums1">
   <link rel="stylesheet" href="assets/css/exports.css?v=night1">
   <link rel="stylesheet" href="assets/css/planner.css?v=week2" data-pages="menu" media="not all">
-  <script type="importmap">{"imports":{"./assets/js/account.js?v=flow1":"./assets/js/account.js?v=library3"}}</script>
-  <script type="module" src="assets/js/router.js?v=library3"></script>
+  <script type="importmap">{"imports":{"./assets/js/account.js?v=flow1":"./assets/js/account.js?v=albums1"}}</script>
+  <script type="module" src="assets/js/router.js?v=albums1"></script>
 </head>
 <body>
   <div id="launch-screen" role="status" aria-label="Chargement de Reshipinoto">
@@ -143,6 +143,8 @@
         </div>
       </section>
       <section class="catalog shell" id="recettes" aria-labelledby="catalog-title">
+        <div class="segments catalog-sections" role="group" aria-label="Explorer" hidden><button aria-pressed="true">Recettes</button><button aria-pressed="false">Collections</button></div>
+        <div id="albums" hidden></div>
         <div class="catalog-heading">
           <div>
 
@@ -578,10 +580,10 @@
 <div class="topline"><h1 class="page-title">Mon carnet</h1><div class="book-actions"><button id="create" class="action" disabled>＋ Nouvelle recette</button>
 <button id="book-settings" title="Paramètres du carnet" aria-label="Paramètres du carnet" disabled></button>
 <button id="book-share" title="Partager le carnet" aria-label="Partager le carnet" disabled></button></div></div>
-<div class="book-tabs" role="group" aria-label="Sections du carnet"><button data-tab="book">Carnet</button><button data-tab="drafts">Brouillons</button></div>
+<div class="book-tabs segments" role="group" aria-label="Sections du carnet"><button data-tab="book">Carnet</button><button data-tab="groups" hidden>Collections</button><button data-tab="drafts">Brouillons</button></div>
 <p class="fine" id="book-state" role="status"></p>
-<section id="studio" aria-label="Mes recettes">
-  <div class="collection-tabs" role="group" aria-label="Collection">
+<section id="my-albums" hidden></section><section id="studio" aria-label="Mes recettes">
+  <div class="collection-tabs segments" role="group" aria-label="Collection">
     <button data-scope="all">Toutes</button>
     <button data-scope="created">Mes recettes</button>
     <button data-scope="saved">★ Sauvegardées</button>
@@ -631,7 +633,7 @@
 
 <template id="view-saisons" data-title="Fruits et légumes de saison · Reshipinoto" data-description="Fruits et légumes de saison · Les carnets de Reshipinoto.">
 <main id="main" class="shell book season-page"><h1 class="page-title">Fruits et légumes de saison</h1>
-<nav class="season-switch season-period-tabs" aria-label="Période"><a id="period-month" href="saisons/#mois">Par mois</a><a id="annual" href="saisons/#annee">Toute l’année</a></nav>
+<nav class="season-switch season-period-tabs segments" aria-label="Période"><a id="period-month" href="saisons/#mois">Par mois</a><a id="annual" href="saisons/#annee">Toute l’année</a></nav>
 <div class="season-share-row"><button type="button" id="season-share"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V3m-4 4 4-4 4 4M7 10H5v11h14V10h-2"/></svg> Partager</button><span id="share-status" role="status"></span></div>
 <div class="date"><h2 id="title"></h2><span class="hand" id="season"></span></div>
 <a id="return-month" href="saisons/#mois" hidden>Revenir à ce mois-ci</a>

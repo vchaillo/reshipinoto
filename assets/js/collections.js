@@ -1,0 +1,93 @@
+import {cover,escape} from './recipe-view.js?v=rice1';
+import {ask} from './dialogs.js';
+
+const fold=value=>value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replaceAll('œ','oe');
+export function featured(recipes){
+  return [['Noël',/noel|buche|gravlax|wellington|pain d.epices|foie gras/],
+    ['Les œufs',/oeuf|omelette|huevos|shakshuka|chakchouka|frittata/],
+    ['Tout chocolat',/chocolat|cacao|brownie/],['Les pâtes',/pates|lasagne|spaghetti|linguine|raviol|tagliatelle|penne/]]
+    .map(([name,re],i)=>({id:String(i),name,ids:recipes.filter(r=>re.test(fold(r.name))).map(r=>r.id)}))
+    .filter(group=>group.ids.length);
+}
+
+export function gallery(host,groups,recipes,open,edit){
+  const index=new Map(recipes.map(r=>[r.id,r]));
+  const cards=groups.map((group,i)=>{
+    const rows=group.ids.map(id=>index.get(id)).filter(Boolean);
+    if(!edit&&!rows.length)return '';
+    const photos=rows.sort((a,b)=>Number(!!a.noPhoto)-Number(!!b.noPhoto)).slice(0,3);
+    return `<button type="button" class="album" data-group="${i}">
+      <span class="album-art" data-size="${photos.length}">${photos.map(r=>cover(r,true)).join('')||'＋'}</span>
+      <strong>${escape(group.name)}</strong><small>${rows.length} recette${rows.length===1?'':'s'}</small></button>`;
+  }).join('');
+  host.hidden=!edit&&!cards;
+  host.innerHTML=(edit?`<div class="album-bar"><button class="book-cta" data-add>＋ Nouvelle collection</button></div>`:'')+
+    (cards?`<div class="album-grid">${cards}</div>`:'<p class="fine">Regroupe tes recettes par occasion, par ingrédient ou selon tes envies.</p>');
+  host.onclick=e=>{
+    const button=e.target.closest('button');
+    if(!button)return;
+    if(button.hasAttribute('data-add'))edit();
+    else open(groups[button.dataset.group]);
+  };
+}
+
+export function heading(host,group,back,edit){
+  host.hidden=false;
+  host.innerHTML='<div class="album-bar"><button class="filter">‹ Collections</button><strong></strong>'+
+    (edit?'<button class="filter" data-edit>Modifier</button>':'')+'</div>';
+  host.querySelector('strong').textContent=group.name;
+  host.onclick=e=>{
+    const button=e.target.closest('button');
+    if(button)button.hasAttribute('data-edit')?edit(group):back();
+  };
+}
+
+export function editGroup(group,recipes,save,signal){
+  const dialog=document.createElement('dialog');
+  dialog.className='book-dialog album-dialog';
+  dialog.setAttribute('aria-labelledby','album-title');
+  dialog.innerHTML=`<form><header><h2 id="album-title">${group?'Modifier la collection':'Nouvelle collection'}</h2>
+    <button type="button" aria-label="Fermer">×</button></header>
+    <input required maxlength="60" aria-label="Nom de la collection" placeholder="Nom de la collection" autofocus>
+    <p class="fine">Si tu publies ton carnet, seuls le nom et les recettes publiques de cette collection seront visibles.</p>
+    <input type="search" aria-label="Chercher une recette" placeholder="Chercher une recette…">
+    <output></output><div class="album-picker"></div>
+    <p role="alert"></p><footer>${group?'<button type="button" class="book-danger">Supprimer</button>':''}
+    <button class="book-cta">Enregistrer</button></footer></form>`;
+  document.body.append(dialog);
+  const form=dialog.querySelector('form'),name=form.querySelector('input'),search=form.querySelector('[type=search]');
+  const choices=form.querySelector('.album-picker'),selected=new Set(group?.ids);
+  name.value=group?.name||'';
+  const count=()=>form.querySelector('output').textContent=selected.size+' sélectionnée'+(selected.size===1?'':'s');
+  const list=recipes.slice().sort((a,b)=>Number(selected.has(b.id))-Number(selected.has(a.id)));
+  function draw(){
+    choices.innerHTML=list.filter(r=>fold(r.name).includes(fold(search.value.trim()))).map(r=>
+      `<label><input type="checkbox" value="${escape(r.id)}" ${selected.has(r.id)?'checked':''}>${cover(r,true)}<span>${escape(r.name)}</span></label>`
+    ).join('')||'<p class="fine">Aucune recette disponible.</p>';
+    count();
+  }
+  choices.onchange=e=>{const box=e.target;selected[box.checked?'add':'delete'](box.value);count();};
+  search.oninput=draw;
+  search.onkeydown=e=>{if(e.key==='Enter')e.preventDefault();};
+  form.querySelector('header button').onclick=()=>dialog.close();
+  async function submit(remove){
+    const error=form.querySelector('[role=alert]');
+    if(!remove&&!name.value.trim()){error.textContent='Donne un nom à ta collection.';return;}
+    if(remove&&!await ask('Supprimer cette collection ? Les recettes resteront dans ton carnet.','Supprimer'))return;
+    if(signal.aborted)return;
+    const buttons=form.querySelectorAll('button');
+    buttons.forEach(b=>b.disabled=true);
+    try{
+      await save({id:group?.id||crypto.randomUUID(),name:name.value.trim(),ids:[...selected]},remove);
+      dialog.close();
+    }catch{error.textContent='Enregistrement impossible. Réessaie après avoir rechargé le carnet.';}
+    finally{buttons.forEach(b=>b.disabled=false);}
+  }
+  form.onsubmit=e=>{e.preventDefault();submit(false);};
+  if(group)form.querySelector('.book-danger').onclick=()=>submit(true);
+  const close=()=>dialog.close();
+  signal.addEventListener('abort',close,{once:true});
+  dialog.onclose=()=>{signal.removeEventListener('abort',close);dialog.remove();};
+  draw();
+  dialog.showModal();
+}

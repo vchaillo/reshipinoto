@@ -14,21 +14,22 @@ def check_notebooks(browser, root):
     export function privateRecipe(){}
     export function moderate(){}
     export function writeRecipe(){}
+    export async function saveGroup(book,item,remove){book.groups=remove?[]:[item]}
     export function listFavorite(){}
     export function mine(r){return r.ownerId==='demo'}
     const book={title:'Cuisine du marché',color:'sage',font:'serif',active:false,shortcuts:false,
-      token:'11111111-2222-3333-4444-555555555555',saved:[]};
+      token:'11111111-2222-3333-4444-555555555555',saved:['recipe-0','recipe-1']};
     export async function loadBook(){return book}
     export async function updateBook(values){Object.assign(book,values)}
     export function isDraft(r){return r.status==='try'}
-    export async function catalog(){return []}
+    export async function catalog(){return location.search.includes('filled')?(await readBook()).recipes:[]}
     export async function readBook(){
       const recipes=['Tarte aux pommes','Salade de riz'].map((name,i)=>({
         id:'recipe-'+i,name,category:'Plats',categories:['Plats'],status:'published',managed:true,
         noPhoto:true,chef:'',summary:'',source:'',addedAt:'',portions:'',
         sections:{Ingrédients:[{kind:'check',text:'1 pomme'}],Préparation:[{kind:'step',text:'Couper.'}],Cuisson:[],Notes:[]}
       }));
-      return {...book,recipes,shortcuts:location.search.includes('shortcuts')};
+      return {...book,recipes,groups:[{id:'one',name:'Noël',ids:['recipe-0','missing']}],shortcuts:location.search.includes('shortcuts')};
     }
     """
     for width in [390, 1366]:
@@ -39,6 +40,12 @@ def check_notebooks(browser, root):
         page.route('**/account.js*',lambda route:route.fulfill(body=fixture,content_type='text/javascript'))
         page.goto(root+'carnet/')
         expect(page.locator('.blank-book a')).to_be_visible()
+        page.click('[data-tab=groups]')
+        page.click('[data-add]')
+        page.fill('.album-dialog input[required]','Noël')
+        page.click('.album-dialog .book-cta')
+        expect(page.locator('#my-albums strong')).to_have_text('Noël')
+        page.click('[data-tab=book]')
         page.click('#book-settings')
         page.fill('.book-dialog input[name=title]','Mes bons plats')
         page.keyboard.press('Escape')
@@ -56,10 +63,26 @@ def check_notebooks(browser, root):
         expect(page.locator('#send-book')).to_be_visible()
         page.keyboard.press('Escape')
         expect(page.locator('#book-state')).to_contain_text('En ligne')
+        page.goto(root+'carnet/?filled')
+        page.click('[data-tab=groups]')
+        page.click('[data-add]')
+        page.fill('.album-dialog input[required]','Fêtes')
+        page.fill('.album-dialog input[type=search]','tarte')
+        page.check('.album-picker input')
+        page.click('.album-dialog .book-cta')
+        expect(page.locator('#records article')).to_have_count(1)
+        page.click('[data-edit]')
+        page.fill('.album-dialog input[required]','Desserts')
+        page.check('.album-picker input[value=recipe-1]')
+        page.click('.album-dialog .book-cta')
+        expect(page.locator('#records article')).to_have_count(2)
         page.goto(root+'carnet/?book=demo')
         expect(page.locator('#home-title')).to_have_text('Cuisine du marché')
         expect(page.locator('#season-carousel')).to_have_count(0)
         expect(page.locator('.carnet-links')).to_be_hidden()
+        page.click('.catalog-sections button:last-child')
+        page.click('#albums .album')
+        expect(page.locator('.recipe-card')).to_have_count(1)
         page.fill('#search','tarte')
         expect(page.locator('.recipe-card')).to_have_count(1)
         page.locator('.recipe-card').click()
