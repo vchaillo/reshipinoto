@@ -21,7 +21,7 @@
 .example summary {cursor:pointer;font-weight:bold}
 #people {width:6rem}
 #week-order p {margin:1rem 0}
-.book.shopping {max-width:820px}
+
 .shopping h1 em {color:var(--accent)}
 #sources {border-block:1px solid var(--border);padding:.9rem 0;margin:1.5rem 0}
 #sources summary {cursor:pointer;font-weight:600}

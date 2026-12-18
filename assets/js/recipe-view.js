@@ -1,7 +1,7 @@
 import { allergens } from './allergens.js';
-import { nutrition } from './nutrition.js?v=gate1';
+import { nutrition } from './nutrition.js?v=flow1';
 import { breakdown, budget, euros } from './budget.js';
-import { annotate } from './glossary.js?v=gate1';
+import { annotate } from './glossary.js?v=flow1';
 import { scaleIngredient } from './portions.js?v=basket2';
 
 export const escape = (value) => String(value).replace(/[&<>"']/g, (char) => ({

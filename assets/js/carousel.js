@@ -1,5 +1,6 @@
 import { escape } from './recipe-view.js?v=spa1';
 
+let lastFeatured;
 export function carousel(items,signal) {
   const root=document.querySelector('#season-carousel');
   const link=document.querySelector('.feature');
@@ -10,10 +11,8 @@ export function carousel(items,signal) {
   const reduced=typeof matchMedia==='function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
   const wrap=i=>(i+items.length)%items.length;
   let index=0, timer, drag, motion, suppressClick=false;
-  try {
-    const last=sessionStorage.getItem('reshipinoto.feature');
-    index=wrap(items.findIndex(i=>i.recipe.id===last)+1);
-  } catch {}
+  const previous=items.findIndex(i=>i.recipe.id===lastFeatured);
+  index=previous<0?Math.floor(Math.random()*items.length):wrap(previous+1);
 
   function panel(step){
     const {recipe,inSeason}=items[wrap(index+step)];
@@ -29,7 +28,7 @@ export function carousel(items,signal) {
     index=wrap(index+step);
     const id=items[index].recipe.id;
     link.href='#recette/'+id;
-    try{sessionStorage.setItem('reshipinoto.feature',id);}catch{}
+    lastFeatured=id;
   }
   function settle(){
     if(!motion)return;

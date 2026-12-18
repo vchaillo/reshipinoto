@@ -5,7 +5,7 @@ const pages=new Map(Object.entries({
   assiette:'learn',etiquettes:'learn'
 }));
 const aliases={index:'',semaine:'menu',idees:'importer'};
-const load=name=>import('./'+pages.get(name)+'.js?v=gate1');
+const load=name=>import('./'+pages.get(name)+'.js?v=flow1');
 const base=document.querySelector('base');
 base.href=root.href;
 let current,controller,progress,outlet;
@@ -42,7 +42,7 @@ async function render(route){
   activeLinks();
   try{
     if(['menu','panier','importer','carnet'].includes(route.name)){
-      const {account,ready}=await import('./account.js?v=gate1');
+      const {account,ready}=await import('./account.js?v=flow1');
       await ready;
       if(signal.aborted)return;
       if(!account.user||(route.name==='importer'&&!account.owner))return navigate('profil/',true);
@@ -63,7 +63,7 @@ async function render(route){
     main.focus({preventScroll:true});
     await mount(signal,navigate);
     if(signal.aborted)return;
-    if(location.hash==='#recettes')document.getElementById('recettes')?.scrollIntoView();
+    if(route.name==='home'&&location.hash==='#recettes')document.getElementById('recettes')?.scrollIntoView();
   }catch(error){
     if(!signal.aborted)failure(error);
   }finally{
@@ -92,7 +92,7 @@ async function boot(){
   const route=identify(new URL(location.href));
   history.replaceState(null,'',route.href);
   if(!document.getElementById('outlet')){
-    const response=await fetch(new URL('index.html?v=gate1',root));
+    const response=await fetch(new URL('index.html?v=flow1',root));
     if(!response.ok)throw Error('Missing application shell');
     const shell=new DOMParser().parseFromString(await response.text(),'text/html');
     for(const node of shell.head.querySelectorAll('meta[name=description],link')){
@@ -103,7 +103,7 @@ async function boot(){
   }
   progress=document.getElementById('route-progress');
   outlet=document.getElementById('outlet');
-  import('./navigation.js?v=gate1').then(activeLinks).catch(console.error);
+  import('./navigation.js?v=flow1').then(activeLinks).catch(console.error);
   document.addEventListener('click',event=>{
     if(event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
     const anchor=event.target.closest?.('a[href]');

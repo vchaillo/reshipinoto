@@ -1,4 +1,4 @@
-import { account,cloud,ready,connect,disconnect,profile,saveProfile,catalog,mine } from './account.js?v=gate1';
+import { account,cloud,ready,connect,disconnect,profile,saveProfile,catalog,mine } from './account.js?v=flow1';
 
 export async function mount(signal,navigate) {
 const get=id=>document.getElementById(id);
@@ -69,10 +69,8 @@ if(user){
     e.preventDefault();
     const out=get('saved-message');
     try{
-      await saveProfile({diet:diet(),vegetarian:['vegetarian','vegan'].includes(diet()),...Object.fromEntries(controls.map(read=>read()))});
-      account.food={noDairy:!allow.dairy,noEggs:!allow.eggs};
-      try{localStorage.setItem('reshipinoto.food.'+user.uid,JSON.stringify(account.food));}
-      catch{out.textContent='Régime enregistré. Options locales indisponibles.';return;}
+      await saveProfile({diet:diet(),vegetarian:['vegetarian','vegan'].includes(diet()),...Object.fromEntries(controls.map(read=>read()))},
+        {noDairy:!allow.dairy,noEggs:!allow.eggs});
       out.textContent='Préférences enregistrées.';
     }catch(error){out.textContent=error.code==='permission-denied'?'Mets à jour les règles Firestore depuis Mon carnet.':'Enregistrement impossible.';}
   };

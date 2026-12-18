@@ -57,7 +57,7 @@ The French grocery prices workflow refreshes data/market.js on the first of ever
 
 Maintain normalized quantities in data/costs.js alongside recipe edits. Quantities use grams, millilitres, individual units or cents for miscellaneous costs. Reference rates are illustrative euros per kg, litre or item. Check assumptions for unmeasured ingredients and alternative products. Ingredient costs exclude energy, waste and the cost of buying full packs.
 
-Maintain the editorial component lists in data/groups.js when adding recipes. A meal counts each family once, regardless of the number of dishes. The weekly average excludes empty slots. This is a composition aid, not a nutritional assessment. Menus stay in localStorage by Monday date.
+Maintain the editorial component lists in data/groups.js when adding recipes. A meal counts each family once, regardless of the number of dishes. The weekly average excludes empty slots. This is a composition aid, not a nutritional assessment. Menus are stored by Monday date in Firestore. The private basket document includes a separate settings object for dietary options and notebook layout. The demo storage adapter only runs without Firebase.
 
 ## Profils et publication
 

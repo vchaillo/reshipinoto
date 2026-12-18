@@ -1,7 +1,7 @@
-import { account,profile,cloud,catalog,writeRecipe,mine,moderate } from './account.js?v=gate1';
+import { account,profile,cloud,saveOptions,catalog,writeRecipe,mine,moderate } from './account.js?v=flow1';
 import { ask } from './dialogs.js';
-import { createEditor } from './editor.js?v=gate1';
-import { escape,cover } from './recipe-view.js?v=gate1';
+import { createEditor } from './editor.js?v=flow1';
+import { escape,cover } from './recipe-view.js?v=flow1';
 
 const get=id=>document.getElementById(id);
 const labels={submitted:'Soumise',rejected:'Refusée',find:'À rechercher',try:'À tester',refine:'À peaufiner',incomplete:'Incomplète',review:'À vérifier',private:'Privée',published:'Publiée'};
@@ -116,11 +116,10 @@ export async function studio(notebook,signal,navigate){
     list.dataset.view=mode;
     for(const button of views)button.setAttribute('aria-pressed',String(button.dataset.view===mode));
   }
-  setView('grid');
-  try{if(localStorage.getItem('reshipinoto.view')==='list')setView('list');}catch{}
+  setView(account.view||'grid');
   for(const button of views)button.onclick=()=>{
     setView(button.dataset.view);
-    try{localStorage.setItem('reshipinoto.view',button.dataset.view);}catch{}
+    saveOptions({view:button.dataset.view}).catch(()=>{status.textContent='Affichage non enregistré.';});
   };
   list.onclick=async event=>{
     const button=event.target.closest('button');

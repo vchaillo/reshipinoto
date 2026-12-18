@@ -53,7 +53,7 @@
   html {scroll-padding-top:72px}
 }
 @media(max-width:570px){.footer nav {grid-template-columns:1fr}}
-.account-page {max-width:780px;padding-block:clamp(2rem,6vw,5rem);min-height:65vh;overflow-wrap:anywhere}
+.account-page {padding-block:clamp(2rem,6vw,5rem);min-height:65vh;overflow-wrap:anywhere}
 .account-page h1 {font:650 clamp(2.8rem,7vw,5rem)/1.1 var(--serif);letter-spacing:-.05em;margin:.4rem 0 2rem}
 .account-page h2,#studio h2 {font:650 1.65rem var(--serif);margin-bottom:.55rem}
 .account-page .fine,.account-page small,#preferences p {color:var(--muted);font-size:.92rem}
@@ -246,7 +246,7 @@
   .footer .footer-inner nav a {flex-direction:column;justify-content:start;text-align:center;font-size:clamp(.76rem,3vw,.92rem);padding:0 .2rem;overflow-wrap:anywhere}
   .footer .footer-inner nav svg {width:52px}
 }
-.lost-page {max-width:900px;margin:auto;padding:clamp(2rem,5vw,4.5rem) 0;text-align:center}
+.lost-page {margin:auto;padding:clamp(2rem,5vw,4.5rem) 0;text-align:center}
 .lost-code {display:flex;align-items:center;justify-content:center;gap:.06em;font:italic 600 clamp(7rem,15vw,12rem)/1 var(--serif);color:var(--accent)}
 .lost-code svg {width:.89em;height:auto;transform:rotate(-9deg)}
 .lost-page h1 {margin:1rem auto .7rem;font:600 clamp(2.1rem,4.6vw,3.8rem)/1.08 var(--serif);letter-spacing:-.04em}
@@ -268,7 +268,7 @@
   .lost-recipes strong {font-size:1.15rem}
 }
 
-.account-page.welcome {max-width:980px;text-align:center;padding-block:clamp(2rem,4vw,4rem)}
+.account-page.welcome {text-align:center;padding-block:clamp(2rem,4vw,4rem)}
 .welcome h1 {margin:0 0 .8rem}
 .welcome #account-status:not(:empty) {margin:1rem auto;color:var(--accent)}
 .welcome-copy {max-width:42ch;margin:auto;font-size:clamp(1rem,2vw,1.15rem);color:var(--muted);text-wrap:balance}

@@ -27,9 +27,11 @@
   #quick input {padding:.6rem}
   .commands>* {min-height:32px;display:inline-flex;align-items:center}
 }
-.ideas.book {max-width:970px}
+
 .ideas .topline h1 {font-size:clamp(2.6rem,6vw,4.8rem);margin:.4rem 0}
-.ideas #create {color:var(--accent);font-weight:650;min-height:44px}
+.ideas #create {color:#fff;background:var(--accent);font-weight:650;min-height:44px}
+.ideas #create:is(:hover,:focus-visible) {background:#803323;text-decoration:none}
+.ideas #create:disabled {opacity:.72;cursor:wait}
 .switcher {display:grid;grid-template-columns:repeat(3,1fr);background:var(--cream);padding:4px;border-radius:16px;margin:1.2rem 0 2rem}
 .switcher button {min-height:44px;font-weight:600;border-radius:12px}
 .switcher button[aria-pressed=true] {background:#fffaf4;box-shadow:0 2px 6px #40210014;color:var(--accent)}

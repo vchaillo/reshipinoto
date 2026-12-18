@@ -8,16 +8,16 @@
   <meta name="theme-color" content="#fcf7ef">
   <title>Reshipinoto · レシピノート</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ctext y='54' font-size='56' fill='%23a63d27'%3E✷%3C/text%3E%3C/svg%3E">
-  <link rel="stylesheet" href="assets/css/styles.css?v=gate1">
-  <link rel="stylesheet" href="assets/css/notebook.css?v=gate1">
-  <link rel="stylesheet" href="assets/css/print.css?v=gate1" data-pages="home profil saisons" media="not all">
-  <link rel="stylesheet" href="assets/css/menu.css?v=gate1" data-pages="home menu panier profil" media="not all">
-  <link rel="stylesheet" href="assets/css/ideas.css?v=gate1" data-pages="importer carnet" media="not all">
-  <link rel="stylesheet" href="assets/css/navigation.css?v=gate1">
-  <link rel="stylesheet" href="assets/css/chefs.css?v=gate1" data-pages="home profil importer carnet saisons" media="not all">
-  <link rel="stylesheet" href="assets/css/seasonal.css?v=gate1" data-pages="home profil saisons" media="not all">
-  <link rel="stylesheet" href="assets/css/shopping.css?v=gate1" data-pages="menu panier" media="not all">
-  <script type="module" src="assets/js/router.js?v=gate1"></script>
+  <link rel="stylesheet" href="assets/css/styles.css?v=flow1">
+  <link rel="stylesheet" href="assets/css/notebook.css?v=flow1">
+  <link rel="stylesheet" href="assets/css/print.css?v=flow1" data-pages="home profil saisons" media="not all">
+  <link rel="stylesheet" href="assets/css/menu.css?v=flow1" data-pages="home menu panier profil" media="not all">
+  <link rel="stylesheet" href="assets/css/ideas.css?v=flow1" data-pages="importer carnet" media="not all">
+  <link rel="stylesheet" href="assets/css/navigation.css?v=flow1">
+  <link rel="stylesheet" href="assets/css/chefs.css?v=flow1" data-pages="home profil importer carnet saisons" media="not all">
+  <link rel="stylesheet" href="assets/css/seasonal.css?v=flow1" data-pages="home profil saisons" media="not all">
+  <link rel="stylesheet" href="assets/css/shopping.css?v=flow1" data-pages="menu panier" media="not all">
+  <script type="module" src="assets/js/router.js?v=flow1"></script>
 </head>
 <body>
   <a class="skip" href="#main">Aller au contenu</a>
@@ -60,7 +60,7 @@
           <p class="hero-intro">Reshipinoto</p>
           <div class="carnet-links">
             <button class="surprise" type="button">Recette au hasard ↗</button>
-            <a href="saisons/">Recettes de saison ↗</a>
+            <a href="saisons/#recettes">Recettes de saison ↗</a>
           </div>
         </div>
         <div id="season-carousel" role="region" aria-roledescription="carrousel" aria-label="Recettes de saison">
@@ -121,7 +121,7 @@
     <form id="credit-form">
       <h2 id="credit-title">Qui a fait cette recette ?</h2>
       <input id="credit-name" list="chef-names" maxlength="80" placeholder="Maman, Paul Bocuse…" aria-label="Chef" autofocus>
-      <p class="fine">Ta modification reste sur ce navigateur. Laisse le champ vide pour revenir à la fiche d’origine.</p>
+      <p class="fine">Laisse le champ vide pour revenir à la fiche d’origine.</p>
       <p role="alert" id="credit-error"></p>
       <div><button type="button" class="filter" id="credit-cancel">Annuler</button><button class="primary-button">Enregistrer</button></div>
     </form>
@@ -164,7 +164,7 @@
     <h1>Mon <em>menu</em></h1>
     <div class="weekbar"><button id="previous" aria-label="Semaine précédente">←</button><strong id="dates"></strong><button id="next" aria-label="Semaine suivante">→</button></div>
     <div class="plan-actions"><button class="action" id="generate" disabled>✷ Composer ma semaine</button><button id="week-cart" disabled>Ajouter la semaine au panier</button></div>
-    <p id="storage" class="fine">Enregistré sur ce navigateur.</p>
+    <p id="storage" class="fine">Menu personnel · synchronisation avec ton compte</p>
     <section id="summary" aria-live="polite"></section>
     <div class="cost-band"><label><span id="party-label">Personnes par repas</span> <input id="guests" type="number" min="1" max="100" value="2" required></label><div id="week-budget" aria-live="polite"></div></div>
     <details id="guide"><summary>Comment lire l’indice ?</summary>
@@ -359,7 +359,7 @@
           <button type="button" data-extra="dairy">Produits laitiers</button>
           <button type="button" data-extra="eggs">Œufs</button>
         </div>
-        <p>Les options œufs et produits laitiers restent sur cet appareil. La détection repose sur les ingrédients renseignés.</p>
+        <p>La détection repose sur les ingrédients renseignés.</p>
       </fieldset>
       <p>Valide chaque aliment avec Entrée. Utilise la croix pour le retirer.</p>
       <div><label for="allergies">Allergies</label><div class="tag-field"><input id="allergies" maxlength="240" enterkeyhint="done" placeholder="Ex. Arachides" autocomplete="off"></div></div>
@@ -428,7 +428,7 @@
 
 <template id="view-carnet" data-title="Mon carnet · Reshipinoto" data-description="Mon carnet · Les carnets de Reshipinoto.">
 <main class="shell book ideas" id="main" hidden>
-<div class="topline"><h1>Mon carnet</h1><button id="create" class="action" disabled>＋ Écrire</button></div>
+<div class="topline"><h1>Mon carnet</h1><button id="create" class="action" disabled>＋ Nouvelle recette</button></div>
 <section id="studio" aria-label="Mes recettes">
   <div class="collection-tabs" role="group" aria-label="Collection">
     <button data-scope="all">Toutes</button>
@@ -477,17 +477,17 @@
 <datalist id="chef-names"></datalist>
 </template>
 
-<template id="view-saisons" data-title="Recettes, fruits et légumes de saison · Reshipinoto" data-description="Recettes, fruits et légumes de saison · Les carnets de Reshipinoto.">
-<main id="main" class="shell book"><div class="topline"><span class="eyebrow">✷ Recettes, fruits et légumes de saison</span><nav><a href="saisons/#mois">Ce mois-ci</a><a id="annual" href="saisons/#annee">Toute l’année</a></nav></div>
+<template id="view-saisons" data-title="Fruits et légumes de saison · Reshipinoto" data-description="Fruits et légumes de saison · Les carnets de Reshipinoto.">
+<main id="main" class="shell book"><div class="topline"><span class="eyebrow">✷ Fruits et légumes de saison</span><nav><a href="saisons/#mois">Ce mois-ci</a><a id="annual" href="saisons/#annee">Toute l’année</a></nav></div>
 <div class="date"><h1 id="title"></h1><span class="hand" id="season"></span></div>
 <nav id="month" aria-label="Mois"></nav>
 
 <input type="search" id="query" placeholder="Chercher un fruit ou un légume…" aria-label="Chercher un produit" hidden>
-<div id="season-switch" class="season-switch" role="group" aria-label="Afficher pour le mois">
-  <button id="see-recipes" aria-controls="monthly" aria-pressed="true">Recettes</button>
-  <button id="see-produce" aria-controls="lists" aria-pressed="false">Fruits et légumes</button>
+<div id="season-switch" class="season-switch" data-view="produce" role="group" aria-label="Afficher pour le mois">
+  <button id="see-produce" aria-controls="lists" aria-pressed="true">Fruits et légumes</button>
+  <button id="see-recipes" aria-controls="monthly" aria-pressed="false">Recettes</button>
 </div>
-<div class="season-spread" id="spread" data-view="recipes">
+<div class="season-spread" id="spread" data-view="produce">
   <div id="lists"></div>
   <section id="monthly" aria-labelledby="month-heading">
     <div class="monthly-title"><h2 id="month-heading">Recettes <small id="month-count"></small></h2>
