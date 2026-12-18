@@ -40,26 +40,26 @@ const arrow = (direction,label) => {
 };
 const back=arrow(-1,'Mois précédent'), forward=arrow(1,'Mois suivant');
 function syncNavigation(){
-  const annual=location.hash==='#annee', mobile=compact();
-  get('month').hidden=mobile;
-  get('month').style.display=mobile?'none':'';
-  if(mobile&&!annual){
-    if(heading.parentElement!==date){date.append(back,heading,forward);heading.append(title,season);}
-    date.style.cssText='display:grid;grid-template-columns:46px minmax(0,1fr) 46px;gap:6px;align-items:center';
-    title.style.cssText='margin:0;text-align:center;font-size:clamp(1.6rem,7.7vw,2.7rem)';
-  }else{
-    if(heading.parentElement===date){date.append(title,season);back.remove();heading.remove();forward.remove();}
-    date.style.cssText='';title.style.cssText='';
-  }
+  const annual=location.hash==='#annee';
+  const m=months[Number(location.hash.slice(1))-1]?Number(location.hash.slice(1)):current;
+  get('month').hidden=true;
+  get('month').style.display='none';
+  if(heading.parentElement!==date){date.append(back,heading,forward);heading.append(title,season);}
+  date.classList.add('season-date');
+  heading.className='season-date-heading';
+  heading.removeAttribute('style');
+  back.hidden=forward.hidden=annual;
+  back.style.display=forward.style.display=annual?'none':'grid';
+  get('period-month').setAttribute('aria-current',annual?'false':'page');
+  get('return-month').hidden=annual||m===current;
+  get('see-recipes').disabled=annual;
 }
-const observer=new MutationObserver(syncNavigation);
-observer.observe(document.documentElement,{attributes:true,attributeFilter:['class']});
-signal.addEventListener('abort',()=>{observer.disconnect();titleMotion?.cancel();},{once:true});
+signal.addEventListener('abort',()=>titleMotion?.cancel(),{once:true});
 function slide(direction){
   motion?.cancel();
   if(!window.matchMedia?.('(prefers-reduced-motion: no-preference)').matches)return;
   const panel=get('spread').dataset.view==='recipes'?'monthly':'lists';
-  const target=get('spread').classList.contains('annual')||window.matchMedia('(min-width:821px)').matches
+  const target=get('spread').classList.contains('annual')||false
     ? get('spread') : get(panel);
   motion=target.animate([
     {transform:'translateX('+direction*(target===get('spread')?5:28)+'%)',opacity:.25},
@@ -89,7 +89,7 @@ let revision=0;
 async function showRecipes(month,annual){
   const version=++revision;
   get('monthly').hidden=annual;
-  get('season-switch').hidden=annual;
+  if(annual)selectView('produce',false);
   get('spread').classList.toggle('annual',annual);
   get('print-picker').disabled=true;
   monthly.length=0;
@@ -153,7 +153,7 @@ function draw(){
     const direction=Math.abs(step)===11&&!annual&&previousMonth!==13?-Math.sign(step):Math.sign(step);
     slide(direction);
     titleMotion?.cancel();
-    if(compact() && window.matchMedia('(prefers-reduced-motion: no-preference)').matches){
+    if(window.matchMedia('(prefers-reduced-motion: no-preference)').matches){
       titleMotion=get('title').animate([{transform:'translateX('+direction*24+'px)',opacity:.25},{transform:'translateX(0)',opacity:1}],{duration:320,easing:'cubic-bezier(.22,.75,.22,1)'});
       get('season').animate([{transform:'translateX('+direction*24+'px)',opacity:.25},{transform:'translateX(0)',opacity:1}],{duration:320,easing:'cubic-bezier(.22,.75,.22,1)'});
     }
