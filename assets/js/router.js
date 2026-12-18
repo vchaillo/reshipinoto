@@ -5,7 +5,7 @@ const pages=new Map(Object.entries({
   assiette:'learn',etiquettes:'learn'
 }));
 const aliases={index:'',semaine:'menu',idees:'importer'};
-const load=name=>name==='home'?import('./app.js?v=date1'):import('./'+pages.get(name)+'.js?v=date1');
+const load=name=>name==='home'?import('./app.js?v=toque1'):import('./'+pages.get(name)+'.js?v=date1');
 const base=document.querySelector('base');
 base.href=root.href;
 let current,controller,progress,outlet;
@@ -93,7 +93,7 @@ async function boot(){
   const route=identify(new URL(location.href));
   history.replaceState(null,'',route.href);
   if(!document.getElementById('outlet')){
-    const response=await fetch(new URL('index.html?v=date1',root));
+    const response=await fetch(new URL('index.html?v=toque1',root));
     if(!response.ok)throw Error('Missing application shell');
     const shell=new DOMParser().parseFromString(await response.text(),'text/html');
     for(const node of shell.head.querySelectorAll('meta[name=description],link:not([rel=manifest]):not([rel=apple-touch-icon])')){
@@ -114,7 +114,7 @@ async function boot(){
   },true);
   progress=document.getElementById('route-progress');
   outlet=document.getElementById('outlet');
-  import('./navigation.js?v=ink1').then(activeLinks).catch(console.error);
+  import('./navigation.js?v=toque1').then(activeLinks).catch(console.error);
   document.addEventListener('click',event=>{
     if(event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
     const anchor=event.target.closest?.('a[href]');

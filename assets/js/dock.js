@@ -41,11 +41,10 @@ export function installDock(header,link,account){
     dock.append(book,copy('menu/'),cart);
     items.append(copy('profil/'));
     if(account.owner)items.append(copy('importer/'));
+    for(const guide of document.querySelectorAll('.footer nav a'))items.append(guide.cloneNode(true));
   }else{
-    dock.append(link('saisons/','Saisons'),copy('profil/'));
-  }
-  for(const guide of document.querySelectorAll('.footer nav a')){
-    if(account.user||guide.getAttribute('href')!=='saisons/')items.append(guide.cloneNode(true));
+    dock.append(link('saisons/','Saisons'),link('nutrition/','Nutrition'));
+    items.append(link('dictionnaire/','Dictionnaire culinaire'),copy('profil/'));
   }
   dock.append(more);
   document.body.append(dock,sheet);
