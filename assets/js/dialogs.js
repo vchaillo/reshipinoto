@@ -41,3 +41,54 @@ export function ask(message,action) {
     dialog.showModal();
   });
 }
+
+
+// Keep native-like gestures and lock the background only in the installed app.
+if (navigator.standalone || matchMedia('(display-mode: standalone)').matches) {
+  const viewport = document.querySelector('meta[name="viewport"]');
+  if (viewport) viewport.content += ', maximum-scale=1, user-scalable=no';
+
+  const style = document.createElement('style');
+  style.textContent = `
+    html { touch-action: pan-x pan-y; }
+    html:has(dialog[open]) { overflow: hidden; overscroll-behavior: none; }
+    dialog[open] { overscroll-behavior: contain; }
+    @media (max-width: 680px) {
+      input:not([type=checkbox],[type=radio],[type=range]), textarea, select {
+        font-size: max(16px, 1em);
+      }
+    }
+  `;
+  document.head.append(style);
+
+  for (const type of ['gesturestart', 'gesturechange']) {
+    document.addEventListener(type, event => event.preventDefault(), { passive: false });
+  }
+  document.addEventListener('touchmove', event => {
+    if (event.touches.length > 1) event.preventDefault();
+  }, { passive: false });
+
+  let locked = null;
+  function syncScrollLock() {
+    const body = document.body;
+    if (document.querySelector('dialog[open]')) {
+      if (locked) return;
+      const keys = ['position', 'top', 'left', 'width', 'overflow'];
+      locked = { x: window.scrollX, y: window.scrollY,
+        styles: keys.map(key => [key, body.style[key]]) };
+      Object.assign(body.style, {
+        position: 'fixed', top: -locked.y + 'px', left: -locked.x + 'px',
+        width: '100%', overflow: 'hidden'
+      });
+    } else if (locked) {
+      const previous = locked;
+      locked = null;
+      for (const [key, value] of previous.styles) body.style[key] = value;
+      window.scrollTo({ left: previous.x, top: previous.y, behavior: 'instant' });
+    }
+  }
+  new MutationObserver(syncScrollLock).observe(document.body, {
+    subtree: true, childList: true, attributes: true, attributeFilter: ['open']
+  });
+  syncScrollLock();
+}
