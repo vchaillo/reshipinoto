@@ -92,14 +92,13 @@
 .planner .meter progress,.planner #compose input {accent-color:var(--accent)}
 .planner :is(#draft p,.slot .course h3,.meal-fields h3,#week-budget,.estimate) {color:var(--accent)}
 .planner #choices>div:has(:checked),.planner #draft label:has(:checked),.planner .slot .meal-actions button:last-child {color:var(--accent);background:var(--cream)}
-#home-title {color:var(--accent);font:italic 600 clamp(2.1rem,5vw,4.5rem)/1.12 var(--serif);margin:0 0 .45rem;letter-spacing:-.045em}
-.hero-copy .kana {font:600 clamp(1.6rem,3.8vw,3.6rem)/1.35 "Hiragino Mincho ProN","Yu Mincho",serif;letter-spacing:.04em}
+.hero-copy .roman-name {font:italic 600 clamp(1.45rem,2.4vw,2.3rem)/1.2 var(--serif);color:var(--accent);letter-spacing:-.03em}
+#home-title {font:650 min(5.1vw,4.7rem)/1.3 "Hiragino Mincho ProN","Yu Mincho",serif;letter-spacing:-.025em;margin:.4rem 0 0}
 #studio .filters-row {min-width:0;max-width:100%}
 #studio .filters-row button.filter:not(.food-icon) {border:1px solid var(--border)}
 #recipe .recipe-actions button {display:inline-flex;align-items:center;justify-content:center;gap:.45rem}
 @media (max-width:680px) {
-  #home-title {font-size:clamp(2rem,11vw,3.75rem)}
-  .hero-copy .kana {font-size:7vw}
+  #home-title {font-size:14vw}
   #recipe {position:relative}
   #recipe .recipe-actions {position:absolute;right:0;gap:.5rem}
   #recipe .recipe-actions:has(.back-link),#recipe:has(.recipe-actions + :not(.recipe-header)) .recipe-actions {position:static}
@@ -127,4 +126,44 @@
 #studio .filters-row button.food-icon {border:1px solid #94ab88}
 @media (max-width:680px){
   #studio .record-tools label.search {grid-column:1/-1}
+}
+#storage:empty,#meal-picker p:empty {display:none}
+#cook-text a.word {color:inherit;text-decoration:underline dotted var(--accent);text-underline-offset:.18em}
+#cook-text a.word:is(:focus-visible,:hover) {color:var(--accent);text-decoration-style:solid}
+.featured-meal .carnet-links {justify-content:space-between;gap:.3rem;margin-top:.7rem;font-size:clamp(.8rem,2.1vw,.96rem)}
+#meal-idea {min-height:44px;background:var(--accent);color:var(--paper);font-weight:600;padding:.5rem .85rem;border-radius:2rem}
+#meal-picker {width:min(94vw,490px);max-height:92dvh;overflow:auto;overscroll-behavior:contain;border:0;border-radius:24px;padding:clamp(16px,4vw,26px);background:var(--paper);color:var(--ink)}
+#meal-picker::backdrop {background:#27160c70;backdrop-filter:blur(5px)}
+#meal-picker form {float:right}
+#meal-picker form button {width:44px;height:44px;border-radius:50%;background:var(--cream);font-size:1.55rem}
+#meal-heading {font:650 clamp(1.45rem,6.6vw,2rem)/44px var(--serif);letter-spacing:-.04em}
+.meal-options {display:flex;flex-wrap:wrap;gap:.45rem;clear:both;margin:1rem 0}
+.meal-options label {display:flex;align-items:center;gap:.25rem;font-size:.84rem;min-height:44px;cursor:pointer}
+.meal-options input {width:17px;height:17px;accent-color:var(--accent);margin:0}
+#meal-picker p {font-size:.87rem;line-height:1.45;color:var(--muted);margin:.65rem 0}
+#meal-picker .course,.course-missing {padding:.8rem 0;border-top:1px solid var(--border)}
+#meal-picker .course,#meal-picker .course a {display:flex;align-items:center;gap:.75rem}
+#meal-picker .course a {flex:1;min-width:0;overflow-wrap:anywhere}
+#meal-picker .course :is(img,.no-cover) {width:clamp(54px,16vw,82px);aspect-ratio:1;object-fit:cover;border-radius:12px;flex:none}
+#meal-picker .course small {display:block;color:var(--muted);font-size:.8rem}
+#meal-picker .course strong {display:block;font:650 1.12rem/1.1 var(--serif);margin:.25rem 0}
+#meal-picker .course button {font-size:.86rem;color:var(--accent);font-weight:600;min-height:44px}
+#meal-picker button:disabled {opacity:.45;cursor:default}
+#meal-again {width:100%;margin-top:.65rem;justify-content:center}
+@media(max-width:370px){
+  #meal-idea {padding-inline:.6rem}
+  .featured-meal .carnet-links {font-size:.77rem}
+}
+#meal-idea,#meal-picker button {border:0}
+#meal-picker .course button {background:transparent;padding:0;text-decoration:underline;text-underline-offset:.25rem;text-decoration-color:var(--border)}
+#meal-picker .course button:hover {text-decoration-color:currentColor}
+#meal-picker .course button:disabled {visibility:hidden}
+#meal-picker .course a:hover strong {color:var(--accent)}
+#meal-again {border-radius:2rem}
+.meal-options {justify-content:space-between;gap:.3rem}
+.meal-options label {font-weight:600;font-size:clamp(.72rem,3.2vw,.87rem);padding:.25rem .55rem;border-radius:20px;border:1px solid var(--border)}
+.meal-options label:has(:checked) {background:var(--cream);border-color:var(--accent);color:var(--accent)}
+.meal-options input {width:14px;height:14px}
+@media(max-width:410px){
+  .meal-options label {padding-inline:.38rem}
 }
