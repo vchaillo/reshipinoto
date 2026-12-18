@@ -157,7 +157,7 @@ async function start() {
     if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
     if (event.target.closest('[data-harissa]')) {
       event.preventDefault();
-      dialog.querySelector('#word-type').textContent = '✷ Couscous boulettes';
+      dialog.querySelector('#word-type').textContent = 'Couscous boulettes';
       dialog.querySelector('#word-title').textContent = 'Sauce à la harissa';
       dialog.querySelector('#word-meaning').textContent = 'Délayer 1 cuillère à café de harissa dans une louche de bouillon du couscous. Servir à part.';
       dialog.querySelector('#word-link').hidden = true;
@@ -298,7 +298,7 @@ detail.addEventListener('click', event => {
   const entry = dictionary.get(link.dataset.word);
   if (!entry) return;
   event.preventDefault();
-  dialog.querySelector('#word-type').textContent = '✷ ' + entry.category;
+  dialog.querySelector('#word-type').textContent = entry.category;
   dialog.querySelector('#word-title').textContent = entry.name;
   dialog.querySelector('#word-meaning').textContent = entry.definition;
   dialog.querySelector('#word-link').hidden = false;
