@@ -3,7 +3,7 @@
 .masthead nav,.book nav {font-weight:600;font-size:.95rem}
 .masthead nav a,.book nav a {padding:.6rem 0;border-bottom:2px solid transparent}
 .masthead nav a:hover,.book nav a:hover,nav a[aria-current]:not([aria-current=false]) {color:var(--accent);border-color:currentColor}
-.book {padding-block:2rem 4rem;--leaf:#406244}
+.book {padding-block:2rem 4rem;--leaf:var(--green,#406244)}
 .book h1,.book h2,.sum strong,.columns b {font:650 clamp(2.15rem,4vw,3rem)/1.08 var(--serif);letter-spacing:-.045em}
 .book h1 {font-size:clamp(3rem,7vw,6rem);margin:.8rem 0 1.3rem}
 .book h2 {margin:1.8rem 0 1rem}
@@ -15,7 +15,7 @@
 .topline {justify-content:space-between}
 #month,.tabs {display:grid;grid-template-columns:repeat(12,1fr);gap:0;text-align:center;border-block:1px solid var(--border)}
 #month a {padding:.85rem 0}
-#month a[aria-current] {background:var(--accent);color:var(--paper)}
+#month a[aria-current] {background:var(--solid,var(--accent));color:white}
 button:hover i {transform:rotate(-5deg)}
 #lists,.lab,.columns {display:grid;grid-template-columns:1fr 1fr;gap:2rem}
 #lists.year {display:block}
@@ -38,7 +38,7 @@ button:hover i {transform:rotate(-5deg)}
 .lead p:not(.eyebrow) {font-size:1.2rem;line-height:1.55;color:var(--muted)}
 .book article {margin:auto;font-size:1.08rem;line-height:1.7}
 .lab,.columns,.portion {margin:1.8rem 0}
-.lab {background:#f4eadb;border-radius:1rem;padding:clamp(1rem,4vw,2.4rem);align-items:center}
+.lab {background:var(--tint,#f4eadb);border-radius:1rem;padding:clamp(1rem,4vw,2.4rem);align-items:center}
 .book label {display:block;font-weight:600;--tone:#ac4026}
 .book label:nth-child(2) {--tone:#436746}
 .book label:nth-child(3) {--tone:#ab6815}
@@ -80,12 +80,12 @@ button:hover i {transform:rotate(-5deg)}
 #lists:not(.year) section+section {border-color:var(--leaf)}
 .foods {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.5rem}
 .book .foods button {height:100%;padding:.75rem .4rem;border-radius:1rem;display:flex;flex-direction:column;align-items:center;font-size:.93rem;font-weight:600;line-height:1.25;overflow-wrap:anywhere}
-.foods button:hover {background:#f5e9d8;text-decoration:none}
+.foods button:hover {background:var(--tint,#f5e9d8);text-decoration:none}
 .foods i {width:86%;margin-bottom:.55rem}
 .year button {display:flex;align-items:center;text-align:left;gap:.65rem}
 .year i {width:44px}
 .year thead {position:sticky;top:0;background:var(--paper);z-index:1}
-.book .action {color:white;background:var(--accent);padding:.8rem 1.15rem;border-radius:2rem;font-weight:600}
+.book .action {color:white;background:var(--solid,var(--accent));padding:.8rem 1.15rem;border-radius:2rem;font-weight:600}
 .ideas input,.ideas textarea {box-sizing:border-box;display:block;width:100%;background:transparent;padding:.8rem;border:1px solid var(--border);border-radius:.5rem;font:inherit;color:inherit}
 #searchIdeas {display:grid;align-items:center;grid-template-columns:12rem 1fr auto;gap:.65rem;margin:1.5rem 0 .65rem}
 #web {margin:1rem 0;color:var(--accent)}
@@ -115,16 +115,16 @@ button:hover i {transform:rotate(-5deg)}
 .lexicon h1 em {color:var(--accent);font:600 .85em Caveat,cursive;display:inline-block;transform:rotate(-4deg)}
 .lookup-row,#types,#alphabet {display:flex;align-items:center;flex-wrap:wrap;gap:.45rem}
 .lookup-row {margin:2rem 0 1rem;gap:1rem}
-#lookup {flex:1 1 190px;min-width:0;background:#fffaf4;border:1px solid var(--border);padding:.9rem 1rem;border-radius:.65rem;color:inherit}
+#lookup {flex:1 1 190px;min-width:0;background:var(--surface,#fffaf4);border:1px solid var(--border);padding:.9rem 1rem;border-radius:.65rem;color:inherit}
 #reset {font-size:.9rem;color:var(--accent)}
 #types button {border:1px solid var(--border);border-radius:2rem;padding:.5rem 1rem}
 #alphabet {margin:1.5rem 0 1rem;padding:.6rem 0;border-block:1px solid var(--border)}
 #alphabet button {flex:1;min-width:32px;min-height:38px;border-radius:.4rem;font-weight:600;white-space:nowrap}
-#types button[aria-pressed=true],#alphabet button[aria-pressed=true] {background:var(--accent);color:var(--paper)}
+#types button[aria-pressed=true],#alphabet button[aria-pressed=true] {background:var(--solid,var(--accent));color:white}
 #number {color:var(--muted);font-size:.95rem}
 #definitions {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 2rem}
 #definitions section {border-bottom:1px solid var(--border);padding:1.6rem .8rem;scroll-margin:1rem}
-#definitions section:target {background:#f5e7d2;border-radius:.75rem;outline:2px solid var(--accent)}
+#definitions section:target {background:var(--tint,#f5e7d2);border-radius:.75rem;outline:2px solid var(--accent)}
 #definitions small {color:var(--leaf);font-weight:600}
 #definitions h2,#definition h2 {font:650 2rem/1.15 var(--serif);margin:.35rem 0 .75rem;letter-spacing:-.04em}
 #definitions h2 a:hover {color:var(--accent)}

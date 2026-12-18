@@ -53,3 +53,4 @@ if(navigator.standalone || matchMedia('(display-mode: standalone)').matches){
   const {installDock}=await import('./dock.js?v=toque1');
   installDock(nav,navLink,account);
 }
+window.installThemePicker?.(header);

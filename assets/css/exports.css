@@ -3,7 +3,7 @@
   #recipe .recipe-actions.pinned {
     position:fixed!important;inset:0 0 auto;z-index:20;margin:0;
     padding:calc(env(safe-area-inset-top) + 5px) 14px 5px;flex-wrap:nowrap;
-    background:#fcf7eff5;backdrop-filter:blur(16px);border-bottom:1px solid var(--border);
+    background:var(--glass,#fcf7eff5);backdrop-filter:blur(16px);border-bottom:1px solid var(--border);
   }
   .pinned .sticky-recipe-name {display:block;flex:1;min-width:0;font:650 1.13rem/1.2 var(--serif);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .pinned .back-link {display:none}
@@ -26,15 +26,15 @@
 }
 #binder.sharing #export-title,#binder.sharing legend {display:none}
 #binder.sharing #export-size {justify-content:center}
-#binder.sharing .portion-picker {margin:0;gap:.45rem;background:#fffaf4}
+#binder.sharing .portion-picker {margin:0;gap:.45rem;background:var(--surface,#fffaf4)}
 #binder.sharing .portion-picker button {border:1px solid var(--border);background:var(--paper);color:var(--ink);padding:0}
 #binder.sharing .print-options {display:flex;align-items:center;justify-content:center;gap:8px;margin:0;padding:0;border:0}
-#binder.sharing .print-options label,#share .pending-option {position:relative;display:flex;align-items:center;justify-content:center;border:1px solid var(--border);border-radius:24px;font-weight:600;min-height:44px;padding:.5rem .85rem;font-size:.86rem;background:#fffaf4;cursor:pointer}
+#binder.sharing .print-options label,#share .pending-option {position:relative;display:flex;align-items:center;justify-content:center;border:1px solid var(--border);border-radius:24px;font-weight:600;min-height:44px;padding:.5rem .85rem;font-size:.86rem;background:var(--surface,#fffaf4);cursor:pointer}
 #binder.sharing .print-options input,#share .pending-option input {position:absolute;width:1px;height:1px;opacity:0}
-#binder.sharing .print-options label:has(:checked),#share .pending-option:has(:checked) {background:#f9e3d6;border-color:#c98163;color:var(--accent)}
+#binder.sharing .print-options label:has(:checked),#share .pending-option:has(:checked) {background:var(--tint,#f9e3d6);border-color:#c98163;color:var(--accent)}
 .export-dialog label:has(:focus-visible) {outline:2px solid var(--accent)}
 #recipe-sharing:not([hidden]) {display:contents}
-.export-dialog .preview-stage {width:100%;margin:0;aspect-ratio:210/297;background:#f5eede;box-shadow:0 2px 12px #3a251a1c}
+.export-dialog .preview-stage {width:100%;margin:0;aspect-ratio:210/297;background:var(--tint,#f5eede);box-shadow:0 2px 12px #3a251a1c}
 .export-dialog .preview-stage canvas,#meal-share.export-dialog #menu-card {display:block;width:100%;max-width:none;height:auto;aspect-ratio:210/297;margin:0;box-shadow:none}
 #meal-share.export-dialog .menu-name {display:block;font-size:.86rem}
 #meal-share.export-dialog #menu-name {margin-top:5px}
@@ -43,14 +43,14 @@
 .export-dialog .export-actions {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;position:sticky;bottom:-18px;z-index:2;background:var(--paper);padding:10px 0 16px;margin-bottom:-14px}
 .export-dialog:is(#meal-share,#share,#binder) .export-actions :is(a,button) {
   display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:68px;
-  padding:6px 0;border-radius:17px;border:1px solid var(--border);background:#fffaf4;color:var(--accent);
+  padding:6px 0;border-radius:17px;border:1px solid var(--border);background:var(--surface,#fffaf4);color:var(--accent);
   font:600 clamp(.71rem,3.2vw,.86rem) "DM Sans",sans-serif;text-decoration:none;
 }
-.export-dialog:is(#meal-share,#share,#binder) .export-actions button:first-child {background:var(--accent);border-color:var(--accent);color:white}
+.export-dialog:is(#meal-share,#share,#binder) .export-actions button:first-child {background:var(--solid,var(--accent));border-color:var(--accent);color:white}
 .export-actions :is(:disabled,[aria-disabled=true]) {opacity:.55;pointer-events:none}
 #share .exports:not([hidden]) {display:block}
 #share .export-actions {position:static;margin:0}
-#share #plain {width:100%;height:min(33dvh,310px);font-size:1rem;background:#fffaf4}
+#share #plain {width:100%;height:min(33dvh,310px);font-size:1rem;background:var(--surface,#fffaf4)}
 #share #reminders {justify-content:center;gap:8px}
 #share #reminder-help {width:44px}
 @media(max-width:420px){
@@ -61,7 +61,7 @@
 #print-output {display:none}
 @media print {
   @page {size:A4 portrait;margin:0}
-  html:has(#print-output),body:has(#print-output) {padding:0!important;margin:0!important;overflow:visible!important;height:auto!important;background:white}
+  html:has(#print-output),body:has(#print-output) {padding:0!important;margin:0!important;overflow:visible!important;height:auto!important;background:var(--surface,white)}
   body:has(#print-output)>*:not(#print-output),body:has(#print-output) dialog,dialog::backdrop {display:none!important}
   body #print-output {display:block!important;box-sizing:border-box}
   canvas#print-output {width:210mm;height:296.8mm}
