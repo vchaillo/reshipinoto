@@ -32,7 +32,7 @@ function failure(error){
   target.innerHTML='<main class="shell catalog"><p>Cette page n’a pas pu être chargée.</p><button class="filter">Réessayer</button></main>';
   target.querySelector('button').onclick=()=>location.reload();
 }
-async function render(route){
+async function render(route, direction=0){
   controller?.abort();
   const next=controller=new AbortController();
   const {signal}=next;
@@ -64,6 +64,15 @@ async function render(route){
     main.focus({preventScroll:true});
     await mount(signal,navigate);
     if(signal.aborted)return;
+    // Keep chapter arrows stationary while the new chapter slides into place.
+    if(direction && window.matchMedia('(prefers-reduced-motion: no-preference)').matches){
+      const targets=main.querySelectorAll('.chapter-title h2, .tabs, .lead p, article, .next');
+      const animations=[...targets].filter(node=>node.getClientRects().length && node.animate).map(node=>node.animate([
+        {transform:'translateX('+direction*24+'px)',opacity:.25},
+        {transform:'translateX(0)',opacity:1}
+      ],{duration:320,easing:'cubic-bezier(.22,.75,.22,1)'}));
+      signal.addEventListener('abort',()=>animations.forEach(animation=>animation.cancel()),{once:true});
+    }
     if(route.name==='home'&&location.hash==='#recettes')document.getElementById('recettes')?.scrollIntoView();
   }catch(error){
     if(!signal.aborted)failure(error);
@@ -71,13 +80,13 @@ async function render(route){
     if(!signal.aborted){progress.hidden=true;outlet.inert=false;}
   }
 }
-function navigate(href,replace=false){
+function navigate(href,replace=false,direction=0){
   const url=new URL(href,root);
   const route=identify(url);
   if(!route)return;
   const oldURL=location.href;
   history[replace?'replaceState':'pushState'](null,'',route.href);
-  if(current!==route.key)return render(route);
+  if(current!==route.key)return render(route,direction);
   if(oldURL!==location.href)window.dispatchEvent(new HashChangeEvent('hashchange',{oldURL,newURL:location.href}));
   else window.scrollTo({top:0,behavior:'smooth'});
 }
@@ -131,7 +140,10 @@ async function boot(){
     const target=internal(event);
     if(!target||target.name==='missing')return;
     event.preventDefault();
-    navigate(target.href);
+    const chapter=anchor?.closest('.nutrition-guide');
+    const direction=chapter && anchor.matches('.chapter-back') ? -1 :
+      chapter && anchor.matches('.chapter-forward,.next') ? 1 : 0;
+    navigate(target.href,false,direction);
   });
   document.addEventListener('pointerover',event=>{
     const route=internal(event);
