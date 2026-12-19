@@ -35,7 +35,7 @@ with TemporaryDirectory() as work, sync_playwright() as pw:
     (path/'firebase-firestore.js').write_text("""
     export const getFirestore=()=>'',doc=(...p)=>p.filter(Boolean).join('/'),collection=doc,query=p=>p,where=()=>null;
     export const onSnapshot=(ref,opts,next)=>{setTimeout(()=>next({metadata:{},docs:[]}),1);return ()=>{}};
-    const rows=await (await fetch(new URL('data/recipes.json',import.meta.url))).json();
+    const rows=FIXTURE_ROWS;
     const snap=(id,value)=>({id,data:()=>value,exists:()=>!!value});
     const group={id:'g',name:'Collection privée',ids:['recipe-personal']};
     export async function getDocFromServer(key){
@@ -49,7 +49,7 @@ with TemporaryDirectory() as work, sync_playwright() as pw:
       const personal={...rows[0],name:'Recette privée',ownerId:'alice',status:'private',inBook:true,photo:'assets/images/aioli.webp'};
       return {docs:path==='recipes'?rows.slice(0,-1).map(r=>snap(r.id,{...r,status:'published'})):path==='users/alice/recipes'?[snap('recipe-personal',personal)]:[]};
     }
-    """)
+    """.replace("FIXTURE_ROWS",(root/"data/recipes.json").read_text()))
     Thread(target=server.serve_forever,daemon=True).start()
     def launch(offline):
         context=pw.chromium.launch_persistent_context(str(Path(work)/'profile'),executable_path=shutil.which('google-chrome') or shutil.which('chromium'),offline=offline,viewport={'width':390,'height':844},args=['--no-sandbox'])
