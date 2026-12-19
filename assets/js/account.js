@@ -93,21 +93,26 @@ async function memberCache(){
   throw Error('Notebook unavailable offline');
 }
 let syncTask;
-async function syncMember(){
+async function syncMember(current){
   if(!account.user||!cloud||readOnly()||signedOut)return;
   const uid=account.user.uid;
-  const pointer=await api.getDocFromServer(api.doc(profileRef,'books','main'));
-  const book=pointer.exists()?decodeBook((await api.getDocFromServer(api.doc(db,'books',pointer.data().token))).data()):null;
-  const source=account.owner?api.query(api.collection(db,'recipes'),api.where('ownerId','==',uid)):api.collection(profileRef,'recipes');
-  const personal=(await api.getDocsFromServer(source)).docs.map(readRecipe).filter(Boolean);
+  let book=current?.book,personal=current?.rows;
+  if(!current){
+    const pointer=await api.getDocFromServer(api.doc(profileRef,'books','main'));
+    book=pointer.exists()?decodeBook((await api.getDocFromServer(api.doc(db,'books',pointer.data().token))).data()):null;
+    // The catalog already holds all published recipes, including the admin's.
+    const source=account.owner?api.query(api.collection(db,'recipes'),api.where('status','in',
+      ['private','incomplete','review','find','try','refine','submitted'])):api.collection(profileRef,'recipes');
+    personal=(await api.getDocsFromServer(source)).docs.map(readRecipe).filter(Boolean);
+  }
   if(signedOut||auth.currentUser?.uid!==uid||readOnly())return;
   const saved=[...profile.saved];
-  const rows=personal.filter(r=>!account.owner||r.status!=='published');
+  const rows=personal.filter(r=>mine(r)&&r.status!=='published');
   await saveCache('member',{uid,owner:account.owner,saved,rows,view:account.view,book,time:Date.now()});
 }
-function syncLater(){
+function syncLater(current){
   if(!cloud||readOnly()||signedOut)return;
-  syncTask=(syncTask||Promise.resolve()).then(syncMember).catch(()=>window.dispatchEvent(new Event('offline-storage-error')));
+  syncTask=(syncTask||Promise.resolve()).then(()=>syncMember(current)).catch(()=>window.dispatchEvent(new Event('offline-storage-error')));
 }
 export const ready=initialize().then(async()=>{
   if(!account.user)return;
@@ -217,7 +222,7 @@ function readRecipe(snapshot){
     yield:amount?{base:amount,unit,plural}:null};
 }
 export function mine(r){return !!account.user && (!cloud||r.ownerId===account.user.uid);}
-// Share a short-lived public snapshot between views. Never cache private records.
+// Reuse the public query across views. Private entries stay in the account snapshot.
 let snapshot,expires=0;
 export async function catalog(manage=false){
   if(manage||!cloud)return readCatalog(manage);
@@ -305,8 +310,8 @@ async function readCatalog(manage){
     await importEdition().catch(error=>console.warn('Catalog import deferred',error.code));
     const own=await load(api.where('ownerId','==',account.user.uid));
 
-    const published=await load(api.where('status','==','published'));
-    const external=published.filter(r=>!mine(r));
+    const published=await catalog();
+    const external=published.filter(r=>!mine(r)&&(r.id!==releaseId||r.ownerId));
     // Only claim records still published at commit time. Never touch member documents.
     for(const row of external){
       const ref=api.doc(db,'recipes',row.id);
@@ -599,7 +604,7 @@ export async function loadBook(rows){
       return {...current,saved:next};
     });
   }
-  if(rows)syncLater();
+  if(rows)syncLater({rows,book:decodeBook(data)});
   return bookState={...decodeBook(data),ref,token};
 }
 

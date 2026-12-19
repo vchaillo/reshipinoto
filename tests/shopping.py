@@ -81,7 +81,7 @@ with sync_playwright() as runtime:
     expect(page.locator('.cart-jump')).to_have_count(0)
     expect(page.locator('#recipe .back-link')).to_have_count(0)
     page.click('#share-one')
-    page.fill('#export-count','3')
+    for _ in range(3): page.click('#export-minus')
     page.click('#as-text')
     text=page.input_value('#text-preview')
     assert '3 personnes' in text and '½ kg' in text and 'Budget estimé' not in text and 'Repères nutritionnels' not in text,text
@@ -99,7 +99,7 @@ with sync_playwright() as runtime:
     assert int.from_bytes(image[20:24],"big")==2970
     page.keyboard.press('Escape')
     page.click('#share-one')
-    page.fill('#export-count','9')
+    for _ in range(3): page.click('#export-plus')
     page.evaluate('window.print=()=>window.previewReady=true')
     page.click('#print-now')
     page.wait_for_function('window.previewReady')

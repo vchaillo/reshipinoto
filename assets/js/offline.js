@@ -41,13 +41,17 @@ export function install(root){
   async function paint(){
     const node=document.getElementById('offline-info');
     if(!node)return;
-    const [catalog,member]=await Promise.all([readCache('catalog'),readCache('member')]);
+    const {ready:loaded,account}=await import('./account.js?v=flow1');
+    await loaded;
+    const [catalog,saved]=await Promise.all([readCache('catalog'),account.user?readCache('member'):null]);
+    const member=saved&&saved.uid===account.user?.uid?saved:null;
+    const size=member&&catalog?member.rows.length+catalog.rows.filter(r=>member.owner||member.saved.includes(r.id)).length:0;
     const date=catalog?new Date(catalog.time).toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short'}):'';
     const count=catalog?.rows.length;
     node.textContent=problem?'Stockage hors ligne indisponible sur cet appareil.':
-      !catalog||!ready?(readOnly()?'Copie hors ligne incomplète. Reconnecte-toi pour la préparer.':'Préparation de la lecture hors ligne…'):
+      !catalog||!ready||(account.user&&!member)?(readOnly()?'Copie hors ligne incomplète. Reconnecte-toi pour la préparer.':'Préparation de la lecture hors ligne…'):
       (partial?'Téléchargement incomplet':'Disponible hors ligne')+' · '+count+' recettes'+
-      (member?' · Carnet : '+member.rows.length+' fiches':'')+' · '+date;
+      (member?' · Carnet : '+size+' fiches':'')+' · '+date;
   }
   const banner=document.createElement('div');
   banner.className='offline-banner';
@@ -55,8 +59,11 @@ export function install(root){
   banner.textContent='Hors ligne · Lecture seule';
   document.body.prepend(banner);
   function refresh(){
-    html.classList.toggle('offline-mode',!navigator.onLine);
-    for(const modal of document.querySelectorAll('dialog[open]:not(#meal-picker):not(#cook)'))if(!navigator.onLine)modal.close();
+    if(!navigator.onLine){
+      html.classList.add('offline-mode');
+      banner.textContent='Hors ligne · Lecture seule';
+    }
+    // Never close an open editor and lose unsaved changes on a connection drop.
     paint();
   }
   refresh();
