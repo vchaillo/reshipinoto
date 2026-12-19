@@ -175,7 +175,6 @@ const files=[
   "data/groups.js",
   "data/market.js",
   "data/produce.js",
-  "data/recipes.json",
   "index.html",
   "importer/index.html",
   "nutrition/index.html",
