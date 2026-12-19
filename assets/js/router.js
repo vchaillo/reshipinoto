@@ -1,3 +1,4 @@
+import {install,readOnly} from './offline.js';
 const root=new URL('../../',import.meta.url);
 const pages=new Map(Object.entries({
   missing:'missing',home:'app',menu:'week',panier:'shopping',profil:'profile',carnet:'ideas',importer:'ideas',
@@ -5,7 +6,7 @@ const pages=new Map(Object.entries({
   assiette:'learn',etiquettes:'learn'
 }));
 const aliases={index:'',semaine:'menu',idees:'importer'};
-const load=name=>name==='menu'?import('./week.js?v=mark2'):name==='home'?import('./app.js?v=review1'):import('./'+pages.get(name)+'.js?v=review1');
+const load=name=>name==='menu'?import('./week.js?v=mark2'):name==='home'?import('./app.js?v=offline1'):import('./'+pages.get(name)+'.js?v=offline1');
 const base=document.querySelector('base');
 base.href=root.href;
 let current,controller,progress,outlet;
@@ -49,6 +50,10 @@ async function render(route, direction=0){
       if(signal.aborted)return;
       if(!account.user||(route.name==='importer'&&!account.owner))return navigate('profil/',true);
     }
+    if(readOnly()&&(reading||['menu','panier','importer'].includes(route.name))){
+      outlet.innerHTML='<main class="shell book"><h1>Connexion nécessaire</h1><p>Cette rubrique nécessite Internet.</p><a class="filter" href="./">Mes recettes hors ligne</a></main>';
+      return;
+    }
     const view=reading?'home':route.name;
     const {mount}=await load(view);
     if(signal.aborted)return;
@@ -65,6 +70,7 @@ async function render(route, direction=0){
     main.tabIndex=-1;
     main.focus({preventScroll:true});
     await mount(signal,navigate,reading||null);
+    window.dispatchEvent(new Event('route-rendered'));
     if(signal.aborted)return;
     // Keep chapter arrows stationary while the new chapter slides into place.
     if(direction && window.matchMedia('(prefers-reduced-motion: no-preference)').matches){
@@ -104,7 +110,7 @@ async function boot(){
   const route=identify(new URL(location.href));
   history.replaceState(null,'',route.href);
   if(!document.getElementById('outlet')){
-    const response=await fetch(new URL('index.html?v=review1',root));
+    const response=await fetch(new URL('index.html?v=offline1',root));
     if(!response.ok)throw Error('Missing application shell');
     const shell=new DOMParser().parseFromString(await response.text(),'text/html');
     for(const node of shell.head.querySelectorAll('meta[name=description],link:not([rel=manifest]):not([rel=apple-touch-icon])')){
@@ -123,6 +129,7 @@ async function boot(){
     img.alt='';
     img.src='assets/images/recipe-notebook.webp';
   },true);
+  install(root);
   progress=document.getElementById('route-progress');
   outlet=document.getElementById('outlet');
   import('./navigation.js?v=mark2').then(activeLinks).catch(console.error);

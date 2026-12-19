@@ -1,6 +1,7 @@
-import {gallery,heading,editGroup} from './collections.js?v=review1';
+import {readOnly} from './offline.js';
+import {gallery,heading,editGroup} from './collections.js?v=offline1';
 import {saveGroup} from './account.js?v=flow1';
-import {controls} from './notebook.js?v=review1';
+import {controls} from './notebook.js?v=offline1';
 import { minutes, prepTag } from './prep.js';
 import { icon } from './ink.js?v=tiles1';
 import { recipeFilters } from './filters.js?v=rice1';
@@ -73,7 +74,7 @@ export async function studio(notebook,signal,navigate){
   feedback.className='review-feedback';
   const review=document.createElement('section');
   review.className='review-list';
-  if(notebook&&cloud){
+  if(notebook&&cloud&&!readOnly()){
     get('book-state').after(feedback,review);
     try{inbox=await proposals();}
     catch{feedback.textContent='Propositions momentanément indisponibles.';}
