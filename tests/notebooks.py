@@ -39,7 +39,7 @@ def check_notebooks(browser, root):
     }
     """
     for width in [390, 1366]:
-        page=browser.new_page(viewport={'width':width,'height':844})
+        page=browser.new_page(service_workers="block",viewport={'width':width,'height':844})
         page.set_default_timeout(5000)
         errors=[]
         page.on('pageerror',lambda error: errors.append(str(error)))

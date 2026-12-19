@@ -3,9 +3,12 @@ from playwright.sync_api import sync_playwright,expect
 import os
 from urllib.parse import urlparse, parse_qs
 
+import subprocess,sys
+subprocess.run([sys.executable,"-u","tests/offline.py"],check=True)
+
 with sync_playwright() as runtime:
     browser=runtime.chromium.launch(channel='chrome')
-    page=browser.new_page(viewport={'width':390,'height':844})
+    page=browser.new_page(service_workers="block",viewport={'width':390,'height':844})
     page.set_default_timeout(6000)
     errors=[]
     page.on('pageerror',lambda error: errors.append(str(error)))

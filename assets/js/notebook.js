@@ -1,3 +1,4 @@
+import {readOnly} from './offline.js';
 import {loadBook,updateBook,cloud} from './account.js?v=flow1';
 import {icon} from './ink.js';
 import {ask} from './dialogs.js';
@@ -48,6 +49,7 @@ export async function controls(signal,rows){
   }
   if(signal.aborted)return null;
   const host=byId('main');
+  if(readOnly()){styleBook(host,book);state.hidden=true;return book;}
   const dialog=document.createElement('dialog');
   dialog.className='book-dialog';
   dialog.setAttribute('aria-labelledby','book-heading');

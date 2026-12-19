@@ -1,3 +1,4 @@
+import {readCache,saveCache,clearMember,readOnly,markOffline} from './offline.js';
 import { firebaseConfig } from './firebase-config.js';
 import { chefFor } from './chefs.js?v=flow1';
 import { localRecipes } from './local-recipes.js?v=dates1';
@@ -35,6 +36,16 @@ async function initialize(){
   auth=identity.getAuth(instance);
   await auth.authStateReady();
   const user=auth.currentUser;
+  identity.onAuthStateChanged(auth,async next=>{
+    if(next?.uid!==user?.uid){
+      signedOut=true;
+      await clearMember();
+      location.reload();
+    }
+  });
+  const previous=await readCache('member');
+  if(previous&&previous.uid!==user?.uid)await clearMember();
+  if(readOnly())return restoreMember(user);
   marker=api.doc(db,'system/catalog');
   // Stay on the public snapshot until the atomic import has committed.
   const snapshot=await Promise.race([
@@ -65,9 +76,38 @@ async function initialize(){
   account.user=user;
   account.owner=!account.member;
   await openPlanner(user.uid);
-  identity.onAuthStateChanged(auth,next=>{
-    if(next?.uid!==user.uid)location.reload();
-  });
+
+}
+let signedOut=false;
+async function restoreMember(user){
+  markOffline();
+  if(!user)return;
+  const saved=await readCache('member');
+  if(!saved||saved.uid!==user.uid||signedOut)return;
+  Object.assign(account,{user,owner:saved.owner,seeded:true,view:saved.view});
+  profile.saved=saved.saved;
+}
+async function memberCache(){
+  const data=await readCache('member');
+  if(!signedOut&&data&&data.uid===auth?.currentUser?.uid&&data.uid===account.user?.uid)return data;
+  throw Error('Notebook unavailable offline');
+}
+let syncTask;
+async function syncMember(){
+  if(!account.user||!cloud||readOnly()||signedOut)return;
+  const uid=account.user.uid;
+  const pointer=await api.getDocFromServer(api.doc(profileRef,'books','main'));
+  const book=pointer.exists()?decodeBook((await api.getDocFromServer(api.doc(db,'books',pointer.data().token))).data()):null;
+  const source=account.owner?api.query(api.collection(db,'recipes'),api.where('ownerId','==',uid)):api.collection(profileRef,'recipes');
+  const personal=(await api.getDocsFromServer(source)).docs.map(readRecipe).filter(Boolean);
+  if(signedOut||auth.currentUser?.uid!==uid||readOnly())return;
+  const saved=[...profile.saved];
+  const rows=personal.filter(r=>!account.owner||r.status!=='published');
+  await saveCache('member',{uid,owner:account.owner,saved,rows,view:account.view,book,time:Date.now()});
+}
+function syncLater(){
+  if(!cloud||readOnly()||signedOut)return;
+  syncTask=(syncTask||Promise.resolve()).then(syncMember).catch(()=>window.dispatchEvent(new Event('offline-storage-error')));
 }
 export const ready=initialize().then(async()=>{
   if(!account.user)return;
@@ -84,8 +124,27 @@ export const ready=initialize().then(async()=>{
     await saveOptions({food:{noEggs:!!previous.noEggs,noDairy:!!previous.noDairy}});
     localStorage.removeItem(key);
   }catch{ /* Storage may be disabled or the previous browser value invalid. */ }
-}).catch(()=>{account.error=true;});
+ }).catch(async error=>{
+  if(!cloud||error.code==='permission-denied'||error.message==='Open database'){
+    account.error=true;
+    if(cloud)await clearMember();
+    return;
+  }
+  await restoreMember(auth?.currentUser);
+});
+if(cloud)ready.then(async()=>{
+  if(account.error||readOnly())return;
+  try{
+    const rows=await catalog();
+    if(!readOnly()){
+      const {featured}=await import('./collections.js?v=offline1');
+      await siteGroups(featured(rows));
+      syncLater();
+    }
+  }catch{}
+});
 export async function connect(){
+  if(cloud&&readOnly())throw Error('Connection required');
   if(cloud && !auth)throw Error("Unavailable");
   if(cloud){
     const provider=new identity.GoogleAuthProvider();
@@ -96,11 +155,16 @@ export async function connect(){
   location.reload();
 }
 export async function disconnect(){
-  if(cloud)await identity.signOut(auth);
+  if(cloud){
+    signedOut=true;
+    await clearMember();
+    await identity.signOut(auth);
+  }
   else localStorage.removeItem(demoKey);
   location.reload();
 }
 export async function saveProfile(changes,food){
+  if(cloud&&readOnly())throw Error('Connection required');
   if(!account.user || account.error)throw Error('Profile unavailable');
   const next={...profile,...changes};
   if(food)await saveOptions({food},next);
@@ -119,6 +183,7 @@ export async function saveProfile(changes,food){
   }
   if(!cloud)localStorage.setItem(profileKey,JSON.stringify(next));
   Object.assign(profile,next);
+  syncLater();
 }
 async function originals(){
   const response=await fetch('data/recipes.json');
@@ -158,11 +223,27 @@ export async function catalog(manage=false){
   if(manage||!cloud)return readCatalog(manage);
   if(!snapshot||Date.now()>=expires){
     expires=Date.now()+45000;
-    const pending=readCatalog(false);
+    const pending=publicRows();
     snapshot=pending;
     pending.catch(()=>{if(snapshot===pending)snapshot=null;});
   }
   return (await snapshot).map(recipe=>({...recipe}));
+}
+async function publicRows(){
+  await ready;
+  if(!readOnly()&&!account.error){
+    try{
+      const rows=await readCatalog(false);
+      await saveCache('catalog',{rows,time:Date.now()});
+      return rows;
+    }catch(error){
+      if(error.code==='permission-denied')throw error;
+      markOffline();
+    }
+  }
+  const stored=await readCache('catalog');
+  if(stored)return stored.rows;
+  throw Error('First visit requires a connection');
 }
 // Serve the published edition until an authenticated admin imports it once.
 // Keep a receipt even after deletion so an unpublished dessert cannot reappear.
@@ -205,6 +286,11 @@ async function importEdition(){
 }
 async function readCatalog(manage){
   await ready;
+  if(cloud&&manage&&readOnly()){
+    const data=await memberCache();
+    const publicRows=await catalog();
+    return data.rows.concat(publicRows.filter(r=>data.owner||data.saved.includes(r.id)));
+  }
   if(manage && !account.user)throw Error('Sign in first');
   if(cloud){
     const ref=api.collection(db,'recipes');
@@ -244,10 +330,12 @@ async function readCatalog(manage){
 export async function privateRecipe(id){
   if(account.owner&&!cloud)return (await catalog(true)).find(r=>r.id===id);
   if(!account.user||!cloud||!/^[a-z0-9-]+$/.test(id))return null;
+  if(readOnly())return (await memberCache()).rows.find(r=>r.id===id);
   const doc=await api.getDocFromServer(recipeRef(id));
   return doc.exists()?readRecipe(doc):null;
 }
 export async function writeRecipe(recipe,remove=false){
+  if(cloud&&readOnly())throw Error('Connection required');
   if(!account.user||account.error||(cloud&&!account.seeded))throw Error('Sign in first');
   const {managed,allergens,...record}=recipe;
   if(!account.owner&&record.status==='published')throw Error('Admin required');
@@ -277,8 +365,10 @@ export async function writeRecipe(recipe,remove=false){
   recipe.ownerId=record.ownerId;
   recipe.inBook=record.inBook;
   recipe.privateInBook=record.privateInBook;
+  refreshCopies();
 }
 export async function proposals(){
+  if(cloud&&readOnly())throw Error('Connection required');
   if(!account.user||!cloud)return [];
   const constraint=account.owner?api.where('status','==','pending'):api.where('ownerId','==',account.user.uid);
   const docs=await api.getDocsFromServer(api.query(api.collection(db,'submissions'),constraint));
@@ -288,6 +378,7 @@ export async function proposals(){
   });
 }
 export async function propose(row,cancel){
+  if(cloud&&readOnly())throw Error('Connection required');
   if(account.owner||!mine(row)||(!cancel&&isDraft(row)))throw Error('Invalid proposal');
   const ownerId=account.user.uid;
   const ref=api.doc(db,'submissions',ownerId+'_'+row.id);
@@ -298,6 +389,7 @@ export async function propose(row,cancel){
   await api.setDoc(ref,{sourceId:row.id,ownerId,recipe,status:'pending',version:crypto.randomUUID()});
 }
 export async function decide(item,accept,book){
+  if(cloud&&readOnly())throw Error('Connection required');
   if(!account.owner||!book)throw Error('Admin required');
   const ref=api.doc(db,'submissions',item.key);
   const id='recipe-'+crypto.randomUUID();
@@ -315,7 +407,7 @@ export async function decide(item,accept,book){
     tx.update(book.ref,{saved:api.arrayUnion(id)});
     return record;
   });
-  if(result){book.saved.push(id);snapshot=null;}
+  if(result){book.saved.push(id);snapshot=null;refreshCopies();}
   return result;
 }
 
@@ -346,6 +438,7 @@ function updateBasket(cart,options,nextProfile){
   return task;
 }
 export async function saveOptions(options,nextProfile){
+  if(cloud&&readOnly())throw Error('Connection required');
   if(!account.user)throw Error('Sign in first');
   if(cloud)applyOptions(await updateBasket(null,options,nextProfile));
   else{
@@ -399,6 +492,7 @@ export function readPlan(id){
   return JSON.parse(plans.get(id)||'null');
 }
 export function savePlan(id,value){
+  if(cloud&&readOnly())throw Error('Connection required');
   const json=JSON.stringify(value);
   if(!cloud){localStorage.setItem('demo.'+id,json);return;}
   if(!account.user)throw Error('Sign in first');
@@ -412,6 +506,7 @@ export function savePlan(id,value){
 
 // Append to the latest week, including changes made on another device.
 export async function appendToWeek(id,index,recipeId){
+  if(cloud&&readOnly())throw Error('Connection required');
   if(!account.user||!/^week-\d{4}-\d{2}-\d{2}$/.test(id)||!Number.isInteger(index)||index<0||index>=14)throw Error('Invalid planner slot');
   function merge(state){
     const slots=Array.from({length:14},(_,i)=>[...(state?.slots?.[i]||[])]);
@@ -445,7 +540,13 @@ export function isDraft(r){
   return !['private','published'].includes(r.status)||!hasContent('Ingrédients')||!hasContent('Préparation');
 }
 let bookState;
+function refreshCopies(){
+  if(!cloud)return;
+  syncLater();
+  if(account.owner)catalog().catch(()=>{});
+}
 export async function loadBook(rows){
+  if(cloud&&readOnly())return (await memberCache()).book||{title:'Mon carnet',groups:[],saved:[],font:'serif',color:'clay'};
   if(!account.user||!cloud)throw Error('Cloud account required');
   const pointer=api.doc(profileRef,'books','main');
   const token=await api.runTransaction(db,async tx=>{
@@ -498,6 +599,7 @@ export async function loadBook(rows){
       return {...current,saved:next};
     });
   }
+  if(rows)syncLater();
   return bookState={...decodeBook(data),ref,token};
 }
 
@@ -519,6 +621,7 @@ function publicEntry(record){
     ingredients:lines('Ingrédients'),steps:lines('Préparation'),cooking:lines('Cuisson')};
 }
 export async function updateBook(settings){
+  if(cloud&&readOnly())throw Error('Connection required');
   const book=bookState;
   if(!book)throw Error('No book');
   if('active' in settings)await api.updateDoc(book.ref,{active:settings.active});
@@ -529,8 +632,16 @@ export async function updateBook(settings){
     tx.update(book.ref,{title:settings.title,font:settings.font,saved});
   });
   Object.assign(book,settings);
+  syncLater();
 }
 export async function siteGroups(fallback){
+  if(!cloud)return fallback;
+  if(readOnly())return await readCache('groups')||fallback;
+  const groups=await remoteGroups(fallback);
+  await saveCache('groups',groups);
+  return groups;
+}
+async function remoteGroups(fallback){
   if(!cloud)return fallback;
   try{
     const groups=(await api.getDocFromServer(collectionRef())).data()?.groups;
@@ -541,6 +652,7 @@ export async function siteGroups(fallback){
   catch{return fallback;}
 }
 export async function saveGroup(book,group,remove,rows){
+  if(cloud&&readOnly())throw Error('Connection required');
   book.groups=await api.runTransaction(db,async tx=>{
     const current=(await tx.get(book.ref)).data();
     const groups=decodeBook(current).groups.filter(item=>item.id!==group.id);
@@ -556,12 +668,16 @@ export async function saveGroup(book,group,remove,rows){
     tx.update(book.ref,{saved});
     return groups;
   });
+  syncLater();
+  if(account.owner)await siteGroups([]);
 }
 export async function listFavorite(id,include){
+  if(cloud&&readOnly())throw Error('Connection required');
   const update=include?api.arrayUnion(id):api.arrayRemove(id);
   await api.updateDoc(bookState.ref,{saved:update});
   bookState.saved=bookState.saved.filter(key=>key!==id);
   if(include)bookState.saved.push(id);
+  syncLater();
 }
 function sharedRecipe(doc){
   const data=doc.data();
@@ -581,6 +697,7 @@ function sharedRecipe(doc){
   return recipe.name&&!isDraft(recipe)?recipe:null;
 }
 export async function readBook(token){
+  if(cloud&&readOnly())throw Error('Connection required');
   await ready;
   if(!cloud||!/^[-a-f0-9]{36}$/.test(token))throw Error('Invalid link');
   const ref=api.doc(db,'books',token);

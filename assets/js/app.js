@@ -1,7 +1,7 @@
-import {gallery,heading,featured} from './collections.js?v=review1';
+import {gallery,heading,featured} from './collections.js?v=offline1';
 import { openCalendar } from './recipe-calendar.js';
 import { prepTag } from './prep.js';
-import { setupMealPicker } from './meal-picker.js?v=review1';
+import { setupMealPicker } from './meal-picker.js?v=offline1';
 import { icon } from './ink.js?v=tiles1';
 import { cookingMode } from './cooking.js?v=meal1';
 import { suggest } from './missing.js';
@@ -74,7 +74,7 @@ async function start() {
       return;
     }
     if(signal.aborted)return;
-    const {styleBook}=await import('./notebook.js?v=review1');
+    const {styleBook}=await import('./notebook.js?v=offline1');
     if(signal.aborted)return;
     const host=home.closest('main');
     host.classList.add('public-catalog');

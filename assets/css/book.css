@@ -164,3 +164,13 @@
 .review-list .album-bar {padding-bottom:1rem}
 .album-dialog .site-group {display:flex;align-items:center;gap:.65rem}
 .album-dialog .site-group input {width:20px;height:20px;flex:none;accent-color:var(--accent)}
+.offline-banner {display:none}
+.offline-mode .offline-banner {
+  display:block;background:var(--cream,#f7efe5);color:var(--ink,#302620);
+  font:600 .85rem/1.35 system-ui;text-align:center;padding:.5rem 1rem;
+}
+.offline-banner button {color:var(--accent);font:inherit;text-decoration:underline}
+.offline-mode :is(.book-actions,[data-op],[data-new],[data-add],[data-edit],#bookmark,#add-cart,.schedule-row,
+ #login,#preferences,.review-list,.import-recipe,a[href="importer/"],#edit-chef.unset) {display:none!important}
+.offline-mode #edit-chef {pointer-events:none}
+#offline-info {line-height:1.55}
