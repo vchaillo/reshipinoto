@@ -1,10 +1,10 @@
 // Vector plates share a 200 × 120 drawing surface, with dashed guides for cuts.
-const gold='#f5c561',cream='#ffedc5',red='#e47646',green='#96b892',steel='#b1cfcd',dark='#8f4834',white='#fffaf1';
+const gold='#edbd71',cream='#ffedc5',red='#d77c59',green='#96b892',steel='#b1cfcd',dark='#8f4834',white='#fffaf1';
 const path=(d,c='none')=>`<path d="${d}" fill="${c}"/>`;
 const oval=(x,y,w,h,c)=>`<ellipse cx="${x}" cy="${y}" rx="${w}" ry="${h}" fill="${c}"/>`;
 const tile=(n,dx,dy,shape)=>Array.from({length:n},(_,i)=>`<g transform="translate(${dx*i} ${dy*i})">${shape}</g>`).join('');
-const guide=d=>`<path d="${d}" fill="none" stroke="#ad3020" stroke-width="3" stroke-dasharray="5 5"/>`;
-const arrow=d=>`<path d="${d}" stroke="#ad3020" stroke-width="3" fill="none"/>`;
+const guide=d=>`<path d="${d}" fill="none" stroke="#b14630" stroke-width="3" stroke-dasharray="5 5"/>`;
+const arrow=d=>`<path d="${d}" stroke="#b14630" stroke-width="3" fill="none"/>`;
 const bowl=path('M39 58Q48 106 100 106T161 58Z',steel)+oval(100,58,61,13,cream);
 const pot=path('M49 54H25v8h24m102 0h24v-8h-24',dark)+path('M46 45v42q0 17 54 17t54-17V45',steel)+oval(100,45,54,11,cream);
 const pan=path('M136 67l48-33q10-2 6 8l-50 37',dark)+path('M20 68Q30 100 84 100t64-32',steel)+oval(84,68,64,16,cream);
@@ -75,7 +75,57 @@ const art={
  flat:pan+oval(86,61,52,16,gold)+tile(4,18,0,oval(58,60,3,2,dark)),
  pleat:path('M22 84Q100-41 178 84Q100 102 22 84Z',cream)+tile(5,19,0,path('M56 48l12 20-2-26',gold))
 };
+// Keep the food recognisable across consecutive gestures.
+const board=path('M22 30H178Q188 30 188 40V89Q188 99 178 99H22Q12 99 12 89V40Q12 30 22 30Z','#efd9b7');
+const knife=path('M92 44L148 9Q157 5 160 16L103 51Z',dark)+path('M92 44L30 83Q58 92 110 61Z',steel);
+const butterPat=path('M59 54L115 37L140 49V71L84 88L59 75ZM59 54L84 66L140 49M84 66V88',gold);
+const greens=tile(5,3,7,path('M45 46Q79 55 146 37Q153 37 148 43Q92 61 45 52Z',green));
+const roast=path('M32 63C41 29 90 25 153 46L169 68Q145 103 41 83Z',dark)+path('M39 64Q74 37 151 52Q178 63 148 77Q93 92 39 75Z','#eaa389');
+const stripes=tile(4,0,6,path('M55 60Q110 47 142 58'));
+const chocolate=tile(3,27,0,path('M57 53l16-9 10 5v12l-16 9-10-5ZM57 53l10 5 16-9M67 58v12','#8d5741'));
+const spatula=path('M103 61L145 12Q151 7 155 18L114 66Z',cream)+path('M85 65L103 40L125 56L109 77Q77 90 85 65Z',red);
+const swirl=path('M58 60C72 49 146 49 140 60S70 68 84 59Q96 54 113 59');
+const panOfRice=pan+tile(3,0,6,tile(8,11,0,oval(45,61,4,2,white)));
+const tomato=oval(98,43,23,21,red)+path('M90 28l16 10m-15 0 15-10');
+const mold=path('M32 48L42 86Q100 111 158 86L168 48Z',steel)+oval(100,48,68,19,white)+oval(100,50,59,13,cream);
+const dough=path('M33 51Q100 85 167 51L160 79Q100 108 40 79Z',gold)+oval(100,50,67,20,gold)+oval(100,52,56,13,cream);
+const starch=tile(4,20,0,oval(68,46,3,2,white));
+const sheet=path('M60 26L118 15L138 60L81 72Z','#d4e5e3')+path('M72 24L92 69M92 21L112 65M110 18L130 61M67 41L124 30M74 56L131 45');
+const steamBowl=pot+path('M34 33Q100 116 166 33Z',white)+oval(100,33,66,13,cream);
+Object.assign(art,{
+  slice:board+path('M43 80Q43 30 88 30T133 80Z',cream)+tile(4,10,0,path('M69 80Q64 53 89 31'))+knife,
+  rings:tile(5,23,0,path('M18 77C18 12 90 12 90 77Q55 13 24 82Z',cream)),
+  herbs:tile(4,31,2,path('M26 73Q20 20 57 39T52 78Q26 74 40 51T69 70L82 81L76 87L63 79Q46 51 46 66Q66 76 64 51Q39 23 34 71Z',green)),
+  chickenCuts:board+tile(5,19,2,path('M40 77Q28 65 67 36Q82 32 77 48L51 83Z M40 77Q41 58 76 39',cream))+path('M139 60Q132 35 154 40Q172 47 156 66L170 82L161 87Z',gold),
+  checkFish:filet+arrow('M52 24H134l-8-7m8 7-8 7M52 24l8-7m-8 7 8 7'),
+  skin:board+path('M22 80H172L159 87H22Z',steel)+path('M55 78Q96 26 167 47L172 78Z','#f69773')+path('M24 69L132 75L102 80H24Z',white)+arrow('M67 94H22l6-5m-6 5 6 5'),
+  beef:board+roast+stripes,against:board+roast+stripes+tile(4,23,0,guide('M74 39L55 87')),
+  meatSlices:board+tile(5,22,1,path('M33 72Q24 62 62 37Q88 34 68 60L47 82Z M39 72L68 42','#e39a84')),
+  greenPot:pot+greens,greenCold:bowl+greens+oval(54,56,7,6,white)+oval(123,46,7,6,white),
+  tomatoHot:pot+tomato+puff,tomatoCold:bowl+tomato+tile(2,80,0,path('M49 40l16-3 3 19-16 3Z',steel)),
+  omelette:pan+path('M38 61Q48 42 125 55Q139 65 119 73Q61 81 38 61Z',gold)+path('M53 59Q93 69 121 60'),
+  pat:oval(100,75,76,23,white)+butterPat,
+  brush:mold+path('M76 53L121 10Q128 6 132 16L90 64Z',dark)+path('M63 51L80 34L100 52L80 68ZM71 55l10-10m-3 16 11-11',gold),
+  dust:mold+starch+tile(4,19,0,oval(78,55,2,2,white))+arrow('M42 34Q96-6 152 33l-4-10m4 10-11 2'),
+  corner:dough+arrow('M79 12L49 48l1-12m-1 12 12-3M121 12l30 36-1-12m1 12-12-3'),
+  trim:dough+path('M85 31L155 11L112 32Z',steel)+path('M155 11L184 5L188 12L156 20Z',dark),
+  weights:dough+path('M38 33L73 41L100 27L131 39L163 31L149 57Q100 76 49 55Z',white)+tile(2,4,11,tile(6,15,0,oval(59,42,7,6,dark))),
+  chocolate:board+chocolate+tile(3,19,0,path('M60 80l10-9 6 10Z',dark)),
+  ganache:bowl+oval(100,58,56,11,dark)+path('M59 59Q79 50 120 56Q95 56 94 61',cream)+spatula,
+  melting:steamBowl+'<g transform="translate(0 -23)">'+chocolate+'</g>',
+  bath:steamBowl+path('M57 85Q80 80 101 85T144 85'),
+  soak:bowl+sheet,wring:path('M49 35Q82 17 96 37T152 28L148 56Q122 73 100 52T54 63Z',steel)+path('M61 49Q77 28 96 46T143 45')+tile(3,23,0,oval(76,80,3,6,steel)),
+  separated:tile(2,88,0,path('M15 49Q54 130 97 49Z',steel)+oval(56,49,41,12,white))+oval(56,46,19,13,gold),
+  yolk:bowl+path('M61 28Q100 65 139 28L179 22L178 15L132 21Z',steel)+oval(100,25,23,13,gold)+path('M95 43V58M104 42V54'),
+  rinse:bowl+tile(3,0,5,grain)+arrow('M66 31C44 6 147 6 129 32l-2-9m2 9 10-3'),
+  pilaf:panOfRice,water:pot+grain,stir:bowl+swirl+spatula,
+  caramel:pan+oval(84,67,55,13,'#cb7436')+path('M46 66Q62 59 92 60'),
+  sugar:pan+path('M37 67Q79 30 130 67Q90 82 37 67Z',white)+starch,
+  ribbon:bowl+path('M74 46Q82 38 98 51T129 48L136 60Q122 71 97 59Q85 51 74 61Z',white)+spatula,
+  poach:pot+oval(97,42,30,12,white)+oval(97,41,13,8,gold),
+  poached:path('M94 61L175 14L181 21L110 70Z',steel)+oval(79,66,54,18,steel)+oval(79,58,39,16,white)+tile(4,18,0,oval(52,88,2,4,steel))
+});
 export function plate(key){
   if(!art[key])throw Error('Missing plate: '+key);
-  return `<svg aria-hidden="true" viewBox="0 0 200 120" class="gesture" stroke="#573427" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"><ellipse cx="100" cy="102" rx="70" ry="7" stroke="none" fill="#72351d15"/>${art[key]}</svg>`;
+  return `<svg aria-hidden="true" viewBox="0 0 200 120" class="gesture" stroke="#50342a" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" fill="none"><ellipse cx="100" cy="102" rx="70" ry="7" stroke="none" fill="#72351d15"/>${art[key]}</svg>`;
 }

@@ -12,11 +12,13 @@ if(!account.user||account.error){
 }else if(location.hash==='#studio'){
   return navigate('carnet/',true);
 }else{
-  get('main').hidden=false;
+  const host=get('main');
+  if(get('studio'))host.setAttribute('aria-busy','true');
+  host.hidden=false;
   await start().catch(()=>{
     if(signal.aborted)return;
     (get('studio-status')||get('import-error')).textContent='Carnet indisponible. Recharge la page.';
-  });
+  }).finally(()=>host.removeAttribute('aria-busy'));
 }
 async function start(){
   const notebook=!!get('studio');

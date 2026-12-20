@@ -28,6 +28,7 @@ function progress() {
   el('remaining').textContent=count===lines.length?'Courses terminées !':(lines.length-count)+' sur '+lines.length+' à acheter';
   el('progress').max=lines.length;
   el('progress').value=count;
+  el('progress').nextElementSibling.style.transform='scaleX('+(count/lines.length||0)+')';
 }
 function cartItem({id, base, unit, count}) {
   return {recipe:{id, yield:{base, unit}}, count};
@@ -88,7 +89,13 @@ function draw() {
     const less=button('−','Diminuer',-1);
     less.disabled=entry.count<=1;
     stepper.append(less,node('span',entry.count+' '+(entry.count===1?entry.unit:entry.plural)),button('+','Augmenter',1),button('×','Retirer',-entry.count));
-    row.append(label,stepper);
+    const image=new Image();
+    image.alt='';
+    image.loading='lazy';
+    const fallback='assets/images/recipe-notebook.webp';
+    image.onerror=()=>{image.onerror=null;image.src=fallback;};
+    image.src=entry.photo||(entry.noPhoto?fallback:'assets/images/'+encodeURIComponent(entry.id)+'.webp');
+    row.append(image,label,stepper);
     return row;
   }));
   const rows=groceries(cart.entries);

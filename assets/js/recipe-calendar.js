@@ -18,7 +18,7 @@ export function openCalendar(trigger,recipe,signal){
   dialog.id='recipe-calendar';
   dialog.setAttribute('aria-labelledby','calendar-title');
   dialog.innerHTML=`
-    <div class="calendar-heading"><h2 id="calendar-title">Ajouter au calendrier</h2>
+    <div class="calendar-heading"><h2 id="calendar-title">Ajouter au menu</h2>
       <button data-close aria-label="Fermer" autofocus>${icon('close')}</button></div>
     <p class="calendar-recipe"></p>
     <div class="calendar-month">
@@ -61,7 +61,7 @@ export function openCalendar(trigger,recipe,signal){
     });
     const duplicate=period!==null&&entries(selected,period).includes(recipe.id);
     confirm.disabled=busy||duplicate||period===null;
-    confirm.textContent=busy?'Ajout en cours…':duplicate?'Déjà au calendrier':period===null?'Choisis un repas':'Ajouter · '+format(selected,{day:'numeric',month:'short'})+' · '+meals[period].toLowerCase();
+    confirm.textContent=busy?'Ajout en cours…':duplicate?'Déjà au menu':period===null?'Choisis un repas':'Ajouter · '+format(selected,{day:'numeric',month:'short'})+' · '+meals[period].toLowerCase();
   }
   dialog.onclick=async event=>{
     const button=event.target.closest('button');

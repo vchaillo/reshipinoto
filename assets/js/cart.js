@@ -10,7 +10,7 @@ export function addItems(items,source='',people=null,replaceSlot=null) {
     if(!lines.length)continue;
     const existing=cart.entries.find(e=>e.source===source && e.slot===slot && e.id===r.id && e.base===(r.yield?.base||1) && JSON.stringify(e.lines)===JSON.stringify(lines));
     if(existing)existing.count+=count;
-    else cart.entries.push({id:r.id,name:r.name,source,slot,mealLabel,people,lines,count,base:r.yield?.base||1,
+    else cart.entries.push({id:r.id,name:r.name,photo:r.photo||'',noPhoto:!!r.noPhoto,source,slot,mealLabel,people,lines,count,base:r.yield?.base||1,
       unit:r.yield?.unit||'recette',plural:r.yield?.plural||'recettes'});
   }
   const lines=new Set(shoppingList(cart.entries));
