@@ -121,8 +121,12 @@ export async function studio(notebook,signal,navigate){
   function reveal(direction=1){
     if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
     const target=browsing&&!active?albums:get('studio');
-    target.animate([{opacity:.3,transform:'translateX('+direction*12+'px)'},{opacity:1,transform:'none'}],
-      {duration:240,easing:'cubic-bezier(.2,.8,.2,1)'});
+    // Keep controls and their hit targets stationary during layout switches.
+    const previews=target.querySelectorAll('.record-photo,.album img');
+    for(const preview of Array.from(previews).slice(0,12)){
+      preview.animate([{opacity:.3,transform:'translateX('+direction*8+'px)'},{opacity:1,transform:'none'}],
+        {duration:240,easing:'cubic-bezier(.2,.8,.2,1)'});
+    }
   }
   function openGroup(group){
     browsing=true;
