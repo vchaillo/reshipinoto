@@ -229,7 +229,7 @@
 :is(#recettes,#studio) .food-icon {border-color:#94ab88;color:var(--green,#345a3b)}
 :is(#recettes,#studio) .food-icon:hover {background:var(--sage,#e5efdc)}
 :is(#recettes,#studio) .food-icon[aria-pressed=true],:is(#recettes,#studio) #preferred[aria-pressed=true] {background:#355d3d;color:#fff;border-color:#355d3d}
-.footer .footer-inner nav {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem;flex:1;max-width:780px}
+.footer .footer-inner nav {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1rem;flex:1;max-width:780px}
 .footer .footer-inner nav a {
   display:flex;gap:.55rem;align-items:center;justify-content:center;text-align:left;
   min-height:68px;line-height:1.3;font-size:.94rem;
@@ -286,3 +286,7 @@
 }
 
 
+
+@media(max-width:1050px){
+  .footer .footer-inner nav {grid-template-columns:repeat(2,minmax(0,1fr))}
+}

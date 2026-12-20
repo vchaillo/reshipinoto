@@ -1,6 +1,6 @@
-import { icon } from './ink.js';
+import { icon } from './ink.js?v=atelier1';
 import './dialogs.js';
-import { installDock } from './dock.js?v=toque1';
+import { installDock } from './dock.js?v=atelier1';
 import { readCart } from './basket-store.js?v=flow1';
 
 const header=document.querySelector('.masthead-inner');
