@@ -252,42 +252,42 @@ async function publicRows(){
 }
 // Serve the published edition until an authenticated admin imports it once.
 // Keep a receipt even after deletion so an unpublished dessert cannot reappear.
-const releaseId='entremets-chocolat-clementine';
-const receipt={imported:releaseId};
-const imported=groups=>groups.some(g=>g.imported===releaseId);
+const releases=['entremets-chocolat-clementine','okonomiyaki'];
+const imported=(groups,id)=>groups.some(g=>g.imported===id);
 const collectionRef=()=>api.doc(db,'system/collections');
-async function release(){
-  const response=await fetch('data/recipes.json?v=clementine1');
+async function pendingEditions(rows){
+  const missing=releases.filter(id=>!rows.some(r=>r.id===id));
+  if(!missing.length)return [];
+  const groups=(await api.getDocFromServer(collectionRef())).data()?.groups||[];
+  const pending=missing.filter(id=>!imported(groups,id));
+  if(!pending.length)return [];
+  const response=await fetch('data/editions.json?v=osaka1');
   if(!response.ok)throw Error('Release unavailable');
-  return (await response.json()).find(r=>r.id===releaseId);
+  return (await response.json()).filter(item=>pending.includes(item.id));
 }
 async function publicEdition(rows){
-  if(rows.some(r=>r.id===releaseId))return rows;
-  try{
-    if(imported((await api.getDocFromServer(collectionRef())).data()?.groups||[]))return rows;
-  }catch(error){if(error.code!=='permission-denied')return rows;}
-  const item=await release().catch(()=>null);
-  return item?[...rows,{...item,managed:true}]:rows;
+  const additions=await pendingEditions(rows).catch(()=>[]);
+  return rows.concat(additions.map(item=>({...item,managed:true})));
 }
 async function importEdition(){
-  const ref=recipeRef(releaseId);
+  const items=await pendingEditions([]);
+  if(!items.length)return;
   const registry=collectionRef();
-  const data=(await api.getDocFromServer(registry)).data();
-  if(imported(data?.groups||[]))return;
-  const item=await release();
-  if(!item)return;
   const book=await loadBook();
-  await api.runTransaction(db,async tx=>{
-    const groups=(await tx.get(registry)).data()?.groups||[];
-    if(imported(groups))return;
-    const existing=await tx.get(ref);
-    if(!existing.exists()){
-      tx.set(ref,{...item,ownerId:account.user.uid});
-      tx.update(book.ref,{saved:api.arrayUnion(releaseId)});
-    }
-    tx.set(registry,{groups:[...groups,receipt]});
-  });
-  snapshot=null;
+  for(const item of items){
+    const ref=recipeRef(item.id);
+    await api.runTransaction(db,async tx=>{
+      const groups=(await tx.get(registry)).data()?.groups||[];
+      if(imported(groups,item.id))return;
+      const existing=await tx.get(ref);
+      if(!existing.exists()){
+        tx.set(ref,{...item,ownerId:account.user.uid});
+        tx.update(book.ref,{saved:api.arrayUnion(item.id)});
+      }
+      tx.set(registry,{groups:[...groups,{imported:item.id}]});
+    });
+    snapshot=null;
+  }
 }
 async function readCatalog(manage){
   await ready;
@@ -311,7 +311,7 @@ async function readCatalog(manage){
     const own=await load(api.where('ownerId','==',account.user.uid));
 
     const published=await catalog();
-    const external=published.filter(r=>!mine(r)&&(r.id!==releaseId||r.ownerId));
+    const external=published.filter(r=>!mine(r)&&(!releases.includes(r.id)||r.ownerId));
     // Only claim records still published at commit time. Never touch member documents.
     for(const row of external){
       const ref=api.doc(db,'recipes',row.id);
@@ -652,7 +652,7 @@ async function remoteGroups(fallback){
     const groups=(await api.getDocFromServer(collectionRef())).data()?.groups;
     if(!groups)return fallback;
     const visible=groups.filter(g=>Array.isArray(g.ids));
-    return !visible.length&&imported(groups)&&!groups.some(g=>g.curated)?fallback:visible;
+    return !visible.length&&groups.some(g=>g.imported)&&!groups.some(g=>g.curated)?fallback:visible;
   }
   catch{return fallback;}
 }

@@ -34,7 +34,7 @@
   <link rel="stylesheet" href="assets/css/menu.css?v=night1" data-pages="home menu panier profil" media="not all">
   <link rel="stylesheet" href="assets/css/ideas.css?v=editor4" data-pages="importer carnet" media="not all">
   <link rel="stylesheet" href="assets/css/cooking.css?v=night1" data-pages="home" media="not all">
-  <link rel="stylesheet" href="assets/css/techniques.css?v=atelier1" data-pages="techniques" media="not all">
+  <link rel="stylesheet" href="assets/css/techniques.css?v=osaka1" data-pages="techniques" media="not all">
   <link rel="stylesheet" href="assets/css/navigation.css?v=atelier1">
   <link rel="stylesheet" href="assets/css/chefs.css?v=night1" data-pages="home profil importer carnet saisons" media="not all">
   <link rel="stylesheet" href="assets/css/seasonal.css?v=seasonnav3" data-pages="home profil saisons carnet" media="not all">
@@ -43,8 +43,8 @@
   <link rel="stylesheet" href="assets/css/book.css?v=offline1">
   <link rel="stylesheet" href="assets/css/exports.css?v=night1">
   <link rel="stylesheet" href="assets/css/planner.css?v=week2" data-pages="menu" media="not all">
-  <script type="importmap">{"imports":{"./assets/js/account.js?v=flow1":"./assets/js/account.js?v=offline1"}}</script>
-  <script type="module" src="assets/js/router.js?v=atelier1"></script>
+  <script type="importmap">{"imports":{"./assets/js/account.js?v=flow1":"./assets/js/account.js?v=osaka1"}}</script>
+  <script type="module" src="assets/js/router.js?v=osaka1"></script>
 </head>
 <body>
   <div id="launch-screen" role="status" aria-label="Chargement de Reshipinoto">
@@ -677,6 +677,7 @@
 
 <template id="view-techniques" data-title="Techniques culinaires · Reshipinoto" data-description="Les gestes de cuisine et de pâtisserie en fiches illustrées, étape par étape.">
 <main class="shell workshop" id="main">
+  <div id="tech-library">
   <h1>Techniques culinaires</h1>
   <input id="tech-search" type="search" aria-label="Rechercher une technique" placeholder="Foncer, poulet, riz japonais…" autocomplete="off">
   <div id="tech-topics" role="group" aria-label="Familles de techniques"></div>
@@ -699,12 +700,8 @@
 <a href="https://www.canada.ca/fr/services/sante/publications/aliments-et-nutrition/infographie-temperatures-securitaires-interne.html" target="_blank" rel="noopener">Santé Canada · Cuisson ↗</a>
 <a href="https://www.food.gov.uk/sites/default/files/media/document/sfbb-chinese-05-cooking-04-rice_0.pdf#page=1" target="_blank" rel="noopener">Food Standards Agency · Riz (PDF) ↗</a>
   </details>
-  <dialog id="tech-reader" aria-labelledby="tech-heading">
-    <div class="tech-top"><h2 id="tech-heading"></h2><button aria-label="Fermer" autofocus></button></div>
-    <div id="tech-progress" role="group" aria-label="Étapes"></div>
-    <div id="tech-page" aria-live="polite" aria-atomic="true"></div>
-    <div class="tech-actions"><button aria-label="Étape précédente"></button><button></button></div>
-  </dialog>
+  </div>
+  <article id="tech-reader" hidden aria-labelledby="tech-heading"></article>
 </main>
 </template>
 <template id="view-dictionnaire" data-title="Dictionnaire culinaire · Reshipinoto" data-description="Dictionnaire culinaire · Les carnets de Reshipinoto.">

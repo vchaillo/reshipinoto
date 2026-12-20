@@ -8093,5 +8093,143 @@
     "status": "published",
     "privateInBook": false,
     "inBook": true
+  },
+  {
+    "id": "okonomiyaki",
+    "name": "Okonomiyaki d’Osaka",
+    "category": "Plats",
+    "categories": [
+      "Plats"
+    ],
+    "summary": "Une galette japonaise bien dorée, avec beaucoup de chou, de fines tranches de poitrine de porc et une sauce douce et acidulée. La bonite frémit encore quand la galette arrive à table.",
+    "portions": "2 personnes",
+    "yield": {
+      "base": 2,
+      "unit": "personne",
+      "plural": "personnes",
+      "estimate": false
+    },
+    "sections": {
+      "Ingrédients": [
+        {
+          "kind": "group",
+          "text": "Galettes"
+        },
+        {
+          "kind": "check",
+          "text": "250 g de chou blanc tendre"
+        },
+        {
+          "kind": "check",
+          "text": "2 cébettes"
+        },
+        {
+          "kind": "check",
+          "text": "80 g de farine de blé T55"
+        },
+        {
+          "kind": "check",
+          "text": "90 ml de bouillon dashi froid"
+        },
+        {
+          "kind": "check",
+          "text": "2 œufs"
+        },
+        {
+          "kind": "check",
+          "text": "15 g de gingembre rouge mariné (beni shōga)"
+        },
+        {
+          "kind": "check",
+          "text": "20 g de miettes de tempura (tenkasu), facultatif"
+        },
+        {
+          "kind": "check",
+          "text": "100 g de poitrine de porc fraîche en tranches très fines"
+        },
+        {
+          "kind": "check",
+          "text": "2 c. à café d’huile neutre"
+        },
+        {
+          "kind": "group",
+          "text": "Finition"
+        },
+        {
+          "kind": "check",
+          "text": "4 c. à soupe de sauce okonomi"
+        },
+        {
+          "kind": "check",
+          "text": "2 c. à soupe de mayonnaise japonaise"
+        },
+        {
+          "kind": "check",
+          "text": "1 c. à café d’algue aonori en paillettes"
+        },
+        {
+          "kind": "check",
+          "text": "5 g de copeaux de bonite séchée (katsuobushi)"
+        }
+      ],
+      "Préparation": [
+        {
+          "kind": "step",
+          "text": "Retire les grosses côtes du chou. Coupe les feuilles en lanières puis en petits carrés d’environ 1 cm. Émince les cébettes et hache le gingembre égoutté."
+        },
+        {
+          "kind": "step",
+          "text": "Délaye la farine avec le dashi froid, puis incorpore les œufs sans trop travailler la pâte. Répartis-la dans deux bols."
+        },
+        {
+          "kind": "step",
+          "text": "Juste avant la cuisson de chaque galette, ajoute dans un bol la moitié du chou, des cébettes, du gingembre et du tenkasu. Soulève le mélange à la cuillère pour enrober le chou tout en gardant de l’air."
+        }
+      ],
+      "Cuisson": [
+        {
+          "kind": "step",
+          "text": "Chauffe une cuillère à café d’huile à feu moyen dans une poêle antiadhésive. Dépose le contenu d’un bol et forme un disque de 16 à 18 cm sur 2 cm d’épaisseur, sans tasser."
+        },
+        {
+          "kind": "step",
+          "text": "Étale la moitié du porc sur la face supérieure, en une seule couche. Laisse dorer le dessous 4 minutes, jusqu’à ce que les bords se tiennent."
+        },
+        {
+          "kind": "step",
+          "text": "Retourne avec deux spatules. Couvre et cuis 5 minutes à feu moyen-doux, côté porc contre la poêle. Évite de presser la galette pour qu’elle reste moelleuse."
+        },
+        {
+          "kind": "step",
+          "text": "Avec des spatules propres, retourne à nouveau et cuis 2 à 3 minutes à découvert. Vérifie que le porc est bien cuit et le centre pris, sans pâte crue. Prolonge à feu doux si nécessaire."
+        },
+        {
+          "kind": "step",
+          "text": "Badigeonne le côté porc de sauce okonomi. Dessine des zigzags de mayonnaise puis parsème d’aonori et de bonite. Sers aussitôt et cuis la seconde galette de la même façon."
+        }
+      ],
+      "Notes": [
+        {
+          "kind": "text",
+          "text": "Sans sauce okonomi, mélange 2 c. à soupe de ketchup, 1 c. à soupe de sauce Worcestershire, 2 c. à café de sauce d’huître et 1 c. à café de sucre."
+        },
+        {
+          "kind": "text",
+          "text": "Pour servir les deux galettes en même temps, utilise deux poêles. Compte 15 minutes de préparation et environ 12 minutes de cuisson par galette."
+        }
+      ]
+    },
+    "source": "https://www.otafukusauce.com/e/recipes/014.html",
+    "image": true,
+    "photo": "assets/images/okonomiyaki.webp",
+    "incomplete": false,
+    "review": false,
+    "vegetarian": false,
+    "addedAt": "2026-12-20T11:00:00Z",
+    "prepMinutes": 15,
+    "chef": "",
+    "status": "published",
+    "privateInBook": false,
+    "inBook": true
   }
 ]
