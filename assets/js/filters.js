@@ -100,7 +100,7 @@ export function recipeFilters(recipes,search,updateCatalog,{notebook=false}={}){
       fitsTime(recipe,prep.value) &&
       (!priceFilter.value || budget(recipe)?.level === Number(priceFilter.value)) &&
       accepts(recipe.id,diet) && (!savedOnly || profile.saved.includes(recipe.id)) &&
-      (category === allCategory || recipe.categories.includes(category)) && words.every((word) => text.includes(word) || normalize(recipe.chef || "").includes(word))).sort(compare);
+      (category === allCategory || recipe.categories.includes(category)) && words.every((word) => text.includes(word) || normalize(window.recipeLabel?.(recipe.name)||"").includes(word) || normalize(recipe.chef || "").includes(word))).sort(compare);
   }
   filters.innerHTML = categories.map(item =>
     `<option value="${escape(item)}">${item===allCategory?'Tous les types':escape(item)}</option>`).join('');

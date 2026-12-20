@@ -394,3 +394,5 @@ dialog.export-dialog:is(#share,#binder,#meal-share) .export-actions :is(a,button
 }
 dialog.export-dialog .export-actions [data-glyph] svg{width:44px;height:44px;box-sizing:border-box;padding:10px;border-radius:50%;color:var(--accent);background:var(--cream);stroke-width:1.7}
 dialog.export-dialog .export-actions [data-glyph]:is(:hover,:focus-visible) svg{background:var(--solid,var(--accent));color:white}
+.footer-language{width:auto;min-height:44px;background:var(--cream);border:0;border-radius:999px;color:var(--ink);padding:0 12px}
+.app-compact .footer-language{display:none}

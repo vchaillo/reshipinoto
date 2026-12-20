@@ -87,6 +87,11 @@ export function installDock(header,link,account){
     localStorage.setItem('reshipinoto.language',locale.value);
     location.reload();
   };
+  const desktop=locale.cloneNode(true);
+  desktop.className='footer-language';
+  desktop.value=locale.value;
+  desktop.onchange=()=>{locale.value=desktop.value;locale.onchange();};
+  document.querySelector('.footer-inner').append(desktop);
   sheet.querySelector('[data-send]').onclick=async()=>{
     const url=new URL('./',document.baseURI).href;
     status.textContent='';

@@ -158,6 +158,16 @@ with TemporaryDirectory() as work, sync_playwright() as pw:
     page.get_by_role('button',name='Océanie',exact=True).click()
     expect(page.locator('#journey')).to_contain_text('pavlova')
     assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+    page.emulate_media(reduced_motion='no-preference')
+    globe.evaluate("el=>el.scrollIntoView({block:'center',behavior:'instant'})")
+    globe.hover()
+    box=globe.bounding_box()
+    page.mouse.down()
+    page.mouse.move(box['x']+.6*box['width'],box['y']+.7*box['height'])
+    page.mouse.up()
+    page.wait_for_timeout(100)
+    globe.evaluate('el=>{window.coasting=el.toDataURL()}')
+    page.wait_for_function('document.querySelector("#earth").toDataURL()!==window.coasting',timeout=2000)
     print('Collection persistence and world navigation passed')
     page.evaluate('localStorage.clear()')
     ctx.close()
@@ -178,6 +188,11 @@ with TemporaryDirectory() as work, sync_playwright() as pw:
             assert links['y']>=carousel['y']+carousel['height']-1
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'),width
     page.set_viewport_size({'width':390,'height':844})
+    for code,label in [('en','Explore'),('it','Esplora'),('es','Explorar'),('fr','Explorer')]:
+        page.click('#app-dock button')
+        with page.expect_navigation():
+            page.select_option('#dock-sheet select',code)
+        expect(page.locator('#app-dock button span')).to_have_text(label)
     page.click('#app-dock button')
     expect(page.locator('#dock-title .kana')).to_be_visible()
     expect(page.locator('.dock-tools .theme-picker button')).to_have_count(3)
