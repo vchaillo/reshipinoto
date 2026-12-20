@@ -255,10 +255,17 @@ async function publicRows(){
 const releases=['entremets-chocolat-clementine','okonomiyaki'];
 const imported=(groups,id)=>groups.some(g=>g.imported===id);
 const collectionRef=()=>api.doc(db,'system/collections');
-async function pendingEditions(rows){
+async function pendingEditions(rows,publicView=false){
   const missing=releases.filter(id=>!rows.some(r=>r.id===id));
   if(!missing.length)return [];
-  const groups=(await api.getDocFromServer(collectionRef())).data()?.groups||[];
+  let groups=[];
+  try{
+    groups=(await api.getDocFromServer(collectionRef())).data()?.groups||[];
+  }catch(error){
+    // Legacy deployments deny public reads of the collection registry.
+    // Only the explicit public edition is available there. Never import without a receipt check.
+    if(!publicView||error.code!=='permission-denied')throw error;
+  }
   const pending=missing.filter(id=>!imported(groups,id));
   if(!pending.length)return [];
   const response=await fetch('data/editions.json?v=osaka1');
@@ -266,7 +273,10 @@ async function pendingEditions(rows){
   return (await response.json()).filter(item=>pending.includes(item.id));
 }
 async function publicEdition(rows){
-  const additions=await pendingEditions(rows).catch(()=>[]);
+  const additions=await pendingEditions(rows,true).catch(error=>{
+    console.warn('Public edition unavailable',error.code||error.message);
+    return [];
+  });
   return rows.concat(additions.map(item=>({...item,managed:true})));
 }
 async function importEdition(){
