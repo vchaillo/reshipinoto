@@ -44,7 +44,6 @@ if(!account.user){
   header.querySelector('[href="menu/"]').hidden=false;
   basket.hidden=false;
   nav.prepend(navLink('carnet/','Mon carnet'));
-  if(account.owner)nav.insertBefore(navLink('importer/','Importer une recette'),basket);
 }
 
 for(const link of document.querySelectorAll('.masthead nav a')){

@@ -13,7 +13,16 @@ export function cookingSteps(recipe){
   }
   const heat=/enfour|cuire|cuisson|mijot|grill|poêle|rôtir|bouillir|revenir|dorer|frire/i;
   const cooked=steps.filter(step=>heat.test(step.text));
-  const cooking=(recipe.sections.Cuisson||[]).map(line=>plain(line.text)).filter(Boolean).join(' ');
+  const heatLines=recipe.sections.Cuisson||[];
+  if(heatLines.some(line=>line.kind==='group')){
+    let title='Cuisson';
+    for(const line of heatLines){
+      if(line.kind==='group')title='Cuisson · '+plain(line.text);
+      else if(plain(line.text))steps.push({group:title,text:plain(line.text)});
+    }
+    return steps;
+  }
+  const cooking=heatLines.map(line=>plain(line.text)).filter(Boolean).join(' ');
   if(!cooking && cooked.length && cooked.at(-1)!==steps.at(-1)){
     steps.push({group:'Cuisson · récapitulatif',text:cooked.map(step=>step.text).join(' ')});
   }else if(cooking && !/\b(?:aucune|sans cuisson|pas de cuisson)\b/i.test(cooking)){

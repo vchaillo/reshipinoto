@@ -10,7 +10,7 @@ export function readIdeas() {
   }));
 }
 export function toRecipe(i) {
-  const lines = (text,kind) => (text || '').split(/\r?\n/).map(s=>s.trim()).filter(Boolean).map(text=>({text,kind}));
+  const lines = (text,kind) => (text || '').split(/\r?\n/).map(s=>s.trim()).filter(Boolean).map(text=>text.startsWith('## ')?{text:text.slice(3),kind:'group'}:{text,kind});
   const category = i.category || 'Mon carnet local';
   const base = Number(i.servings);
   return {

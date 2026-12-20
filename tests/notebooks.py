@@ -17,7 +17,7 @@ def check_notebooks(browser, root):
     export async function proposals(){return pending?[{sourceId:'recipe-0',status:'pending',recipe:(await readBook()).recipes[0]}]:[]}
     export function propose(row,cancel){pending=!cancel}
     export function decide(item,accept){return accept?{...item.recipe,ownerId:'demo'}:null}
-    export function writeRecipe(){}
+    export function writeRecipe(record){record.ownerId="demo"}
     export async function saveGroup(book,item,remove){book.groups=[...(remove?[]:[item]),...(book.groups||[]).filter(g=>g.id!==item.id)]}
     export function listFavorite(){}
     export function mine(r){return r.ownerId==='demo'}
@@ -150,6 +150,23 @@ def check_notebooks(browser, root):
         page.click('button[data-view=grid]')
         expect(recipe.locator('.membership')).to_have_text('Desserts · Italie')
         page.click('#create')
+        expect(page.locator('.creator [data-method]')).to_have_count(5)
+        page.click('[data-method=manual]')
+        page.fill('#name','Entremets test')
+        for host in ['ingredient-rows','step-rows','heat-rows']:
+            section=page.locator('#'+host)
+            for name in ['Mousse','Ganache']:
+                page.click('#'+host+' ~ .add-section')
+                section.locator('.compose-heading textarea').last.fill(name)
+                section.locator('.compose-line textarea').last.fill('Test '+name)
+            section.locator('.compose-heading .up').last.click()
+            expect(section.locator('.compose-heading textarea').first).to_have_value('Ganache')
+            section.locator('.compose-line .down').first.click()
+            expect(section.locator(':scope > div').last.locator('.compose-line')).to_have_count(2)
+            section.locator('.compose-line .up').first.click()
+        page.click('#toggle-view')
+        expect(page.locator('#preview h3').filter(has_text='Ganache')).to_have_count(3)
+        page.click('#toggle-view')
         for size in [320,390,1366]:
             page.set_viewport_size({'width':size,'height':844})
             assert page.locator('#editor .sheet-inner').evaluate('e=>e.scrollWidth<=e.clientWidth'),size
@@ -157,7 +174,37 @@ def check_notebooks(browser, root):
                 const boxes=[...e.querySelectorAll('button,select')].map(n=>n.getBoundingClientRect())
                 return e.scrollWidth<=e.clientWidth && boxes.every(b=>Math.abs(b.y-boxes[0].y)<4)
             }'''),size
+        page.click('#draft .action')
+        expect(page.locator('#editor')).not_to_be_visible()
+        page.locator('#records article').filter(has_text='Entremets test').locator('.more').click()
+        page.click('.action-sheet[open] > button:has-text("Modifier")')
+        for host in ['ingredient-rows','step-rows','heat-rows']:
+            expect(page.locator('#'+host+' .compose-heading textarea').first).to_have_value('Ganache')
         page.click('#cancel')
+        page.set_viewport_size({'width':width,'height':844})
+        sample='Tarte test\nPour 4 personnes\nIngrédients\nPâte :\n100 g de farine\nPréparation\nPétrir\nCuisson\n20 min'
+        for method in ['url','text','file','camera']:
+            page.click('#create')
+            page.click('[data-method='+method+']')
+            if method=='url':
+                page.fill('.creator input[name=link]','https://example.org/tarte')
+            elif method=='text':
+                page.fill('.creator textarea',sample)
+            elif method=='file':
+                page.set_input_files('.creator input[name=file]',{'name':'test.txt','mimeType':'text/plain','buffer':sample.encode()})
+            else:
+                page.set_input_files('.creator input[name=camera]','assets/app-192.png')
+            page.click('.creator .book-cta')
+            expect(page.locator('#mock')).to_be_visible()
+            expect(page.locator('#stage')).to_have_value('review')
+            if method in ['text','file']:
+                expect(page.locator('#servings')).to_have_value('4')
+                expect(page.locator('#ingredients')).to_have_value('100 g de farine')
+            page.click('#cancel')
+        page.goto(root+'importer/')
+        expect(page.locator('.creator')).to_be_visible()
+        assert 'carnet/?new=1' in page.url
+        print('Recipe sources, section moves, preview and reopen passed',width)
         assert abs(covers[0]-covers[1])<1,covers
         page.set_viewport_size({'width':width,'height':844})
         page.goto(root+'carnet/?book=demo')

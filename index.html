@@ -32,11 +32,11 @@
   <link rel="stylesheet" href="assets/css/notebook.css?v=mark2">
   <link rel="stylesheet" href="assets/css/print.css?v=night1" data-pages="home connexion profil saisons" media="not all">
   <link rel="stylesheet" href="assets/css/menu.css?v=night1" data-pages="home menu panier connexion profil" media="not all">
-  <link rel="stylesheet" href="assets/css/ideas.css?v=editor4" data-pages="importer carnet" media="not all">
+  <link rel="stylesheet" href="assets/css/ideas.css?v=compose1" data-pages="carnet" media="not all">
   <link rel="stylesheet" href="assets/css/cooking.css?v=serve1" data-pages="home" media="not all">
   <link rel="stylesheet" href="assets/css/techniques.css?v=osaka1" data-pages="techniques" media="not all">
   <link rel="stylesheet" href="assets/css/navigation.css?v=author1">
-  <link rel="stylesheet" href="assets/css/chefs.css?v=night1" data-pages="home connexion profil importer carnet saisons" media="not all">
+  <link rel="stylesheet" href="assets/css/chefs.css?v=night1" data-pages="home connexion profil carnet saisons" media="not all">
   <link rel="stylesheet" href="assets/css/seasonal.css?v=seasonnav3" data-pages="home connexion profil saisons carnet" media="not all">
   <link rel="stylesheet" href="assets/css/shopping.css?v=night1" data-pages="menu panier" media="not all">
   <link rel="stylesheet" href="assets/css/dock.css?v=seasonnav3">
@@ -206,7 +206,7 @@
           </div>
         </div>
         <div class="recipe-grid" id="recipe-grid"></div>
-        <p id="empty" class="empty" hidden>Aucune recette trouvée. <a class="import-recipe primary-button" hidden href="importer/">Importer une recette</a></p>
+        <p id="empty" class="empty" hidden>Aucune recette trouvée. <a class="import-recipe primary-button" hidden href="carnet/?new=1">Nouvelle recette</a></p>
       </section>
     </div>
     <article id="recipe" class="shell recipe-view" hidden></article>
@@ -555,61 +555,6 @@
 </main>
 </template>
 
-<template id="view-importer" data-title="Importer une recette · Reshipinoto" data-description="Importer une recette · Les carnets de Reshipinoto.">
-<main class="shell book ideas" id="main" hidden>
-<h1 class="page-title">Importer une recette</h1>
-<section id="import">
-  <div class="import-columns">
-  <section id="explore"><h2>Rechercher sur le Web</h2>
-<form id="searchIdeas"><select aria-label="Recherche par" id="mode"><option value="title">Par nom</option><option value="ingredient">Par ingrédient</option></select>
-<input type="search" required maxlength="100" placeholder="Tarte tatin, citron, poireau…" aria-label="Recherche de recettes" id="term">
-<button class="action">Rechercher ↗</button></form>
-<p class="fine">Recherche en ligne dans le livre de cuisine de Wikilivres. Utilise les liens pour élargir ta recherche avec Google.</p>
-<nav id="web"></nav><p role="status" id="status"></p><div id="results"></div>
-</section>
-
-  <div id="start-import">
-    <h2>Importer un lien</h2>
-    <form id="url-form"><input id="recipe-url" required type="url" inputmode="url" autocomplete="url" maxlength="2048" placeholder="Colle le lien d’une recette…" aria-label="Lien à importer"><button class="action">Préparer la fiche →</button></form>
-    <p class="fine">Simulation locale. Essaie un exemple pour voir la fiche complète. Les autres liens sont conservés sans consulter le site.</p>
-    <p id="import-error" role="alert"></p>
-    <div id="processing" hidden role="status"><progress max="3"></progress><p></p><button id="stop">Annuler</button></div>
-    <h3>Un exemple pour essayer</h3>
-    <div id="examples"></div>
-  </div>
-  </div>
-</section>
-</main>
-<dialog id="editor" aria-label="Fiche recette"><form id="draft">
-<div class="editor-header"><strong id="heading"></strong><button type="button" id="toggle-view">Aperçu</button></div>
-<div class="sheet-inner">
-
-<div id="mock" hidden><p id="mock-info"></p><strong id="mock-stats"></strong></div>
-<p id="error" role="alert"></p>
-<article id="preview" hidden></article>
-<div id="form-view">
-<header class="recipe-header"><div><select aria-label="Catégorie" id="category"><option>Autres</option><option>Apéritifs</option><option>Entrées</option><option>Plats</option><option>Desserts</option><option>Sauces</option><option>Condiments</option><option>Pâtes</option></select>
-<h1><textarea id="name" rows="1" required maxlength="160" placeholder="Nom de la recette" aria-label="Nom de la recette"></textarea></h1>
-<label class="privacy-field"><input type="checkbox" id="private-recipe"> Recette privée <small>Exclue du carnet public</small></label>
-<label class="chef-field">Chef<input id="chef" list="chef-names" maxlength="80" placeholder="Maman, Paul Bocuse…"></label>
-<textarea id="summary" class="hero-intro" rows="1" placeholder="Ajouter une description…" aria-label="Description"></textarea>
-<label class="prep-field">Préparation <input type="number" id="prepMinutes" min="1" max="1440" placeholder="Auto"> min · hors cuisson et repos</label>
-<label class="portions"><input id="servings" type="number" min="1" max="100" placeholder="—"> personnes</label>
-</div>
-<div class="picture"><img id="photo" hidden alt="Aperçu de la recette"><label>＋ Photo<input type="file" id="upload" accept="image/*"></label><button type="button" id="remove-photo" hidden>Retirer</button></div>
-</header>
-<div class="recipe-body">
-<aside class="ingredient-panel"><section class="recipe-section"><h2>Ingrédients</h2><label id="veg-label" hidden><input type="checkbox" id="recipe-veg"> Végétarienne</label><div id="ingredient-rows"></div><button type="button" id="add-ingredient">＋ Ingrédient</button></section></aside>
-<div>
-<section class="recipe-section"><h2>Préparation</h2><ol class="steps" id="step-rows"></ol><button type="button" id="add-step">＋ Étape</button></section>
-<section class="recipe-section"><h2>Cuisson</h2><textarea id="cooking" rows="1" placeholder="Temps, température…" aria-label="Cuisson"></textarea></section>
-<section class="recipe-section"><h2>Notes</h2><textarea id="tips" rows="1" placeholder="Tes astuces…" aria-label="Notes"></textarea></section>
-<label class="source-field">Source<input id="url" type="url" pattern="https?://.+" placeholder="https://…"></label>
-</div></div></div></div><div class="editor-actions"><label id="stage-label"><select aria-label="Statut" id="stage"><option value="find">À chercher</option><option value="try">À tester</option><option value="refine">À peaufiner</option><option value="done">Au carnet local</option></select></label><div class="editor-buttons"><button type="button" id="cancel">Annuler</button><button class="action">Enregistrer</button></div></div></form></dialog>
-
-<datalist id="chef-names"></datalist>
-</template>
-
 <template id="view-carnet" data-title="Mon carnet · Reshipinoto" data-description="Mon carnet · Les carnets de Reshipinoto.">
 <main class="shell book ideas" id="main" hidden>
 <div class="topline"><h1 class="page-title">Mon carnet</h1><div class="book-actions"><button id="create" class="action" disabled aria-label="Nouvelle recette">＋ <span>Nouvelle </span>recette</button>
@@ -653,8 +598,8 @@
 <div class="recipe-body">
 <aside class="ingredient-panel"><section class="recipe-section"><h2>Ingrédients</h2><label id="veg-label" hidden><input type="checkbox" id="recipe-veg"> Végétarienne</label><div id="ingredient-rows"></div><button type="button" id="add-ingredient">＋ Ingrédient</button></section></aside>
 <div>
-<section class="recipe-section"><h2>Préparation</h2><ol class="steps" id="step-rows"></ol><button type="button" id="add-step">＋ Étape</button></section>
-<section class="recipe-section"><h2>Cuisson</h2><textarea id="cooking" rows="1" placeholder="Temps, température…" aria-label="Cuisson"></textarea></section>
+<section class="recipe-section"><h2>Préparation</h2><div id="step-rows"></div><button type="button" id="add-step">＋ Étape</button></section>
+<section class="recipe-section"><h2>Cuisson</h2><div id="heat-rows"></div><button type="button" id="add-heat">＋ Cuisson</button></section>
 <section class="recipe-section"><h2>Notes</h2><textarea id="tips" rows="1" placeholder="Tes astuces…" aria-label="Notes"></textarea></section>
 <label class="source-field">Source<input id="url" type="url" pattern="https?://.+" placeholder="https://…"></label>
 </div></div></div></div><div class="editor-actions"><label id="stage-label"><select aria-label="Statut" id="stage"><option value="find">À chercher</option><option value="try">À tester</option><option value="refine">À peaufiner</option><option value="done">Au carnet local</option></select></label><div class="editor-buttons"><button type="button" id="cancel">Annuler</button><button class="action">Enregistrer</button></div></div></form></dialog>
