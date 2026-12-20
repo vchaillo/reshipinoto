@@ -48,6 +48,17 @@ jobs:
                       assert links['y']>=carousel['y']+carousel['height']-1
                   assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'),width
               page.set_viewport_size({'width':390,'height':844})
+              page.click('#app-dock button')
+              assert page.locator('#app-dock button').inner_text().strip()=='Explorer'
+              assert page.locator('#dock-title .kana').text_content()=='レシピノート'
+              assert page.locator('#dock-sheet select option').count()==4
+              assert page.locator('#dock-sheet .theme-picker button').count()==3
+              page.keyboard.press('Escape')
+              page.click('.carnet-links a')
+              page.wait_for_selector('#season-filter[aria-pressed=true]',state='attached')
+              page.wait_for_function('document.querySelector("#recettes").getBoundingClientRect().top<100')
+              page.click('#browse-all')
+              print('Published Explorer and seasonal shortcut passed')
               page.click('#meal-idea')
               assert page.locator('#meal-picker').bounding_box()==dict(x=0,y=0,width=390,height=844)
               page.keyboard.press('Escape')
@@ -66,7 +77,7 @@ jobs:
               page.click('.catalog-sections button:last-child')
               assert page.locator('#albums h2').text_content()=='Les collections'
               page.click('.catalog-sections button:first-child')
-              for asset in ['assets/css/book.css','assets/js/app.js','assets/js/week.js','assets/js/seasons.js','assets/css/dock.css','monde/index.html','assets/js/world.js','assets/js/account.js','assets/js/recipe-techniques.js','assets/js/ideas.js','assets/js/editor.js','assets/js/import-demo.js','assets/js/router.js','assets/js/navigation.js','assets/js/dock.js','assets/css/ideas.css','assets/js/filters.js','assets/js/cooking.js','assets/css/cooking.css','assets/js/studio.js','assets/js/notebook.js','assets/js/collections.js','assets/js/shopping.js','assets/js/recipe-view.js','assets/js/technique-art.js','assets/css/experience.css','data/techniques.js','sw.js']:
+              for asset in ['assets/js/languages.js','assets/js/theme.js','assets/js/ink.js','assets/css/book.css','assets/js/app.js','assets/js/week.js','assets/js/seasons.js','assets/css/dock.css','monde/index.html','assets/js/world.js','assets/js/account.js','assets/js/recipe-techniques.js','assets/js/ideas.js','assets/js/editor.js','assets/js/import-demo.js','assets/js/router.js','assets/js/navigation.js','assets/js/dock.js','assets/css/ideas.css','assets/js/filters.js','assets/js/cooking.js','assets/css/cooking.css','assets/js/studio.js','assets/js/notebook.js','assets/js/collections.js','assets/js/shopping.js','assets/js/recipe-view.js','assets/js/technique-art.js','assets/css/experience.css','data/techniques.js','sw.js']:
                   response=page.request.get(base+asset+'?audit='+str(time.time_ns()))
                   assert response.ok and response.text()==Path(asset).read_text(),asset
               print('Published collections, shopping and illustration assets passed')
