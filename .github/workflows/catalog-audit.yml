@@ -46,10 +46,19 @@ jobs:
                   page.wait_for_selector('#recipe h1')
                   page.wait_for_function("document.querySelector('#recipe img')?.naturalWidth>0")
                   print('Recipe and photo passed',page.locator('#recipe h1').inner_text())
-              page.goto(base+'techniques/?audit='+str(time.time_ns()))
-              page.fill('#tech-search','foncer')
-              page.locator('#tech-list a').first.click()
-              page.wait_for_selector('#tech-reader ol li:nth-child(4)')
+              page.wait_for_selector('#recipe .recipe-author')
+              print('Recipe author passed',page.locator('#recipe .recipe-author').inner_text())
+              page.goto(url+'#recette/entremets-chocolat-clementine')
+              page.wait_for_selector('#recipe .recipe-guides a[href*="gelatine"]')
+              page.click('#recipe .recipe-guides a[href*="gelatine"]')
+              page.wait_for_selector('#tech-reader ol li:nth-child(3)')
               print('Technique sheet passed',page.locator('#tech-heading').inner_text())
+              for path in ['connexion/','profil/']:
+                  page.goto(base+path+'?audit='+str(time.time_ns()))
+                  page.wait_for_selector('#login')
+                  assert '/connexion/' in page.url
+                  assert page.locator('main h1').inner_text()=='Connexion'
+                  assert not page.locator('main #member').count()
+              print('Separate sign-in and protected profile passed')
               browser.close()
           PY
