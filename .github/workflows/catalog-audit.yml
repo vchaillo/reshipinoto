@@ -54,7 +54,7 @@ jobs:
               page.click('.catalog-sections button:last-child')
               assert page.locator('#albums h2').text_content()=='Les collections'
               page.click('.catalog-sections button:first-child')
-              for asset in ['assets/js/filters.js','assets/js/cooking.js','assets/css/cooking.css','assets/js/studio.js','assets/js/notebook.js','assets/js/collections.js','assets/js/shopping.js','assets/js/recipe-view.js','assets/js/technique-art.js','assets/css/experience.css','data/techniques.js','sw.js']:
+              for asset in ['assets/js/ideas.js','assets/js/editor.js','assets/js/import-demo.js','assets/js/router.js','assets/js/navigation.js','assets/js/dock.js','assets/css/ideas.css','assets/js/filters.js','assets/js/cooking.js','assets/css/cooking.css','assets/js/studio.js','assets/js/notebook.js','assets/js/collections.js','assets/js/shopping.js','assets/js/recipe-view.js','assets/js/technique-art.js','assets/css/experience.css','data/techniques.js','sw.js']:
                   response=page.request.get(base+asset+'?audit='+str(time.time_ns()))
                   assert response.ok and response.text()==Path(asset).read_text(),asset
               print('Published collections, shopping and illustration assets passed')

@@ -128,6 +128,7 @@ export function cookingMode(detail,signal){
         if(index<steps.length-1)return move(1);
         progress.delete(recipe.id);
         index=0;
+        label();
         motion?.cancel();
         dialog.classList.add('finished');
         list.hidden=prev.hidden=true;
