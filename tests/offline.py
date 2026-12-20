@@ -57,6 +57,7 @@ with TemporaryDirectory() as work, sync_playwright() as pw:
     export async function getDocFromServer(key){
       if(!navigator.onLine)throw Error('offline');
       if(owner&&key==='system/owner')return snap(key,{});
+      if(key==='system/collections'&&localStorage.denyIndex)throw {code:'permission-denied'};
       if(owner&&store[key])return snap(key,store[key]);
       if(['system/forbidden','system/owner','system/collections'].includes(key))throw {code:'permission-denied'};
       return snap(key,({'system/catalog':{},'users/alice':{saved:[rows[0].id]},
@@ -92,9 +93,12 @@ with TemporaryDirectory() as work, sync_playwright() as pw:
     page.locator('.action-sheet[open] button').filter(has_text='Ajouter à une collection').click()
     page.click('.action-sheet[open] > button:first-of-type')
     expect(page.locator('.album-picker input[value="okonomiyaki"]')).to_be_checked()
+    page.evaluate("localStorage.denyIndex='1'")
     page.fill('.album-dialog input[required]','Collection test')
     page.click('.album-dialog .book-cta')
     expect(page.locator('.album-dialog')).to_have_count(0)
+    expect(page.locator('.review-feedback')).to_contain_text('Synchronisation du site en attente')
+    page.evaluate('localStorage.removeItem("denyIndex")')
     page.click('[data-tab=groups]')
     expect(page.locator('#my-albums')).to_contain_text('Collection test')
     expect(page.locator('#my-albums')).to_contain_text('Tout chocolat')
@@ -105,6 +109,7 @@ with TemporaryDirectory() as work, sync_playwright() as pw:
     expect(page.locator('#records h3').filter(has_text='Okonomiyaki')).to_have_count(1)
     page.click('[data-tab=groups]')
     expect(page.locator('#my-albums')).to_contain_text('Collection test')
+    assert page.evaluate('''() => JSON.parse(localStorage.fixture)['system/collections'].groups.some(g=>g.name==='Collection test')''')
     page.goto(base+'monde/')
     expect(page.locator('#journey')).to_contain_text('Okonomiyaki')
     expect(page.locator('#journey')).to_contain_text('soba')
@@ -112,7 +117,17 @@ with TemporaryDirectory() as work, sync_playwright() as pw:
     expect(page.locator('#journey')).to_contain_text('risotto')
     page.emulate_media(reduced_motion='reduce')
     page.get_by_role('button',name='Asie',exact=True).click()
-    page.locator('#earth').click(position={'x':120,'y':60})
+    globe=page.locator('#earth')
+    box=globe.bounding_box()
+    x,y=box['x']+box['width']/2,box['y']+box['height']/2
+    before=globe.evaluate('el=>el.toDataURL()')
+    page.mouse.move(x,y)
+    page.mouse.down()
+    page.mouse.move(x+box['width']*.45,y,steps=6)
+    page.mouse.up()
+    page.wait_for_function('before=>document.querySelector("#earth").toDataURL()!==before',arg=before)
+    page.mouse.click(x-box['width']*.17,y)
+    expect(page.locator('#journey h2')).to_have_text('Afrique')
     page.get_by_role('button',name='Océanie',exact=True).click()
     expect(page.locator('#journey')).to_contain_text('pavlova')
     assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
@@ -185,8 +200,10 @@ with TemporaryDirectory() as work, sync_playwright() as pw:
     server.online=False
     ctx,page=launch(True)
     try:
+        page.goto(base+'monde/')
+        expect(page.locator('#journey')).to_contain_text('Okonomiyaki')
         page.goto(base+'techniques/')
-        expect(page.locator('#tech-list a')).to_have_count(62)
+        expect(page.locator('#tech-list a')).to_have_count(64)
         page.fill('#tech-search','foncer')
         page.locator('#tech-list a').first.click()
         expect(page.locator('#tech-reader')).to_be_visible()
