@@ -2,7 +2,7 @@ import {install,readOnly} from './offline.js';
 const root=new URL('../../',import.meta.url);
 const pages=new Map(Object.entries({
   missing:'missing',home:'app',menu:'week',panier:'shopping',profil:'profile',carnet:'ideas',importer:'ideas',
-  dictionnaire:'dictionary',saisons:'seasons',nutrition:'learn',nutriments:'learn',
+  techniques:'techniques',dictionnaire:'dictionary',saisons:'seasons',nutrition:'learn',nutriments:'learn',
   assiette:'learn',etiquettes:'learn'
 }));
 const aliases={index:'',semaine:'menu',idees:'importer'};
@@ -110,7 +110,7 @@ async function boot(){
   const route=identify(new URL(location.href));
   history.replaceState(null,'',route.href);
   if(!document.getElementById('outlet')){
-    const response=await fetch(new URL('index.html?v=offline1',root));
+    const response=await fetch(new URL('index.html?v=atelier1',root));
     if(!response.ok)throw Error('Missing application shell');
     const shell=new DOMParser().parseFromString(await response.text(),'text/html');
     for(const node of shell.head.querySelectorAll('meta[name=description],link:not([rel=manifest]):not([rel=apple-touch-icon])')){
@@ -132,7 +132,7 @@ async function boot(){
   install(root);
   progress=document.getElementById('route-progress');
   outlet=document.getElementById('outlet');
-  import('./navigation.js?v=mark2').then(activeLinks).catch(console.error);
+  import('./navigation.js?v=atelier1').then(activeLinks).catch(console.error);
   document.addEventListener('click',event=>{
     if(event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
     const anchor=event.target.closest?.('a[href]');

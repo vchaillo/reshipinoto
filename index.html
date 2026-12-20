@@ -34,7 +34,8 @@
   <link rel="stylesheet" href="assets/css/menu.css?v=night1" data-pages="home menu panier profil" media="not all">
   <link rel="stylesheet" href="assets/css/ideas.css?v=editor4" data-pages="importer carnet" media="not all">
   <link rel="stylesheet" href="assets/css/cooking.css?v=night1" data-pages="home" media="not all">
-  <link rel="stylesheet" href="assets/css/navigation.css?v=book2">
+  <link rel="stylesheet" href="assets/css/techniques.css?v=atelier1" data-pages="techniques" media="not all">
+  <link rel="stylesheet" href="assets/css/navigation.css?v=atelier1">
   <link rel="stylesheet" href="assets/css/chefs.css?v=night1" data-pages="home profil importer carnet saisons" media="not all">
   <link rel="stylesheet" href="assets/css/seasonal.css?v=seasonnav3" data-pages="home profil saisons carnet" media="not all">
   <link rel="stylesheet" href="assets/css/shopping.css?v=night1" data-pages="menu panier" media="not all">
@@ -43,7 +44,7 @@
   <link rel="stylesheet" href="assets/css/exports.css?v=night1">
   <link rel="stylesheet" href="assets/css/planner.css?v=week2" data-pages="menu" media="not all">
   <script type="importmap">{"imports":{"./assets/js/account.js?v=flow1":"./assets/js/account.js?v=offline1"}}</script>
-  <script type="module" src="assets/js/router.js?v=offline1"></script>
+  <script type="module" src="assets/js/router.js?v=atelier1"></script>
 </head>
 <body>
   <div id="launch-screen" role="status" aria-label="Chargement de Reshipinoto">
@@ -111,6 +112,7 @@
     <div class="shell footer-inner">
       <a class="brand" href="./" aria-label="Reshipinoto, accueil"><span class="brand-icon" aria-hidden="true"></span> <span lang="ja">レシピノート</span></a>
       <nav aria-label="Guides de cuisine">
+        <a href="techniques/"><span>Techniques culinaires</span></a>
         <a href="dictionnaire/"><span>Dictionnaire culinaire</span></a>
         <a href="saisons/"><span>Fruits et légumes de saison</span></a>
         <a href="nutrition/"><span>Comprendre la nutrition</span></a>
@@ -673,6 +675,38 @@
   <div id="sheets" aria-hidden="true"></div>
 </template>
 
+<template id="view-techniques" data-title="Techniques culinaires · Reshipinoto" data-description="Les gestes de cuisine et de pâtisserie en fiches illustrées, étape par étape.">
+<main class="shell workshop" id="main">
+  <h1>Techniques culinaires</h1>
+  <input id="tech-search" type="search" aria-label="Rechercher une technique" placeholder="Foncer, poulet, riz japonais…" autocomplete="off">
+  <div id="tech-topics" role="group" aria-label="Familles de techniques"></div>
+  <p id="tech-count" role="status"></p>
+  <div id="tech-list"></div>
+  <details class="tech-sources"><summary>Sources et vidéos en ligne</summary>
+<a href="https://www.hotellerie-restauration.ac-versailles.fr/IMG/pdf/liste_des_videos_de_la_webtele_2026_03_21.pdf#page=8" target="_blank" rel="noopener">Académie de Versailles · Vidéos techniques (PDF) ↗</a>
+<a href="https://www.meilleurduchef.com/fr/recette/foncer-cercle-tarte.html" target="_blank" rel="noopener">Meilleur du Chef · Fonçage ↗</a>
+<a href="https://www.ricardocuisine.com/videos/viandes/301-technique-pour-decouper-un-poulet" target="_blank" rel="noopener">Ricardo · Découpe du poulet ↗</a>
+<a href="https://www.atelierdeschefs.fr/recettes/34226/lever-des-filets-de-daurade/" target="_blank" rel="noopener">Atelier des Chefs · Daurade ↗</a>
+<a href="https://www.bloc-notes-culinaire.com/2016/10/fond-brun-de-veau-clair.html" target="_blank" rel="noopener">Bloc-Notes Culinaire · Fond brun ↗</a>
+<a href="https://www.bloc-notes-culinaire.com/2016/10/sauce-blanche.html" target="_blank" rel="noopener">Bloc-Notes Culinaire · Velouté ↗</a>
+<a href="https://www.meilleurduchef.com/fr/recette/pate-choux.html" target="_blank" rel="noopener">Meilleur du Chef · Pâte à choux ↗</a>
+<a href="https://www.justonecookbook.com/how-to-cook-rice/" target="_blank" rel="noopener">Just One Cookbook · Riz japonais ↗</a>
+<a href="https://www.mycolombianrecipes.com/cheese-cornmeal-patties-arepas-de-queso/" target="_blank" rel="noopener">My Colombian Recipes · Arepas ↗</a>
+<a href="https://www.kingarthurbaking.com/recipes/tortillas-de-maiz-corn-tortillas-recipe" target="_blank" rel="noopener">King Arthur Baking · Tortillas ↗</a>
+<a href="https://thewoksoflife.com/how-to-fold-a-chinese-dumpling/" target="_blank" rel="noopener">The Woks of Life · Raviolis ↗</a>
+<a href="https://www.italia.it/it/molise/cosa-fare/videoricetta-viaggio-italiano-molise" target="_blank" rel="noopener">Italia.it · Risotto ↗</a>
+<a href="https://www.anses.fr/fr/system/files/ANSES-Ft-HygieneDomestique_0.pdf#page=3" target="_blank" rel="noopener">Anses · Hygiène (PDF) ↗</a>
+<a href="https://www.canada.ca/fr/services/sante/publications/aliments-et-nutrition/infographie-temperatures-securitaires-interne.html" target="_blank" rel="noopener">Santé Canada · Cuisson ↗</a>
+<a href="https://www.food.gov.uk/sites/default/files/media/document/sfbb-chinese-05-cooking-04-rice_0.pdf#page=1" target="_blank" rel="noopener">Food Standards Agency · Riz (PDF) ↗</a>
+  </details>
+  <dialog id="tech-reader" aria-labelledby="tech-heading">
+    <div class="tech-top"><h2 id="tech-heading"></h2><button aria-label="Fermer" autofocus></button></div>
+    <div id="tech-progress" role="group" aria-label="Étapes"></div>
+    <div id="tech-page" aria-live="polite" aria-atomic="true"></div>
+    <div class="tech-actions"><button aria-label="Étape précédente"></button><button></button></div>
+  </dialog>
+</main>
+</template>
 <template id="view-dictionnaire" data-title="Dictionnaire culinaire · Reshipinoto" data-description="Dictionnaire culinaire · Les carnets de Reshipinoto.">
 <main class="shell book lexicon" id="main">
     <h1 class="page-title">Dictionnaire culinaire</h1>
