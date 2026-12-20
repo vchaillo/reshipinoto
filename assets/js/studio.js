@@ -1,6 +1,6 @@
 import {recipeCreator} from './import-demo.js?v=compose1';
 import {readOnly} from './offline.js';
-import {gallery,heading,editGroup,actions} from './collections.js?v=offline1';
+import {slideTabs,gallery,heading,editGroup,actions} from './collections.js?v=offline1';
 import {saveGroup} from './account.js?v=flow1';
 import {controls} from './notebook.js?v=offline1';
 import { minutes, prepTag } from './prep.js';
@@ -168,13 +168,16 @@ export async function studio(notebook,signal,navigate){
     },ids.includes(r.id)]);
     actions(trigger,r.name,[['＋ Nouvelle collection',()=>editAlbum(null,r)],...choices]);
   }
+  const switchTab=slideTabs(get('studio'),albums);
   for(const tab of tabs)tab.onclick=()=>{
-    browsing=tab.dataset.tab==='groups';
-    active=null;
-    scope.value=filter.value='all';search.value='';
-    setupFilters();
-    draw();
-    reveal(browsing?1:-1);
+    const next=tab.dataset.tab==='groups';
+    switchTab(next,()=>{
+      browsing=next;
+      active=null;
+      scope.value=filter.value='all';search.value='';
+      setupFilters();
+      draw();
+    });
   };
   if(!cloud)status.title='Démo locale';
   function draw(){

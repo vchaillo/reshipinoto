@@ -157,3 +157,33 @@ export function actions(trigger,title,items){
   dialog.onclose=()=>dialog.remove();
   dialog.showModal();
 }
+
+// Keep both panels in the same viewport while the selection changes.
+export function slideTabs(recipes,collections){
+  const stage=recipes?.parentElement;
+  let running;
+  return (forward,render)=>{
+    running?.finish();
+    const [from,to]=forward?[recipes,collections]:[collections,recipes];
+    const animate=!from.hidden&&to.hidden&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
+    render();
+    if(!animate||to.hidden||!from.hidden)return;
+    const distance=innerWidth*(forward?1:-1);
+    const options={duration:390,easing:'cubic-bezier(.25,.78,.26,1)'};
+    stage.classList.add('sliding');
+    from.classList.add('departing');
+    from.inert=true;
+    const slide=(el,x,y)=>el.animate([{transform:'translateX('+x+'px)'},{transform:'translateX('+y+'px)'}],options);
+    const exit=slide(from,0,-distance),entry=slide(to,distance,0);
+    function finish(){
+      if(running?.finish!==finish)return;
+      running=null;
+      exit.cancel();entry.cancel();
+      from.inert=false;
+      from.classList.remove('departing');
+      stage.classList.remove('sliding');
+    }
+    running={finish};
+    entry.onfinish=entry.oncancel=finish;
+  };
+}

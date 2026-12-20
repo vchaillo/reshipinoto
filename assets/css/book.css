@@ -127,8 +127,7 @@
 #main .segments > :hover {color:var(--accent)}
 #main .season-period-tabs {margin:1rem auto}
 #main .catalog-sections {margin:0 0 1.15rem}
-#main .segments[hidden],#main .segments [hidden],#studio[hidden],#my-albums[hidden],
-#recettes.albums-only > :not(.catalog-sections,#albums) {display:none!important}
+#main .segments[hidden],#main .segments [hidden],#studio[hidden],#my-albums[hidden],#catalog-recipes[hidden] {display:none!important}
 .album-grid {display:grid;grid-template-columns:repeat(auto-fill,minmax(min(230px,100%),1fr));gap:1.6rem 1rem;margin:1.3rem 0 2rem}
 .album-grid .album {display:grid;gap:.35rem;text-align:left;background:none;color:var(--ink);border:none;padding:0;align-content:start;min-width:0}
 .album strong,.album-bar strong {font:600 1.35rem/1.2 var(--serif);overflow-wrap:anywhere}

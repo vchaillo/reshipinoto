@@ -3,7 +3,8 @@
 <head>
   <base href="./">
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="description" content="Un carnet de recettes, de l’entrée au dessert.">
   <link rel="manifest" href="assets/site.webmanifest?v=ivory1">
   <link rel="apple-touch-icon" href="assets/app-192.png?v=ivory1">
@@ -154,7 +155,8 @@
       </section>
       <section class="catalog shell" id="recettes" aria-labelledby="catalog-title">
         <div class="segments catalog-sections" role="group" aria-label="Explorer" hidden><button aria-pressed="true">Recettes</button><button aria-pressed="false">Collections</button></div>
-        <div id="albums" hidden></div>
+        <div class="tab-stage"><div id="albums" hidden></div>
+        <div id="catalog-recipes">
         <div class="catalog-heading">
           <div>
 
@@ -208,6 +210,7 @@
         </div>
         <div class="recipe-grid" id="recipe-grid"></div>
         <p id="empty" class="empty" hidden>Aucune recette trouvée. <a class="import-recipe primary-button" hidden href="carnet/?new=1">Nouvelle recette</a></p>
+        </div></div>
       </section>
     </div>
     <article id="recipe" class="shell recipe-view" hidden></article>
@@ -563,7 +566,7 @@
 <button id="book-share" title="Partager le carnet" aria-label="Partager le carnet" disabled></button></div></div>
 <div class="book-tabs segments" role="group" aria-label="Sections du carnet"><button data-tab="book">Recettes</button><button data-tab="groups" hidden>Collections</button></div>
 <p class="fine" id="book-state" role="status"></p>
-<section id="my-albums" hidden></section><section id="studio" aria-label="Mes recettes">
+<div class="tab-stage"><section id="my-albums" hidden></section><section id="studio" aria-label="Mes recettes">
   <div class="record-tools">
     <input id="studio-search" type="search" aria-label="Chercher dans mon carnet" placeholder="Recette, ingrédient, chef…">
     <select id="book-scope" class="filter" aria-label="Recettes du carnet"><option value="all">Toutes</option><option value="created">Mes recettes</option><option value="saved">Sauvegardées</option><option value="hidden">Privées</option></select>
@@ -575,7 +578,7 @@
   </div>
   <p id="studio-status" role="status">Chargement…</p>
   <div id="records"></div>
-</section>
+</section></div>
 </main>
 <dialog id="editor" aria-label="Fiche recette"><form id="draft">
 <div class="editor-header"><strong id="heading"></strong><button type="button" id="toggle-view">Aperçu</button></div>

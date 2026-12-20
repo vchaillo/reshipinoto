@@ -174,7 +174,25 @@ with TemporaryDirectory() as work, sync_playwright() as pw:
         else:
             assert links['y']>=carousel['y']+carousel['height']-1
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'),width
+    page.set_viewport_size({'width':390,'height':844})
+    page.click('#meal-idea')
+    assert page.locator('#meal-picker').bounding_box()==dict(x=0,y=0,width=390,height=844)
+    assert page.locator('#meal-picker').evaluate('el=>getComputedStyle(el).borderRadius')=='0px'
+    page.keyboard.press('Escape')
+    page.emulate_media(reduced_motion='no-preference')
+    for target,sign in [('last',1),('first',-1)]:
+        assert page.evaluate('''([target,sign])=>{
+          document.querySelector('.catalog-sections button:'+target+'-child').click();
+          const stage=document.querySelector('#recettes .tab-stage');
+          const old=stage.querySelector('.departing'),next=stage.querySelector(':scope > :not([hidden])');
+          return old.inert && old.offsetWidth>0 && [old,next].every((el,i)=>
+            el.getAnimations().some(a=>a.effect.getKeyframes()[1-i].transform==='translateX('+(i?sign:-sign)*innerWidth+'px)'));
+        }''',[target,sign])
+        page.wait_for_selector('.tab-stage.sliding',state='detached')
+    page.emulate_media(reduced_motion='reduce')
     page.click('.catalog-sections button:last-child')
+    assert not page.locator('.tab-stage.sliding').count()
+    print('Fullscreen meal picker and bidirectional catalog motion passed')
     expect(page.locator('#albums h2')).to_have_text('Les collections')
     page.goto(base+'#recette/gratin-dauphinois')
     expect(page.locator('#open-calendar')).to_contain_text('Ajouter au menu')
