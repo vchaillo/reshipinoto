@@ -57,8 +57,9 @@ export async function controls(signal,rows){
   const url=new URL('carnet/?book='+book.token,document.baseURI).href;
   function refresh(){
     styleBook(host,book);
+    host.querySelector(".page-title").after(state);
     state.hidden=!book.active;
-    state.innerHTML=book.active?`<span><i></i> En ligne</span><a href="${url}" target="_blank" rel="noopener">Voir mon carnet public ${icon("next")}</a>`:'';
+    state.innerHTML=book.active?`<a href="${url}" target="_blank" rel="noopener" aria-label="En ligne · Voir mon carnet public"><i></i> En ligne ${icon("next")}</a>`:'';
     share.classList.toggle('live',book.active);
   }
   refresh();

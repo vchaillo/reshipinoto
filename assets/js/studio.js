@@ -75,7 +75,7 @@ export async function studio(notebook,signal,navigate){
   const review=document.createElement('section');
   review.className='review-list';
   if(notebook&&cloud&&!readOnly()){
-    get('book-state').after(feedback,review);
+    document.querySelector('.book-tabs').after(feedback,review);
     review.hidden=true;
     proposals().then(items=>{
       if(signal.aborted)return;
@@ -133,20 +133,24 @@ export async function studio(notebook,signal,navigate){
       if(initial)draw();else openGroup(remove?null:item);
     },signal,admin,initial,mode);
   }
+  let writes=Promise.resolve();
   function memberships(trigger,r){
-    const choices=(book.groups||[]).map(group=>{
-      const member=group.ids.includes(r.id);
-      return [(member?'Retirer de « ':'Ajouter à « ')+group.name+' »',async()=>{
-        trigger.disabled=true;
-        const ids=member?group.ids.filter(id=>id!==r.id):[...group.ids,r.id];
-        try{
-          await saveGroup(book,{...group,ids},false,rows);
-          if(signal.aborted)return;
-          if(active)active=book.groups.find(g=>g.id===active.id)||null;
-          draw();
-        }catch{trigger.disabled=false;status.textContent='Collection non modifiée. Réessaie.';}
-      }];
-    });
+    const choices=(book.groups||[]).map(({id,name,ids})=>[name,selected=>{
+      const save=writes.then(async()=>{
+        const group=book.groups.find(item=>item.id===id);
+        if(!group||signal.aborted)throw Error('Collection unavailable');
+        const members=new Set(group.ids);
+        if(selected)members.add(r.id);else members.delete(r.id);
+        await saveGroup(book,{...group,ids:[...members]},false,rows);
+        if(signal.aborted)return;
+        if(active)active=book.groups.find(g=>g.id===active.id)||null;
+        draw();
+      });
+      writes=save.catch(()=>{
+        if(!signal.aborted)feedback.textContent='Collection non modifiée. Réessaie.';
+      });
+      return save;
+    },ids.includes(r.id)]);
     actions(trigger,r.name,[['＋ Nouvelle collection',()=>editAlbum(null,r)],...choices]);
   }
   for(const tab of tabs)tab.onclick=()=>{
@@ -277,7 +281,7 @@ export async function studio(notebook,signal,navigate){
     if(button.dataset.op==='more'){
       const items=[...button.parentElement.querySelector('template').content.children].map(action=>
         [action.textContent,()=>perform(action,r)]);
-      if(button.parentElement.querySelector('.membership'))items.unshift(['Gérer les collections',()=>memberships(button,r)]);
+      if(button.parentElement.querySelector('.membership'))items.unshift(['Ajouter à une collection',()=>memberships(button,r)]);
       return actions(button,r.name,items);
     }
   };

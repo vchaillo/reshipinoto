@@ -1,3 +1,4 @@
+import {icon} from './ink.js?v=tiles1';
 import {cover,escape} from './recipe-view.js?v=rice1';
 import {ask} from './dialogs.js';
 
@@ -52,7 +53,7 @@ export function editGroup(group,recipes,save,signal,admin=false,initial=null,mod
   dialog.className='book-dialog album-dialog';
   dialog.setAttribute('aria-labelledby','album-title');
   dialog.innerHTML=`<form><header><h2 id="album-title">${group?'Modifier la collection':'Nouvelle collection'}</h2>
-    <button type="button" aria-label="Fermer">×</button></header>
+    <button type="button" aria-label="Fermer">${icon('close')}</button></header>
     <input required maxlength="60" aria-label="Nom de la collection" placeholder="Nom de la collection" autofocus>
     ${admin?'<label class="site-group"><input type="checkbox" name="site"> Afficher les recettes publiées de cette collection sur le site</label>':''}
     <p class="fine">Si tu publies ton carnet, seuls le nom et les recettes publiques de cette collection seront visibles.</p>
@@ -107,16 +108,35 @@ export function actions(trigger,title,items){
   dialog.className='book-dialog action-sheet';
   dialog.setAttribute('aria-label',title);
   const header=document.createElement('header');
-  header.innerHTML='<strong></strong><button type="button" aria-label="Fermer">×</button>';
+  header.innerHTML=`<strong></strong><button type="button" aria-label="Fermer">${icon('close')}</button>`;
   header.querySelector('strong').textContent=title;
   header.querySelector('button').onclick=()=>dialog.close();
   dialog.append(header);
-  for(const [label,run] of items){
+  for(const [label,run,checked] of items){
     const button=document.createElement('button');
     button.type='button';
     button.textContent=label;
-    if(label==='Supprimer')button.className='danger';
-    button.onclick=()=>{dialog.close();run();};
+    if(typeof checked==='boolean'){
+      button.className='collection-choice';
+      button.setAttribute('aria-pressed',String(checked));
+      button.onclick=async()=>{
+        button.disabled=true;
+        const next=button.getAttribute('aria-pressed')!=='true';
+        button.setAttribute('aria-pressed',String(next));
+        try{await run(next);}
+        catch{
+          button.setAttribute('aria-pressed',String(!next));
+          const error=document.createElement('small');
+          error.setAttribute('role','alert');
+          error.textContent='Échec de l’enregistrement. Réessaie.';
+          button.after(error);
+          button.addEventListener('click',()=>error.remove(),{once:true});
+        }finally{button.disabled=false;}
+      };
+    }else{
+      if(label==='Supprimer')button.className='danger';
+      button.onclick=()=>{dialog.close();run();};
+    }
     dialog.append(button);
   }
   trigger.closest('main').append(dialog);

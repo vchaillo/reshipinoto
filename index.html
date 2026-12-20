@@ -43,7 +43,7 @@
   <link rel="stylesheet" href="assets/css/book.css?v=offline1">
   <link rel="stylesheet" href="assets/css/exports.css?v=night1">
   <link rel="stylesheet" href="assets/css/planner.css?v=week2" data-pages="menu" media="not all">
-  <link rel="stylesheet" href="assets/css/experience.css?v=organize2">
+  <link rel="stylesheet" href="assets/css/experience.css?v=organize3">
   <script type="importmap">{"imports":{"./assets/js/account.js?v=flow1":"./assets/js/account.js?v=author1"}}</script>
   <script type="module" src="assets/js/router.js?v=motion1"></script>
 </head>
@@ -212,7 +212,7 @@
     <article id="recipe" class="shell recipe-view" hidden></article>
   </main>
   <dialog id="meal-picker" aria-labelledby="meal-heading">
-    <form method="dialog"><button aria-label="Fermer" autofocus>×</button></form>
+    <form method="dialog"><button aria-label="Fermer" autofocus><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M5 6q7 5 14 13M6 19Q13 10 19 5"/></svg></button></form>
     <h2 id="meal-heading">On mange quoi ?</h2>
     <div class="meal-options">
       <label><input type="checkbox" id="meal-season">De saison</label>
@@ -233,7 +233,7 @@
     <div class="meal-actions-row"><button class="primary-button" id="meal-again">Un autre repas</button><button id="meal-send" class="filter" aria-label="Partager le repas" title="Partager le repas"></button></div>
   </dialog>
   <dialog id="definition" aria-labelledby="word-title">
-    <form method="dialog"><button aria-label="Fermer" autofocus>×</button></form>
+    <form method="dialog"><button aria-label="Fermer" autofocus><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M5 6q7 5 14 13M6 19Q13 10 19 5"/></svg></button></form>
     <p class="eyebrow" id="word-type"></p>
     <h2 id="word-title"></h2>
     <p id="word-meaning"></p>
@@ -250,7 +250,7 @@
     </form>
   </dialog>
   <dialog class="export-dialog" id="binder" aria-labelledby="binder-title">
-    <form method="dialog"><button aria-label="Fermer">×</button></form>
+    <form method="dialog"><button aria-label="Fermer"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M5 6q7 5 14 13M6 19Q13 10 19 5"/></svg></button></form>
     <p class="eyebrow" id="export-title">Reshipinoto · A4</p><h2 id="binder-title">Mes fiches</h2>
     <p id="print-help">Une recette par page, avec les quantités choisies. Pour un PDF, choisis « Enregistrer au format PDF » à l’impression.</p>
     <div id="export-size"><span hidden>Personnes</span><input id="export-count" type="number" min="1" max="100" step="1" hidden>
@@ -605,7 +605,7 @@
 <section class="recipe-section"><h2>Cuisson</h2><textarea id="cooking" rows="1" placeholder="Temps, température…" aria-label="Cuisson"></textarea></section>
 <section class="recipe-section"><h2>Notes</h2><textarea id="tips" rows="1" placeholder="Tes astuces…" aria-label="Notes"></textarea></section>
 <label class="source-field">Source<input id="url" type="url" pattern="https?://.+" placeholder="https://…"></label>
-</div></div></div></div><div class="editor-actions"><label id="stage-label">Statut <select id="stage"><option value="find">À chercher</option><option value="try">À tester</option><option value="refine">À peaufiner</option><option value="done">Au carnet local</option></select></label><div class="editor-buttons"><button type="button" id="cancel">Annuler</button><button class="action">Enregistrer</button></div></div></form></dialog>
+</div></div></div></div><div class="editor-actions"><label id="stage-label"><select aria-label="Statut" id="stage"><option value="find">À chercher</option><option value="try">À tester</option><option value="refine">À peaufiner</option><option value="done">Au carnet local</option></select></label><div class="editor-buttons"><button type="button" id="cancel">Annuler</button><button class="action">Enregistrer</button></div></div></form></dialog>
 
 <datalist id="chef-names"></datalist>
 </template>
@@ -661,7 +661,7 @@
 <section class="recipe-section"><h2>Cuisson</h2><textarea id="cooking" rows="1" placeholder="Temps, température…" aria-label="Cuisson"></textarea></section>
 <section class="recipe-section"><h2>Notes</h2><textarea id="tips" rows="1" placeholder="Tes astuces…" aria-label="Notes"></textarea></section>
 <label class="source-field">Source<input id="url" type="url" pattern="https?://.+" placeholder="https://…"></label>
-</div></div></div></div><div class="editor-actions"><label id="stage-label">Statut <select id="stage"><option value="find">À chercher</option><option value="try">À tester</option><option value="refine">À peaufiner</option><option value="done">Au carnet local</option></select></label><div class="editor-buttons"><button type="button" id="cancel">Annuler</button><button class="action">Enregistrer</button></div></div></form></dialog>
+</div></div></div></div><div class="editor-actions"><label id="stage-label"><select aria-label="Statut" id="stage"><option value="find">À chercher</option><option value="try">À tester</option><option value="refine">À peaufiner</option><option value="done">Au carnet local</option></select></label><div class="editor-buttons"><button type="button" id="cancel">Annuler</button><button class="action">Enregistrer</button></div></div></form></dialog>
 
 <datalist id="chef-names"></datalist>
 </template>
@@ -684,11 +684,11 @@
     <p id="month-empty" role="status">Chargement des recettes…</p>
   </section>
 </div>
-<dialog id="sheet" aria-labelledby="food"><form method="dialog"><button aria-label="Fermer">×</button></form><div id="food"></div><div id="matches"></div></dialog>
+<dialog id="sheet" aria-labelledby="food"><form method="dialog"><button aria-label="Fermer"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M5 6q7 5 14 13M6 19Q13 10 19 5"/></svg></button></form><div id="food"></div><div id="matches"></div></dialog>
 <p class="sources">Les saisons varient selon la région, les variétés et la météo. <a href="https://librairie.ademe.fr/agriculture-alimentation-foret-bioeconomie/5784-a-chaque-mois-ses-fruits-et-legumes-.html">Calendrier de l’ADEME et de GoodPlanet</a> · septembre 2022 et <a href="https://www.mangerbouger.fr/manger-mieux/bien-manger-sans-se-ruiner/calendrier-de-saison">Manger Bouger</a></p></main>
 
   <dialog id="binder" aria-labelledby="binder-title">
-    <form method="dialog"><button aria-label="Fermer">×</button></form>
+    <form method="dialog"><button aria-label="Fermer"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M5 6q7 5 14 13M6 19Q13 10 19 5"/></svg></button></form>
     <p class="eyebrow" id="export-title">Reshipinoto · A4</p><h2 id="binder-title">Mes fiches</h2>
     <p id="print-help">Une recette par page, avec les quantités choisies. Pour un PDF, choisis « Enregistrer au format PDF » à l’impression.</p>
     <label id="export-size"><span>Personnes</span><input id="export-count" type="number" min="1" max="100" step="1" inputmode="numeric"></label>
