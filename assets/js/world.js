@@ -38,87 +38,111 @@ function globe(canvas,onPick,signal){
   });
   const mask=pen.getImageData(0,0,map.width,map.height).data;
   const frame=ctx.createImageData(size,size),pixels=new Uint32Array(frame.data.buffer);
-  const xMap=new Int16Array(pixels.length),yMap=new Int32Array(pixels.length);
+  const hits=new Int8Array(pixels.length);
   const palette=['#d0e7e6','#9ebc95','#ddae76','#e4bc6c','#87b8ac','#a3bc78','#c99984','#c95335'];
   const colors=palette.map(hex=>{
     pen.fillStyle=hex;pen.fillRect(-180,89,1,1);
     return new Uint32Array(pen.getImageData(0,0,1,1).data.buffer)[0];
   });
-  // Cache the inverse orthographic projection. Rotation only shifts longitude.
-  for(let i=0;i<pixels.length;i++){
+  // Cache the visible hemisphere. The inverse projection also drives hit testing.
+  const depth=new Float32Array(pixels.length);
+  for(let i=0;i<depth.length;i++){
     const x=(i%size+.5-half)/half,y=(half-Math.floor(i/size)-.5)/half;
-    if(x*x+y*y>1){yMap[i]=-1;continue;}
-    xMap[i]=Math.round(720+4*Math.atan2(x,Math.sqrt(1-x*x-y*y))/deg);
-    yMap[i]=Math.floor(360-4*Math.asin(y)/deg)*1440;
+    depth[i]=Math.sqrt(1-x*x-y*y);
   }
-  let angle=75,selected=0,drag,animation;
+  let angle=75,pitch=0,selected=0,drag,animation;
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
-  function region(i,shift){
-    if(yMap[i]<0)return -1;
-    const pos=(yMap[i]+(xMap[i]+shift)%1440)*4;
-    return mask[pos+3]>127?Math.round(mask[pos]/32)-1:-1;
-  }
+  const wrap=a=>((a+180)%360+360)%360-180;
   const shade=ctx.createRadialGradient(205,150,30,300,300,300);
   shade.addColorStop(0,'#ffffff38');shade.addColorStop(.72,'#ffffff00');shade.addColorStop(1,'#153f493c');
   function paint(){
-    const shift=(Math.round(angle*4)%1440+1440)%1440;
+    const c=Math.cos(pitch*deg),s=Math.sin(pitch*deg);
+    const shift=720+Math.round(wrap(angle)*4);
     for(let i=0;i<pixels.length;i++){
-      if(yMap[i]<0)continue;
-      const r=region(i,shift);
+      const z=depth[i];
+      if(!(z>=0)){hits[i]=-1;continue;}
+      const x=(i%size+.5-half)/half,y=(half-Math.floor(i/size)-.5)/half;
+      const lat=Math.asin(Math.max(-1,Math.min(1,c*y+s*z)));
+      const lon=Math.atan2(x,c*z-s*y);
+      const u=(shift+Math.round(4*lon/deg)+1440)%1440;
+      const v=Math.min(719,Math.floor(360-4*lat/deg));
+      const pos=(v*1440+u)*4;
+      const r=mask[pos+3]>127?Math.round(mask[pos]/32)-1:-1;
+      hits[i]=r;
       pixels[i]=colors[r===selected?7:r+1];
     }
     ctx.putImageData(frame,0,0);
     ctx.save();ctx.beginPath();ctx.arc(half,half,half,0,2*Math.PI);ctx.clip();
     ctx.strokeStyle='#fff7';ctx.lineWidth=1.1;
-    for(let a=-60;a<=60;a+=30){
-      const y=half*(1-Math.sin(a*deg));
-      ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(size,y);ctx.stroke();
-    }
-    for(let a=-90+((90-angle)%30+30)%30;a<90;a+=30){
+    function grid(meridian,fixed){
       ctx.beginPath();
-      for(let b=-90;b<=90;b+=3)ctx.lineTo(half*(1+Math.sin(a*deg)*Math.cos(b*deg)),half*(1-Math.sin(b*deg)));
+      let visible=false;
+      for(let t=-180;t<=180;t+=2){
+        if(meridian&&Math.abs(t)>90)continue;
+        const lat=(meridian?t:fixed)*deg,lon=((meridian?fixed:t)-angle)*deg;
+        const x=Math.cos(lat)*Math.sin(lon),y=Math.sin(lat),z=Math.cos(lat)*Math.cos(lon);
+        if(s*y+c*z<0){visible=false;continue;}
+        ctx[visible?'lineTo':'moveTo'](half*(1+x),half*(1-c*y+s*z));
+        visible=true;
+      }
       ctx.stroke();
     }
+    for(let a=-60;a<=60;a+=30)grid(false,a);
+    for(let a=-180;a<180;a+=30)grid(true,a);
     ctx.fillStyle=shade;ctx.fillRect(0,0,size,size);ctx.restore();
   }
   canvas.onpointerdown=e=>{
     if(!e.isPrimary||e.button!==0)return;
-    cancelAnimationFrame(animation);canvas.setPointerCapture(e.pointerId);
-    drag={x:e.clientX,y:e.clientY,start:angle,moved:false};
+    cancelAnimationFrame(animation);
+    canvas.setPointerCapture(e.pointerId);
+    drag={id:e.pointerId,x:e.clientX,y:e.clientY,last:e.timeStamp,vx:0,vy:0,moved:false};
   };
   canvas.onpointermove=e=>{
-    if(!drag||!e.isPrimary)return;
-    const dx=e.clientX-drag.x;
-    if(Math.hypot(dx,e.clientY-drag.y)>5)drag.moved=true;
-    if(drag.moved){
-      angle=drag.start-dx*155/canvas.clientWidth;
-      cancelAnimationFrame(animation);animation=requestAnimationFrame(paint);
-    }
+    if(drag?.id!==e.pointerId)return;
+    const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+    if(!drag.moved&&Math.hypot(dx,dy)<5)return;
+    const scale=155/canvas.clientWidth,dt=Math.max(8,e.timeStamp-drag.last);
+    const ax=-dx*scale*(Math.cos(pitch*deg)<0?-1:1),ay=dy*scale;
+    angle=wrap(angle+ax);pitch=wrap(pitch+ay);
+    const speed=Math.max(1,Math.hypot(ax,ay)/(.45*dt));
+    drag.vx=.45*drag.vx+.55*ax/(dt*speed);
+    drag.vy=.45*drag.vy+.55*ay/(dt*speed);
+    Object.assign(drag,{x:e.clientX,y:e.clientY,last:e.timeStamp,moved:true});
+    cancelAnimationFrame(animation);animation=requestAnimationFrame(paint);
   };
-  canvas.onpointercancel=()=>{drag=null;};
+  canvas.onlostpointercapture=canvas.onpointercancel=()=>{drag=null;};
   canvas.onpointerup=e=>{
-    if(!drag||!e.isPrimary)return;
-    const {moved}=drag;drag=null;
-    if(moved)return;
-    const box=canvas.getBoundingClientRect();
-    const i=Math.floor((e.clientY-box.top)*size/box.height)*size+Math.floor((e.clientX-box.left)*size/box.width);
-    const key=region(i,(Math.round(angle*4)%1440+1440)%1440);
-    if(key>=0)onPick(key);
+    if(drag?.id!==e.pointerId)return;
+    const {moved,last,vx,vy}=drag;drag=null;
+    if(!moved){
+      const b=canvas.getBoundingClientRect();
+      const key=hits[Math.floor((e.clientY-b.top)*size/b.height)*size+Math.floor((e.clientX-b.left)*size/b.width)];
+      if(key>=0)onPick(key);
+      return;
+    }
+    if(reduced.matches||e.timeStamp-last>100||Math.hypot(vx,vy)<.025)return;
+    cancelAnimationFrame(animation);
+    const start=performance.now(),a=angle,p=pitch;
+    function coast(now){
+      const t=Math.max(0,now-start),distance=215*(1-Math.exp(-t/215));
+      angle=wrap(a+vx*distance);pitch=wrap(p+vy*distance);paint();
+      if(t<970&&!reduced.matches)animation=requestAnimationFrame(coast);
+    }
+    animation=requestAnimationFrame(coast);
   };
   signal.addEventListener('abort',()=>cancelAnimationFrame(animation),{once:true});
   return key=>{
-    selected=key;
+    selected=key;drag=null;
     cancelAnimationFrame(animation);
-    const start=performance.now(),from=angle,delta=((regions[key][1]-from)%360+540)%360-180;
+    const start=performance.now(),from=angle,tilt=pitch,delta=wrap(regions[key][1]-from);
     function tick(now){
-      const t=reduced.matches?1:Math.min(1,(now-start)/550);
-      angle=from+delta*(1-(1-t)**3);paint();
+      const t=reduced.matches?1:Math.min(1,Math.max(0,(now-start)/550));
+      pitch=tilt*(1-t)**3;angle=from+delta*(1-(1-t)**3);paint();
       if(t<1)animation=requestAnimationFrame(tick);
     }
     tick(start);
   };
 }
-
 export async function mount(signal){
   const buttons=document.getElementById('continents'),content=document.getElementById('journey');
   let recipes=null,selected=0;

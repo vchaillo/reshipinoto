@@ -118,6 +118,9 @@ with TemporaryDirectory() as work, sync_playwright() as pw:
     page.goto(base+'#recette/okonomiyaki')
     page.click('.edit-direct')
     expect(page.locator('#name')).to_have_value('Okonomiyaki d’Osaka')
+    assert page.locator('#editor').bounding_box()==dict(x=0,y=0,width=390,height=844)
+    assert page.locator('#editor .editor-buttons .action').bounding_box()['height']>=44
+    expect(page.locator('#veg-label')).to_contain_text('Recette végétarienne')
     page.click('#cancel')
     page.goto(base+'menu/')
     expect(page.locator('.menu-metrics > button i svg')).to_have_count(2)
@@ -175,6 +178,19 @@ with TemporaryDirectory() as work, sync_playwright() as pw:
             assert links['y']>=carousel['y']+carousel['height']-1
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'),width
     page.set_viewport_size({'width':390,'height':844})
+    page.click('#app-dock button')
+    expect(page.locator('#dock-title .kana')).to_be_visible()
+    expect(page.locator('.dock-tools .theme-picker button')).to_have_count(3)
+    page.evaluate("Object.defineProperty(navigator,'share',{configurable:true,value:async data=>window.shared=data})")
+    page.click('#dock-sheet [data-send]')
+    assert page.evaluate('window.shared.url')==base
+    page.keyboard.press('Escape')
+    page.click('.carnet-links a')
+    expect(page.locator('#season-filter')).to_have_attribute('aria-pressed','true')
+    page.wait_for_function('document.querySelector("#recettes").getBoundingClientRect().top<100')
+    page.click('#browse-all')
+    expect(page.locator('#season-filter')).to_have_attribute('aria-pressed','false')
+    print('Dock and seasonal shortcut passed')
     page.click('#meal-idea')
     assert page.locator('#meal-picker').bounding_box()==dict(x=0,y=0,width=390,height=844)
     assert page.locator('#meal-picker').evaluate('el=>getComputedStyle(el).borderRadius')=='0px'

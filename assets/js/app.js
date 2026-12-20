@@ -52,12 +52,16 @@ function card(recipe) {
 }
 
 async function start() {
+  let scrollToCatalog;
   const browse=document.querySelector('#browse-all');
   if(browse?.insertAdjacentHTML){
     for(const [i,name] of ['dice','saisons/','hat','carnet/'].entries()){
       browse.parentElement.children[i].insertAdjacentHTML('afterbegin',icon(name));
     }
-    browse.onclick=()=>{
+    browse.onclick=()=>scrollToCatalog(false);
+    scrollToCatalog=keepSeason=>{
+      const toggle=document.querySelector('#season-filter');
+      if(!keepSeason&&toggle.getAttribute('aria-pressed')==='true')toggle.click();
       document.querySelector('.catalog-sections button')?.click();
       document.querySelector('#catalog-title').focus({preventScroll:true});
       document.querySelector('#recettes').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
@@ -85,15 +89,6 @@ async function start() {
     home.querySelector('.featured-meal').hidden=!book.shortcuts;
     home.querySelector('.hero').classList.toggle('title-only',!book.shortcuts);
     styleBook(host,book);
-    const season=home.querySelector('.carnet-links a');
-    season.href=location.pathname+location.search+'#recettes';
-    season.onclick=event=>{
-      event.preventDefault();
-      event.stopPropagation();
-      const toggle=document.querySelector('#season-filter');
-      if(toggle.getAttribute('aria-pressed')!=='true')toggle.click();
-      browse.click();
-    };
     empty.textContent='Aucune recette à afficher.';
   }
   const recipes=book?book.recipes:await catalog();
@@ -140,6 +135,15 @@ async function start() {
   const {getResults:allResults,searchable,refreshChefs,accepts,preferred}=recipeFilters(recipes,search,updateCatalog);
   if(book)document.querySelector('#saved-only').hidden=true;
   if(!book && account.owner && empty.querySelector('a'))empty.querySelector('a').hidden=false;
+  const season=home.querySelector('.carnet-links a');
+    season.href=location.pathname+location.search+'#recettes';
+    season.onclick=event=>{
+      event.preventDefault();
+      event.stopPropagation();
+      const toggle=document.querySelector('#season-filter');
+      if(toggle.getAttribute('aria-pressed')!=='true')toggle.click();
+      scrollToCatalog(true);
+    };
   setupMealPicker(recipes,accepts,preferred,profile);
   if(!book)carousel(seasonalRecipes(recipes.filter(r=>accepts(r.id,preferred) && !warning(r,profile)),new Date().getMonth()+1),signal);
   document.querySelector('.surprise').addEventListener('click', () => {

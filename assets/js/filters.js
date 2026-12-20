@@ -13,7 +13,9 @@ export function recipeFilters(recipes,search,updateCatalog,{notebook=false}={}){
   const filters=document.querySelector('#filters');
   const season=document.querySelector('#season-filter');
   let seasonal=false;
-  season.innerHTML=icon('saisons/');
+  season.innerHTML=icon('season');
+  document.querySelector('#vegetarian').innerHTML=icon('carrot');
+  document.querySelector('#vegan').innerHTML=icon('sprig');
   season.addEventListener('click',()=>{
     seasonal=!seasonal;
     season.setAttribute('aria-pressed',String(seasonal));
