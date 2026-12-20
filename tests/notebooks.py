@@ -9,7 +9,7 @@ def check_notebooks(browser, root):
     export const ready=Promise.resolve(), cloud=true;
     export function readPlan(){return null}
     export function savePlan(){}
-    export function saveOptions(){}
+    export async function saveOptions(){}
     export function saveProfile(){}
     export function privateRecipe(){}
     export async function siteGroups(groups){return groups}
@@ -18,7 +18,7 @@ def check_notebooks(browser, root):
     export function propose(row,cancel){pending=!cancel}
     export function decide(item,accept){return accept?{...item.recipe,ownerId:'demo'}:null}
     export function writeRecipe(){}
-    export async function saveGroup(book,item,remove){book.groups=remove?[]:[item]}
+    export async function saveGroup(book,item,remove){book.groups=[...(remove?[]:[item]),...(book.groups||[]).filter(g=>g.id!==item.id)]}
     export function listFavorite(){}
     export function mine(r){return r.ownerId==='demo'}
     const book={title:'Cuisine du marché',color:'sage',font:'serif',active:false,shortcuts:false,
@@ -102,12 +102,40 @@ def check_notebooks(browser, root):
         page.click('[data-tab=book]')
         recipe=page.locator('#records article').filter(has_text='Salade de riz')
         expect(recipe.locator('.membership')).to_have_text('Desserts')
-        recipe.locator('.membership').click()
-        page.click('.action-sheet[open] > button:has-text("Retirer de")')
-        expect(recipe.locator('.membership')).to_have_text('＋ Collection')
-        recipe.locator('.membership').click()
-        page.click('.action-sheet[open] > button:has-text("Ajouter à")')
-        expect(recipe.locator('.membership')).to_have_text('Desserts')
+        page.locator('#records h3').first.evaluate("n=>n.textContent='Très long titre '.repeat(8)")
+        covers=page.locator('.record-photo').evaluate_all("els=>els.map(e=>e.getBoundingClientRect().top)")
+        assert abs(covers[0]-covers[1])<1
+        page.click('[data-tab=groups]')
+        page.click('[data-add]')
+        page.fill('.album-dialog input[required]','Italie')
+        page.click('.album-dialog .book-cta')
+        page.click('[data-tab=book]')
+        page.click('button[data-view=list]')
+        expect(recipe.locator('.membership')).to_be_hidden()
+        recipe.locator('.more').click()
+        page.get_by_text('Ajouter à une collection',exact=True).click()
+        choices=page.locator('.action-sheet[open] .collection-choice')
+        expect(choices).to_have_text(['Italie','Desserts'])
+        expect(choices.last).to_have_attribute('aria-pressed','true')
+        choices.last.click()
+        choices.first.click()
+        expect(choices.last).to_have_attribute('aria-pressed','false')
+        expect(choices.first).to_have_attribute('aria-pressed','true')
+        choices.last.click()
+        expect(choices.last).to_be_enabled()
+        page.keyboard.press('Escape')
+        page.click('button[data-view=grid]')
+        expect(recipe.locator('.membership')).to_have_text('Desserts · Italie')
+        page.click('#create')
+        for size in [320,390,1366]:
+            page.set_viewport_size({'width':size,'height':844})
+            assert page.locator('#editor .sheet-inner').evaluate('e=>e.scrollWidth<=e.clientWidth'),size
+            assert page.locator('#editor .editor-actions').evaluate('''e=>{
+                const boxes=[...e.querySelectorAll('button,select')].map(n=>n.getBoundingClientRect())
+                return e.scrollWidth<=e.clientWidth && boxes.every(b=>Math.abs(b.y-boxes[0].y)<4)
+            }'''),size
+        page.click('#cancel')
+        page.set_viewport_size({'width':width,'height':844})
         page.goto(root+'carnet/?book=demo')
         expect(page.locator('#home-title')).to_have_text('Cuisine du marché')
         expect(page.locator('#season-carousel')).to_have_count(0)

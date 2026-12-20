@@ -202,3 +202,44 @@
     #sources[open]::details-content{block-size:auto}
   }
 }
+
+/* Keep the cover independent of the title and metadata below it. */
+#records[data-view=grid]{align-items:start}
+#records[data-view=grid] article{width:100%;align-self:start}
+#records[data-view=grid] .record-link{display:grid;grid-template-columns:minmax(0,1fr);align-content:start;flex:none;width:100%;overflow-wrap:anywhere}
+#records[data-view=grid] .record-photo{position:relative;aspect-ratio:3/2;margin:0}
+#records[data-view=grid] .record-photo img{position:absolute;inset:0;object-fit:cover}
+#records[data-view=list] .membership{display:none}
+#main .action-sheet .collection-choice{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 4px;overflow-wrap:anywhere}
+.collection-choice::after{content:"+";display:grid;place-items:center;flex:none;width:30px;height:30px;font:500 21px/1 system-ui;border-radius:50%;background:var(--cream);color:var(--accent)}
+.collection-choice[aria-pressed=true]::after{content:"✓";background:var(--solid,var(--accent));color:white;font-size:16px}
+.collection-choice:disabled{opacity:.7}
+dialog button[aria-label="Fermer"] svg{width:22px;height:22px;display:block;margin:auto;pointer-events:none}
+.book-dialog header button[aria-label="Fermer"]{flex:none}
+.book-dialog header :is(h2,strong){min-width:0;overflow-wrap:anywhere}
+#main:has(#studio) .topline{justify-content:flex-start;flex-wrap:wrap;gap:10px}
+#main:has(#studio) .topline h1{margin:0}
+#main .book-actions{margin-left:auto}
+#main .topline #book-state:not(:empty){border:0;background:none;margin:0;padding:0;width:auto}
+#main .topline #book-state a{color:var(--green,#406244);background:#6598611a;border-radius:22px;padding:0 10px 0 12px;gap:6px;white-space:nowrap;font-size:.85rem}
+#main .topline #book-state a:hover{background:#65986130}
+#main .book-tabs{margin-top:1rem}
+@media(max-width:680px){
+  #main:has(#studio) .topline h1{font-size:clamp(1.6rem,7.8vw,2.4rem)}
+  #main .topline #book-state{margin-left:auto}
+  #main .book-actions{width:100%}
+  #main .book-actions #create{flex:1}
+}
+#editor{overflow:hidden}
+#editor .sheet-inner{overflow-x:hidden;overscroll-behavior:contain;touch-action:pan-y pinch-zoom;min-width:0}
+#editor :is(.recipe-header,.recipe-body,.recipe-section,.edit-meta,.picture){min-width:0;max-width:100%}
+#editor .editor-actions{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px}
+#editor #stage-label{min-width:0}
+#editor #stage{width:min(100%,210px);min-height:44px;text-overflow:ellipsis}
+#editor .editor-actions button{white-space:nowrap}
+@media(max-width:480px){
+  #editor .editor-actions{padding-inline:10px;gap:8px;font-size:clamp(.76rem,3.55vw,.9rem)}
+  #editor .editor-buttons{gap:8px}
+  #editor #stage{font-size:inherit;padding-inline:5px}
+  #editor .editor-actions .action{padding-inline:10px}
+}
