@@ -81,6 +81,7 @@ async function start() {
     home.querySelector('.roman-name').remove();
     home.querySelector('#season-carousel').remove();
     home.querySelector('#home-title').removeAttribute('lang');
+    home.querySelector('#home-title').removeAttribute('aria-label');
     home.querySelector('.featured-meal').hidden=!book.shortcuts;
     home.querySelector('.hero').classList.toggle('title-only',!book.shortcuts);
     styleBook(host,book);

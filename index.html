@@ -43,14 +43,21 @@
   <link rel="stylesheet" href="assets/css/book.css?v=offline1">
   <link rel="stylesheet" href="assets/css/exports.css?v=night1">
   <link rel="stylesheet" href="assets/css/planner.css?v=week2" data-pages="menu" media="not all">
+  <link rel="stylesheet" href="assets/css/experience.css?v=motion1">
   <script type="importmap">{"imports":{"./assets/js/account.js?v=flow1":"./assets/js/account.js?v=author1"}}</script>
-  <script type="module" src="assets/js/router.js?v=author1"></script>
+  <script type="module" src="assets/js/router.js?v=motion1"></script>
 </head>
 <body>
   <div id="launch-screen" role="status" aria-label="Chargement de Reshipinoto">
     <div class="launch-brand">
-      <div class="launch-name">Reshipinoto</div>
-      <div class="launch-title" lang="ja">レシピノート</div>
+      <svg class="launch-mark" viewBox="30 30 266 266" aria-hidden="true">
+  <g fill="none" stroke="currentColor" stroke-width="16" stroke-linecap="round">
+    <path pathLength="1" d="M109 100C121 38 205 38 217 100"/>
+    <path pathLength="1" d="M72 231C79 204 75 188 57 170C28 140 51 86 103 99C140 108 176 139 176 161C176 180 150 180 150 161C150 139 186 108 223 99C275 86 298 140 269 170C251 188 247 204 254 231Q201 217 163 245Q125 217 72 231Z"/>
+    <path pathLength="1" d="M70 260Q120 246 163 273Q206 246 256 260"/>
+  </g>
+</svg><div class="launch-name">Reshipinoto</div>
+      <div class="launch-title" lang="ja"><span class="kana" aria-hidden="true"><span style="--i:0">レ</span><span style="--i:1">シ</span><span style="--i:2">ピ</span><span style="--i:3">ノ</span><span style="--i:4">ー</span><span style="--i:5">ト</span></span></div>
       <div class="launch-dots" aria-hidden="true"><i></i><i></i><i></i></div>
     </div>
   </div>
@@ -66,13 +73,13 @@
         observer?.disconnect();
         clearTimeout(timeout);
         const title = screen.querySelector('.launch-title');
-        const target = [...document.querySelectorAll('#home-title, .masthead .brand [lang="ja"]')]
-          .find(node => node.getClientRects().length);
+        const target = ['#home-title .kana', '.masthead .brand .kana']
+          .map(selector => document.querySelector(selector)).find(node => node?.getClientRects().length);
         try {
           if (!matchMedia('(prefers-reduced-motion: reduce)').matches && screen.animate) {
             const animations = [screen.animate([{opacity:1},{opacity:0}], {duration:420,fill:'forwards'})];
             if (target) {
-              const from = title.getBoundingClientRect();
+              const from = title.querySelector('.kana').getBoundingClientRect();
               const to = target.getBoundingClientRect();
               const x = to.left + to.width/2 - from.left - from.width/2;
               const y = to.top + to.height/2 - from.top - from.height/2;
@@ -99,7 +106,7 @@
   <a class="skip" href="#main">Aller au contenu</a>
   <header class="masthead">
     <div class="shell masthead-inner">
-      <a class="brand" href="./" aria-label="Reshipinoto, accueil"><span class="brand-icon" aria-hidden="true"></span> <span lang="ja">レシピノート</span></a>
+      <a class="brand" href="./" aria-label="Reshipinoto, accueil"><span class="brand-icon" aria-hidden="true"></span> <span lang="ja"><span class="kana" aria-hidden="true"><span style="--i:0">レ</span><span style="--i:1">シ</span><span style="--i:2">ピ</span><span style="--i:3">ノ</span><span style="--i:4">ー</span><span style="--i:5">ト</span></span></span></a>
       <nav aria-label="Carnet"><a hidden href="menu/"><svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M3 16a9 9 0 0 1 18 0H3Zm-1 4h20M12 7V4m-1 0h2"/></svg><span>Menu</span></a></nav>
       <a class="basket" hidden href="panier/" aria-label="Panier"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9h20l-3 11H5zM6 9l4-6m8 6-4-6M9 13v3m6-3v3"/></svg><b></b><span>Panier</span></a>
     </div>
@@ -126,7 +133,7 @@
       <section class="hero shell" aria-labelledby="home-title">
         <div class="hero-copy">
           <p class="roman-name">Reshipinoto</p>
-          <h1 id="home-title" lang="ja">レシピノート</h1>
+          <h1 id="home-title" lang="ja" aria-label="レシピノート"><span class="kana" aria-hidden="true"><span style="--i:0">レ</span><span style="--i:1">シ</span><span style="--i:2">ピ</span><span style="--i:3">ノ</span><span style="--i:4">ー</span><span style="--i:5">ト</span></span></h1>
         </div>
         <div class="featured-meal">
           <div id="season-carousel" role="region" aria-roledescription="carrousel" aria-label="Recettes de saison">
@@ -137,8 +144,8 @@
             </div>
           </div>
           <div class="carnet-links">
-            <button class="surprise" type="button">Au hasard</button>
-            <a href="saisons/#recettes">De saison</a>
+            <button class="surprise" type="button">Une recette au hasard</button>
+            <a href="saisons/#recettes">Recettes de saison</a>
             <button type="button" id="meal-idea" aria-haspopup="dialog">On mange quoi ?</button>
             <button type="button" id="browse-all">Toutes les recettes</button>
           </div>
@@ -489,42 +496,60 @@
 </main>
 </template>
 <template id="view-profil" data-title="Mon profil · Reshipinoto" data-description="Un carnet de recettes, de l’entrée au dessert.">
-<main id="main" class="shell account-page">
+<main id="main" class="shell account-page profile-page">
   <h1 class="page-title" id="profile-heading">Mon profil</h1>
-  <p class="fine" id="offline-info" role="status"></p>
   <p id="account-status" role="status">Chargement…</p>
   <div id="member" hidden>
-    <section class="identity"><div><h2 id="display-name"></h2><p id="email"></p></div>
-      <button id="logout" class="filter" aria-label="Déconnexion"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 4H4v16h6m-1-8h12m-5-5 5 5-5 5"/></svg><span>Déconnexion</span></button>
-    </section>
-    <p id="demo-active" class="fine" hidden>Profil de démonstration · Les changements restent sur ce navigateur.</p>
-    <a class="notebook-link" href="carnet/">Mon carnet <svg class="profile-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a><div class="profile-stats">
+    <div class="profile-rail">
+      <section class="profile-card profile-summary">
+        <div class="identity">
+          <span id="profile-avatar" aria-hidden="true"></span>
+          <div><h2 id="display-name"></h2><p id="email"></p></div>
+          <button id="logout" class="filter" aria-label="Déconnexion"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 4H4v16h6m-1-8h12m-5-5 5 5-5 5"/></svg><span>Déconnexion</span></button>
+        </div>
+        <p id="demo-active" class="fine" hidden>Profil de démonstration · Les changements restent sur ce navigateur.</p>
+        <a class="notebook-link" href="carnet/">Mon carnet <svg class="profile-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a><div class="profile-stats">
       <a href="carnet/?scope=saved"><strong id="saved-count">—</strong>Sauvegardées<svg class="profile-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a>
       <a id="created-link"><strong id="created-count">—</strong>Créées<svg class="profile-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a>
       <a href="carnet/?tab=drafts" id="waiting-link" hidden><strong id="waiting-count">—</strong>Brouillons<svg class="profile-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a>
     </div>
+    
+      </section>
+      <section class="profile-card sync-card">
+        <span data-symbol="download" aria-hidden="true"></span>
+        <div><h2>Lecture hors ligne</h2><p id="offline-info" role="status"></p></div>
+      </section>
+    </div>
     <form id="preferences">
-      <h2>Préférences alimentaires</h2>
-      <fieldset class="diet"><legend>Mon régime par défaut</legend>
-        <div class="choices">
-          <button type="button" data-base="all">Je mange de tout</button>
-          <button type="button" data-base="vegetarian">Végétarien</button>
-          <button type="button" data-base="vegan">Végan</button>
-        </div>
-        <p id="diet-info" aria-live="polite"></p>
-        <div class="choices" id="extras" role="group" aria-label="Aliments autorisés">
-          <button type="button" data-extra="fish">Poisson</button>
-          <button type="button" data-extra="dairy">Produits laitiers</button>
-          <button type="button" data-extra="eggs">Œufs</button>
-        </div>
-        <p>La détection repose sur les ingrédients renseignés.</p>
-      </fieldset>
-      <p>Valide chaque aliment avec Entrée. Utilise la croix pour le retirer.</p>
-      <div><label for="allergies">Allergies</label><div class="tag-field"><input id="allergies" maxlength="240" enterkeyhint="done" placeholder="Ex. Arachides" autocomplete="off"></div></div>
+      <section class="profile-card">
+        <h2><span data-symbol="leaf"></span>Préférences alimentaires</h2>
+        <fieldset class="diet"><legend>Mon régime par défaut</legend>
+          <div class="choices diet-tiles">
+            <button type="button" data-base="all"><span data-symbol="plate"></span>Je mange de tout</button>
+            <button type="button" data-base="vegetarian"><span data-symbol="sprout"></span>Végétarien</button>
+            <button type="button" data-base="vegan"><span data-symbol="leaf"></span>Végan</button>
+          </div>
+          <p id="diet-info" aria-live="polite"></p>
+          <div id="food-options" hidden>
+            <p>Aliments autorisés</p>
+            <div class="choices" id="extras" role="group" aria-label="Aliments autorisés">
+              <button type="button" data-extra="fish">Poisson</button>
+              <button type="button" data-extra="dairy">Produits laitiers</button>
+              <button type="button" data-extra="eggs">Œufs</button>
+            </div>
+          </div>
+        </fieldset>
+      </section>
+      <section class="profile-card profile-foods">
+        <h2><span data-symbol="sliders"></span>Mes restrictions et goûts</h2>
+        <p>Ajoute un aliment avec Entrée ou une virgule. Touche son nom pour le retirer.</p>
+        <div><label for="allergies">Allergies</label><div class="tag-field"><input id="allergies" maxlength="240" enterkeyhint="done" placeholder="Ex. Arachides" autocomplete="off"></div></div>
       <div><label for="intolerances">Intolérances</label><div class="tag-field"><input id="intolerances" maxlength="240" enterkeyhint="done" placeholder="Ex. Lactose" autocomplete="off"></div></div>
-      <div><label for="dislikes">Aliments que je n’aime pas</label><div class="tag-field"><input id="dislikes" maxlength="240" enterkeyhint="done" placeholder="Ex. Olives" autocomplete="off"></div></div>
+      <div><label for="dislikes">Aliments à éviter par goût</label><div class="tag-field"><input id="dislikes" maxlength="240" enterkeyhint="done" placeholder="Ex. Olives" autocomplete="off"></div></div>
       <p class="fine">Les mentions et les suggestions reposent sur les mots repérés dans les ingrédients. Vérifie chaque composition et les traces éventuelles en cas d’allergie.</p>
-      <button class="primary-button">Enregistrer mes préférences</button><output id="saved-message" role="status"></output>
+      
+      </section>
+      <div class="profile-save"><output id="saved-message" role="status"></output><button type="submit" class="primary-button">Enregistrer mes préférences</button></div>
     </form>
   </div>
 </main>
