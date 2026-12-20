@@ -5,7 +5,7 @@ import { renderRecipe } from './recipe-view.js?v=spa1';
 export function createEditor(signal) {
 const get=id=>document.getElementById(id);
 const form=get('draft');
-const inputs=['name','chef','url','prepMinutes','servings','category','stage','summary','tips','cooking'];
+const inputs=['name','chef','url','prepMinutes','servings','category','stage','summary','tips'];
 let photo='', session=0, pending=false;
 function resize(area) {
   area.style.height='auto';
@@ -18,44 +18,144 @@ window.addEventListener('resize',resizeAll,{signal});
 form.oninput=event=>{
   if(event.target.matches('textarea')) resize(event.target);
 };
-function rows(isStep, text) {
-  const parent=get(isStep?'step-rows':'ingredient-rows');
-  const field=isStep?'notes':'ingredients';
-  function add(value='',after=null) {
-    const row=document.createElement(isStep?'li':'div');
-    if(!isStep) row.className='check-row';
+function rows(root,field,action,label,text=''){
+  const host=get(root),addLine=get(action);
+  host.className='compose-rows';
+  host.replaceChildren();
+  const addGroup=addLine.nextElementSibling||document.createElement('button');
+  addGroup.type='button';
+  addGroup.className='add-section';
+  addGroup.textContent='＋ Section';
+  addLine.after(addGroup);
+  function refresh(){
+    let number=0;
+    for(const block of host.children){
+      const heading=block.querySelector('.compose-heading');
+      if(heading){
+        heading.querySelector('.up').disabled=!block.previousElementSibling?.querySelector('.compose-heading');
+        heading.querySelector('.down').disabled=!block.nextElementSibling;
+      }
+      for(const row of block.querySelectorAll('.compose-line')){
+        const area=row.querySelector('textarea');
+        area.removeAttribute('id');
+        if(!number)area.id=field;
+        row.dataset.number=String(++number);
+        row.querySelector('.up').disabled=!row.previousElementSibling?.classList.contains('compose-line')&&!block.previousElementSibling;
+        row.querySelector('.down').disabled=!row.nextElementSibling&&!block.nextElementSibling;
+      }
+    }
+    const first=host.firstElementChild;
+    const unnamed=first&&!first.querySelector('.compose-heading');
+    let nameButton=host.previousElementSibling;
+    if(!nameButton?.classList.contains('name-block')){
+      nameButton=control('Nommer cette section','Nommer cette section','name-block',()=>{});
+      host.before(nameButton);
+    }
+    nameButton.hidden=!unnamed||!host.querySelector('.compose-heading');
+    nameButton.onclick=()=>{
+      const title=makeRow(first,'',true);
+      first.prepend(title.parentElement);
+      focus(title);
+    };
+    resizeAll();
+  }
+  function focus(node){
+    refresh();
+    node.focus({preventScroll:true});
+    node.scrollIntoView({block:'nearest'});
+  }
+  function control(symbol,name,cls,fn){
+    const button=document.createElement('button');
+    button.type='button';
+    button.className=cls;
+    button.textContent=symbol;
+    button.setAttribute('aria-label',name);
+    button.title=name;
+    button.onclick=fn;
+    return button;
+  }
+  function makeRow(block,value,heading=false,after=null){
+    const row=document.createElement('div');
+    row.className=heading?'compose-heading':'compose-line';
     const area=document.createElement('textarea');
     area.rows=1;
     area.value=value;
-    area.placeholder=isStep?'Décris cette étape…':'Quantité et ingrédient';
-    area.setAttribute('aria-label',isStep?'Étape':'Ingrédient');
-    const remove=document.createElement('button');
-    remove.type='button';
-    remove.textContent='×';
-    remove.setAttribute('aria-label',isStep?'Supprimer cette étape':'Supprimer cet ingrédient');
-    remove.onclick=()=>{
-      if(parent.childElementCount===1) {area.value='';area.focus();resize(area);}
-      else row.remove();
-      parent.querySelector('textarea').id=field;
-    };
-    area.onkeydown=e=>{
-      if(e.key==='Enter' && !e.shiftKey && !e.isComposing) {
-        e.preventDefault();
-        const tail=area.value.slice(area.selectionEnd);
-        area.value=area.value.slice(0,area.selectionStart);
-        resize(area);
-        add(tail,row).focus();
+    area.placeholder=heading?'Nom de la section':label;
+    area.setAttribute('aria-label',heading?'Nom de la section':label);
+    if(heading)area.required=true;
+    function move(up){
+      const current=row.parentElement;
+      const adjacent=up?current.previousElementSibling:current.nextElementSibling;
+      if(heading){
+        if(!adjacent)return;
+        if(up)adjacent.before(current);else adjacent.after(current);
+      }else if(up&&row.previousElementSibling?.classList.contains('compose-line')){
+        row.previousElementSibling.before(row);
+      }else if(!up&&row.nextElementSibling){
+        row.nextElementSibling.after(row);
+      }else if(adjacent){
+        if(up)adjacent.append(row);
+        else adjacent.querySelector('.compose-heading').after(row);
       }
+      refresh();
+      row.scrollIntoView({block:'nearest'});
+      if(!matchMedia('(prefers-reduced-motion: reduce)').matches)
+        (heading?current:row).animate([{opacity:.55,transform:'translateY('+(up?8:-8)+'px)'},{opacity:1,transform:'none'}],{duration:210});
+    }
+    function remove(){
+      const current=row.parentElement;
+      if(heading){
+        row.remove();
+        if(current.previousElementSibling){
+          current.previousElementSibling.append(...current.children);
+          current.remove();
+        }else if(!current.childElementCount)current.remove();
+      }else row.remove();
+      if(!host.querySelector('.compose-line'))appendLine();
+      if(!current.childElementCount)current.remove();
+      refresh();
+    }
+    const target=heading?'la section':'la ligne';
+    row.append(area,control('↑','Monter '+target,'up',()=>move(true)),
+      control('↓','Descendre '+target,'down',()=>move(false)),
+      control('×',heading?'Retirer le titre et conserver les lignes':'Supprimer la ligne','remove',remove));
+    if(heading){
+      row.append(control(addLine.textContent,'Ajouter une ligne dans cette section','add-here',
+        ()=>focus(makeRow(row.parentElement,''))));
+    }
+    if(after)after.after(row);else block.append(row);
+    area.onkeydown=e=>{
+      if(e.key!=='Enter'||e.isComposing)return;
+      e.preventDefault();
+      if(heading&&row.nextElementSibling)return focus(row.nextElementSibling.querySelector('textarea'));
+      const tail=area.value.slice(area.selectionEnd);
+      area.value=area.value.slice(0,area.selectionStart);
+      focus(makeRow(row.parentElement,tail,false,row));
     };
-    row.append(area,remove);
-    if(after) after.after(row); else parent.append(row);
-    if(parent.firstElementChild===row) area.id=field;
-    resize(area);
     return area;
   }
-  parent.replaceChildren();
-  (text||'').split('\n').forEach(value=>add(value));
-  get(isStep?'add-step':'add-ingredient').onclick=()=>add().focus();
+  function group(title){
+    const block=document.createElement('div');
+    host.append(block);
+    if(title!==undefined)makeRow(block,title,true);
+    return block;
+  }
+  function appendLine(){
+    return makeRow(host.lastElementChild||group(),'');
+  }
+  let block;
+  for(const line of String(text||'').split('\n')){
+    if(line.startsWith('## '))block=group(line.slice(3));
+    else makeRow(block||=group(),line);
+  }
+  addLine.onclick=()=>focus(appendLine());
+  addGroup.onclick=()=>{
+    if(host.childElementCount===1&&host.querySelectorAll('textarea').length===1&&!host.querySelector('textarea').value.trim())host.replaceChildren();
+    const next=group('');
+    makeRow(next,'');
+    focus(next.querySelector('textarea'));
+  };
+  refresh();
 }
 function picture(src) {
   photo=src||'';
@@ -83,9 +183,9 @@ get('upload').onchange=async e=>{
   } finally {if(token===session) pending=false;e.target.value='';}
 };
 function values() {
-  const read=id=>Array.from(get(id).querySelectorAll('textarea'),area=>area.value.trim()).filter(Boolean).join('\n');
+  const read=id=>Array.from(get(id).querySelectorAll('textarea'),area=>area.value.trim()?(area.closest('.compose-heading')?'## ':'')+area.value.trim():'').filter(Boolean).join('\n');
   return {...Object.fromEntries(inputs.map(id=>[id,get(id).value.trim()])),photo,
-    ingredients:read('ingredient-rows'),notes:read('step-rows')};
+    ingredients:read('ingredient-rows'),notes:read('step-rows'),cooking:read('heat-rows')};
 }
 function preview(show) {
   get('form-view').hidden=show;
@@ -113,14 +213,15 @@ function openEditor(item, options, commit) {
   for(const id of inputs) get(id).value=item[id] || '';
   get('category').value ||= 'Autres';
   get('stage').value=item.stage || (item.url?'try':'find');
-  get('heading').textContent=options.editing?'Modifier la recette':options.demo?'Importer une recette':'Nouvelle recette';
-  get('mock').hidden=!options.demo;
-  get('mock-info').textContent=options.id?'Exemple du carnet. Les repères ci-dessous concernent la fiche de départ.':'Lien conservé sans analyse en ligne. Complète ta fiche avant de l’ajouter.';
+  get('heading').textContent=options.editing?'Modifier la recette':'Nouvelle recette';
+  get('mock').hidden=!options.notice;
+  get('mock-info').textContent=options.notice||'';
   get('mock-stats').textContent=options.stats||'';
   get('error').textContent='';
   picture(options.id?'assets/images/'+options.id+'.webp':item.photo);
-  rows(false,item.ingredients);
-  rows(true,item.notes);
+  rows('ingredient-rows','ingredients','add-ingredient','Quantité et ingrédient',item.ingredients);
+  rows('step-rows','notes','add-step','Décris cette étape…',item.notes);
+  rows('heat-rows','cooking','add-heat','Durée, température…',item.cooking);
   get('editor').showModal();
   preview(Boolean(options.id));
   const submit=form.querySelector('.action');
@@ -133,6 +234,12 @@ function openEditor(item, options, commit) {
     item.vegetarian=get("recipe-veg").checked;
     const message=get('error');
     message.textContent='';
+    if([...form.querySelectorAll('.compose-heading textarea')].some(a=>!a.value.trim())){
+      preview(false);
+      message.textContent='Donne un nom à chaque section.';
+      [...form.querySelectorAll('.compose-heading textarea')].find(a=>!a.value.trim()).focus();
+      return;
+    }
     if(!form.checkValidity() || !item.name) {
       preview(false);
       if(!item.name) get('name').focus();

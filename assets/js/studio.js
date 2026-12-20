@@ -1,3 +1,4 @@
+import {recipeCreator} from './import-demo.js?v=compose1';
 import {readOnly} from './offline.js';
 import {gallery,heading,editGroup,actions} from './collections.js?v=offline1';
 import {saveGroup} from './account.js?v=flow1';
@@ -247,7 +248,7 @@ export async function studio(notebook,signal,navigate){
     const privacy=get('private-recipe');
     if(admin)privacy.closest('label').querySelector('small').textContent='Masquée dans ce carnet uniquement';
     privacy.checked=r?privateCard(r):false;
-    openEditor(data,{editing:!!r,managed:true},async draft=>{
+    openEditor(data,{editing:!!r,managed:true,notice:idea?.notice,stats:idea?.stats},async draft=>{
       const record=merge(draft,r);
       if(notebook&&cloud&&!book)throw Error('Impossible de vérifier la confidentialité. Recharge le carnet avant de réessayer.');
       record.privateInBook=privacy.checked;
@@ -278,7 +279,7 @@ export async function studio(notebook,signal,navigate){
   list.onclick=async event=>{
     const button=event.target.closest('button');
     if(!button)return;
-    if(button.hasAttribute('data-new'))return edit();
+    if(button.hasAttribute('data-new'))return create();
     const r=rows.find(item=>item.id===button.parentElement.dataset.id);
     if(!r)return;
     if(button.dataset.op==='groups')return memberships(button,r);
@@ -315,7 +316,7 @@ export async function studio(notebook,signal,navigate){
     }
     if(op==='edit')return edit(r);
     if(op==='find'){
-      navigate('importer/?title='+encodeURIComponent(r.name));
+      create({title:r.name});
       return;
     }
     const remove=op==='delete';
@@ -360,6 +361,8 @@ export async function studio(notebook,signal,navigate){
   createGroup.disabled=!book;
   createGroup.onclick=()=>editAlbum();
   get('create').disabled=false;
-  get('create').onclick=()=>edit();
+  const create=recipeCreator(signal,item=>edit(null,item));
+  get('create').onclick=()=>create();
+  if(params.has('new')&&!readOnly())create({title:params.get('title'),ingredient:params.get('ingredient')});
   return item=>edit(null,item);
 }

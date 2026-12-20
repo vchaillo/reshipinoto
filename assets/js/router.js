@@ -14,6 +14,12 @@ function identify(url){
   if(url.origin!==root.origin||!url.pathname.startsWith(root.pathname))return;
   const slug=url.pathname.slice(root.pathname.length).replace(/\/index\.html$|\/$|\.html$/,'');
   const name=Object.hasOwn(aliases,slug)?aliases[slug]:slug;
+  if(name==='importer'){
+    const target=new URL('carnet/',root);
+    target.search=url.search;
+    target.searchParams.set('new','1');
+    return identify(target);
+  }
   if(!pages.has(name||'home')){
     return {name:'missing',path:url.pathname,key:url.pathname+url.search,href:url.pathname+url.search+url.hash};
   }

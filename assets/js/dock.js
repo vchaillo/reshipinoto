@@ -40,7 +40,6 @@ export function installDock(header,link,account){
     updateBadge();
     dock.append(book,copy('menu/'),cart);
     items.append(copy('profil/'));
-    if(account.owner)items.append(copy('importer/'));
     for(const guide of document.querySelectorAll('.footer nav a'))items.append(guide.cloneNode(true));
   }else{
     dock.append(link('saisons/','Saisons'),link('nutrition/','Nutrition'));

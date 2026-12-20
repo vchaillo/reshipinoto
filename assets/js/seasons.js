@@ -69,9 +69,9 @@ function slide(direction){
 signal.addEventListener('abort',()=>motion?.cancel(),{once:true});
 function importButton(name){
   const a=document.createElement('a');
-  a.href=admin?'importer/'+(name?'?ingredient='+encodeURIComponent(name):''):'https://www.google.com/search?q='+encodeURIComponent('recette '+(name||'de saison'));
+  a.href=admin?'carnet/?new=1'+(name?'&ingredient='+encodeURIComponent(name):''):'https://www.google.com/search?q='+encodeURIComponent('recette '+(name||'de saison'));
   a.className='action import-recipe';
-  a.textContent=admin?'Importer une recette':'Rechercher sur le Web';
+  a.textContent=admin?'Nouvelle recette':'Rechercher sur le Web';
   return a;
 }
 let revision=0;
@@ -193,3 +193,4 @@ get('query').oninput=draw;
 window.addEventListener('hashchange',draw,{signal});
 draw();
 }
+
