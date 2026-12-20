@@ -357,7 +357,7 @@ with TemporaryDirectory() as work, sync_playwright() as pw:
             page.set_viewport_size(dict(width=width,height=height))
             page.wait_for_selector('#app-dock')
             assert page.evaluate('document.documentElement.scrollHeight<=innerHeight+1'),(width,page.evaluate('document.documentElement.scrollHeight'))
-            assert page.locator('#login').bounding_box()['y']+page.locator('#login').bounding_box()['height']<page.locator('#app-dock').bounding_box()['y']
+            expect(page.locator('#login')).to_be_hidden()
         page.click('#app-dock button')
         expect(page.locator('#dock-sheet nav a[href="connexion/"]')).to_have_count(0)
         expect(page.locator('.dock-tools a[href="connexion/"]')).to_be_visible()
