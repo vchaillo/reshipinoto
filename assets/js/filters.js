@@ -71,7 +71,7 @@ export function recipeFilters(recipes,search,updateCatalog,{notebook=false}={}){
   priceFilter.addEventListener('change', updateCatalog);
 
   const favoriteFilter=document.querySelector('#saved-only');
-  favoriteFilter.hidden=!account.user;
+  favoriteFilter.hidden=notebook||!account.user;
   favoriteFilter.innerHTML=icon('save');
   let savedOnly=false;
   favoriteFilter.addEventListener('click',()=>{
@@ -116,6 +116,7 @@ export function recipeFilters(recipes,search,updateCatalog,{notebook=false}={}){
     const badge=toggle.querySelector('b');
     const workflow=bar.querySelector('#workflow');
     const selects=[filters,prep,chefFilter,priceFilter];
+    if(notebook)selects.push(bar.querySelector('#book-scope'));
     toggle.insertAdjacentHTML('afterbegin',icon('sliders'));
     order.parentNode.insertAdjacentHTML('afterbegin',icon('sort'));
     const paint=()=>{

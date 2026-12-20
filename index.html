@@ -43,7 +43,7 @@
   <link rel="stylesheet" href="assets/css/book.css?v=offline1">
   <link rel="stylesheet" href="assets/css/exports.css?v=night1">
   <link rel="stylesheet" href="assets/css/planner.css?v=week2" data-pages="menu" media="not all">
-  <link rel="stylesheet" href="assets/css/experience.css?v=organize3">
+  <link rel="stylesheet" href="assets/css/experience.css?v=notebook4">
   <script type="importmap">{"imports":{"./assets/js/account.js?v=flow1":"./assets/js/account.js?v=author1"}}</script>
   <script type="module" src="assets/js/router.js?v=motion1"></script>
 </head>
@@ -511,7 +511,7 @@
         <a class="notebook-link" href="carnet/">Mon carnet <svg class="profile-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a><div class="profile-stats">
       <a href="carnet/?scope=saved"><strong id="saved-count">—</strong>Sauvegardées<svg class="profile-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a>
       <a id="created-link"><strong id="created-count">—</strong>Créées<svg class="profile-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a>
-      <a href="carnet/?tab=drafts" id="waiting-link" hidden><strong id="waiting-count">—</strong>Brouillons<svg class="profile-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a>
+      <a href="carnet/?status=drafts" id="waiting-link" hidden><strong id="waiting-count">—</strong>Brouillons<svg class="profile-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a>
     </div>
     
       </section>
@@ -612,21 +612,17 @@
 
 <template id="view-carnet" data-title="Mon carnet · Reshipinoto" data-description="Mon carnet · Les carnets de Reshipinoto.">
 <main class="shell book ideas" id="main" hidden>
-<div class="topline"><h1 class="page-title">Mon carnet</h1><div class="book-actions"><button id="create" class="action" disabled>＋ Nouvelle recette</button>
+<div class="topline"><h1 class="page-title">Mon carnet</h1><div class="book-actions"><button id="create" class="action" disabled aria-label="Nouvelle recette">＋ <span>Nouvelle </span>recette</button>
+<button id="new-group" data-add disabled aria-label="Nouvelle collection">＋ <span>Nouvelle </span>collection</button>
 <button id="book-settings" title="Paramètres du carnet" aria-label="Paramètres du carnet" disabled></button>
 <button id="book-share" title="Partager le carnet" aria-label="Partager le carnet" disabled></button></div></div>
-<div class="book-tabs segments" role="group" aria-label="Sections du carnet"><button data-tab="book">Carnet</button><button data-tab="groups" hidden>Collections</button><button data-tab="drafts">Brouillons</button></div>
+<div class="book-tabs segments" role="group" aria-label="Sections du carnet"><button data-tab="book">Recettes</button><button data-tab="groups" hidden>Collections</button></div>
 <p class="fine" id="book-state" role="status"></p>
 <section id="my-albums" hidden></section><section id="studio" aria-label="Mes recettes">
-  <div class="collection-tabs segments" role="group" aria-label="Collection">
-    <button data-scope="all">Toutes</button>
-    <button data-scope="created">Mes recettes</button>
-    <button data-scope="saved">★ Sauvegardées</button>
-    <button data-scope="hidden">Privées</button>
-  </div>
   <div class="record-tools">
     <input id="studio-search" type="search" aria-label="Chercher dans mon carnet" placeholder="Recette, ingrédient, chef…">
-    <select id="workflow" aria-label="Statut"><option value="all">Tous les statuts</option><option value="pending">En attente</option></select>
+    <select id="book-scope" class="filter" aria-label="Recettes du carnet"><option value="all">Toutes</option><option value="created">Mes recettes</option><option value="saved">Sauvegardées</option><option value="hidden">Privées</option></select>
+    <select id="workflow" aria-label="Statut"><option value="all">Tous les statuts</option><option value="drafts">Brouillons</option><option value="pending">En attente</option></select>
     <div class="views" role="group" aria-label="Affichage">
       <button data-view="grid" aria-label="Galerie" title="Galerie"><svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M1 1h8v8H1zM11 1h8v8h-8zM1 11h8v8H1zM11 11h8v8h-8z"/></svg></button>
       <button data-view="list" aria-label="Liste" title="Liste"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M1 4h3m3 0h12M1 10h3m3 0h12M1 16h3m3 0h12"/></svg></button>

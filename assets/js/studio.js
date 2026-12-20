@@ -48,7 +48,7 @@ export async function studio(notebook,signal,navigate){
   const admin=account.owner;
   if(!account.user)return;
   if(cloud&&!account.seeded)throw Error('Missing catalogue');
-  const scopeButtons=document.querySelectorAll('[data-scope]');
+  const scope=get('book-scope');
   const views=document.querySelectorAll('[data-view]');
   for(const button of views)button.innerHTML=icon(button.dataset.view);
   if(notebook){
@@ -56,15 +56,12 @@ export async function studio(notebook,signal,navigate){
     label.querySelector('input').remove();
     search.replaceWith(label);
     label.append(search);
-    document.querySelector('[data-scope="saved"]').innerHTML=icon('save')+'Sauvegardées';
   }
   const params=new URLSearchParams(location.search);
-  let scope=['saved','created'].includes(params.get('scope'))?params.get('scope'):'all';
-
+  if(notebook&&['saved','created','hidden'].includes(params.get('scope')))scope.value=params.get('scope');
   const inScope=(r,key)=>key==='all'||(key==='hidden'?privateCard(r):key==='saved'?profile.saved.includes(r.id):mine(r));
   let rows=notebook?(await catalog(true)).sort((a,b)=>(b.addedAt||'').localeCompare(a.addedAt||'')||a.name.localeCompare(b.name,'fr')):[];
   if(signal.aborted)return;
-  let drafts=params.get('tab')==='drafts'||['pending','find','try','refine','review','incomplete'].includes(params.get('status'));
   const book=notebook?await controls(signal,rows):null;
   if(signal.aborted)return;
   const tabs=document.querySelectorAll('[data-tab]');
@@ -120,11 +117,19 @@ export async function studio(notebook,signal,navigate){
   const albums=get('my-albums');
   let browsing=false,active=null;
   const available=()=>rows.filter(r=>!draft(r)&&!privateCard(r));
+  function reveal(direction=1){
+    if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+    const target=browsing&&!active?albums:get('studio');
+    target.animate([{opacity:.3,transform:'translateX('+direction*12+'px)'},{opacity:1,transform:'none'}],
+      {duration:240,easing:'cubic-bezier(.2,.8,.2,1)'});
+  }
   function openGroup(group){
+    browsing=true;
     active=group;
-    scope='all';filter.value='all';search.value='';
+    scope.value=filter.value='all';search.value='';
     setupFilters();
     draw();
+    reveal(group?1:-1);
   }
   function editAlbum(group,initial=null,mode){
     editGroup(group,available(),async (item,remove)=>{
@@ -156,8 +161,10 @@ export async function studio(notebook,signal,navigate){
   for(const tab of tabs)tab.onclick=()=>{
     browsing=tab.dataset.tab==='groups';
     active=null;
-    drafts=tab.dataset.tab==='drafts';
-    scope='all';filter.value='all';search.value='';draw();
+    scope.value=filter.value='all';search.value='';
+    setupFilters();
+    draw();
+    reveal(browsing?1:-1);
   };
   if(!cloud)status.title='Démo locale';
   function draw(){
@@ -167,25 +174,20 @@ export async function studio(notebook,signal,navigate){
         tab.setAttribute('aria-pressed',String(browsing));
         continue;
       }
-      const pending=tab.dataset.tab==='drafts';
-      tab.setAttribute('aria-pressed',String(!browsing&&pending===drafts));
-      tab.textContent=(pending?'Brouillons':'Carnet')+' · '+rows.filter(r=>draft(r)===pending).length;
+      tab.setAttribute('aria-pressed',String(!browsing));
+      tab.textContent='Recettes · '+rows.length;
     }
-    get('create').hidden=browsing;
     albums.hidden=!browsing;
     get('studio').hidden=browsing&&!active;
     if(browsing&&!active)return gallery(albums,book.groups||[],available(),openGroup,editAlbum);
     if(active)heading(albums,active,()=>openGroup(null),editAlbum);
-    const blank=!active&&!rows.some(r=>draft(r)===drafts);
-    document.querySelector('.collection-tabs').hidden=drafts||blank||!!active;
+    const blank=!active&&!rows.length;
     document.querySelector('.record-tools').hidden=blank;
     document.querySelector('#studio .filters-row').hidden=blank;
-    if(drafts)scope='all';
-    for(const button of scopeButtons){
-      button.setAttribute('aria-pressed',String(button.dataset.scope===scope));
-    }
+    const matchesStatus=r=>filter.value==='all'||(filter.value==='drafts'?draft(r):
+      filter.value==='pending'?r.status!=='published':r.status===filter.value);
     const visible=options.getResults().map(item=>item.recipe).filter(r=>
-      (!active||active.ids.includes(r.id)&&!privateCard(r)) && draft(r)===drafts && inScope(r,scope) && (filter.value==='all' || (filter.value==='pending'?r.status!=='published':r.status===filter.value))
+      (!active||active.ids.includes(r.id)&&!draft(r)&&!privateCard(r)) && inScope(r,scope.value) && matchesStatus(r)
     );
     status.textContent=visible.length+' fiche'+(visible.length===1?'':'s');
     list.innerHTML=visible.map(r=>{
@@ -198,7 +200,7 @@ export async function studio(notebook,signal,navigate){
       const url='./'+(published?'':'?preview=1')+'#recette/'+encodeURIComponent(r.id);
       return `<article><a class="record-link" href="${url}">
         <div class="record-photo">${cover(r,true)}</div>
-        <div><small>${draft(r)?escape(labels[r.status]&&r.status!=='private'?labels[r.status]:'Incomplète'):!owned?'Sauvegardée':published?'Publiée sur le site':'Personnelle'}${!draft(r)&&privateCard(r)?' <span class="private-tag">Privée</span>':''}${label?' · '+label:''}</small><h3>${escape(r.name)}</h3>${prepTag(r)}</div>
+        <div><small>${draft(r)?'<span class="draft-tag">Brouillon</span>'+(['find','try','refine','review'].includes(r.status)?' · '+escape(labels[r.status]):''):!owned?'Sauvegardée':published?'Publiée sur le site':'Personnelle'}${!draft(r)&&privateCard(r)?' <span class="private-tag">Privée</span>':''}${label?' · '+label:''}</small><h3>${escape(r.name)}</h3>${prepTag(r)}</div>
         </a><div data-id="${escape(r.id)}">
         ${eligible?`<button class="membership" data-op="groups" aria-haspopup="dialog">${names.length?names.join(' · '):'＋ Collection'}</button>`:''}
         <button class="more" data-op="more" aria-label="Actions pour ${escape(r.name)}" aria-haspopup="dialog">•••</button>
@@ -211,9 +213,9 @@ export async function studio(notebook,signal,navigate){
         ${editable?'<button data-op="delete">Supprimer</button>':''}</template></div></article>`;
     }).join('') || (blank?`<div class="blank-book">
       <span class="brand-icon" aria-hidden="true"></span>
-      <h2>${drafts?'Aucun brouillon':'À toi de remplir ces pages'}</h2>
-      <p>${drafts?'Tes recettes en cours d’écriture apparaîtront ici.':'Sauvegarde tes coups de cœur du site ou écris ta première recette.'}</p>
-      <div>${drafts?'':'<a class="book-cta" href="./">Explorer les recettes</a>'}
+      <h2>À toi de remplir ces pages</h2>
+      <p>Sauvegarde tes coups de cœur du site ou écris ta première recette.</p>
+      <div><a class="book-cta" href="./">Explorer les recettes</a>
       <button data-new type="button" class="book-secondary">＋ Nouvelle recette</button></div></div>`:
       active&&!available().some(r=>active.ids.includes(r.id))?'<p class="fine">Collection vide. Utilise « Modifier » pour ajouter des recettes.</p>':'<p class="fine">Aucune recette ne correspond à ces filtres.</p>');
   }
@@ -226,12 +228,17 @@ export async function studio(notebook,signal,navigate){
     }
     rows=rows.filter(r=>r.id!==record.id);
     if(!remove && (mine(record)||record.status==='published'))rows.unshift(record);
-    if(!remove)drafts=draft(record);
+    if(!remove){
+      if(!inScope(record,scope.value))scope.value='all';
+      if(browsing&&(!active?.ids.includes(record.id)||draft(record)||privateCard(record))){
+        browsing=false;active=null;scope.value='all';
+      }
+    }
     filter.value='all';
     search.value='';
     setupFilters();
     draw();
-    if(!remove&&!inScope(record,scope)){scope='all';draw();}
+
   }
   function edit(r=null,idea=null){
     get('stage').replaceChildren(...Object.entries(labels).filter(([v])=>v!=='rejected'&&v!=='submitted'&&(admin||v!=='published')).map(([v,t])=>new Option(t,v)));
@@ -255,13 +262,9 @@ export async function studio(notebook,signal,navigate){
   }
   if(!notebook)return item=>edit(null,item);
   filter.append(...Object.entries(labels).filter(([v])=>!['submitted','rejected'].includes(v)&&(admin||v!=='published')).map(([v,t])=>new Option(t,v)));
-  const initial=params.get('status');
+  const initial=params.get('tab')==='drafts'?'drafts':params.get('status');
   if(initial && [...filter.options].some(o=>o.value===initial))filter.value=initial;
-  for(const button of scopeButtons)button.onclick=()=>{
-    scope=button.dataset.scope;
-    filter.value='all';
-    filter.dispatchEvent(new Event('change',{bubbles:true}));
-  };
+  scope.onchange=draw;
   function setView(mode){
     list.dataset.view=mode;
     for(const button of views)button.setAttribute('aria-pressed',String(button.dataset.view===mode));
@@ -269,6 +272,7 @@ export async function studio(notebook,signal,navigate){
   setView(account.view||'grid');
   for(const button of views)button.onclick=()=>{
     setView(button.dataset.view);
+    reveal(button.dataset.view==='grid'?-1:1);
     saveOptions({view:button.dataset.view}).catch(()=>{status.textContent='Affichage non enregistré.';});
   };
   list.onclick=async event=>{
@@ -340,7 +344,9 @@ export async function studio(notebook,signal,navigate){
     const field=document.createElement('label');
     filter.classList.add('filter');
     field.append('Statut',filter);
-    bar.querySelector('.filter-fields').append(field);
+    const selection=document.createElement('label');
+    selection.append('Recettes du carnet',scope);
+    bar.querySelector('.filter-fields').prepend(selection,field);
     const tools=search.closest('.record-tools');
     tools.parentNode.querySelector('.filters-row')?.remove();
     tools.after(bar);
@@ -350,6 +356,9 @@ export async function studio(notebook,signal,navigate){
   if(signal.aborted)return;
   setupFilters();
   draw();
+  const createGroup=get('new-group');
+  createGroup.disabled=!book;
+  createGroup.onclick=()=>editAlbum();
   get('create').disabled=false;
   get('create').onclick=()=>edit();
   return item=>edit(null,item);

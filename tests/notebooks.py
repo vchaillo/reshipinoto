@@ -27,6 +27,10 @@ def check_notebooks(browser, root):
     export async function updateBook(values){Object.assign(book,values)}
     export function isDraft(r){return r.status==='try'}
     export async function catalog(){
+      if(location.search.includes('mixed')){
+        const recipes=(await readBook()).recipes;
+        return [...recipes,{...recipes[0],name:'Essai',id:'draft-1',ownerId:'demo',status:'try'}];
+      }
       if(location.search.includes('writer'))return [{...(await readBook()).recipes[0],status:'private',ownerId:'demo'}];
       return location.search.includes('filled')?(await readBook()).recipes:[]}
     export async function readBook(){
@@ -69,6 +73,26 @@ def check_notebooks(browser, root):
         expect(page.locator('#send-book')).to_be_visible()
         page.keyboard.press('Escape')
         expect(page.locator('#book-state')).to_contain_text('En ligne')
+        page.goto(root+'carnet/?mixed')
+        expect(page.locator('#records article')).to_have_count(3)
+        expect(page.locator('.draft-tag')).to_have_text('Brouillon')
+        expect(page.locator('.book-tabs button')).to_have_count(2)
+        for size in [320,390,540,1366]:
+            page.set_viewport_size({'width':size,'height':844})
+            assert page.locator('.book-actions').evaluate('''n=>n.scrollWidth<=n.clientWidth && [...n.children].every(b=>b.scrollWidth<=b.clientWidth+1&&b.offsetTop===n.firstElementChild.offsetTop)'''),size
+        page.set_viewport_size({'width':width,'height':844})
+        page.click('#toggle-filters')
+        page.select_option('#book-scope','created')
+        page.select_option('#workflow','drafts')
+        expect(page.locator('#records article')).to_have_count(1)
+        expect(page.locator('#toggle-filters b')).to_have_text('2')
+        page.click('#reset-filters')
+        expect(page.locator('#records article')).to_have_count(3)
+        page.click('#new-group')
+        expect(page.locator('.album-picker input')).to_have_count(2)
+        page.keyboard.press('Escape')
+        page.goto(root+'carnet/?tab=drafts')
+        expect(page.locator('#workflow')).to_have_value('drafts')
         page.goto(root+'carnet/?writer')
         expect(page.locator('[data-op=toggle]')).to_have_count(0)
         page.locator('#records .more').first.click()
