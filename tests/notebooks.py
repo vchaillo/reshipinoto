@@ -104,7 +104,6 @@ def check_notebooks(browser, root):
         expect(recipe.locator('.membership')).to_have_text('Desserts')
         page.locator('#records h3').first.evaluate("n=>n.textContent='Très long titre '.repeat(8)")
         covers=page.locator('.record-photo').evaluate_all("els=>els.map(e=>e.getBoundingClientRect().top)")
-        print("Grid geometry",width,covers,page.locator("#records").evaluate("n=>[n.dataset.view,getComputedStyle(n).gridTemplateColumns,...Array.from(n.querySelectorAll('article, .record-link, .record-photo'),e=>[e.className,e.offsetTop,e.offsetHeight,getComputedStyle(e).margin])]"))
         page.click('[data-tab=groups]')
         page.click('[data-add]')
         page.fill('.album-dialog input[required]','Italie')
