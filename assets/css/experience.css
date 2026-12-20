@@ -243,3 +243,25 @@ dialog button[aria-label="Fermer"] svg{width:22px;height:22px;display:block;marg
   #editor #stage{font-size:inherit;padding-inline:5px}
   #editor .editor-actions .action{padding-inline:10px}
 }
+
+/* Notebook toolbar and draft state */
+#main .book-actions{display:grid;grid-template-columns:auto auto 44px 44px;align-items:center;gap:8px;max-width:100%}
+#main .book-actions :is(#create,#new-group){display:block;font:650 .92rem/1.2 "DM Sans",sans-serif;border-radius:24px;width:auto;min-width:0;height:44px;padding:0 15px;white-space:nowrap}
+#main .book-actions #new-group{color:var(--accent);border-color:var(--border);background:var(--surface,var(--paper))}
+#main .book-actions #new-group:hover{background:var(--cream)}
+#records .draft-tag{display:inline-flex;align-items:center;font:700 .77rem/1.4 "DM Sans",sans-serif;padding:3px 9px;border-radius:14px;color:var(--accent);background:var(--cream);border:1px dashed currentColor}
+#main .book-tabs button{transition:background-color .2s,color .2s,box-shadow .2s}
+@media(max-width:850px){
+  #main .book-actions{width:100%;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr) 44px 44px;gap:5px}
+  #main .book-actions :is(#create,#new-group){padding:0 2px;font-size:clamp(.77rem,3.55vw,.9rem)}
+}
+@media(max-width:530px){
+  #main .book-actions :is(#create,#new-group) span{display:none}
+}
+@media(max-width:355px){
+  #main .book-actions{gap:3px}
+  #main .book-actions :is(#create,#new-group){font-size:.72rem}
+}
+@media(prefers-reduced-motion:reduce){
+  #main .book-tabs button{transition:none}
+}

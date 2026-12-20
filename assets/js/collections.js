@@ -22,13 +22,11 @@ export function gallery(host,groups,recipes,open,edit){
       <strong>${escape(group.name)}</strong><small>${rows.length} recette${rows.length===1?'':'s'}</small></button>${edit?`<button class="more" data-manage="${i}" aria-label="Actions pour ${escape(group.name)}" aria-haspopup="dialog">•••</button></div>`:''}`;
   }).join('');
   host.hidden=!edit&&!cards;
-  host.innerHTML=(edit?`<div class="album-bar"><button class="book-cta" data-add>＋ Nouvelle collection</button></div>`:'')+
-    (cards?`<div class="album-grid">${cards}</div>`:'<p class="fine">Regroupe tes recettes par occasion, par ingrédient ou selon tes envies.</p>');
+  host.innerHTML=(cards?`<div class="album-grid">${cards}</div>`:'<p class="fine">Regroupe tes recettes par occasion, par ingrédient ou selon tes envies.</p>');
   host.onclick=e=>{
     const button=e.target.closest('button');
     if(!button)return;
-    if(button.hasAttribute('data-add'))edit();
-    else if(button.hasAttribute('data-manage'))actions(button,groups[button.dataset.manage].name,[
+    if(button.hasAttribute('data-manage'))actions(button,groups[button.dataset.manage].name,[
       ['Gérer les recettes',()=>edit(groups[button.dataset.manage])],
       ['Renommer',()=>edit(groups[button.dataset.manage],null,'rename')],
       ['Supprimer',()=>edit(groups[button.dataset.manage],null,'delete')]
