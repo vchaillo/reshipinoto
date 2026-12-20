@@ -316,3 +316,17 @@ dialog button[aria-label="Fermer"] svg{width:22px;height:22px;display:block;marg
 .creator output{overflow-wrap:anywhere}
 .creator form>.book-cta{width:100%;justify-content:center;margin-top:8px}
 .creator .book-cta:disabled{opacity:.5}
+#season-share{background:var(--surface,#fff);color:var(--ink);font-weight:600}
+#season-share svg,.season-export svg{width:20px;height:20px}
+.season-export[open]{width:min(94vw,540px);max-height:90dvh;overflow:auto}
+.season-export img{width:100%;border-radius:16px;border:1px solid var(--border)}
+.season-export footer{position:sticky;bottom:0;background:var(--paper);padding:12px 0;display:flex;justify-content:center;gap:12px}
+.season-export [hidden]{display:none!important}
+.season-export p:empty{display:none}
+@media(max-width:720px){
+ #season-share,.recipe-actions .edit-direct{height:44px;width:44px;justify-content:center;background:var(--cream);padding:0;color:var(--accent)}
+ #season-share span{display:none}
+ #season-share svg{width:24px;height:24px}
+}
+@media(max-width:720px){#recipe:has(.edit-direct) .recipe-header .eyebrow{padding-right:154px}}
+#records[data-view=grid] article [data-id]{display:contents}

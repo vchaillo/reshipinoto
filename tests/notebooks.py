@@ -154,6 +154,8 @@ def check_notebooks(browser, root):
         expect(choices.last).to_be_enabled()
         page.keyboard.press('Escape')
         page.click('button[data-view=grid]')
+        recipe.locator('.more').scroll_into_view_if_needed()
+        print('Gallery hit', recipe.locator('.more').evaluate('el=>{const b=el.getBoundingClientRect();return [b.toJSON(),document.elementsFromPoint(b.x+15,b.y+15).map(e=>e.tagName+e.className)]}'))
         recipe.locator('.more').click()
         expect(page.locator('.action-sheet[open] .album-count')).to_have_text('2')
         page.keyboard.press('Escape')
