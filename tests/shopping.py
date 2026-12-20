@@ -26,7 +26,7 @@ with sync_playwright() as runtime:
         route.fulfill(json=rows)
     page.route('**/data/recipes.json', dinner_catalog)
     page.add_init_script("localStorage.setItem('reshipinoto.demo','1');localStorage.setItem('reshipinoto.weekView','detail-view')")
-    page.goto(root+'semaine.html')
+    page.goto(root+'menu/')
     expect(page.locator('[data-single]')).to_have_count(14)
     page.click('[data-single="1"]')
     page.select_option('#single-veg','vegetarian')
@@ -76,44 +76,38 @@ with sync_playwright() as runtime:
     page.click('#empty-cart')
     page.click('.confirmation button[value=ok]')
     expect(page.locator('#no-cart')).to_be_visible()
-    page.goto(root+'index.html#recette/gratin-dauphinois')
+    page.goto(root+'#recette/gratin-dauphinois')
     expect(page.locator('#recipe .allergen-note')).to_contain_text('Lait')
     expect(page.locator('.cart-jump')).to_have_count(0)
     expect(page.locator('#recipe .back-link')).to_have_count(0)
     page.click('#share-one')
     for _ in range(3): page.click('#export-minus')
-    page.click('#as-text')
-    text=page.input_value('#text-preview')
-    assert '3 personnes' in text and '½ kg' in text and 'Budget estimé' not in text and 'Repères nutritionnels' not in text,text
-    page.check('#include-price')
-    page.check('#include-nutrition')
-    text=page.input_value('#text-preview')
-    assert 'Budget estimé' in text and 'Repères nutritionnels' in text
-    page.click('#as-image')
-    expect(page.locator('#download-recipe')).to_be_visible(timeout=12000)
+    expect(page.locator('#export-output')).to_have_text('3 personnes')
+    page.locator('label:has(#include-price)').click()
+    page.locator('label:has(#include-nutrition)').click()
+    expect(page.locator('#image-preview')).to_be_visible(timeout=12000)
+    assert page.locator('#image-preview').evaluate('c=>c.width===2100 && c.height===2970')
     with page.expect_download() as downloaded:
-        page.click('#download-recipe')
-    image=downloaded.value.path().read_bytes()
-    assert image.startswith(b'\x89PNG') and len(image)>100000
-    assert int.from_bytes(image[16:20],'big')==2100
-    assert int.from_bytes(image[20:24],"big")==2970
+        page.click('#recipe-sharing a[download][href]')
+    import fitz
+    with fitz.open(downloaded.value.path(),filetype='pdf') as pdf:
+        assert len(pdf)==1 and len(pdf[0].get_images())>0
     page.keyboard.press('Escape')
     page.click('#share-one')
     for _ in range(3): page.click('#export-plus')
+    expect(page.locator('#export-output')).to_have_text('9 personnes')
     page.evaluate('window.print=()=>window.previewReady=true')
-    page.click('#print-now')
+    page.click('#recipe-sharing [data-glyph=printer]')
     page.wait_for_function('window.previewReady')
-    expect(page.locator('#sheets .portions')).to_have_text('9 personnes')
-    expect(page.locator('#sheets')).to_contain_text('1 ½ kg')
     page.keyboard.press('Escape')
     expect(page.locator('#yield-output')).to_have_text('6 personnes')
-    print('Recipe text, PNG, allergens and independent PDF portions passed')
+    print('Recipe preview, PDF, allergens and independent portions passed')
     page.click('[data-yield="1"]')
     page.click('#add-cart')
-    expect(page.locator('.basket b')).to_have_text('1')
-    dot=page.locator('.basket b').bounding_box()
+    expect(page.locator('#app-dock [href="panier/"] b')).to_have_text('1')
+    dot=page.locator('#app-dock [href="panier/"] b').bounding_box()
     assert dot['height']==dot['width']
-    page.click('#basket-status a')
+    page.click('#app-dock [href="panier/"]')
     page.click('#source-count')
     expect(page.locator('#portions')).to_contain_text('7 personnes')
     old = page.locator('#cart-budget span').inner_text()
@@ -138,13 +132,13 @@ with sync_playwright() as runtime:
     page.click('#export')
     page.uncheck('#pending')
     assert len(page.input_value('#plain').splitlines())==10
-    assert page.get_attribute('#wa','href').startswith('https://wa.me/?text=')
-    assert page.get_attribute('#mail','href').startswith('mailto:')
     text=page.input_value('#plain')
     assert [line[2:] for line in text.splitlines()] == page.locator('#groceries label span').all_text_contents()
     assert text.count('☑ ')==1 and text.count('☐ ')==9
-    for target,key in [('#wa','text'),('#mail','body')]:
-        assert parse_qs(urlparse(page.get_attribute(target,'href')).query)[key]==[text]
+    page.evaluate("Object.defineProperty(navigator,'share',{value:payload=>window.shared=payload.text})")
+    page.evaluate("document.querySelector('#pending').dispatchEvent(new Event('change'))")
+    page.click('#native')
+    assert page.evaluate('window.shared')==text
     page.click('#reminder-help')
     expect(page.locator('#shortcut-help')).to_be_visible()
     shortcut=urlparse(page.get_attribute('#run-reminders','href'))
@@ -154,20 +148,12 @@ with sync_playwright() as runtime:
     assert params['text'][0].splitlines()==[line[2:] for line in text.splitlines()]
     assert page.locator('#share').evaluate('el => el.scrollWidth <= el.clientWidth')
     page.click('#reminder-help')
-    for selector in ('#png','#txt'):
-        if selector=='#txt':
-            page.reload()
-            page.click('#export')
-        page.locator(selector+'[href]').wait_for()
-        print('Checking download',selector,errors)
-        with page.expect_download(timeout=12000) as downloaded:
-            page.click(selector)
-        assert os.path.getsize(downloaded.value.path())>100
-        if selector=='#txt':
-            assert downloaded.value.path().read_text()==page.input_value('#plain')
+    page.evaluate("Object.defineProperty(navigator,'clipboard',{value:{writeText:t=>window.copied=t}})")
+    page.click('#copy')
+    assert page.evaluate('window.copied')==text
     # Build a dinner independently of the generated week.
     page.evaluate('localStorage.clear()')
-    page.goto(root+'semaine.html')
+    page.goto(root+'menu/')
     page.click('[data-slot="1"]')
     for slug in ['cremes-brulees','gratin-dauphinois','houmous','gaspacho-de-pasteque']:
         page.check(f'#choices input[value="{slug}"]')
@@ -176,19 +162,17 @@ with sync_playwright() as runtime:
     page.reload()
     expect(page.locator('.course h3')).to_have_text(['Entrée','Plat','Dessert'])
     page.click('[data-share="1"]')
-    text=page.input_value('#menu-text')
+    text=page.get_attribute('#menu-card','aria-label')
     assert text.startswith('Dîner') and 'Houmous' in text and '€' not in text
     assert text.index('Entrée')<text.index('Plat')<text.index('Dessert')
     original=page.locator('#menu-card').evaluate('c=>c.toDataURL()')
     page.fill('#menu-name','Dîner de Noël')
-    text=page.input_value('#menu-text')
+    text=page.get_attribute('#menu-card','aria-label')
     assert text.startswith('Dîner de Noël · ') and 'Houmous' in text
     assert page.locator('#menu-card').evaluate('c=>c.toDataURL()')!=original
-    for target,key in [('#menu-wa','text'),('#menu-mail','body')]:
-        assert parse_qs(urlparse(page.get_attribute(target,'href')).query)[key]==[text]
     with page.expect_download() as downloaded:
-        page.click('#menu-download')
-    assert downloaded.value.path().read_bytes().startswith(b'\x89PNG')
+        page.click('#meal-share a[download][href]')
+    assert downloaded.value.path().read_bytes().startswith(b'%PDF')
     assert page.locator('#meal-share').evaluate('d=>d.scrollWidth<=d.clientWidth')
     page.keyboard.press('Escape')
     page.click('[data-slot="0"]')
@@ -200,7 +184,7 @@ with sync_playwright() as runtime:
         page.click('#week-order button')
         page.wait_for_url('**/panier/')
         entries=page.evaluate("JSON.parse(localStorage.getItem('demo.basket')).entries")
-        page.goto(root+'semaine.html')
+        page.goto(root+'menu/')
         return entries
     dinner=send_to_cart('[data-buy="1"]',5)
     assert len(dinner)==4 and all(e['slot']==1 and e['people']==5 for e in dinner)

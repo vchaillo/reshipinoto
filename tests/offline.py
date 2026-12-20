@@ -124,7 +124,7 @@ with TemporaryDirectory() as work, sync_playwright() as pw:
     page.goto(base+'#recette/gratin-dauphinois')
     expect(page.locator('#open-calendar')).to_contain_text('Ajouter au menu')
     page.click('#add-cart')
-    page.goto(base+'panier/')
+    page.click('.masthead .basket')
     page.click('#source-count')
     expect(page.locator('#portions img').first).to_be_visible()
     page.locator('#groceries label').first.click()
