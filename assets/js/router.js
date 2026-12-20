@@ -6,7 +6,7 @@ const pages=new Map(Object.entries({
   assiette:'learn',etiquettes:'learn'
 }));
 const aliases={index:'',semaine:'menu',idees:'importer'};
-const load=name=>name==='techniques'?import('./techniques.js?v=osaka1'):name==='menu'?import('./week.js?v=mark2'):name==='home'?import('./app.js?v=author1'):import('./'+pages.get(name)+'.js?v=author1');
+const load=name=>name==='techniques'?import('./techniques.js?v=osaka1'):name==='menu'?import('./week.js?v=mark2'):name==='home'?import('./app.js?v=motion1'):import('./'+pages.get(name)+'.js?v=motion1');
 const base=document.querySelector('base');
 base.href=root.href;
 let current,controller,progress,outlet;
@@ -70,6 +70,13 @@ async function render(route, direction=0){
     const main=document.getElementById('main');
     main.tabIndex=-1;
     main.focus({preventScroll:true});
+    // Animate the incoming view without delaying navigation or moving the fixed dock.
+    if(!direction && !document.documentElement.classList.contains('launching') &&
+       main.animate && matchMedia('(prefers-reduced-motion: no-preference)').matches){
+      const entrance=main.animate([{opacity:.3,transform:'translateY(9px)'},{opacity:1,transform:'none'}],
+        {duration:270,easing:'cubic-bezier(.2,.8,.2,1)'});
+      signal.addEventListener('abort',()=>entrance.cancel(),{once:true});
+    }
     await mount(signal,navigate,reading||null);
     window.dispatchEvent(new Event('route-rendered'));
     if(signal.aborted)return;
@@ -111,7 +118,7 @@ async function boot(){
   const route=identify(new URL(location.href));
   history.replaceState(null,'',route.href);
   if(!document.getElementById('outlet')){
-    const response=await fetch(new URL('index.html?v=author1',root));
+    const response=await fetch(new URL('index.html?v=motion1',root));
     if(!response.ok)throw Error('Missing application shell');
     const shell=new DOMParser().parseFromString(await response.text(),'text/html');
     for(const node of shell.head.querySelectorAll('meta[name=description],link:not([rel=manifest]):not([rel=apple-touch-icon])')){

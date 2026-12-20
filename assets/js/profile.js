@@ -1,3 +1,9 @@
+import {icon} from './ink.js';
+const symbols={
+  leaf:'M4 20C2 4 14 8 21 3c0 11-2 17-13 16M3 22l12-12M10 15l4 .5',
+  sprout:'M12 21v-7C6 14 3 11 3 6c6 0 9 2 9 8Zm0-3c0-6 4-8 9-8 0 6-4 8-9 8ZM6 21h12',
+  plate:'M4 3v6q0 3 3 3t3-3V3M7 3v18M19 21V3c-3 2-4 6-4 10h4'
+};
 import { account,cloud,ready,connect,disconnect,profile,saveProfile,catalog,mine,isDraft } from './account.js?v=flow1';
 
 export async function mount(signal,navigate) {
@@ -36,7 +42,13 @@ action('logout',disconnect);
 if(user){
   get('profile-heading').textContent='Mon profil';
   get('display-name').textContent=user.displayName||'Mon compte';
-  get('email').textContent=user.email;
+  get('email').textContent=user.email||'';
+  const names=(user.displayName||'').trim().split(/\s+/);
+  get('profile-avatar').textContent=[names[0],names.length>1?names.at(-1):''].map(s=>Array.from(s)[0]||'').join('').toUpperCase()||'R';
+  for(const node of document.querySelectorAll('[data-symbol]')){
+    const name=node.dataset.symbol;
+    node.innerHTML=symbols[name]?`<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${symbols[name]}"/></svg>`:icon(name);
+  }
   const fields=['allergies','intolerances','dislikes'];
   let base=profile.diet==='fish'?'vegetarian':profile.diet;
   const allow={fish:profile.diet==='fish',dairy:!account.food?.noDairy,eggs:!account.food?.noEggs};
@@ -60,19 +72,28 @@ if(user){
       button.setAttribute('aria-pressed',String(enabled));
       button.onclick=()=>{allow[key]=!allow[key];drawDiet();};
     }
+    get('food-options').hidden=base!=='vegetarian';
     get('diet-info').textContent=descriptions[diet()];
     // Preserve legacy no-fish preferences until the user chooses another diet.
   }
   drawDiet();
   const controls=fields.map(key=>preferenceField(key));
-  get('preferences').onsubmit=async e=>{
+  const form=get('preferences');
+  const save=form.querySelector('button[type="submit"]');
+  const dirty=()=>{get('saved-message').textContent='Modifications non enregistrées';};
+  form.oninput=dirty;
+  form.addEventListener('click',e=>{if(e.target.closest('[data-base],[data-extra]'))dirty();});
+  form.onsubmit=async e=>{
     e.preventDefault();
     const out=get('saved-message');
+    save.disabled=true;
+    out.textContent='Enregistrement…';
     try{
       await saveProfile({diet:diet(),vegetarian:['vegetarian','vegan'].includes(diet()),...Object.fromEntries(controls.map(read=>read()))},
         {noDairy:!allow.dairy,noEggs:!allow.eggs});
-      out.textContent='Préférences enregistrées.';
-    }catch(error){out.textContent=error.code==='permission-denied'?'Tu ne peux pas modifier ce profil avec ce compte.':'Enregistrement impossible.';}
+      if(out.textContent==='Enregistrement…')out.textContent='Préférences enregistrées.';
+    }catch(error){out.textContent=error.code==='permission-denied'?'Tu ne peux pas modifier ce profil avec ce compte.' :'Enregistrement impossible.';}
+    finally{save.disabled=false;}
   };
   try{
     const rows=await catalog(true);
@@ -80,7 +101,7 @@ if(user){
     if(signal.aborted)return;
     const saved=publicRows.filter(r=>profile.saved.includes(r.id));
     get('saved-count').textContent=saved.length;
-    get('created-count').textContent=rows.filter(mine).length;
+    get('created-count').textContent=rows.filter(r=>mine(r)&&!isDraft(r)).length;
     if(account.user){
       get('created-link').href='carnet/?scope=created';
       get('waiting-link').hidden=false;
@@ -105,6 +126,7 @@ function preferenceField(key){
     chip.onclick=()=>{
       tags.delete(id);
       chip.remove();
+      input.dispatchEvent(new Event('input',{bubbles:true}));
       input.focus();
     };
     tags.set(id,value);
@@ -131,6 +153,7 @@ function preferenceField(key){
     event.preventDefault();
     input.setRangeText(text,input.selectionStart,input.selectionEnd,'end');
     commit();
+    input.dispatchEvent(new Event('input',{bubbles:true}));
   };
   container.onclick=event=>{if(event.target===container)input.focus();};
   return ()=>{

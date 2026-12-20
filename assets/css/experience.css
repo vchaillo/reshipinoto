@@ -1,0 +1,133 @@
+/* The shared notebook keeps its own title and optional shortcuts. */
+@media(min-width:861px){
+  main:not(.public-catalog) #home .hero {
+    grid-template-columns:minmax(0, .94fr) minmax(0, 1.06fr);
+    grid-template-rows:1fr 1fr;
+    column-gap:clamp(28px,4vw,70px);row-gap:22px;padding-block:clamp(32px,4vw,60px)
+  }
+  main:not(.public-catalog) #home .featured-meal {display:contents}
+  main:not(.public-catalog) #home .hero-copy {grid-area:1/1;align-self:end;padding:0}
+  main:not(.public-catalog) #home .carnet-links {grid-area:2/1;align-self:start;margin:0}
+  main:not(.public-catalog) #season-carousel {grid-area:1/2/3/3;align-self:stretch}
+  main:not(.public-catalog) #season-carousel .feature {width:100%;height:100%;min-height:330px;aspect-ratio:1.55;border-radius:26px}
+  .featured-meal .carnet-links>:is(a,button) {font-size:clamp(.88rem,1.15vw,1.01rem);text-wrap:balance}
+}
+@media(min-width:861px) and (max-width:1024px){
+  #home-title[lang=ja] {font-size:5.25vw}
+  .featured-meal .carnet-links>:is(a,button) {padding:8px;gap:7px}
+}
+@media(min-width:681px) and (max-width:860px){
+  #home .hero {display:block}
+  #home .hero-copy {padding-bottom:1.25rem}
+  #season-carousel .feature {width:100%;aspect-ratio:2}
+}
+@media(max-width:860px){
+  .featured-meal .carnet-links>:is(a,button) {text-wrap:balance}
+}
+.featured-meal .carnet-links a:hover {text-decoration:none}
+
+/* Profile */
+#main.profile-page {max-width:1100px;padding-top:clamp(1.25rem,3vw,2.7rem);--card-gap:clamp(14px,1.8vw,22px)}
+#main.profile-page #profile-heading {margin:0 0 1.25rem;padding:0}
+.profile-page #account-status:not(:empty) {margin:0 0 1rem;color:var(--accent)}
+.profile-page #member {display:grid;grid-template-columns:minmax(325px,.82fr) minmax(0,1.35fr);gap:var(--card-gap);align-items:start}
+.profile-rail,#member #preferences {display:grid;gap:var(--card-gap);min-width:0}
+.profile-card {background:var(--surface,#fffcf7);border:1px solid var(--border);border-radius:24px;padding:clamp(18px,2.2vw,28px);min-width:0;box-shadow:0 6px 24px #57280d06}
+.profile-card h2 {display:flex;align-items:center;gap:.6rem;font-size:clamp(1.27rem,2.2vw,1.55rem);line-height:1.15;letter-spacing:-.03em;margin:0}
+.profile-card [data-symbol] {display:inline-flex;color:var(--accent);flex:none}
+.profile-summary {background:linear-gradient(135deg,var(--tint,#f9e3d4),transparent 65%),var(--surface,#fffcf7)}
+.profile-summary .identity {display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:.8rem}
+#profile-avatar {display:grid;place-items:center;width:58px;aspect-ratio:1;border-radius:50%;background:var(--solid,var(--accent));color:#fff7ed;font:650 1.45rem var(--serif);box-shadow:inset 0 0 0 4px #ffffff20}
+#display-name {font-size:1.32rem}
+#email {font-size:.86rem;color:var(--muted);margin-top:.18rem}
+#member .identity #logout {display:grid;place-items:center;position:static;width:44px;height:44px;padding:0;border:1px solid var(--border);border-radius:50%;color:var(--accent);background:var(--surface,#fffaf4)}
+#member #logout svg {display:block;width:19px}
+#member #logout span {display:none}
+#member .notebook-link {margin:1.35rem 0 0;padding:1rem 0 .45rem;border-top:1px solid var(--border);font-weight:700}
+#member .profile-stats {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:0;background:transparent;overflow:visible;margin:0;gap:5px}
+#member .profile-stats a {border-radius:14px;background:var(--cream);padding:.7rem 0;font-size:clamp(.72rem,.93vw,.84rem);font-weight:500;line-height:1.35}
+#member .profile-stats strong {font-size:1.68rem;margin-bottom:.22rem}
+#member .profile-stats .profile-chevron {display:none}
+#member .profile-stats a:nth-child(2) {background:var(--sage,#e6eedf)}
+#member .profile-stats a:nth-child(2) strong {color:var(--green,#385d42)}
+#member .profile-stats a:last-child {background:var(--tint,#f8e2d5)}
+.sync-card {display:flex;align-items:start;gap:.9rem}
+.sync-card [data-symbol] {padding:.6rem;border-radius:14px;background:var(--sage,#e6eedf);color:var(--green,#396143)}
+.sync-card h2 {font:700 1rem/1.35 "DM Sans",sans-serif;letter-spacing:0}
+.sync-card #offline-info {font-size:.88rem;color:var(--muted);margin-top:.3rem;line-height:1.55;text-wrap:pretty}
+#preferences .diet {margin:1.25rem 0 0}
+#preferences .diet legend,#preferences label {font-size:.94rem;font-weight:650;padding:0}
+#preferences .diet-tiles {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:.65rem 0 .8rem;gap:.6rem}
+#preferences .diet-tiles button {display:flex;flex-direction:column;justify-content:center;align-items:center;gap:.55rem;border-radius:16px;min-height:90px;position:relative;font-size:.92rem;padding:.7rem .22rem;background:var(--paper);line-height:1.25;text-wrap:balance}
+#preferences .diet-tiles button [data-symbol] {color:var(--muted)}
+#preferences .diet-tiles button[aria-pressed=true] {background:var(--tint,#fbe6d9);color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+#preferences .diet-tiles button[aria-pressed=true] [data-symbol] {color:inherit}
+#preferences .diet-tiles button[aria-pressed=true]::before {content:none}
+#preferences .diet-tiles button[aria-pressed=true]::after {content:"✓";position:absolute;right:7px;top:6px;display:grid;place-items:center;width:17px;height:17px;border-radius:50%;background:var(--solid,var(--accent));color:white;font-size:12px}
+#preferences #diet-info {color:var(--muted);margin:0}
+#preferences #food-options {margin-top:1rem}
+#preferences #extras {margin:.45rem 0 0}
+#preferences #extras button[aria-pressed=true]::before {content:"✓ "}
+.profile-foods {display:grid;gap:1rem}
+#preferences .profile-foods h2+p {margin-top:-.45rem}
+#preferences .tag-field {min-height:49px;background:var(--paper);border-radius:14px}
+#preferences .tag-field input {font-size:16px}
+#preferences .profile-foods .fine {font-size:.81rem;margin:0;line-height:1.5}
+.profile-save {display:flex;justify-content:flex-end;align-items:center;gap:1rem}
+#saved-message {font-size:.87rem;color:var(--muted)}
+#saved-message:empty {display:none}
+#preferences .primary-button {min-height:48px;display:flex;align-items:center;justify-content:center;gap:.5rem;border-radius:24px}
+@media(max-width:860px){
+  #main.profile-page {max-width:650px}
+  .profile-page #member {grid-template-columns:minmax(0,1fr)}
+  .profile-card {border-radius:20px;padding:17px}
+  .profile-summary .identity {gap:.6rem}
+  #profile-avatar {width:48px;font-size:1.18rem}
+  #member .notebook-link {margin-top:1rem;padding-top:.7rem}
+  #member .profile-stats a {font-size:clamp(.66rem,3vw,.83rem)}
+  #preferences .diet-tiles {gap:6px}
+  #preferences .diet-tiles button {font-size:clamp(.77rem,3.35vw,.92rem);min-height:98px}
+  #preferences .diet-tiles button[aria-pressed=true]::after {right:4px;top:4px}
+  .profile-save {flex-direction:column;gap:.6rem}
+  #preferences .primary-button {width:100%}
+}
+@media(min-width:861px){
+  .profile-rail {position:sticky;top:1.5rem}
+}
+@media(max-height:540px){.profile-rail {position:static}}
+
+/* The mark and syllables settle into the same baseline as the finished wordmark. */
+.launch-mark {display:block;width:clamp(68px,12vw,102px);margin:0 auto 1.15rem;color:var(--accent)}
+.kana,.kana>span {display:inline-block}
+@keyframes pen-stroke {from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes letter-in {from{transform:translateY(.32em) rotate(4deg);opacity:0}to{transform:none;opacity:1}}
+@keyframes greeting {0%,100%{transform:none}40%{transform:translateY(-.16em) rotate(-4deg)}}
+@keyframes book-in {from{transform:rotate(-12deg) scale(.8);opacity:0}65%{transform:rotate(3deg) scale(1.05);opacity:1}to{transform:none}}
+@keyframes soft-rise {from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:no-preference){
+  .launch-mark path {stroke-dasharray:1;animation:pen-stroke .42s ease-out both}
+  .launch-mark path:nth-child(2) {animation-duration:.78s}
+  .launch-mark path:last-child {animation-delay:.33s}
+  .launch-name {animation:soft-rise .44s ease-out both}
+  .launch-title .kana>span {animation:letter-in .42s cubic-bezier(.18,.78,.26,1) calc(var(--i)*43ms) backwards}
+  html:not(.launching) .masthead .brand-icon,html:not(.launching) #home-title::before {animation:book-in .54s cubic-bezier(.2,.8,.2,1) backwards}
+  html:not(.launching) :is(.masthead,#home-title) .kana>span {animation:greeting .48s ease-in-out calc(var(--i)*45ms);transition:transform .28s ease-out calc(var(--i)*32ms)}
+  .masthead .brand:is(:hover,:focus-visible) .kana>span {transform:translateY(-.1em)}
+  .masthead .brand-icon,.masthead nav a svg,.carnet-links svg,.profile-card a,.profile-card button,#preferences .primary-button {transition:transform .32s cubic-bezier(.2,.8,.25,1),color .2s,background-color .2s,box-shadow .2s}
+  html:not(.launching) .masthead .brand:hover .brand-icon {transform:rotate(-9deg) scale(1.07);color:var(--accent)}
+  .masthead nav a[aria-current=page] svg {animation:book-in .35s ease-out}
+  .masthead nav a:active svg,.profile-card button:active,#preferences .primary-button:active {transform:scale(.94)}
+  #member .profile-card,#food-options,#saved-message:not(:empty),#preferences .tag-field button {animation:soft-rise .32s ease-out backwards}
+  #member .sync-card,#member .profile-foods {animation-delay:.065s}
+  .recipe-header,#tech-reader:not([hidden]) {animation:soft-rise .28s ease-out}
+  @media(hover:hover){
+    .masthead nav a:hover svg {transform:translateY(-3px) rotate(-5deg)}
+    .featured-meal .carnet-links>:is(button,a):hover,#member .profile-stats a:hover {transform:translateY(-2px);box-shadow:0 6px 15px #5326190c}
+    .carnet-links>:hover svg {transform:rotate(-7deg) scale(1.08)}
+    #member #logout:hover,#preferences .diet-tiles button:hover {border-color:var(--accent)}
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  .featured-meal .carnet-links>:is(button,a):active {transform:none}
+  .masthead *,#app-dock *,#app-dock::before {transition:none!important;animation:none!important}
+}
