@@ -265,3 +265,41 @@ dialog button[aria-label="Fermer"] svg{width:22px;height:22px;display:block;marg
 @media(prefers-reduced-motion:reduce){
   #main .book-tabs button{transition:none}
 }
+
+/* A single entry point for notebook creation. */
+#main .book-actions{grid-template-columns:auto 44px 44px}
+#main .book-actions #create{padding:0 20px;font-size:.95rem}
+.action-sheet>button:has(.album-count){display:flex;justify-content:space-between;align-items:center;gap:8px}
+.album-count{display:grid;place-items:center;min-width:26px;height:26px;border-radius:20px;padding:0 6px;font-size:.86rem;color:white;background:var(--solid,var(--accent))}
+#main .review-feedback:not(:empty){padding:10px 0}
+@media(max-width:850px){#main .book-actions{grid-template-columns:1fr 44px 44px}}
+
+/* Culinary atlas */
+.atlas{max-width:1060px;padding-block:clamp(22px,4vw,48px) 7rem}
+.atlas h1,.atlas h2,.atlas h3{font:650 clamp(2rem,4.6vw,3.8rem)/1.07 var(--serif);letter-spacing:-.04em}
+.atlas-stage{margin:1.6rem 0 2rem;display:grid;grid-template-columns:1fr 1fr;align-items:center;padding:clamp(18px,3vw,38px);gap:22px;border-radius:28px;background:var(--cream);border:1px solid var(--border)}
+#earth{display:block;width:min(100%,340px);height:auto;aspect-ratio:1;border-radius:50%;margin:auto;box-shadow:0 18px 26px -14px #253c4355;touch-action:none;cursor:grab}
+#earth:active{cursor:grabbing}
+.atlas-stage p{font-size:1.12rem;font-weight:600;line-height:1.45;margin-bottom:16px}
+#continents{display:flex;gap:8px;flex-wrap:wrap}
+#continents button{min-height:44px;background:var(--paper);color:var(--ink);border:1px solid var(--border);border-radius:24px;padding:7px 15px;font-weight:600}
+#continents button[aria-pressed=true]{color:white;background:var(--solid,var(--accent));border-color:transparent}
+.atlas h2{color:var(--accent);font-size:clamp(2rem,4vw,2.9rem)}
+.atlas h3{font-size:1.55rem;margin:1.4rem 0 .85rem}
+.world-guides,.world-recipes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:12px}
+.world-guides a{display:flex;gap:12px;align-items:center;padding:10px;border:1px solid var(--border);border-radius:18px;font-weight:600;line-height:1.35}
+.world-guides .gesture{width:78px;background:var(--cream);height:60px;border-radius:12px;flex:none}
+.world-recipes{grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr))}
+.world-recipes strong{padding:12px;font:600 1.18rem/1.15 var(--serif)}
+.world-recipes img{width:100%;object-fit:cover}
+.world-recipes p{grid-column:1/-1}
+@media(max-width:680px){
+  .atlas-stage{grid-template-columns:1fr;text-align:center;margin:1rem 0 1.5rem;padding:16px 10px;gap:16px}
+  #earth{width:min(66vw,31dvh,270px)}
+  .atlas-stage p{font-size:.91rem;margin:0 0 10px}
+  #continents{justify-content:center;gap:6px}
+  #continents button{font-size:.81rem;padding:5px 11px;min-height:40px}
+  .world-recipes{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .world-recipes strong{font-size:1.04rem;overflow-wrap:anywhere}
+}
+@media(prefers-reduced-motion:no-preference){.world-recipes,.world-guides{animation:soft-rise .24s ease-out}}

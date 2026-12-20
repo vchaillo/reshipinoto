@@ -3,7 +3,7 @@ import {readOnly} from './offline.js';
 import {gallery,heading,editGroup,actions} from './collections.js?v=offline1';
 import {saveGroup} from './account.js?v=flow1';
 import {controls} from './notebook.js?v=offline1';
-import { minutes, prepTag } from './prep.js';
+import { minutes } from './prep.js';
 import { icon } from './ink.js?v=tiles1';
 import { recipeFilters } from './filters.js?v=rice1';
 import { account,profile,cloud,isDraft,listFavorite,saveOptions,catalog,writeRecipe,mine,proposals,propose,decide } from './account.js?v=flow1';
@@ -132,9 +132,14 @@ export async function studio(notebook,signal,navigate){
     draw();
     reveal(group?1:-1);
   }
+  async function persistGroup(item,remove){
+    const synced=await saveGroup(book,item,remove,rows);
+    if(!signal.aborted)feedback.textContent=synced===false?
+      'Collection enregistrée dans le carnet. Synchronisation du site en attente.':'';
+  }
   function editAlbum(group,initial=null,mode){
     editGroup(group,available(),async (item,remove)=>{
-      await saveGroup(book,item,remove,rows);
+      await persistGroup(item,remove);
       if(signal.aborted)return;
       if(initial)draw();else openGroup(remove?null:item);
     },signal,admin,initial,mode);
@@ -147,7 +152,7 @@ export async function studio(notebook,signal,navigate){
         if(!group||signal.aborted)throw Error('Collection unavailable');
         const members=new Set(group.ids);
         if(selected)members.add(r.id);else members.delete(r.id);
-        await saveGroup(book,{...group,ids:[...members]},false,rows);
+        await persistGroup({...group,ids:[...members]},false);
         if(signal.aborted)return;
         if(active)active=book.groups.find(g=>g.id===active.id)||null;
         draw();
@@ -196,14 +201,13 @@ export async function studio(notebook,signal,navigate){
       const decision=!admin&&owned?inbox.find(item=>item.sourceId===r.id)?.status:null;
       const label={pending:'En attente de validation',accepted:'Acceptée sur le site',rejected:'Proposition refusée'}[decision];
       const editable=owned;
-      const eligible=book&&!draft(r)&&!privateCard(r);
-      const names=eligible?(book.groups||[]).filter(g=>g.ids.includes(r.id)).map(g=>escape(g.name)):[];
+
+
       const url='./'+(published?'':'?preview=1')+'#recette/'+encodeURIComponent(r.id);
       return `<article><a class="record-link" href="${url}">
         <div class="record-photo">${cover(r,true)}</div>
-        <div><small>${draft(r)?'<span class="draft-tag">Brouillon</span>'+(['find','try','refine','review'].includes(r.status)?' · '+escape(labels[r.status]):''):!owned?'Sauvegardée':published?'Publiée sur le site':'Personnelle'}${!draft(r)&&privateCard(r)?' <span class="private-tag">Privée</span>':''}${label?' · '+label:''}</small><h3>${escape(r.name)}</h3>${prepTag(r)}</div>
+        <div><small>${draft(r)?'<span class="draft-tag">Brouillon</span>'+(['find','try','refine','review'].includes(r.status)?' · '+escape(labels[r.status]):''):!owned?'Sauvegardée':published?'Publiée sur le site':'Personnelle'}${!draft(r)&&privateCard(r)?' <span class="private-tag">Privée</span>':''}${label?' · '+label:''}</small><h3>${escape(r.name)}</h3>${list.dataset.view==='list'?prepTag(r):''}</div>
         </a><div data-id="${escape(r.id)}">
-        ${eligible?`<button class="membership" data-op="groups" aria-haspopup="dialog">${names.length?names.join(' · '):'＋ Collection'}</button>`:''}
         <button class="more" data-op="more" aria-label="Actions pour ${escape(r.name)}" aria-haspopup="dialog">•••</button>
         <template>
         ${admin&&r.status==='find'?'<button data-op="find">Rechercher ↗</button>':''}
@@ -217,7 +221,7 @@ export async function studio(notebook,signal,navigate){
       <h2>À toi de remplir ces pages</h2>
       <p>Sauvegarde tes coups de cœur du site ou écris ta première recette.</p>
       <div><a class="book-cta" href="./">Explorer les recettes</a>
-      <button data-new type="button" class="book-secondary">＋ Nouvelle recette</button></div></div>`:
+      </div></div>`:
       active&&!available().some(r=>active.ids.includes(r.id))?'<p class="fine">Collection vide. Utilise « Modifier » pour ajouter des recettes.</p>':'<p class="fine">Aucune recette ne correspond à ces filtres.</p>');
   }
   async function save(record,remove=false){
@@ -273,20 +277,24 @@ export async function studio(notebook,signal,navigate){
   setView(account.view||'grid');
   for(const button of views)button.onclick=()=>{
     setView(button.dataset.view);
+    draw();
     reveal(button.dataset.view==='grid'?-1:1);
     saveOptions({view:button.dataset.view}).catch(()=>{status.textContent='Affichage non enregistré.';});
   };
   list.onclick=async event=>{
     const button=event.target.closest('button');
     if(!button)return;
-    if(button.hasAttribute('data-new'))return create();
+    if(button.hasAttribute('data-new'))return choose();
     const r=rows.find(item=>item.id===button.parentElement.dataset.id);
     if(!r)return;
-    if(button.dataset.op==='groups')return memberships(button,r);
+
     if(button.dataset.op==='more'){
       const items=[...button.parentElement.querySelector('template').content.children].map(action=>
         [action.textContent,()=>perform(action,r)]);
-      if(button.parentElement.querySelector('.membership'))items.unshift(['Ajouter à une collection',()=>memberships(button,r)]);
+      if(book&&!draft(r)&&!privateCard(r)){
+        const count=(book.groups||[]).filter(group=>group.ids.includes(r.id)).length;
+        items.unshift(['Ajouter à une collection',()=>memberships(button,r),count]);
+      }
       return actions(button,r.name,items);
     }
   };
@@ -357,12 +365,14 @@ export async function studio(notebook,signal,navigate){
   if(signal.aborted)return;
   setupFilters();
   draw();
-  const createGroup=get('new-group');
-  createGroup.disabled=!book;
-  createGroup.onclick=()=>editAlbum();
-  get('create').disabled=false;
   const create=recipeCreator(signal,item=>edit(null,item));
-  get('create').onclick=()=>create();
+  function choose(){
+    const items=[['Recette',()=>create()]];
+    if(book)items.push(['Collection',()=>editAlbum()]);
+    actions(get('create'),'Créer',items);
+  }
+  get('create').disabled=false;
+  get('create').onclick=choose;
   if(params.has('new')&&!readOnly())create({title:params.get('title'),ingredient:params.get('ingredient')});
   return item=>edit(null,item);
 }

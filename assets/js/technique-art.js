@@ -125,6 +125,8 @@ Object.assign(art,{
   poach:pot+oval(97,42,30,12,white)+oval(97,41,13,8,gold),
   poached:path('M94 61L175 14L181 21L110 70Z',steel)+oval(79,66,54,18,steel)+oval(79,58,39,16,white)+tile(4,18,0,oval(52,88,2,4,steel))
 });
+art.noodles=pot+tile(7,6,0,path('M73 47Q66 26 94 13',cream))+path('M73 15L162 7M76 22L163 13');
+art.nest=oval(100,84,78,15,cream)+path('M39 54Q40 30 100 32Q159 30 161 54L154 81Q100 104 46 81Z',white)+oval(100,51,60,21,white)+oval(100,53,43,12,cream)+path('M50 62L55 79M68 71L71 85M138 70L133 84M153 62L148 78');
 export function plate(key){
   if(!art[key])throw Error('Missing plate: '+key);
   return `<svg aria-hidden="true" viewBox="0 0 200 120" class="gesture" stroke="#50342a" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" fill="none"><ellipse cx="100" cy="102" rx="70" ry="7" stroke="none" fill="#72351d15"/>${art[key]}</svg>`;

@@ -46,6 +46,7 @@ if(!account.user){
   nav.prepend(navLink('carnet/','Mon carnet'));
 }
 
+nav.prepend(navLink('monde/','Cuisines du monde'));
 for(const link of document.querySelectorAll('.masthead nav a')){
   const svg=link.querySelector('svg');
   if(svg)svg.outerHTML=icon(link.getAttribute('href')==='connexion/'?'profil/':link.getAttribute('href'));

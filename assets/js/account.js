@@ -650,7 +650,7 @@ export async function loadBook(rows){
       const saved=new Set(decodeBook(current).saved);
       for(const row of rows)if(row.status==='published'&&!row.privateInBook&&(!current.active||row.inBook))saved.add(row.id);
       const groups=decodeBook(current).groups;
-      for(const group of defaults){
+      for(const group of options?.collectionsManaged?[]:defaults){
         const found=groups.find(g=>g.id===group.id||g.name===group.name);
         if(!found)groups.push({...group,site:true});
         else if(found.site)found.ids=[...new Set([...found.ids,...group.ids])];
@@ -660,6 +660,10 @@ export async function loadBook(rows){
       tx.update(ref,{saved:next});
       return {...current,saved:next};
     });
+  }
+  if(rows&&account.owner&&layoutOf(data)?.collectionsPending){
+    try{await syncCollections(ref,rows);}
+    catch(error){console.warn('Collection index pending',error.code);}
   }
   if(rows)syncLater({rows,book:decodeBook(data)});
   return bookState={...decodeBook(data),ref,token};
@@ -713,25 +717,40 @@ async function remoteGroups(fallback){
   }
   catch{return fallback;}
 }
+// The notebook is authoritative. A missing permission on the optional
+// site index must never roll back a successful personal collection edit.
+async function syncCollections(ref,rows){
+  const ids=new Set(rows.filter(r=>r.status==='published'&&!isDraft(r)).map(r=>r.id));
+  const registry=collectionRef();
+  await api.runTransaction(db,async tx=>{
+    const current=(await tx.get(ref)).data();
+    const options=layoutOf(current);
+    if(!options?.collectionsPending)return;
+    const previous=(await tx.get(registry)).data()?.groups||[];
+    const visible=decodeBook(current).groups.filter(g=>g.site)
+      .map(g=>({id:g.id,name:g.name,ids:g.ids.filter(id=>ids.has(id))})).filter(g=>g.ids.length);
+    tx.set(registry,{groups:[...previous.filter(g=>g.imported),{curated:true},...visible]});
+    tx.update(ref,{saved:current.saved.map(value=>value?.kind==='layout'?{...options,collectionsPending:false}:value)});
+  });
+  await siteGroups([]);
+}
 export async function saveGroup(book,group,remove,rows){
-  if(cloud&&readOnly())throw Error('Connection required');
+  if(readOnly())throw Error('Connection required');
   book.groups=await api.runTransaction(db,async tx=>{
     const current=(await tx.get(book.ref)).data();
     const groups=decodeBook(current).groups.filter(item=>item.id!==group.id);
     if(!remove)groups.unshift(group);
     const saved=current.saved.filter(id=>typeof id==='string');
-    saved.push({...layoutOf(current),groups});
-    if(account.owner){
-      const ids=new Set(rows.filter(r=>r.status==='published').map(r=>r.id));
-      const previous=(await tx.get(collectionRef())).data()?.groups||[];
-      const visible=groups.filter(g=>g.site).map(g=>({id:g.id,name:g.name,ids:g.ids.filter(id=>ids.has(id))})).filter(g=>g.ids.length);
-      tx.set(collectionRef(),{groups:[...previous.filter(g=>g.imported),{curated:true},...visible]});
-    }
+    saved.push({...layoutOf(current),kind:'layout',groups,collectionsManaged:true,collectionsPending:account.owner===true});
     tx.update(book.ref,{saved});
     return groups;
   });
   syncLater();
-  if(account.owner)await siteGroups([]);
+  if(account.owner){
+    try{await syncCollections(book.ref,rows);}
+    catch(error){console.warn('Collection index pending',error.code);return false;}
+  }
+  return true;
 }
 export async function listFavorite(id,include){
   if(cloud&&readOnly())throw Error('Connection required');
