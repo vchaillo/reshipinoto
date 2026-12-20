@@ -47,14 +47,26 @@ jobs:
                   else:
                       assert links['y']>=carousel['y']+carousel['height']-1
                   assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'),width
-              print('Published home layout passed')
+              page.set_viewport_size({'width':390,'height':844})
+              page.click('#meal-idea')
+              assert page.locator('#meal-picker').bounding_box()==dict(x=0,y=0,width=390,height=844)
+              page.keyboard.press('Escape')
+              assert page.evaluate('''()=>{
+                  document.querySelector('.catalog-sections button:last-child').click()
+                  return document.querySelector('#catalog-recipes').inert && document.querySelector('#albums').getAnimations().length>0
+              }''')
+              page.wait_for_selector('.tab-stage.sliding',state='detached')
+              page.click('.catalog-sections button:first-child')
+              page.wait_for_selector('.tab-stage.sliding',state='detached')
+              page.set_viewport_size({'width':1366,'height':845})
+              print('Published home layout and fullscreen picker passed')
               for path in ["assets/images/buche-praline-pistache-chocolat.webp","assets/images/entremets-chocolat-clementine.webp","assets/images/boeuf-effiloche-a-la-mexicaine.webp"]:
                   assert page.request.get(base+path+'?audit='+str(time.time_ns())).body()==Path(path).read_bytes(),path
               print('Three published food photos passed')
               page.click('.catalog-sections button:last-child')
               assert page.locator('#albums h2').text_content()=='Les collections'
               page.click('.catalog-sections button:first-child')
-              for asset in ['assets/js/app.js','assets/js/week.js','assets/js/seasons.js','assets/css/dock.css','monde/index.html','assets/js/world.js','assets/js/account.js','assets/js/recipe-techniques.js','assets/js/ideas.js','assets/js/editor.js','assets/js/import-demo.js','assets/js/router.js','assets/js/navigation.js','assets/js/dock.js','assets/css/ideas.css','assets/js/filters.js','assets/js/cooking.js','assets/css/cooking.css','assets/js/studio.js','assets/js/notebook.js','assets/js/collections.js','assets/js/shopping.js','assets/js/recipe-view.js','assets/js/technique-art.js','assets/css/experience.css','data/techniques.js','sw.js']:
+              for asset in ['assets/css/book.css','assets/js/app.js','assets/js/week.js','assets/js/seasons.js','assets/css/dock.css','monde/index.html','assets/js/world.js','assets/js/account.js','assets/js/recipe-techniques.js','assets/js/ideas.js','assets/js/editor.js','assets/js/import-demo.js','assets/js/router.js','assets/js/navigation.js','assets/js/dock.js','assets/css/ideas.css','assets/js/filters.js','assets/js/cooking.js','assets/css/cooking.css','assets/js/studio.js','assets/js/notebook.js','assets/js/collections.js','assets/js/shopping.js','assets/js/recipe-view.js','assets/js/technique-art.js','assets/css/experience.css','data/techniques.js','sw.js']:
                   response=page.request.get(base+asset+'?audit='+str(time.time_ns()))
                   assert response.ok and response.text()==Path(asset).read_text(),asset
               print('Published collections, shopping and illustration assets passed')
