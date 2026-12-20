@@ -12,7 +12,7 @@ import { seasonalRecipes, ingredientLinks } from './catalog.js?v=season2';
 import { carousel } from './carousel.js?v=export1';
 import { addItems } from './cart.js?v=flow1';
 import { chefFor, setChef } from './chefs.js?v=flow1';
-import { catalog,account,profile,saveProfile,privateRecipe,readBook,siteGroups } from './account.js?v=flow1';
+import { catalog,account,mine,profile,saveProfile,privateRecipe,readBook,siteGroups } from './account.js?v=flow1';
 import { warning } from './preferences.js';
 import { renderRecipe, section, cover, escape, byline } from './recipe-view.js?v=author1';
 import { priceTag, breakdown } from './budget.js?v=date1';
@@ -276,6 +276,7 @@ async function start() {
         <strong class="sticky-recipe-name" aria-hidden="true">${escape(recipe.name)}</strong>
         ${parent ? `<a class="back-link" href="#recette/${escape(parent.id)}">${escape(parent.name)}</a>` : ''}
         ${book&&!parent?`<a class="back-link" href="carnet/?book=${token}">‹ Retour au carnet</a>`:''}
+        ${!book&&account.user&&mine(recipe)&&!recipe.local?`<a class="filter edit-direct" aria-label="Modifier la recette" href="carnet/?edit=${encodeURIComponent(recipe.id)}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 16L17 3l4 4L8 20l-5 1z M14 6l4 4"/></svg></a>`:''}
         <button class="filter" id="share-one" aria-label="Partager">${icon("share")}<span>Partager</span></button>
         ${!book && account.user && recipe!==preview && !recipe.local?'<button class="filter" id="bookmark"></button>':''}
       </div>

@@ -303,3 +303,16 @@ dialog button[aria-label="Fermer"] svg{width:22px;height:22px;display:block;marg
   .world-recipes strong{font-size:1.04rem;overflow-wrap:anywhere}
 }
 @media(prefers-reduced-motion:no-preference){.world-recipes,.world-guides{animation:soft-rise .24s ease-out}}
+#records[data-view=grid] article [data-id]{position:static;overflow:visible}
+#records[data-view=grid] article .more{z-index:3;pointer-events:auto}
+.quick-facts.menu-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+.recipe-actions .edit-direct{display:grid;place-items:center;flex:none;width:42px;padding:0}
+.offline-mode .recipe-actions .edit-direct{display:none}
+.creator textarea{box-sizing:border-box;width:100%;font-size:16px;padding:15px;border-radius:16px;background:var(--cream);resize:vertical;color:var(--ink);border:1px solid var(--border)}
+.creator form .source-tools{display:grid;grid-template-columns:1fr 1fr 1.6fr;margin:10px 0}
+.creator .source-tools button{border:1px solid var(--border);border-radius:14px;display:grid;justify-items:center;align-content:center;gap:6px;min-height:84px;font-size:.81rem;line-height:1.2;color:var(--ink)}
+.creator .source-tools svg{color:var(--accent)}
+.creator .source-tools button:hover{background:var(--cream)}
+.creator output{overflow-wrap:anywhere}
+.creator form>.book-cta{width:100%;justify-content:center;margin-top:8px}
+.creator .book-cta:disabled{opacity:.5}

@@ -373,6 +373,11 @@ export async function studio(notebook,signal,navigate){
   }
   get('create').disabled=false;
   get('create').onclick=choose;
+  if(params.has('edit')&&!readOnly()){
+    const target=rows.find(row=>row.id===params.get('edit')&&mine(row));
+    if(target)edit(target);
+    else feedback.textContent='Cette recette ne peut pas être modifiée avec ce compte.';
+  }
   if(params.has('new')&&!readOnly())create({title:params.get('title'),ingredient:params.get('ingredient')});
   return item=>edit(null,item);
 }

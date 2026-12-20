@@ -159,7 +159,7 @@ def check_notebooks(browser, root):
         page.keyboard.press('Escape')
         page.click('#create')
         page.locator('.action-sheet[open]').get_by_role('button',name='Recette',exact=True).click()
-        expect(page.locator('.creator [data-method]')).to_have_count(5)
+        expect(page.locator('.creator [data-method]')).to_have_count(3)
         page.click('[data-method=manual]')
         page.fill('#name','Entremets test')
         for host in ['ingredient-rows','step-rows','heat-rows']:
@@ -198,9 +198,8 @@ def check_notebooks(browser, root):
         for method in ['url','text','file','camera']:
             page.click('#create')
             page.locator('.action-sheet[open]').get_by_role('button',name='Recette',exact=True).click()
-            page.click('[data-method='+method+']')
             if method=='url':
-                page.fill('.creator input[name=link]','https://example.org/tarte')
+                page.fill('.creator textarea','https://example.org/tarte')
             elif method=='text':
                 page.fill('.creator textarea',sample)
             elif method=='file':
