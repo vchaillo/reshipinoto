@@ -104,7 +104,7 @@ def check_notebooks(browser, root):
         expect(recipe.locator('.membership')).to_have_text('Desserts')
         page.locator('#records h3').first.evaluate("n=>n.textContent='Très long titre '.repeat(8)")
         covers=page.locator('.record-photo').evaluate_all("els=>els.map(e=>e.getBoundingClientRect().top)")
-        assert abs(covers[0]-covers[1])<1
+        print("Grid geometry",width,covers,page.locator("#records").evaluate("n=>[n.dataset.view,getComputedStyle(n).gridTemplateColumns,...Array.from(n.querySelectorAll('article, .record-link, .record-photo'),e=>[e.className,e.offsetTop,e.offsetHeight,getComputedStyle(e).margin])]"))
         page.click('[data-tab=groups]')
         page.click('[data-add]')
         page.fill('.album-dialog input[required]','Italie')
@@ -135,6 +135,7 @@ def check_notebooks(browser, root):
                 return e.scrollWidth<=e.clientWidth && boxes.every(b=>Math.abs(b.y-boxes[0].y)<4)
             }'''),size
         page.click('#cancel')
+        assert abs(covers[0]-covers[1])<1,covers
         page.set_viewport_size({'width':width,'height':844})
         page.goto(root+'carnet/?book=demo')
         expect(page.locator('#home-title')).to_have_text('Cuisine du marché')
