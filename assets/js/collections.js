@@ -86,7 +86,12 @@ export function editGroup(group,recipes,save,signal,admin=false,initial=null,mod
     try{
       await save({id:group?.id||crypto.randomUUID(),name:name.value.trim(),site:admin&&form.elements.site.checked,ids:[...selected]},remove);
       if(dialog.open)dialog.close();else dialog.remove();
-    }catch{if(!dialog.open)dialog.showModal();error.textContent='Enregistrement impossible. Réessaie après avoir rechargé le carnet.';}
+    }catch(reason){
+      console.warn('Collection save failed',reason.code||reason.message);
+      if(!dialog.open)dialog.showModal();
+      error.textContent=reason.code==='permission-denied'?'Accès au carnet refusé. Vérifie le compte connecté.':
+        'Enregistrement impossible. Vérifie ta connexion puis réessaie sans fermer cette fenêtre.';
+    }
     finally{buttons.forEach(b=>b.disabled=false);}
   }
   form.onsubmit=e=>{e.preventDefault();submit(false);};
@@ -114,6 +119,12 @@ export function actions(trigger,title,items){
     const button=document.createElement('button');
     button.type='button';
     button.textContent=label;
+    if(typeof checked==='number'&&checked>0){
+      const badge=document.createElement('span');
+      badge.className='album-count';
+      badge.textContent=String(checked);
+      button.append(badge);
+    }
     if(typeof checked==='boolean'){
       button.className='collection-choice';
       button.setAttribute('aria-pressed',String(checked));

@@ -51,20 +51,18 @@ export function recipeCreator(signal,edit){
     dialog.className='book-dialog creator';
     dialog.setAttribute('aria-labelledby','creator-title');
     dialog.innerHTML=`<header><h2 id="creator-title">Nouvelle recette</h2><button aria-label="Fermer">${icon('close')}</button></header>
-      <div class="methods">${methods.map(([id,name,hint,path])=>`<button data-method="${id}">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${path}"/></svg>
-        <span>${name}<small>${hint}</small></span>${icon('next')}</button>`).join('')}</div>
-      <form hidden>
-        <label data-source="url">Lien de la recette<input type="url" name="link" placeholder="https://…" maxlength="2048"></label>
-        <label data-source="text">Texte de la recette<textarea name="paste" rows="7" placeholder="Titre, ingrédients, préparation…" maxlength="60000"></textarea></label>
-        <label data-source="camera">Photo<input type="file" name="camera" accept="image/*" capture="environment"></label>
-        <label data-source="file">Fichier<input type="file" name="file" accept="image/*,.txt,.md,text/plain"></label>
-        <img hidden alt="Aperçu de la source"><p role="alert"></p>
-        <div><button type="button" class="back">Retour</button><button class="book-cta">Préparer la fiche</button></div>
-      </form>
-      <p class="fine">Import IA · Démonstration. Le texte est découpé sur cet appareil. Pour les liens et photos, une fiche exemple est proposée. Aucun fichier n’est envoyé.</p>`;
+      <form>
+        <textarea name="paste" rows="5" aria-label="Lien ou texte de la recette" placeholder="Colle un lien ou le texte de ta recette…" maxlength="60000"></textarea>
+        <div class="source-tools">${methods.filter(([id])=>!['url','text'].includes(id)).map(([id,name,,path])=>`<button type="button" data-method="${id}">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${path}"/></svg>
+          ${id==='camera'?'Photo':id==='file'?'Fichier':name}</button>`).join('')}</div>
+        <input hidden type="file" name="camera" accept="image/*" capture="environment">
+        <input hidden type="file" name="file" accept="image/*,.txt,.md,text/plain">
+        <img hidden alt="Aperçu de la source"><output></output><p role="alert"></p>
+        <button class="book-cta" disabled>Préparer la fiche</button>
+      </form>`;
     document.body.append(dialog);
-    const form=dialog.querySelector('form'),choices=dialog.querySelector('.methods'),image=form.querySelector('img');
+    const form=dialog.querySelector('form'),choices=dialog.querySelector('.source-tools'),image=form.querySelector('img');
     const error=form.querySelector('[role=alert]'),submit=form.querySelector('.book-cta');
     let method,objectURL;
     function cleanup(){
@@ -76,26 +74,25 @@ export function recipeCreator(signal,edit){
     signal.addEventListener('abort',close,{once:true});
     dialog.onclose=()=>{cleanup();signal.removeEventListener('abort',close);dialog.remove();};
     dialog.querySelector('header button').onclick=close;
-    form.querySelector('.back').onclick=()=>{
-      cleanup();form.reset();form.hidden=true;choices.hidden=false;error.textContent='';
-      choices.querySelector('[data-method="'+method+'"]').focus();
-    };
+    const paste=form.elements.paste,filename=form.querySelector('output');
     choices.onclick=e=>{
-      method=e.target.closest('button')?.dataset.method;
-      if(!method)return;
-      if(method==='manual'){close();edit({name:title||'',ingredients:ingredient||''});return;}
-      choices.hidden=true;form.hidden=false;
-      for(const field of form.querySelectorAll('label')){
-        field.hidden=field.dataset.source!==method;
-        const input=field.lastElementChild;
-        input.disabled=field.hidden;input.required=!field.hidden;
-        if(!field.hidden){input.focus();if(input.type==='file')input.click();}
-      }
+      const key=e.target.closest('button')?.dataset.method;
+      if(!key)return;
+      if(key==='manual'){close();edit({name:title||'',ingredients:ingredient||''});return;}
+      form.elements[key].click();
+    };
+    paste.oninput=()=>{
+      cleanup();filename.textContent='';error.textContent='';
+      const value=paste.value.trim();
+      method=/^https?:\/\/\S+$/i.test(value)?'url':'text';
+      submit.disabled=!value;
     };
     form.onchange=e=>{
       const file=e.target.files?.[0];
-      cleanup();
-      if(file?.type.startsWith('image/')){
+      if(!file)return;
+      method=e.target.name;
+      cleanup();filename.textContent=file.name;error.textContent='';submit.disabled=false;
+      if(file.type.startsWith('image/')){
         image.src=objectURL=URL.createObjectURL(file);
         image.hidden=false;
       }
@@ -105,11 +102,11 @@ export function recipeCreator(signal,edit){
       if(submit.disabled)return;
       error.textContent='';
       submit.disabled=true;submit.textContent='Préparation…';
-      form.querySelector('.back').disabled=true;
+      choices.inert=true;paste.readOnly=true;
       try{
         let item;
         if(method==='url'){
-          const url=new URL(form.elements.link.value.trim());
+          const url=new URL(paste.value.trim());
           if(!['http:','https:'].includes(url.protocol)||url.username||url.password)throw Error('Lien non valide');
           item=await example(url.href);
         }else{
@@ -130,7 +127,7 @@ export function recipeCreator(signal,edit){
         if(!dialog.open||signal.aborted)return;
         close();edit({...item,stage:'review'});
       }catch{error.textContent='Source illisible. Vérifie le lien, l’image ou le texte (60 000 caractères maximum).';}
-      finally{submit.disabled=false;submit.textContent='Préparer la fiche';form.querySelector('.back').disabled=false;}
+      finally{submit.disabled=false;submit.textContent='Préparer la fiche';choices.inert=false;paste.readOnly=false;}
     };
     dialog.showModal();
   };

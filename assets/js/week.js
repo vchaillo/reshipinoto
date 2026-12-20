@@ -58,10 +58,12 @@ async function init() {
   for(const id of modes) el(id).onchange=()=>{
     try { localStorage.setItem('reshipinoto.weekView',id); } catch { /* Session only */ }
   };
-  for(const [id,glyph] of Object.entries({today:'menu/',generate:'dice','week-cart':'panier/','budget-toggle':'coin','score-toggle':'nutrition/'})){
+  for(const [id,glyph] of Object.entries({today:'menu/',generate:'dice','week-cart':'panier/'})){
     el(id).insertAdjacentHTML?.('afterbegin',icon(glyph));
   }
   for(const key of ['score','budget']){
+    const toggle=el(key+'-toggle');
+    toggle.innerHTML='<i>'+icon(key==='score'?'leaf':'coin')+'</i><span>'+toggle.firstChild.textContent+'</span>'+toggle.querySelector('strong').outerHTML;
     el(key+'-toggle').onclick=()=>{
       const open=el(key+'-panel').hidden;
       for(const section of ['score','budget']){

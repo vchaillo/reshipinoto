@@ -43,7 +43,7 @@
   <link rel="stylesheet" href="assets/css/book.css?v=offline1">
   <link rel="stylesheet" href="assets/css/exports.css?v=night1">
   <link rel="stylesheet" href="assets/css/planner.css?v=week2" data-pages="menu" media="not all">
-  <link rel="stylesheet" href="assets/css/experience.css?v=notebook4">
+  <link rel="stylesheet" href="assets/css/experience.css?v=world1">
   <script type="importmap">{"imports":{"./assets/js/account.js?v=flow1":"./assets/js/account.js?v=author1"}}</script>
   <script type="module" src="assets/js/router.js?v=motion1"></script>
 </head>
@@ -119,6 +119,7 @@
     <div class="shell footer-inner">
       <a class="brand" href="./" aria-label="Reshipinoto, accueil"><span class="brand-icon" aria-hidden="true"></span> <span lang="ja">レシピノート</span></a>
       <nav aria-label="Guides de cuisine">
+        <a href="monde/"><span>Cuisines du monde</span></a>
         <a href="techniques/"><span>Techniques culinaires</span></a>
         <a href="dictionnaire/"><span>Dictionnaire culinaire</span></a>
         <a href="saisons/"><span>Fruits et légumes de saison</span></a>
@@ -296,10 +297,9 @@
       <button id="week-cart" aria-label="Ajouter la semaine au panier" disabled>Au panier</button>
     </div>
     <p id="storage" class="fine"></p>
-    <div class="week-facts">
+    <div class="quick-facts menu-metrics">
       <button id="budget-toggle" aria-expanded="false" aria-controls="budget-panel">Budget<strong id="total-price">—</strong></button>
       <button id="score-toggle" aria-expanded="false" aria-controls="score-panel">Nutrition<strong id="week-score">— / 3</strong></button>
-    </div>
     <div id="budget-panel" hidden>
     <div class="cost-band"><label><span id="party-label">Personnes par repas</span> <input id="guests" type="number" min="1" max="100" value="2" required></label><div id="week-budget" aria-live="polite"></div></div>
     </div>
@@ -310,6 +310,7 @@
       <p>Ces repères du carnet sont indicatifs. Un 3/3 signale la présence des trois familles. Les quantités, le sel, les sucres et les matières grasses restent à prendre en compte. Pense à varier les protéines et à privilégier les céréales complètes.</p>
       <p>Pour aller plus loin · <a href="assiette/">Mon assiette</a> · <a href="https://www.mangerbouger.fr/manger-mieux/se-faire-plaisir-en-mangeant-equilibre/manger-equilibre-ca-veut-dire-quoi-et-comment-y-arriver/comment-varier-son-alimentation-sur-la-semaine">Manger Bouger</a> · <a href="https://guide-alimentaire.canada.ca/fr/conseils-pour-alimentation-saine/utilisez-assiette-du-guide-alimentaire-canadien-pour-preparer/">Guide alimentaire canadien</a></p>
     </details>
+    </div>
     </div>
     <p id="pending-recipe"></p>
     <div class="view-row">
@@ -557,8 +558,7 @@
 
 <template id="view-carnet" data-title="Mon carnet · Reshipinoto" data-description="Mon carnet · Les carnets de Reshipinoto.">
 <main class="shell book ideas" id="main" hidden>
-<div class="topline"><h1 class="page-title">Mon carnet</h1><div class="book-actions"><button id="create" class="action" disabled aria-label="Nouvelle recette">＋ <span>Nouvelle </span>recette</button>
-<button id="new-group" data-add disabled aria-label="Nouvelle collection">＋ <span>Nouvelle </span>collection</button>
+<div class="topline"><h1 class="page-title">Mon carnet</h1><div class="book-actions"><button id="create" class="action" disabled aria-haspopup="dialog">＋ Créer</button>
 <button id="book-settings" title="Paramètres du carnet" aria-label="Paramètres du carnet" disabled></button>
 <button id="book-share" title="Partager le carnet" aria-label="Partager le carnet" disabled></button></div></div>
 <div class="book-tabs segments" role="group" aria-label="Sections du carnet"><button data-tab="book">Recettes</button><button data-tab="groups" hidden>Collections</button></div>
@@ -647,6 +647,16 @@
   </dialog>
   <div id="sheets" aria-hidden="true"></div>
 </template>
+
+<template id="view-monde" data-title="Cuisines du monde · Reshipinoto" data-description="Explore les recettes et techniques par continent.">
+<main class="shell atlas" id="main">
+  <h1>Cuisines du monde</h1>
+  <div class="atlas-stage">
+    <canvas width="600" height="600" id="earth" aria-label="Globe interactif. Choisis aussi un continent avec les boutons."></canvas>
+    <div><p>Fais tourner le globe et touche un continent.</p><div id="continents" role="group" aria-label="Continents"></div></div>
+  </div>
+  <section id="journey" aria-live="polite"></section>
+</main></template>
 
 <template id="view-techniques" data-title="Techniques culinaires · Reshipinoto" data-description="Les gestes de cuisine et de pâtisserie en fiches illustrées, étape par étape.">
 <main class="shell workshop" id="main">

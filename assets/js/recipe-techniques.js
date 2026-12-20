@@ -66,6 +66,8 @@ export const patterns={
   'italie-lier-un-risotto':/\b(?:risotto|mantecatura)/,
   'maroc-rouler-et-cuire-le-couscous':/\b(?:couscoussier|couscous (?:\w+ ){0,2}vapeur)/,
   'liban-lisser-un-houmous':/\b(?:houmous|hummus)/,
+  'japon-cuire-les-nouilles-soba':/\bsoba\b/,
+  'oceanie-faconner-une-pavlova':/\bpavlova\b/,
   'coree-saisir-un-pajeon':/\b(?:pajeon)/,
 };
 const staples=/^(fond |bouillon de (?:poule|volaille)|fumet de poisson|bouquet garni|bechamel|pate (?:brisee|a choux)|gelatine|mayonnaise|creme (?:patissiere|anglaise)|vinaigrette|chantilly)/;
