@@ -21,18 +21,17 @@ function action(id,run){
 await ready;
 if(signal.aborted)return;
 const user=account.user;
+get('account-status').textContent=account.denied?'Accès refusé pour ce compte.':account.error?'Connexion indisponible. Réessaie dans un instant.':cloud&&user&&!account.seeded?'Catalogue en cours de configuration.':'';
 if(!user){
-  document.title='Connexion · Reshipinoto';
-  get('main').classList.add('welcome');
+  if(!cloud){
+    get('demo-note').hidden=false;
+    get('login').textContent='Essayer la démonstration';
+  }
+  action('login',connect);
+  return;
 }
-get('account-status').textContent=account.denied?'Accès refusé pour ce compte.':account.error?'Profil indisponible. Vérifie ta connexion et réessaie.':cloud&&user&&!account.seeded?'Catalogue en cours de configuration.':'';
-get('guest').hidden=!!user;
-get('member').hidden=!user;
-if(!cloud){
-  get('demo-note').hidden=get('demo-active').hidden=false;
-  get('login').textContent='Essayer le profil de démonstration';
-}
-action('login',connect);
+get('member').hidden=false;
+if(!cloud)get('demo-active').hidden=false;
 action('logout',disconnect);
 if(user){
   get('profile-heading').textContent='Mon profil';

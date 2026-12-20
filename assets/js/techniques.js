@@ -1,9 +1,9 @@
 import {lessons} from '../../data/techniques.js';
 import {plate} from './technique-art.js';
 import {icon} from './ink.js';
-const normalize=s=>s.toLowerCase().normalize('NFD').replace(/\p{M}/gu,'').replaceAll('œ','oe').replace(/[^a-z0-9]+/g,' ').trim();
+import {normalize,slug} from './recipe-techniques.js';
 const topics=['Toutes',...new Set(lessons.map(l=>l.group))];
-const entries=lessons.map(l=>({...l,slug:normalize(l.title).replaceAll(' ','-'),
+const entries=lessons.map(l=>({...l,slug:slug(l),
   search:normalize([l.title,l.kit,l.group,...l.steps.map(s=>s.body)].join(' '))}));
 const covers=['sticks','breast','pan','roast','corner','peak','rice'];
 export function mount(signal){

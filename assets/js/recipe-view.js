@@ -1,3 +1,4 @@
+import {relatedTechniques} from './recipe-techniques.js';
 import { minutes, duration } from './prep.js';
 import { icon } from './ink.js?v=tiles1';
 import { allergens } from './allergens.js';
@@ -117,6 +118,8 @@ export function renderRecipe(recipe, {member=false, printing=false, showPrice=fa
       ? currentYield + ' ' + (currentYield === 1 ? yieldData.unit : yieldData.plural)
       : recipe.portions;
     const portions = portionLabel ? `<p class="portions">${escape(portionLabel)}</p>` : '';
+    const guides=printing?[]:relatedTechniques(recipe);
+    const author=recipe.creatorName||(!recipe.local&&recipe.status==='published'?'Valentin':'');
     const risks=recipe.allergens??allergens(recipe);
     const ingredients = recipe.sections['Ingrédients'];
     const servingControls = printing ? '' : yieldData ? `<div class="portion-picker" role="group" aria-label="Adapter les quantités">
@@ -129,6 +132,7 @@ export function renderRecipe(recipe, {member=false, printing=false, showPrice=fa
         <div>
           <div class="recipe-intro"><p class="eyebrow">${escape(recipe.category)}</p>
           <h1 tabindex="-1">${escape(recipe.name)}</h1>
+          ${author&&!printing?`<p class="recipe-author">Recette créée par <strong>${escape(author)}</strong></p>`:''}
           ${byline(recipe,!recipe.managed && !printing && !preview && !recipe.local)}
           ${recipe.summary ? `<p class="hero-intro">${escape(recipe.summary)}</p>` : ''}
           ${printing||recipe.local?`<p class="prep-detail">Préparation ≈ ${duration(minutes(recipe))} <small>hors cuisson et repos</small></p>` : ''}
@@ -150,7 +154,11 @@ export function renderRecipe(recipe, {member=false, printing=false, showPrice=fa
           <div ${printing ? '' : 'id="ingredients-list"'}>${block('Ingrédients', ingredients, checked, yieldData ? currentYield/yieldData.base : 1, ingredient) || '<p>Les ingrédients ne sont pas encore renseignés.</p>'}</div>
           <div class="allergen-note"><strong>Allergènes possibles</strong>
           <p>${risks.length?risks.map(escape).join(' · '):'Aucun repéré automatiquement'}</p>
-          <small>Détection indicative. Vérifie les étiquettes, les ingrédients composés et les traces.</small></div></aside>
+          <small>Détection indicative. Vérifie les étiquettes, les ingrédients composés et les traces.</small></div>
+          ${guides.length?`<nav class="recipe-guides" aria-label="Techniques culinaires">
+            <h2>Techniques culinaires</h2>
+            ${guides.map(g=>`<a href="techniques/#${g.slug}">${icon('hat')}<span>${escape(g.title)}</span>${icon('next')}</a>`).join('')}
+          </nav>`:''}</aside>
         <div>
           ${block('Préparation', recipe.sections['Préparation'])}
           ${block('Cuisson', recipe.sections.Cuisson)}
@@ -159,4 +167,3 @@ export function renderRecipe(recipe, {member=false, printing=false, showPrice=fa
         </div>
       </div>`;
   }
-

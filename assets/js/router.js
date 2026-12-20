@@ -1,12 +1,12 @@
 import {install,readOnly} from './offline.js';
 const root=new URL('../../',import.meta.url);
 const pages=new Map(Object.entries({
-  missing:'missing',home:'app',menu:'week',panier:'shopping',profil:'profile',carnet:'ideas',importer:'ideas',
+  missing:'missing',home:'app',menu:'week',panier:'shopping',connexion:'profile',profil:'profile',carnet:'ideas',importer:'ideas',
   techniques:'techniques',dictionnaire:'dictionary',saisons:'seasons',nutrition:'learn',nutriments:'learn',
   assiette:'learn',etiquettes:'learn'
 }));
 const aliases={index:'',semaine:'menu',idees:'importer'};
-const load=name=>name==='techniques'?import('./techniques.js?v=osaka1'):name==='menu'?import('./week.js?v=mark2'):name==='home'?import('./app.js?v=offline1'):import('./'+pages.get(name)+'.js?v=offline1');
+const load=name=>name==='techniques'?import('./techniques.js?v=osaka1'):name==='menu'?import('./week.js?v=mark2'):name==='home'?import('./app.js?v=author1'):import('./'+pages.get(name)+'.js?v=author1');
 const base=document.querySelector('base');
 base.href=root.href;
 let current,controller,progress,outlet;
@@ -44,11 +44,12 @@ async function render(route, direction=0){
   activeLinks();
   try{
     const reading=route.name==='carnet' && new URLSearchParams(location.search).get('book');
-    if(!reading && ['menu','panier','importer','carnet'].includes(route.name)){
+    if(!reading && ['connexion','profil','menu','panier','importer','carnet'].includes(route.name)){
       const {account,ready}=await import('./account.js?v=flow1');
       await ready;
       if(signal.aborted)return;
-      if(!account.user||(route.name==='importer'&&!account.owner))return navigate('profil/',true);
+      if(!account.user&&route.name!=='connexion')return navigate('connexion/',true);
+      if((account.user&&route.name==='connexion')||(route.name==='importer'&&!account.owner))return navigate('profil/',true);
     }
     if(readOnly()&&(reading||['menu','panier','importer'].includes(route.name))){
       outlet.innerHTML='<main class="shell book"><h1>Connexion nécessaire</h1><p>Cette rubrique nécessite Internet.</p><a class="filter" href="./">Mes recettes hors ligne</a></main>';
@@ -110,7 +111,7 @@ async function boot(){
   const route=identify(new URL(location.href));
   history.replaceState(null,'',route.href);
   if(!document.getElementById('outlet')){
-    const response=await fetch(new URL('index.html?v=osaka2',root));
+    const response=await fetch(new URL('index.html?v=author1',root));
     if(!response.ok)throw Error('Missing application shell');
     const shell=new DOMParser().parseFromString(await response.text(),'text/html');
     for(const node of shell.head.querySelectorAll('meta[name=description],link:not([rel=manifest]):not([rel=apple-touch-icon])')){
@@ -132,7 +133,7 @@ async function boot(){
   install(root);
   progress=document.getElementById('route-progress');
   outlet=document.getElementById('outlet');
-  import('./navigation.js?v=atelier1').then(activeLinks).catch(console.error);
+  import('./navigation.js?v=author1').then(activeLinks).catch(console.error);
   document.addEventListener('click',event=>{
     if(event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
     const anchor=event.target.closest?.('a[href]');

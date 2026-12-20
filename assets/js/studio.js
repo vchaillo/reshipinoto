@@ -62,7 +62,7 @@ export async function studio(notebook,signal,navigate){
   let scope=['saved','created'].includes(params.get('scope'))?params.get('scope'):'all';
 
   const inScope=(r,key)=>key==='all'||(key==='hidden'?privateCard(r):key==='saved'?profile.saved.includes(r.id):mine(r));
-  let rows=notebook?(await catalog(true)).sort((a,b)=>a.name.localeCompare(b.name,'fr')):[];
+  let rows=notebook?(await catalog(true)).sort((a,b)=>(b.addedAt||'').localeCompare(a.addedAt||'')||a.name.localeCompare(b.name,'fr')):[];
   if(signal.aborted)return;
   let drafts=params.get('tab')==='drafts'||['pending','find','try','refine','review','incomplete'].includes(params.get('status'));
   const book=notebook?await controls(signal,rows):null;
@@ -258,7 +258,7 @@ export async function studio(notebook,signal,navigate){
     if(op==='submit'){
       const cancel=inbox.some(item=>item.sourceId===r.id&&item.status==='pending');
       const message=cancel?'Retirer la proposition ? Ta recette restera dans ton carnet.':
-        'Envoyer une copie de « '+r.name+' » à l’admin ? Après validation, elle pourra être publiée sur le site avec la photo et le nom du chef. Tes notes personnelles restent privées. Les modifications ultérieures ne changent pas la copie envoyée.';
+        'Envoyer une copie de « '+r.name+' » à l’admin ? Après validation, elle pourra être publiée sur le site avec ton prénom, la photo et le nom du chef. Tes notes personnelles restent privées. Les modifications ultérieures ne changent pas la copie envoyée.';
       if(!await ask(message,button.textContent)||signal.aborted)return;
       button.disabled=true;
       try{
@@ -296,6 +296,7 @@ export async function studio(notebook,signal,navigate){
   function setupFilters(){
     const source=get('view-home').content.querySelector('.filters-row');
     const bar=source.cloneNode(true);
+    bar.querySelector('#sort').value='recent';
     bar.querySelector('#result-count').replaceWith(status);
     const field=document.createElement('label');
     filter.classList.add('filter');

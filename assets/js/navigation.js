@@ -1,6 +1,6 @@
 import { icon } from './ink.js?v=atelier1';
 import './dialogs.js';
-import { installDock } from './dock.js?v=atelier1';
+import { installDock } from './dock.js?v=author1';
 import { readCart } from './basket-store.js?v=flow1';
 
 const header=document.querySelector('.masthead-inner');
@@ -26,14 +26,14 @@ function navLink(file,title,iconOnly=false){
   a.dataset.short=title.split(' ').includes('carnet')?'Carnet':title.split(' ')[0];
   a.setAttribute('aria-label',title);
 
-  a.innerHTML=icon(file)+(iconOnly?'':'<span>'+title+'</span>');
+  a.innerHTML=icon(file==='connexion/'?'profil/':file)+(iconOnly?'':'<span>'+title+'</span>');
   return a;
 }
 for(const link of document.querySelectorAll('.footer nav a')){
-  link.insertAdjacentHTML('afterbegin',icon(link.getAttribute('href')));
+  link.insertAdjacentHTML('afterbegin',icon(link.getAttribute('href')==='connexion/'?'profil/':link.getAttribute('href')));
 }
 await ready;
-const accountLink=navLink('profil/',account.user?'Profil':'Connexion');
+const accountLink=navLink(account.user?'profil/':'connexion/',account.user?'Profil':'Connexion');
 accountLink.className='account-link';
 nav.append(accountLink);
 if(!account.user){
@@ -49,7 +49,7 @@ if(!account.user){
 
 for(const link of document.querySelectorAll('.masthead nav a')){
   const svg=link.querySelector('svg');
-  if(svg)svg.outerHTML=icon(link.getAttribute('href'));
+  if(svg)svg.outerHTML=icon(link.getAttribute('href')==='connexion/'?'profil/':link.getAttribute('href'));
 }
 
 installDock(nav,navLink,account);

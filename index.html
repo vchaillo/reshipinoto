@@ -30,21 +30,21 @@
   <script>document.documentElement.classList.add('launching');</script>
   <link rel="stylesheet" href="assets/css/styles.css?v=mark2">
   <link rel="stylesheet" href="assets/css/notebook.css?v=mark2">
-  <link rel="stylesheet" href="assets/css/print.css?v=night1" data-pages="home profil saisons" media="not all">
-  <link rel="stylesheet" href="assets/css/menu.css?v=night1" data-pages="home menu panier profil" media="not all">
+  <link rel="stylesheet" href="assets/css/print.css?v=night1" data-pages="home connexion profil saisons" media="not all">
+  <link rel="stylesheet" href="assets/css/menu.css?v=night1" data-pages="home menu panier connexion profil" media="not all">
   <link rel="stylesheet" href="assets/css/ideas.css?v=editor4" data-pages="importer carnet" media="not all">
   <link rel="stylesheet" href="assets/css/cooking.css?v=night1" data-pages="home" media="not all">
   <link rel="stylesheet" href="assets/css/techniques.css?v=osaka1" data-pages="techniques" media="not all">
-  <link rel="stylesheet" href="assets/css/navigation.css?v=atelier1">
-  <link rel="stylesheet" href="assets/css/chefs.css?v=night1" data-pages="home profil importer carnet saisons" media="not all">
-  <link rel="stylesheet" href="assets/css/seasonal.css?v=seasonnav3" data-pages="home profil saisons carnet" media="not all">
+  <link rel="stylesheet" href="assets/css/navigation.css?v=author1">
+  <link rel="stylesheet" href="assets/css/chefs.css?v=night1" data-pages="home connexion profil importer carnet saisons" media="not all">
+  <link rel="stylesheet" href="assets/css/seasonal.css?v=seasonnav3" data-pages="home connexion profil saisons carnet" media="not all">
   <link rel="stylesheet" href="assets/css/shopping.css?v=night1" data-pages="menu panier" media="not all">
   <link rel="stylesheet" href="assets/css/dock.css?v=seasonnav3">
   <link rel="stylesheet" href="assets/css/book.css?v=offline1">
   <link rel="stylesheet" href="assets/css/exports.css?v=night1">
   <link rel="stylesheet" href="assets/css/planner.css?v=week2" data-pages="menu" media="not all">
-  <script type="importmap">{"imports":{"./assets/js/account.js?v=flow1":"./assets/js/account.js?v=osaka2"}}</script>
-  <script type="module" src="assets/js/router.js?v=osaka2"></script>
+  <script type="importmap">{"imports":{"./assets/js/account.js?v=flow1":"./assets/js/account.js?v=author1"}}</script>
+  <script type="module" src="assets/js/router.js?v=author1"></script>
 </head>
 <body>
   <div id="launch-screen" role="status" aria-label="Chargement de Reshipinoto">
@@ -434,12 +434,12 @@
   </dialog>
 </template>
 
-<template id="view-profil" data-title="Profil · Reshipinoto" data-description="Un carnet de recettes, de l’entrée au dessert.">
-<main id="main" class="shell account-page">
-  <h1 class="page-title" id="profile-heading">Mon profil</h1>
+<template id="view-connexion" data-title="Connexion · Reshipinoto" data-description="Connecte-toi pour retrouver ton carnet de recettes.">
+<main id="main" class="shell account-page welcome">
+  <h1 class="page-title" id="login-heading">Connexion</h1>
   <p class="fine" id="offline-info" role="status"></p>
   <p id="account-status" role="status">Chargement…</p>
-  <section id="guest" hidden>
+  <section id="guest">
     <p class="welcome-copy">De la première idée à la liste de courses, retrouve toute ta cuisine au même endroit.</p>
     <button id="login" class="primary-button"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3h6v18h-6M3 12h12m-5-5 5 5-5 5"/></svg>Se connecter avec Google</button>
     <p class="fine">Ton carnet est privé par défaut. Choisis ensuite les recettes à partager.</p>
@@ -486,6 +486,13 @@
       </article>
     </div>
   </section>
+</main>
+</template>
+<template id="view-profil" data-title="Mon profil · Reshipinoto" data-description="Un carnet de recettes, de l’entrée au dessert.">
+<main id="main" class="shell account-page">
+  <h1 class="page-title" id="profile-heading">Mon profil</h1>
+  <p class="fine" id="offline-info" role="status"></p>
+  <p id="account-status" role="status">Chargement…</p>
   <div id="member" hidden>
     <section class="identity"><div><h2 id="display-name"></h2><p id="email"></p></div>
       <button id="logout" class="filter" aria-label="Déconnexion"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 4H4v16h6m-1-8h12m-5-5 5 5-5 5"/></svg><span>Déconnexion</span></button>
