@@ -98,7 +98,12 @@ with TemporaryDirectory() as work, sync_playwright() as pw:
     page.click('.album-dialog .book-cta')
     expect(page.locator('.album-dialog')).to_have_count(0)
     expect(page.locator('.review-feedback')).to_contain_text('Synchronisation du site en attente')
-    page.evaluate('localStorage.removeItem("denyIndex")')
+    page.evaluate("""() => {
+        localStorage.removeItem('denyIndex');
+        const db=JSON.parse(localStorage.fixture);
+        db['system/collections']??={groups:[]};
+        localStorage.fixture=JSON.stringify(db);
+    }""")
     page.click('[data-tab=groups]')
     expect(page.locator('#my-albums')).to_contain_text('Collection test')
     expect(page.locator('#my-albums')).to_contain_text('Tout chocolat')
