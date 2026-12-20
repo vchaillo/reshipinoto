@@ -36,16 +36,35 @@ with TemporaryDirectory() as work, sync_playwright() as pw:
     export const getFirestore=()=>'',doc=(...p)=>p.filter(Boolean).join('/'),collection=doc,query=p=>p,where=()=>null;
     export const onSnapshot=(ref,opts,next)=>{setTimeout(()=>next({metadata:{},docs:[]}),1);return ()=>{}};
     const rows=FIXTURE_ROWS;
+    const owner=localStorage.admin==='yes';
+    const store=JSON.parse(localStorage.fixture||'{}');
+    if(owner){
+      store['users/alice/books/main']={token:'admin'};
+      store['books/admin']??={title:'Carnet admin',saved:[{kind:'layout',adminCatalog:true,groups:[]}],active:false};
+      for(const row of rows.slice(0,-2))store['recipes/'+row.id]??={...row,ownerId:'alice',status:'published'};
+    }
+    export const runTransaction=async(db,fn)=>{
+      const result=await fn({
+        get:getDocFromServer,
+        set:(path,value)=>{store[path]=value;},
+        update:(path,value)=>Object.assign(store[path],value)
+      });
+      localStorage.fixture=JSON.stringify(store);
+      return result;
+    };
     const snap=(id,value)=>({id,data:()=>value,exists:()=>!!value});
     const group={id:'g',name:'Collection privée',ids:['recipe-personal']};
     export async function getDocFromServer(key){
       if(!navigator.onLine)throw Error('offline');
+      if(owner&&key==='system/owner')return snap(key,{});
+      if(owner&&store[key])return snap(key,store[key]);
       if(['system/forbidden','system/owner','system/collections'].includes(key))throw {code:'permission-denied'};
       return snap(key,({'system/catalog':{},'users/alice':{saved:[rows[0].id]},
         'users/alice/books/main':{token:'a'},'books/a':{title:'Carnet Alice',color:'sage',font:'serif',saved:[rows[0].id,{kind:'layout',groups:[group]}]}})[key]);
     }
     export async function getDocsFromServer(path){
       if(!navigator.onLine)throw Error('offline');
+      if(owner)return {docs:path==='recipes'?Object.entries(store).filter(([k])=>k.startsWith('recipes/')).map(([k,v])=>snap(v.id,v)):[]};
       const personal={...rows[0],name:'Recette privée',ownerId:'alice',status:'private',inBook:true,photo:'assets/images/aioli.webp'};
       return {docs:path==='recipes'?rows.slice(0,-1).map(r=>snap(r.id,{...r,status:'published'})):path==='users/alice/recipes'?[snap('recipe-personal',personal)]:[]};
     }
@@ -57,6 +76,24 @@ with TemporaryDirectory() as work, sync_playwright() as pw:
         page.on('pageerror',lambda e: print('error',e))
         page.set_default_timeout(9000)
         return context,page
+    ctx,page=launch(False)
+    page.goto(base)
+    page.evaluate("localStorage.admin='yes'")
+    page.goto(base+'carnet/')
+    expect(page.locator('#records h3').first).to_have_text('Okonomiyaki d’Osaka')
+    expect(page.locator('#records h3').nth(1)).to_contain_text('Entremets chocolat')
+    expect(page.locator('#sort')).to_have_value('recent')
+    assert page.evaluate('''() => {
+        const db=JSON.parse(localStorage.fixture);
+        return ['okonomiyaki','entremets-chocolat-clementine'].every(id=>db['recipes/'+id]?.ownerId==='alice' && db['books/admin'].saved.includes(id))
+    }''')
+    page.click('[data-tab=groups]')
+    expect(page.locator('#my-albums')).to_contain_text('Tout chocolat')
+    page.reload()
+    expect(page.locator('#records h3').filter(has_text='Okonomiyaki')).to_have_count(1)
+    page.evaluate('localStorage.clear()')
+    ctx.close()
+    print('Owner catalog, fallback import, order and collections passed')
     ctx,page=launch(False)
     page.goto(base)
     page.wait_for_function("document.querySelectorAll('.recipe-card').length>0")
@@ -105,6 +142,9 @@ with TemporaryDirectory() as work, sync_playwright() as pw:
         page.click('#cook-start')
         expect(page.locator('#cook')).to_be_visible()
         page.click('#cook-close')
+        expect(page.locator('#recipe .recipe-author')).to_contain_text('Valentin')
+        page.locator('#recipe .recipe-guides a').filter(has_text='gélatine').click()
+        expect(page.locator('#tech-heading')).to_contain_text('gélatine')
         page.goto(base+'carnet/')
         expect(page.locator('#main h1').first).to_have_text('Carnet Alice')
         expect(page.locator('#records article')).to_have_count(2)
@@ -122,6 +162,9 @@ with TemporaryDirectory() as work, sync_playwright() as pw:
         page.goto(base+'profil/')
         page.click('#logout')
         expect(page.locator('#guest')).to_be_visible()
+        expect(page.locator('main h1')).to_have_text('Connexion')
+        assert '/connexion/' in page.url
+        expect(page.locator('#member')).to_have_count(0)
         assert page.evaluate("""async()=>!(await (await import('./assets/js/offline.js')).readCache('member'))""")
         print('Cold offline launch, catalog, photos, private collection, chapters and sign-out passed')
     except:

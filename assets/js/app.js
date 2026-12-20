@@ -14,7 +14,7 @@ import { addItems } from './cart.js?v=flow1';
 import { chefFor, setChef } from './chefs.js?v=flow1';
 import { catalog,account,profile,saveProfile,privateRecipe,readBook,siteGroups } from './account.js?v=flow1';
 import { warning } from './preferences.js';
-import { renderRecipe, section, cover, escape, byline } from './recipe-view.js?v=date1';
+import { renderRecipe, section, cover, escape, byline } from './recipe-view.js?v=author1';
 import { priceTag, breakdown } from './budget.js?v=date1';
 import { setupPrinting } from "./printing.js?v=export1";
 import { dictionary } from './glossary.js?v=flow1';

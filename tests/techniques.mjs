@@ -16,3 +16,11 @@ for(const lesson of lessons){
   }
 }
 console.log(lessons.length,'lessons,',lessons.flatMap(l=>l.steps).length,'steps,',images.size,'plates');
+const {relatedTechniques,patterns,slug}=await import('../assets/js/recipe-techniques.js');
+assert.deepEqual(Object.keys(patterns).sort(),lessons.map(slug).sort());
+const recipes=JSON.parse(readFileSync('data/recipes.json'));
+const guidesFor=id=>relatedTechniques(recipes.find(r=>r.id===id)).map(g=>g.slug);
+assert(guidesFor('entremets-chocolat-clementine').includes('hydrater-de-la-gelatine-en-feuilles'));
+assert(guidesFor('saumon-gravlax').includes('desareter-un-filet-de-saumon'));
+assert(!guidesFor('gateau-au-yaourt').includes('foncer-une-pate-a-tarte'));
+assert.equal(relatedTechniques({name:'Test',sections:{Préparation:[{text:'Lever les filets de daurade.'}]}})[0].slug,'lever-les-filets-d-un-poisson-rond');

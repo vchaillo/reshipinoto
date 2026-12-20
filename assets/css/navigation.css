@@ -290,3 +290,12 @@
 @media(max-width:1050px){
   .footer .footer-inner nav {grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+
+#recipe .recipe-author {font-size:.92rem;color:var(--muted);margin:.65rem 0}
+#recipe .recipe-author strong {color:var(--ink);font-weight:600}
+#recipe .recipe-guides {display:grid;gap:.2rem;margin-top:1.75rem}
+#recipe .recipe-guides h2 {font:650 1.5rem/1.2 var(--serif);letter-spacing:-.03em;margin:0 0 .45rem}
+#recipe .recipe-guides a {display:flex;align-items:center;gap:.7rem;min-height:48px;padding:.65rem .15rem;border-top:1px solid var(--border);font-weight:600}
+#recipe .recipe-guides a:hover {color:var(--accent)}
+#recipe .recipe-guides svg {flex:none;color:var(--accent);width:21px}
+#recipe .recipe-guides svg:last-child {width:17px;margin-left:auto}

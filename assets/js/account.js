@@ -198,10 +198,22 @@ async function originals(){
 }
 function changes(){return JSON.parse(localStorage.getItem(changesKey)||'{}');}
 // Treat member recipes as untrusted input even after editorial review.
+const adminName='Valentin';
+function publicName(value){
+  if(typeof value!=='string'||value.includes('@'))return '';
+  return value.trim().split(/\s+/)[0].slice(0,40);
+}
+function currentName(){
+  return account.owner?adminName:publicName(account.user?.displayName)||'Membre';
+}
+function attributed(row){
+  const author=publicName(row.creatorName)||(row.status==='published'?adminName:mine(row)?currentName():'');
+  return {...row,creatorName:author};
+}
 function readRecipe(snapshot){
   const r=snapshot.data(),id=snapshot.id;
   if(!/^[a-z0-9-]+$/.test(id))return null;
-  if(!id.startsWith('recipe-'))return {...r,id,managed:true};
+  if(!id.startsWith('recipe-'))return attributed({...r,id,managed:true});
   const text=v=>typeof v==='string'?v:'';
   const sections={};
   for(const key of ['Ingrédients','Préparation','Cuisson','Notes']){
@@ -214,12 +226,12 @@ function readRecipe(snapshot){
   const amount=Number.isInteger(base)&&base>0&&base<=100?base:0;
   const unit=text(r.yield?.unit)||'personne',plural=text(r.yield?.plural)||'personnes';
   const photo=/^(assets\/images\/[a-z0-9-]+\.webp(?:\?v=\d+)?|data:image\/jpeg;base64,[A-Za-z0-9+/=]+)$/.test(text(r.photo))?r.photo:'';
-  return {id,privateInBook:r.privateInBook===true,inBook:r.inBook===true,prepMinutes:Number(r.prepMinutes)||null,ownerId:text(r.ownerId),managed:true,status:text(r.status),name:text(r.name),chef:text(r.chef),
+  return attributed({id,creatorName:r.creatorName,privateInBook:r.privateInBook===true,inBook:r.inBook===true,prepMinutes:Number(r.prepMinutes)||null,ownerId:text(r.ownerId),managed:true,status:text(r.status),name:text(r.name),chef:text(r.chef),
     category:text(r.category),categories:[text(r.category)],summary:text(r.summary),photo,noPhoto:!photo,
     source:/^https?:\/\//i.test(text(r.source))?r.source:'',addedAt:text(r.addedAt),sections,
     vegetarian:r.vegetarian===true,incomplete:r.status==='incomplete',review:r.status==='review',
     portions:amount?amount+' '+(amount===1?unit:plural):text(r.portions),
-    yield:amount?{base:amount,unit,plural}:null};
+    yield:amount?{base:amount,unit,plural}:null});
 }
 export function mine(r){return !!account.user && (!cloud||r.ownerId===account.user.uid);}
 // Reuse the public query across views. Private entries stay in the account snapshot.
@@ -277,34 +289,61 @@ async function publicEdition(rows){
     console.warn('Public edition unavailable',error.code||error.message);
     return [];
   });
-  return rows.concat(additions.map(item=>({...item,managed:true})));
+  return rows.concat(additions.map(item=>({...item,creatorName:adminName,managed:true})));
 }
-async function importEdition(){
-  const items=await pendingEditions([]);
+// The older rules allow the owner's recipe and book writes but not system/collections.
+// Record imported IDs in the owner's layout when the shared registry is unavailable.
+async function importEdition(items){
   if(!items.length)return;
-  const registry=collectionRef();
   const book=await loadBook();
-  for(const item of items){
-    const ref=recipeRef(item.id);
-    await api.runTransaction(db,async tx=>{
-      const groups=(await tx.get(registry)).data()?.groups||[];
-      if(imported(groups,item.id))return;
+  const registry=collectionRef();
+  async function commit(item,legacy){
+    return api.runTransaction(db,async tx=>{
+      const target=legacy?book.ref:registry;
+      const data=(await tx.get(target)).data();
+      const options=legacy?layoutOf(data):null;
+      const groups=data?.groups||[];
+      if(legacy?options?.editions?.includes(item.id):imported(groups,item.id))return;
+      const ref=recipeRef(item.id);
       const existing=await tx.get(ref);
       if(!existing.exists()){
-        tx.set(ref,{...item,ownerId:account.user.uid});
-        tx.update(book.ref,{saved:api.arrayUnion(item.id)});
+        const {managed,...record}=item;
+        tx.set(ref,{...record,ownerId:account.user.uid,creatorName:adminName});
       }
-      tx.set(registry,{groups:[...groups,{imported:item.id}]});
+      else if(existing.data().status==='published'&&existing.data().ownerId!==account.user.uid)
+        tx.update(ref,{ownerId:account.user.uid,creatorName:publicName(existing.data().creatorName)||adminName});
+      const include=!existing.exists()||existing.data().status==='published'&&!existing.data().privateInBook;
+      if(legacy){
+        const saved=data.saved.filter(v=>v?.kind!=='layout');
+        if(include&&!saved.includes(item.id))saved.push(item.id);
+        saved.push({...layout(data.color,false),...options,editions:[...(options?.editions||[]),item.id]});
+        tx.update(book.ref,{saved});
+      }else{
+        if(include)tx.update(book.ref,{saved:api.arrayUnion(item.id)});
+        tx.set(registry,{groups:[...groups,{imported:item.id}]});
+      }
     });
+  }
+  for(const item of items){
+    try{await commit(item,false);}
+    catch(error){
+      if(error.code!=='permission-denied')throw error;
+      await commit(item,true);
+    }
     snapshot=null;
   }
+}
+function mergeAdminRows(own,site){
+  const rows=new Map(own.map(r=>[r.id,r]));
+  for(const row of site)if(!rows.has(row.id))rows.set(row.id,{...row,ownerId:account.user.uid,creatorName:row.creatorName||adminName});
+  return [...rows.values()];
 }
 async function readCatalog(manage){
   await ready;
   if(cloud&&manage&&readOnly()){
     const data=await memberCache();
     const publicRows=await catalog();
-    return data.rows.concat(publicRows.filter(r=>data.owner||data.saved.includes(r.id)));
+    return data.owner?mergeAdminRows(data.rows,publicRows):data.rows.concat(publicRows.filter(r=>data.saved.includes(r.id)));
   }
   if(manage && !account.user)throw Error('Sign in first');
   if(cloud){
@@ -317,10 +356,11 @@ async function readCatalog(manage){
       const saved=new Set(profile.saved);
       return privateRows.concat((await catalog()).filter(r=>saved.has(r.id)));
     }
-    await importEdition().catch(error=>console.warn('Catalog import deferred',error.code));
+    const published=await catalog();
+    await importEdition(published.filter(r=>releases.includes(r.id)&&!r.ownerId))
+      .catch(error=>console.warn('Catalog import deferred',error.code));
     const own=await load(api.where('ownerId','==',account.user.uid));
 
-    const published=await catalog();
     const external=published.filter(r=>!mine(r)&&(!releases.includes(r.id)||r.ownerId));
     // Only claim records still published at commit time. Never touch member documents.
     for(const row of external){
@@ -328,14 +368,14 @@ async function readCatalog(manage){
       const claimed=await api.runTransaction(db,async tx=>{
         const current=await tx.get(ref);
         if(current.data()?.status!=='published')return null;
-        tx.update(ref,{ownerId:account.user.uid});
+        tx.update(ref,{ownerId:account.user.uid,creatorName:row.creatorName||adminName});
         return {...readRecipe(current),ownerId:account.user.uid};
       });
       if(claimed)own.push(claimed);
     }
-    return own;
+    return mergeAdminRows(own,published.filter(r=>releases.includes(r.id)&&!r.ownerId));
   }
-  const rows=await originals();
+  const rows=(await originals()).map(attributed);
   if(!account.owner)return [...rows,...localRecipes()];
   const map=new Map(rows.map(r=>[r.id,r]));
   for(const [id,value] of Object.entries(changes()))value?map.set(id,value):map.delete(id);
@@ -355,6 +395,7 @@ export async function writeRecipe(recipe,remove=false){
   const {managed,allergens,...record}=recipe;
   if(!account.owner&&record.status==='published')throw Error('Admin required');
   if(record.ownerId && !mine(record))throw Error('Not your recipe');
+  record.creatorName=account.owner?publicName(record.creatorName)||adminName:currentName();
   record.ownerId=account.user.uid;
   record.inBook=!isDraft(record) && record.privateInBook!==true;
   record.privateInBook=record.privateInBook===true;
@@ -377,6 +418,7 @@ export async function writeRecipe(recipe,remove=false){
     }
   }else localStorage.setItem(changesKey,JSON.stringify({...changes(),[record.id]:remove?null:record}));
   snapshot=null;
+  recipe.creatorName=record.creatorName;
   recipe.ownerId=record.ownerId;
   recipe.inBook=record.inBook;
   recipe.privateInBook=record.privateInBook;
@@ -399,7 +441,7 @@ export async function propose(row,cancel){
   const ref=api.doc(db,'submissions',ownerId+'_'+row.id);
   if(cancel)return api.deleteDoc(ref);
   const {name,category,summary,chef,source,photo,portions,vegetarian,prepMinutes}=row;
-  const recipe=JSON.parse(JSON.stringify({name,category,summary,chef,source,photo,portions,vegetarian,prepMinutes,
+  const recipe=JSON.parse(JSON.stringify({creatorName:currentName(),name,category,summary,chef,source,photo,portions,vegetarian,prepMinutes,
     yield:row.yield,sections:{...row.sections,Notes:[]}}));
   await api.setDoc(ref,{sourceId:row.id,ownerId,recipe,status:'pending',version:crypto.randomUUID()});
 }
@@ -414,7 +456,7 @@ export async function decide(item,accept,book){
     tx.update(ref,{status:accept?'accepted':'rejected'});
     if(!accept)return null;
     const record=readRecipe({id,data:()=>current.recipe});
-    Object.assign(record,{status:'published',ownerId:account.user.uid,addedAt:new Date().toISOString(),
+    Object.assign(record,{creatorName:publicName(current.recipe.creatorName)||'Membre',status:'published',ownerId:account.user.uid,addedAt:new Date().toISOString(),
       incomplete:false,review:false,inBook:true,privateInBook:false});
     record.sections.Notes=[];
     if(isDraft(record)||!record.name.trim())throw Error('Incomplete recipe');
@@ -600,16 +642,21 @@ export async function loadBook(rows){
   }
   if(rows&&account.owner){
     const {featured}=await import('./collections.js?v=review1');
-    const defaults=featured(rows.filter(r=>r.status==='published'));
+    const defaults=await siteGroups(featured(rows.filter(r=>r.status==='published')));
     data=await api.runTransaction(db,async tx=>{
       const current=(await tx.get(ref)).data();
       const options=layoutOf(current);
-      if(options?.adminCatalog)return current;
+      const before=JSON.stringify(current.saved);
       const saved=new Set(decodeBook(current).saved);
-      for(const row of rows)if(row.status==='published'&&!row.privateInBook)saved.add(row.id);
+      for(const row of rows)if(row.status==='published'&&!row.privateInBook&&(!current.active||row.inBook))saved.add(row.id);
       const groups=decodeBook(current).groups;
-      for(const group of defaults)if(!groups.some(g=>g.id===group.id||g.name===group.name))groups.push({...group,site:true});
+      for(const group of defaults){
+        const found=groups.find(g=>g.id===group.id||g.name===group.name);
+        if(!found)groups.push({...group,site:true});
+        else if(found.site)found.ids=[...new Set([...found.ids,...group.ids])];
+      }
       const next=[...saved,{...options,adminCatalog:true,groups}];
+      if(before===JSON.stringify(next))return current;
       tx.update(ref,{saved:next});
       return {...current,saved:next};
     });
@@ -632,7 +679,7 @@ function publicEntry(record){
   const {name,category,summary,sections,photo}=record;
   const lines=key=>(sections[key]||[]).map(({text,kind})=>({text:String(text||''),kind:kind||'text'}));
   return {name,category,summary:summary||'',photo:photo||(!record.noPhoto?'assets/images/'+record.id+'.webp':''),
-    portions:{label:record.portions||'',base:record.yield?.base||0},
+    portions:{label:record.portions||'',base:record.yield?.base||0,creatorName:publicName(record.creatorName)||currentName()},
     ingredients:lines('Ingrédients'),steps:lines('Préparation'),cooking:lines('Cuisson')};
 }
 export async function updateBook(settings){
@@ -706,7 +753,7 @@ function sharedRecipe(doc){
   const base=Number(data.portions?.base||portions.match(/^(\d+) personnes?$/)?.[1]);
   const photo=/^(assets\/images\/[a-z0-9-]+\.webp(?:\?v=\d+)?|data:image\/jpeg;base64,[A-Za-z0-9+/=]+)$/.test(text(data.photo))?data.photo:'';
   const category=text(data.category)||'Autres';
-  const recipe={id:doc.id,name:text(data.name),category,categories:[category],summary:text(data.summary),managed:true,
+  const recipe={id:doc.id,creatorName:publicName(data.portions?.creatorName)||'Membre',name:text(data.name),category,categories:[category],summary:text(data.summary),managed:true,
     photo,noPhoto:!photo,portions,sections,status:'published',chef:'',source:'',addedAt:'',
     yield:Number.isInteger(base)&&base>0&&base<=100?{base,unit:'personne',plural:'personnes'}:null};
   return recipe.name&&!isDraft(recipe)?recipe:null;
