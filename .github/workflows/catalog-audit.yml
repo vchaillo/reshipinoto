@@ -1,0 +1,30 @@
+name: Verify public recipe index
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/catalog-audit.yml']
+permissions:
+  contents: read
+jobs:
+  index:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+      - run: python -m pip install playwright
+      - run: |
+          python - <<'PY'
+          import json,time
+          from playwright.sync_api import sync_playwright
+          with sync_playwright() as pw:
+              browser=pw.chromium.launch(channel='chrome')
+              page=browser.new_page()
+              page.goto('https://vchaillo.github.io/reshipinoto/?audit='+str(int(time.time())))
+              page.wait_for_selector('.recipe-card')
+              rows=page.evaluate("""async()=> (await (await import('./assets/js/account.js?v=flow1')).catalog()).map(({id,name,status})=>[id,name,status])""")
+              for row in rows:
+                  print('PublicRow',json.dumps(row,ensure_ascii=False))
+              assert len(set(r[0] for r in rows))==len(rows)>0
+              browser.close()
+          PY
