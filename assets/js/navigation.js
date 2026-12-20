@@ -54,3 +54,7 @@ for(const link of document.querySelectorAll('.masthead nav a')){
 
 installDock(nav,navLink,account);
 window.installThemePicker?.();
+if(['en','es','it'].includes(localStorage.getItem('reshipinoto.language'))){
+  const {localize}=await import('./languages.js');
+  localize(localStorage.getItem('reshipinoto.language'));
+}

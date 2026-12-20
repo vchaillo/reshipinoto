@@ -52,7 +52,7 @@
     const footer = document.querySelector('.footer-inner');
     const compact = matchMedia('(max-width: 1024px)');
     function placePicker() {
-      (sheet && compact.matches ? sheet : footer).append(picker);
+      (sheet && compact.matches ? sheet.querySelector('.dock-tools') : footer).prepend(picker);
     }
     picker.onclick = event => event.stopPropagation();
     compact.addEventListener('change', placePicker);

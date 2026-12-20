@@ -8,18 +8,27 @@ export function installDock(header,link,account){
   sheet.setAttribute('aria-labelledby','dock-title');
   sheet.innerHTML=`
     <div class="dock-caption">
-      <h2 id="dock-title">Plus</h2>
+      <h2 id="dock-title" aria-label="Reshipinoto"><span class="brand-icon" aria-hidden="true"></span>
+        <span><span lang="ja">${document.querySelector('.masthead .kana').outerHTML}</span><small>Reshipinoto</small></span></h2>
       <button type="button" aria-label="Fermer" autofocus>
         ${icon('close')}
       </button>
     </div>
-    <nav aria-label="Autres rubriques"></nav>`;
+    <nav aria-label="Autres rubriques"></nav>
+    <div class="dock-tools">
+      <label>${icon('language')}<select aria-label="Langue" title="Langue">
+        <option value="fr">Français</option><option value="en">English</option>
+        <option value="it">Italiano</option><option value="es">Español</option>
+      </select></label>
+      <button data-send aria-label="Partager l’application">${icon('share')}</button>
+      ${account.user?'<button data-exit aria-label="Se déconnecter">'+icon('logout')+'</button>':''}
+    </div><output role="status"></output>`;
   const more=document.createElement('button');
   more.type='button';
   more.setAttribute('aria-controls',sheet.id);
   more.setAttribute('aria-haspopup','dialog');
   more.setAttribute('aria-expanded','false');
-  more.innerHTML=icon('more')+'<span>Plus</span>';
+  more.innerHTML=icon('more')+'<span>Explorer</span>';
   const items=sheet.querySelector('nav');
   const copy=path=>{
     const a=header.querySelector('[href="'+path+'"]').cloneNode(true);
@@ -69,9 +78,36 @@ export function installDock(header,link,account){
     highlight();
   };
   sheet.onclick=event=>{
-    if(event.target.closest('button,a'))sheet.close();
+    if(event.target.closest('.dock-caption button,nav a'))sheet.close();
+  };
+  const status=sheet.querySelector('output');
+  const locale=sheet.querySelector('select');
+  locale.value=localStorage.getItem('reshipinoto.language')||'fr';
+  locale.onchange=()=>{
+    localStorage.setItem('reshipinoto.language',locale.value);
+    location.reload();
+  };
+  const desktop=locale.cloneNode(true);
+  desktop.className='footer-language';
+  desktop.value=locale.value;
+  desktop.onchange=()=>{locale.value=desktop.value;locale.onchange();};
+  document.querySelector('.footer-inner').append(desktop);
+  sheet.querySelector('[data-send]').onclick=async()=>{
+    const url=new URL('./',document.baseURI).href;
+    status.textContent='';
+    try{
+      if(navigator.share)await navigator.share({title:'Reshipinoto',url});
+      else{await navigator.clipboard.writeText(url);status.textContent='Lien copié';}
+    }catch(error){if(error.name!=='AbortError')status.textContent=url;}
+  };
+  const exit=sheet.querySelector('[data-exit]');
+  if(exit)exit.onclick=async()=>{
+    exit.disabled=true;
+    try{await (await import('./account.js?v=flow1')).disconnect();}
+    catch{status.textContent='Déconnexion impossible';exit.disabled=false;}
   };
   sheet.onclose=()=>{
+    status.textContent='';
     more.setAttribute('aria-expanded','false');
     highlight();
   };

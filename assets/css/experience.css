@@ -364,3 +364,35 @@ dialog button[aria-label="Fermer"] svg{width:22px;height:22px;display:block;marg
   }
   #meal-picker::backdrop{background:var(--paper)}
 }
+
+#dock-title{display:flex;align-items:center;gap:10px;font:700 clamp(20px,6.6vw,27px)/1.2 var(--serif)}
+#dock-title small{display:block;color:var(--accent);font:600 .76rem/1.5 "DM Sans",sans-serif;letter-spacing:.06em}
+#dock-title .brand-icon{width:44px;height:44px;background:var(--accent);mask:url(../mark.svg) center/contain no-repeat;margin:0}
+@media(prefers-reduced-motion:no-preference){
+  #dock-sheet[open] .brand-icon{animation:book-in .54s ease-out backwards}
+  #dock-sheet[open] .kana>span{animation:letter-in .42s ease-out calc(var(--i)*43ms) backwards}
+}
+#dock-sheet .dock-tools{display:flex;align-items:center;justify-content:space-between;gap:4px;border-top:1px solid var(--border);padding-top:14px;margin-top:14px}
+#dock-sheet .theme-picker{margin:0 auto 0 0;padding:3px;gap:0}
+.dock-tools :is(button,label){display:grid;place-items:center;position:relative;width:clamp(38px,11vw,44px);height:44px;border-radius:50%;background:var(--cream);color:var(--ink);border:0;padding:0}
+.dock-tools label:focus-within{outline:2px solid var(--accent)}
+.dock-tools select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.dock-tools [data-exit]{color:var(--accent)}
+#dock-sheet output:not(:empty){display:block;font-size:.86rem;text-align:center;margin-top:8px;overflow-wrap:anywhere}
+@media(max-width:355px){#dock-sheet{padding-inline:12px}}
+dialog.confirmation form button,dialog .book-cta,dialog .book-danger,dialog .primary-button,dialog .action,dialog footer .filter,#editor #cancel{border-radius:999px;min-height:44px}
+#editor .editor-buttons button{height:46px;min-height:46px;padding-block:0;border-radius:999px}
+@media(max-width:1024px),(display-mode:standalone){
+  html #editor[open]{position:fixed;inset:0;width:100%;max-width:none;height:100dvh;max-height:none;box-sizing:border-box;margin:0;border:0;border-radius:0;overflow:hidden}
+  #editor[open] #draft{height:100%;max-height:100%;padding-inline:env(safe-area-inset-left) env(safe-area-inset-right)}
+  #editor[open] .editor-header{padding-top:calc(10px + env(safe-area-inset-top))}
+  #editor[open] .editor-actions{padding-bottom:calc(10px + env(safe-area-inset-bottom))}
+  #editor::backdrop{background:var(--paper)}
+}
+dialog.export-dialog:is(#share,#binder,#meal-share) .export-actions :is(a,button,button:first-child){
+  border:0;background:transparent;color:var(--ink);border-radius:22px;gap:5px
+}
+dialog.export-dialog .export-actions [data-glyph] svg{width:44px;height:44px;box-sizing:border-box;padding:10px;border-radius:50%;color:var(--accent);background:var(--cream);stroke-width:1.7}
+dialog.export-dialog .export-actions [data-glyph]:is(:hover,:focus-visible) svg{background:var(--solid,var(--accent));color:white}
+.footer-language{width:auto;min-height:44px;background:var(--cream);border:0;border-radius:999px;color:var(--ink);padding:0 12px}
+.app-compact .footer-language{display:none}
