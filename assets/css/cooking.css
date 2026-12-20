@@ -54,3 +54,20 @@ html:has(#cook[open]),body:has(#cook[open]) {overflow:hidden;overscroll-behavior
   #cook-start,#cook button,.cook-track span {transition:none}
 }
 @media print {#cook-start,#cook {display:none!important}}
+
+#cook.finished #cook-list,#cook.finished #cook-prev{display:none}
+#cook.finished .cook-top strong{padding-right:60px}
+.cook-finale{margin:auto;text-align:center;padding:1rem 0}
+.cook-finale svg{width:clamp(90px,24dvh,210px);color:var(--accent)}
+.cook-finale h2{font:650 clamp(2.35rem,10vw,5rem)/1.12 var(--serif);letter-spacing:-.045em;margin:.3em 0}
+.cook-finale p{color:var(--accent);letter-spacing:.24em;font:600 1rem/1.5 serif}
+@keyframes serve{from{opacity:0;transform:translateY(16px) scale(.93)}to{opacity:1;transform:none}}
+@keyframes check-dish{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes waft{0%{opacity:0;transform:translateY(8px)}45%{opacity:1}100%{opacity:.55;transform:translateY(-5px)}}
+@media(prefers-reduced-motion:no-preference){
+  .cook-finale svg,.cook-finale h2,.cook-finale p{animation:serve .6s cubic-bezier(.16,.88,.34,1.2) both}
+  .cook-finale .dish-check{stroke-dasharray:1;animation:check-dish .36s .28s ease-out both}
+  .cook-finale .steam path{animation:waft 1.1s ease-in-out both}
+  .cook-finale h2,.cook-finale .steam path:nth-child(2){animation-delay:.17s}
+  .cook-finale p,.cook-finale .steam path:last-child{animation-delay:.32s}
+}
