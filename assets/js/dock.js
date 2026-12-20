@@ -21,7 +21,7 @@ export function installDock(header,link,account){
         <option value="it">Italiano</option><option value="es">Español</option>
       </select></label>
       <button data-send aria-label="Partager l’application">${icon('share')}</button>
-      ${account.user?'<button data-exit aria-label="Se déconnecter">'+icon('logout')+'</button>':''}
+      ${account.user?'<button data-exit aria-label="Se déconnecter">'+icon('logout')+'</button>':'<a href="connexion/" aria-label="Connexion" title="Connexion">'+icon('login')+'</a>'}
     </div><output role="status"></output>`;
   const more=document.createElement('button');
   more.type='button';
@@ -52,7 +52,7 @@ export function installDock(header,link,account){
     for(const guide of document.querySelectorAll('.footer nav a'))items.append(guide.cloneNode(true));
   }else{
     dock.append(link('saisons/','Saisons'),link('nutrition/','Nutrition'));
-    items.append(link('monde/','Cuisines du monde'),link('techniques/', 'Techniques culinaires'),link('dictionnaire/','Dictionnaire culinaire'),copy('connexion/'));
+    items.append(link('monde/','Cuisines du monde'),link('techniques/', 'Techniques culinaires'),link('dictionnaire/','Dictionnaire culinaire'));
   }
   dock.append(more);
   document.body.append(dock,sheet);
@@ -78,7 +78,7 @@ export function installDock(header,link,account){
     highlight();
   };
   sheet.onclick=event=>{
-    if(event.target.closest('.dock-caption button,nav a'))sheet.close();
+    if(event.target.closest('.dock-caption button,a'))sheet.close();
   };
   const status=sheet.querySelector('output');
   const locale=sheet.querySelector('select');

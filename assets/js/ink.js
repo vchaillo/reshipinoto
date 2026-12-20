@@ -15,6 +15,7 @@ const strokes = {
   sprig:'M5 18C-1 5 15 7 21 2c1 16-6 21-16 16ZM3 22l12-12',
   season:'M12 21V10m0 7Q2 17 2 7q9 0 10 10Zm0-4Q12 3 22 3q0 10-10 10Z',
   language:'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0ZM2 12h20M12 2c-6 5-6 15 0 20 6-5 6-15 0-20Z',
+  login:'M14 3h6v18h-6M3 12h12m-5-5 5 5-5 5',
   logout:'M10 3H4v18h6M9 12h12m-5-5 5 5-5 5',
   leaf:'M5 18C-1 6 14 7 20 3c1 10-3 19-12 16M3 22 15 10',
 
@@ -26,7 +27,6 @@ const strokes = {
   'importer/':'M12 2q-1 7 0 13M7 11l5 5 5-6M3 15l1 6 16-1 1-6',
   'techniques/':'M5 14C0 13 1 5 7 6Q12-2 17 6C23 5 24 13 19 14V21H5ZM5 17H19M10 14L9 10M14 14L15 10',
   'dictionnaire/':'M12 6Q7 3 2 5l1 14q5-2 9 1 4-3 9-2l1-14q-6-1-10 2v14M5 9l4 1m-4 3 4 1m6-5 4-1m-4 5 3-1',
-  'saisons/':'M12 8C1 3 0 18 8 21q4-1 7 0c8-1 9-17-3-13Zm0 0q1-6 7-6-1 5-7 6Zm0 0L9 3M6 14q0-2 2-3',
   'nutrition/':'M3 9q9 1 18 0-1 10-9 10T3 9Zm5 12h8M6 9Q6 5 10 6q3-6 7 0 3 0 3 3M9 13l3 3 4-4',
   share:'M12 15q-.5-6 0-13M7 7l5-5 5 5M7 10l-4 1 1 10 16-1 .5-10H17',
   save:'M5 4q6-2 14-1l-.5 18-7-5-7 5Z',
@@ -40,5 +40,6 @@ const strokes = {
 };
 
 export function icon(name,filled=false){
+  if(name==='saisons/')name='season';
   return `<svg width="23" height="23" viewBox="0 0 24 24" fill="${filled?'currentColor':'none'}" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${strokes[name]}"/></svg>`;
 }

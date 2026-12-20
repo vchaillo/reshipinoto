@@ -225,7 +225,6 @@ dialog button[aria-label="Fermer"] svg{width:22px;height:22px;display:block;marg
 #main .topline #book-state a:hover{background:#65986130}
 #main .book-tabs{margin-top:1rem}
 @media(max-width:680px){
-  #main:has(#studio) .topline h1{font-size:clamp(1.6rem,7.8vw,2.4rem)}
   #main .topline #book-state{margin-left:auto}
   #main .book-actions{width:100%}
   #main .book-actions #create{flex:1}
@@ -396,3 +395,36 @@ dialog.export-dialog .export-actions [data-glyph] svg{width:44px;height:44px;box
 dialog.export-dialog .export-actions [data-glyph]:is(:hover,:focus-visible) svg{background:var(--solid,var(--accent));color:white}
 .footer-language{width:auto;min-height:44px;background:var(--cream);border:0;border-radius:999px;color:var(--ink);padding:0 12px}
 .app-compact .footer-language{display:none}
+
+/* Page headings share one scale, independent of recipe and chapter titles. */
+#main:is(.shell,.book) :is(h1.page-title,#tech-library>h1),#main.atlas>h1{
+  font-size:clamp(1.9rem,4vw,3.3rem);line-height:1.1;letter-spacing:-.035em;text-wrap:balance;
+}
+#main .season-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+#main .season-top h1{margin:0;min-width:0}
+#main .season-share-row{margin:0;flex:none;gap:0}
+#main #season-share{min-width:44px;min-height:44px;justify-content:center}
+#dock-sheet .dock-tools a{display:grid;place-items:center;flex:none;width:clamp(38px,11vw,44px);height:44px;border-radius:50%;background:var(--cream);color:var(--accent)}
+#main.welcome{max-width:530px;padding-block:clamp(16px,5dvh,56px) 20px}
+#main.welcome #login-heading{margin:0 0 clamp(16px,3.5dvh,32px);text-align:left}
+.welcome #guest{display:grid;gap:clamp(14px,3dvh,26px)}
+.welcome .welcome-tools{margin:0;grid-template-columns:1fr;gap:0}
+.welcome .welcome-tools article{padding:clamp(10px,2.1dvh,20px) 0;align-items:center;gap:14px;background:none;border:0;border-radius:0}
+.welcome .welcome-tools article+article{border-top:1px solid var(--border)}
+.welcome .welcome-tools svg{width:clamp(50px,8.5dvh,68px)}
+.welcome .welcome-tools h2{font:650 1.24rem/1.12 var(--serif);margin:0 0 4px}
+.welcome .welcome-tools p{font-size:.92rem;line-height:1.34}
+#main.welcome #login{width:100%;margin:0;min-height:50px;border-radius:999px}
+@media(max-width:1024px){#main.lexicon #alphabet{display:none}}
+@media(max-height:680px){
+  #main.welcome{padding-block:10px}
+  #main.welcome #login-heading{margin-bottom:6px}
+  .welcome .welcome-tools article{padding-block:8px;gap:10px}
+  .welcome .welcome-tools svg{width:44px}
+  .welcome .welcome-tools p{font-size:.86rem}
+}
+@media(prefers-reduced-motion:no-preference){
+  .welcome-tools article{animation:soft-rise .38s ease-out backwards}
+  .welcome-tools article:nth-child(2){animation-delay:65ms}
+  .welcome-tools article:nth-child(3){animation-delay:130ms}
+}

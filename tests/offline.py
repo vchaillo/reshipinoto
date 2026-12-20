@@ -351,6 +351,18 @@ with TemporaryDirectory() as work, sync_playwright() as pw:
         expect(page.locator('main h1')).to_have_text('Connexion')
         assert '/connexion/' in page.url
         expect(page.locator('#member')).to_have_count(0)
+        expect(page.locator('#offline-info')).to_have_count(0)
+        expect(page.locator('.welcome-tools article')).to_have_count(3)
+        for width,height in [(320,568),(375,667),(390,844)]:
+            page.set_viewport_size(dict(width=width,height=height))
+            page.wait_for_selector('#app-dock')
+            assert page.evaluate('document.documentElement.scrollHeight<=innerHeight+1'),(width,page.evaluate('document.documentElement.scrollHeight'))
+            assert page.locator('#login').bounding_box()['y']+page.locator('#login').bounding_box()['height']<page.locator('#app-dock').bounding_box()['y']
+        page.click('#app-dock button')
+        expect(page.locator('#dock-sheet nav a[href="connexion/"]')).to_have_count(0)
+        expect(page.locator('.dock-tools a[href="connexion/"]')).to_be_visible()
+        page.keyboard.press('Escape')
+        print('Compact login and guest shortcut passed')
         assert page.evaluate("""async()=>!(await (await import('./assets/js/offline.js')).readCache('member'))""")
         print('Cold offline launch, catalog, photos, private collection, chapters and sign-out passed')
     except:

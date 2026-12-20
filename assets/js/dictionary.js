@@ -6,6 +6,10 @@ const sorted = [...dictionary].sort((a,b)=>a[1].name.localeCompare(b[1].name,'fr
 const letters = [...new Set(sorted.map(([id])=>id[0]))];
 let category = 'Tout';
 let initial = '';
+const compact=matchMedia('(max-width:1024px)');
+compact.addEventListener('change',()=>{
+  if(compact.matches&&initial){initial='';update();}
+},{signal});
 const button = (label,selected) => `<button aria-pressed="${selected}">${label}</button>`;
 
 function render() {
@@ -56,3 +60,4 @@ window.addEventListener('hashchange',route,{signal});
 render();
 route();
 }
+
