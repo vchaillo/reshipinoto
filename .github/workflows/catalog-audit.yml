@@ -31,13 +31,16 @@ jobs:
                   time.sleep(5)
               else:
                   raise AssertionError('The deployed shell differs from main')
+              page.on('console',lambda m: print(m.text) if m.text.startswith('Public edition unavailable') else None)
               page.goto(url)
+              print('Edition HTTP status',page.request.get(base+'data/editions.json?v=osaka1').status)
               page.wait_for_selector('.recipe-card')
               rows=page.evaluate("""async()=> (await (await import('./assets/js/account.js?v=flow1')).catalog()).map(({id,name,status})=>[id,name,status])""")
               for row in rows:
                   print('PublicRow',json.dumps(row,ensure_ascii=False))
               assert len(set(r[0] for r in rows))==len(rows)>0
               latest=json.loads(Path('data/editions.json').read_text())[-1]
+              assert latest['id'] in [r[0] for r in rows], 'Missing latest public recipe'
               if latest['id'] in [r[0] for r in rows]:
                   page.goto(url+'#recette/'+latest['id'])
                   page.wait_for_selector('#recipe h1')

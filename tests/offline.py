@@ -40,7 +40,7 @@ with TemporaryDirectory() as work, sync_playwright() as pw:
     const group={id:'g',name:'Collection privée',ids:['recipe-personal']};
     export async function getDocFromServer(key){
       if(!navigator.onLine)throw Error('offline');
-      if(['system/forbidden','system/owner'].includes(key))throw {code:'permission-denied'};
+      if(['system/forbidden','system/owner','system/collections'].includes(key))throw {code:'permission-denied'};
       return snap(key,({'system/catalog':{},'users/alice':{saved:[rows[0].id]},
         'users/alice/books/main':{token:'a'},'books/a':{title:'Carnet Alice',color:'sage',font:'serif',saved:[rows[0].id,{kind:'layout',groups:[group]}]}})[key]);
     }
