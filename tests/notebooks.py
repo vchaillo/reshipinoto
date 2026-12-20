@@ -157,6 +157,14 @@ def check_notebooks(browser, root):
         # Wait for the view transition before centering the action in the viewport.
         page.locator('#studio').evaluate("el=>Promise.all(el.getAnimations().map(a=>a.finished))")
         recipe.locator('.more').evaluate("el=>el.scrollIntoView({block:'center',behavior:'instant'})")
+        print('Gallery bounds',recipe.locator('.more').evaluate('''el=>{
+          const b=el.getBoundingClientRect(),trace=[];
+          for(let n=el;n;n=n.parentElement){
+            const s=getComputedStyle(n),r=n.getBoundingClientRect();
+            trace.push([n.tagName,n.className,n.id,r.x,r.y,r.width,r.height,s.overflow,s.position,s.pointerEvents,s.transform]);
+          }
+          return [innerWidth,scrollY,trace,document.elementsFromPoint(b.x+b.width/2,b.y+b.height/2).map(n=>n.tagName+n.className)]
+        }'''))
         assert recipe.locator('.more').evaluate("""el=>{
             const b=el.getBoundingClientRect();
             return document.elementFromPoint(b.x+b.width/2,b.y+b.height/2)===el;
