@@ -176,3 +176,6 @@ body:has(#editor[open]) {overflow:hidden}
 @media(prefers-reduced-motion:no-preference){
   .creator[open],.creator form:not([hidden]),.creator .methods:not([hidden]){animation:soft-rise .24s ease-out}
 }
+#editor .compose-rows button.add-here[aria-label]{grid-column:1/-1;width:fit-content;font-size:.81rem;min-height:32px;text-align:left}
+#editor .recipe-section .name-block[aria-label]{width:auto;min-height:38px;font-size:.85rem}
+#editor .name-block[hidden]{display:none}

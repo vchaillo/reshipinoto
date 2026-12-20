@@ -44,6 +44,19 @@ function rows(root,field,action,label,text=''){
         row.querySelector('.down').disabled=!row.nextElementSibling&&!block.nextElementSibling;
       }
     }
+    const first=host.firstElementChild;
+    const unnamed=first&&!first.querySelector('.compose-heading');
+    let nameButton=host.previousElementSibling;
+    if(!nameButton?.classList.contains('name-block')){
+      nameButton=control('Nommer cette section','Nommer cette section','name-block',()=>{});
+      host.before(nameButton);
+    }
+    nameButton.hidden=!unnamed||!host.querySelector('.compose-heading');
+    nameButton.onclick=()=>{
+      const title=makeRow(first,'',true);
+      first.prepend(title.parentElement);
+      focus(title);
+    };
     resizeAll();
   }
   function focus(node){
@@ -99,12 +112,17 @@ function rows(root,field,action,label,text=''){
         }else if(!current.childElementCount)current.remove();
       }else row.remove();
       if(!host.querySelector('.compose-line'))appendLine();
+      if(!current.childElementCount)current.remove();
       refresh();
     }
     const target=heading?'la section':'la ligne';
     row.append(area,control('↑','Monter '+target,'up',()=>move(true)),
       control('↓','Descendre '+target,'down',()=>move(false)),
       control('×',heading?'Retirer le titre et conserver les lignes':'Supprimer la ligne','remove',remove));
+    if(heading){
+      row.append(control(addLine.textContent,'Ajouter une ligne dans cette section','add-here',
+        ()=>focus(makeRow(row.parentElement,''))));
+    }
     if(after)after.after(row);else block.append(row);
     area.onkeydown=e=>{
       if(e.key!=='Enter'||e.isComposing)return;
@@ -195,7 +213,7 @@ function openEditor(item, options, commit) {
   for(const id of inputs) get(id).value=item[id] || '';
   get('category').value ||= 'Autres';
   get('stage').value=item.stage || (item.url?'try':'find');
-  get('heading').textContent=options.editing?'Modifier la recette':options.demo?'Importer une recette':'Nouvelle recette';
+  get('heading').textContent=options.editing?'Modifier la recette':'Nouvelle recette';
   get('mock').hidden=!options.notice;
   get('mock-info').textContent=options.notice||'';
   get('mock-stats').textContent=options.stats||'';
