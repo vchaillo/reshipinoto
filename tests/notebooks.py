@@ -154,7 +154,13 @@ def check_notebooks(browser, root):
         expect(choices.last).to_be_enabled()
         page.keyboard.press('Escape')
         page.click('button[data-view=grid]')
-        recipe.locator('.more').scroll_into_view_if_needed()
+        # Wait for the view transition before centering the action in the viewport.
+        page.locator('#studio').evaluate("el=>Promise.all(el.getAnimations().map(a=>a.finished))")
+        recipe.locator('.more').evaluate("el=>el.scrollIntoView({block:'center',behavior:'instant'})")
+        assert recipe.locator('.more').evaluate("""el=>{
+            const b=el.getBoundingClientRect();
+            return document.elementFromPoint(b.x+b.width/2,b.y+b.height/2)===el;
+        }""")
         recipe.locator('.more').click()
         expect(page.locator('.action-sheet[open] .album-count')).to_have_text('2')
         page.keyboard.press('Escape')
