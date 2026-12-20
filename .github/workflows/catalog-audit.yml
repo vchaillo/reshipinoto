@@ -48,10 +48,13 @@ jobs:
                       assert links['y']>=carousel['y']+carousel['height']-1
                   assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'),width
               print('Published home layout passed')
+              for path in ["assets/images/buche-praline-pistache-chocolat.webp","assets/images/entremets-chocolat-clementine.webp","assets/images/boeuf-effiloche-a-la-mexicaine.webp"]:
+                  assert page.request.get(base+path+'?audit='+str(time.time_ns())).body()==Path(path).read_bytes(),path
+              print('Three published food photos passed')
               page.click('.catalog-sections button:last-child')
               assert page.locator('#albums h2').text_content()=='Les collections'
               page.click('.catalog-sections button:first-child')
-              for asset in ['assets/js/studio.js','assets/js/notebook.js','assets/js/collections.js','assets/js/shopping.js','assets/js/recipe-view.js','assets/js/technique-art.js','assets/css/experience.css','data/techniques.js','sw.js']:
+              for asset in ['assets/js/cooking.js','assets/css/cooking.css','assets/js/studio.js','assets/js/notebook.js','assets/js/collections.js','assets/js/shopping.js','assets/js/recipe-view.js','assets/js/technique-art.js','assets/css/experience.css','data/techniques.js','sw.js']:
                   response=page.request.get(base+asset+'?audit='+str(time.time_ns()))
                   assert response.ok and response.text()==Path(asset).read_text(),asset
               print('Published collections, shopping and illustration assets passed')

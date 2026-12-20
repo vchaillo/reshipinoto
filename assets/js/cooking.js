@@ -109,7 +109,7 @@ export function cookingMode(detail,signal){
         if(direction)animate(find('.cook-copy'),direction*70);
       }
       function move(direction){
-        if(index+direction<0||index+direction>=steps.length)return;
+        if(dialog.classList.contains('finished')||index+direction<0||index+direction>=steps.length)return;
         index+=direction;
         progress.set(recipe.id,index);
         draw(direction);
@@ -119,7 +119,26 @@ export function cookingMode(detail,signal){
         if(index<steps.length-1)return move(1);
         progress.delete(recipe.id);
         index=0;
-        dialog.close();
+        motion?.cancel();
+        dialog.classList.add('finished');
+        list.hidden=prev.hidden=true;
+        stage.scrollTop=0;
+        stage.innerHTML=`
+          <div class="cook-finale">
+            <svg aria-hidden="true" viewBox="0 0 180 145" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="90" cy="73" r="68" fill="currentColor" opacity=".075" stroke="none"/>
+              <g class="dish">
+                <path d="M32 67Q90 76 148 67Q138 111 106 114H74Q42 111 32 67Z" fill="var(--paper)"/>
+                <path d="M74 114L70 122H110L106 114M32 67Q90 58 148 67"/>
+                <path class="dish-check" pathLength="1" d="M77 91l9 9 18-19"/>
+              </g>
+              <g class="steam"><path d="M68 51c9-13-10-14 0-27"/><path d="M90 50c12-14-12-19 0-35"/><path d="M112 51c9-13-10-14 0-27"/></g>
+            </svg>
+            <h2>Bon appétit !</h2>
+            <p lang="ja">いただきます</p>
+          </div>`;
+        next.textContent='Retour à la recette';
+        next.onclick=()=>dialog.close();
       };
       list.onclick=()=>showList(items.hidden);
       find('#cook-return').onclick=()=>showList(false);
