@@ -82,7 +82,7 @@ if(user){
   const save=form.querySelector('button[type="submit"]');
   const dirty=()=>{get('saved-message').textContent='Modifications non enregistrées';};
   form.oninput=dirty;
-  form.addEventListener('click',e=>{if(e.target.closest('[data-base],[data-extra],.tag-field button'))dirty();});
+  form.addEventListener('click',e=>{if(e.target.closest('[data-base],[data-extra]'))dirty();});
   form.onsubmit=async e=>{
     e.preventDefault();
     const out=get('saved-message');
@@ -126,6 +126,7 @@ function preferenceField(key){
     chip.onclick=()=>{
       tags.delete(id);
       chip.remove();
+      input.dispatchEvent(new Event('input',{bubbles:true}));
       input.focus();
     };
     tags.set(id,value);
@@ -152,6 +153,7 @@ function preferenceField(key){
     event.preventDefault();
     input.setRangeText(text,input.selectionStart,input.selectionEnd,'end');
     commit();
+    input.dispatchEvent(new Event('input',{bubbles:true}));
   };
   container.onclick=event=>{if(event.target===container)input.focus();};
   return ()=>{

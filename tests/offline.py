@@ -97,11 +97,6 @@ with TemporaryDirectory() as work, sync_playwright() as pw:
     ctx,page=launch(False)
     page.goto(base)
     page.wait_for_function("document.querySelectorAll('.recipe-card').length>0")
-    def preview(name):
-        import base64
-        data=base64.b64encode(page.screenshot(type='jpeg',quality=60,animations='disabled')).decode()
-        for i in range(0,len(data),3000):
-            print('FixtureView',name,data[i:i+3000])
     page.wait_for_selector('#launch-screen', state='detached')
     expect(page.locator('.carnet-links .surprise')).to_have_text('Une recette au hasard')
     expect(page.locator('.carnet-links a')).to_have_text('Recettes de saison')
@@ -114,7 +109,6 @@ with TemporaryDirectory() as work, sync_playwright() as pw:
         else:
             assert links['y']>=carousel['y']+carousel['height']-1
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'),width
-    preview('home')
     page.emulate_media(reduced_motion='reduce')
     page.goto(base+'profil/')
     expect(page.locator('#member')).to_be_visible()
@@ -129,7 +123,6 @@ with TemporaryDirectory() as work, sync_playwright() as pw:
     expect(page.locator('.tag-field button')).to_have_count(1)
     expect(page.locator('#saved-message')).to_contain_text('non enregistrées')
     assert page.evaluate("document.querySelector('#member').getAnimations({subtree:true}).length===0")
-    preview('profile')
     page.click('.tag-field button')
     expect(page.locator('.tag-field button')).to_have_count(0)
     page.click('[data-base=all]')
@@ -138,7 +131,6 @@ with TemporaryDirectory() as work, sync_playwright() as pw:
         page.set_viewport_size({'width':width,'height':845})
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'),width
         assert page.locator('#logout').bounding_box()['width']>=44
-    preview('mobile')
     print('Home layout, motion preference and profile controls passed')
     page.goto(base+'profil/')
     expect(page.locator('#offline-info')).to_contain_text('Disponible hors ligne',timeout=30000)
