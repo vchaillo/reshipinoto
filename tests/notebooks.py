@@ -50,7 +50,11 @@ def check_notebooks(browser, root):
         page.route('**/account.js*',lambda route:route.fulfill(body=fixture,content_type='text/javascript'))
         page.goto(root+'carnet/')
         expect(page.locator('.blank-book a')).to_be_visible()
-        page.click('[data-tab=groups]')
+        assert page.evaluate('''()=>{
+            document.querySelector('[data-tab=groups]').click();
+            return document.querySelector('#studio').inert && document.querySelector('#my-albums').getAnimations().length>0;
+        }''')
+        page.wait_for_selector('.tab-stage.sliding',state='detached')
         page.click('#create')
         page.locator('.action-sheet[open]').get_by_role('button',name='Collection',exact=True).click()
         page.fill('.album-dialog input[required]','Noël')

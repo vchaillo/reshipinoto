@@ -193,6 +193,8 @@ with TemporaryDirectory() as work, sync_playwright() as pw:
     page.click('.catalog-sections button:last-child')
     assert not page.locator('.tab-stage.sliding').count()
     print('Fullscreen meal picker and bidirectional catalog motion passed')
+    page.set_viewport_size({'width':1366,'height':845})
+    page.emulate_media(reduced_motion='no-preference')
     expect(page.locator('#albums h2')).to_have_text('Les collections')
     page.goto(base+'#recette/gratin-dauphinois')
     expect(page.locator('#open-calendar')).to_contain_text('Ajouter au menu')
