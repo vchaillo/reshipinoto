@@ -6,7 +6,7 @@
 #tech-search::placeholder {color:var(--muted)}
 #tech-topics {display:flex;gap:.45rem;overflow:auto;padding:.35rem 0;scrollbar-width:thin}
 #tech-topics button {white-space:nowrap;font-size:.88rem;font-weight:600;min-height:42px}
-#tech-topics button[aria-pressed=true],.tech-actions button:last-child {color:var(--paper);background:var(--accent);border-color:transparent}
+#tech-topics button[aria-pressed=true] {color:var(--paper);background:var(--accent);border-color:transparent}
 #tech-count,.workshop small,.tech-sources {font-size:.87rem;color:var(--muted)}
 #tech-count {margin:.8rem 0}
 #tech-list h2 {margin:1.6rem 0 .8rem}
@@ -26,32 +26,29 @@
 .tech-sources {margin:2rem 0}
 .tech-sources summary {cursor:pointer;font-weight:600}
 .tech-sources a {display:block;padding:.55rem 0}
-html:has(#tech-reader[open]) {overflow:hidden}
-#tech-reader {width:min(580px,95vw);max-width:none;height:min(840px,93dvh);max-height:none;background:var(--paper);color:var(--ink);border:0;border-radius:28px;padding:1.25rem;overflow:hidden}
-#tech-reader[open] {display:grid;grid-template-rows:auto auto minmax(0,1fr) auto}
-#tech-reader::backdrop {background:#27160dae}
-.tech-top,.tech-actions,#tech-progress {display:flex;align-items:center;gap:.7rem}
-.tech-top button,.tech-actions button {display:flex;align-items:center;justify-content:center;flex:none;width:46px;padding:0;gap:.6rem}
-.tech-top button {margin-left:auto}
-#tech-heading {font-size:1.28rem}
-#tech-progress {gap:5px}
-#tech-progress button {flex:1;min-height:40px;padding:0;border:0}
-#tech-progress button:after {content:"";display:block;height:5px;border-radius:5px;background:var(--border)}
-#tech-progress button.filled:after {background:var(--accent)}
-#tech-page {overflow:auto;overscroll-behavior:contain}
-#tech-page .gesture {width:100%;height:clamp(135px,28dvh,260px);padding:1rem;border-radius:22px}
-#tech-page small {display:block;margin:1.2rem 0 .4rem;color:var(--accent);font-weight:700}
-#tech-page h3 {font-size:clamp(1.75rem,4vw,2.1rem)}
-#tech-page p {font-size:1.14rem;line-height:1.55;margin:.8rem 0 1.2rem}
-#tech-page aside {color:var(--muted);font-size:.92rem;border-top:1px solid var(--border);padding:.9rem 0}
-#tech-page b {display:block;margin-bottom:.3rem}
-.tech-actions {padding-top:.8rem}
-.tech-actions button {min-height:52px;width:52px;border-radius:28px}
-.tech-actions button:disabled {opacity:.35}
-.tech-actions button:last-child {flex:1;font-weight:700}
+#tech-reader {max-width:930px;margin:auto}
+#tech-reader .back-link {display:inline-flex;align-items:center;gap:.3rem;min-height:44px;margin-bottom:1.2rem;color:var(--accent);font-weight:600}
+#tech-reader header {display:grid;grid-template-columns:1.3fr 1fr;align-items:center;gap:2rem;padding-bottom:2rem}
+#tech-reader header small {color:var(--accent);font-weight:700}
+#tech-heading {margin-top:.55rem;outline:none;text-wrap:balance}
+#tech-reader aside {background:var(--cream);padding:1.3rem 1.5rem;border-radius:20px}
+#tech-reader aside h2 {font-size:1.2rem}
+#tech-reader ul {margin:.55rem 0 0;padding-left:1.15rem}
+#tech-reader ul li::marker {color:var(--accent)}
+#tech-reader ol {list-style:none;padding:0;margin:0}
+#tech-reader ol li {display:grid;grid-template-columns:26% 1fr;align-items:center;gap:clamp(1rem,4vw,3rem);padding:1.65rem 0;border-top:1px solid var(--border);break-inside:avoid}
+#tech-reader .gesture {width:100%;height:auto;padding:6%;border-radius:18px}
+#tech-reader h2 span {display:inline-grid;place-items:center;vertical-align:middle;border-radius:50%;background:var(--cream);color:var(--accent);font:700 .95rem/1 "DM Sans",sans-serif;width:2rem;height:2rem;margin-right:.25rem}
+#tech-reader p {font-size:1.1rem;line-height:1.6;margin-top:.7rem;max-width:60ch}
 @media(max-width:680px){
   .workshop {width:calc(100% - 32px)}
-  #tech-reader {inset:0;margin:0;width:100%;height:100%;height:100dvh;border-radius:0;padding:max(14px,env(safe-area-inset-top)) 18px max(16px,env(safe-area-inset-bottom))}
   #tech-list section>div {gap:.55rem}
   #tech-topics {scrollbar-width:none}
+  #tech-reader .back-link {margin-bottom:.75rem}
+  #tech-reader header {display:block;padding-bottom:1.25rem}
+  #tech-reader aside {margin-top:1rem;padding:1rem 1.2rem}
+  #tech-reader ol li {display:flow-root;padding:1.3rem 0}
+  #tech-reader .gesture {float:right;width:34%;padding:2%;margin:0 0 .45rem .8rem;border-radius:14px}
+  #tech-reader h2 {font-size:1.32rem}
+  #tech-reader p {font-size:1.04rem}
 }

@@ -1,0 +1,438 @@
+[
+  {
+    "id": "entremets-chocolat-clementine",
+    "name": "Entremets chocolat noir, clémentine et noisette",
+    "category": "Desserts",
+    "categories": [
+      "Desserts"
+    ],
+    "summary": "Sous un velours de chocolat noir, une mousse légère enveloppe un cœur de clémentine au poivre de Timut. Un croustillant praliné à la fleur de sel et un financier aux zestes apportent deux textures à la découpe.",
+    "portions": "8 à 10 personnes",
+    "yield": {
+      "base": 8,
+      "unit": "personne",
+      "plural": "personnes",
+      "estimate": false
+    },
+    "sections": {
+      "Ingrédients": [
+        {
+          "kind": "group",
+          "text": "Insert clémentine et Timut"
+        },
+        {
+          "kind": "check",
+          "text": "250 g de purée de clémentine ou de mandarine non sucrée"
+        },
+        {
+          "kind": "check",
+          "text": "35 g de sucre"
+        },
+        {
+          "kind": "check",
+          "text": "5 g de pectine NH"
+        },
+        {
+          "kind": "check",
+          "text": "10 g de jus de citron"
+        },
+        {
+          "kind": "check",
+          "text": "1 clémentine bio (zeste)"
+        },
+        {
+          "kind": "check",
+          "text": "3 baies de poivre de Timut"
+        },
+        {
+          "kind": "group",
+          "text": "Financier noisette"
+        },
+        {
+          "kind": "check",
+          "text": "65 g de blancs d’œufs"
+        },
+        {
+          "kind": "check",
+          "text": "60 g de beurre"
+        },
+        {
+          "kind": "check",
+          "text": "55 g de sucre glace"
+        },
+        {
+          "kind": "check",
+          "text": "50 g de poudre de noisettes"
+        },
+        {
+          "kind": "check",
+          "text": "20 g de farine"
+        },
+        {
+          "kind": "check",
+          "text": "1 clémentine bio (zeste)"
+        },
+        {
+          "kind": "check",
+          "text": "1 pincée de fleur de sel"
+        },
+        {
+          "kind": "group",
+          "text": "Croustillant praliné"
+        },
+        {
+          "kind": "check",
+          "text": "65 g de praliné noisette"
+        },
+        {
+          "kind": "check",
+          "text": "30 g de chocolat au lait"
+        },
+        {
+          "kind": "check",
+          "text": "35 g de crêpes dentelles"
+        },
+        {
+          "kind": "check",
+          "text": "15 g de noisettes torréfiées concassées"
+        },
+        {
+          "kind": "check",
+          "text": "1 pincée de fleur de sel"
+        },
+        {
+          "kind": "group",
+          "text": "Mousse au chocolat noir"
+        },
+        {
+          "kind": "check",
+          "text": "220 g de chocolat noir à 65 %"
+        },
+        {
+          "kind": "check",
+          "text": "170 g de lait entier"
+        },
+        {
+          "kind": "check",
+          "text": "350 g de crème liquide entière à 35 % bien froide"
+        },
+        {
+          "kind": "check",
+          "text": "4 g de gélatine en feuilles 200 Bloom"
+        },
+        {
+          "kind": "group",
+          "text": "Ganache montée et décor"
+        },
+        {
+          "kind": "check",
+          "text": "40 g de chocolat noir pour la ganache"
+        },
+        {
+          "kind": "check",
+          "text": "100 g de crème liquide entière à 35 % pour la ganache"
+        },
+        {
+          "kind": "check",
+          "text": "1 clémentine pour les quartiers"
+        },
+        {
+          "kind": "check",
+          "text": "20 g de chocolat noir pour les éclats"
+        },
+        {
+          "kind": "check",
+          "text": "10 g de noisettes torréfiées"
+        },
+        {
+          "kind": "check",
+          "text": "Quelques zestes de clémentine confits"
+        },
+        {
+          "kind": "check",
+          "text": "Spray velours alimentaire chocolat noir"
+        },
+        {
+          "kind": "check",
+          "text": "Feuille d’or alimentaire (facultatif)"
+        }
+      ],
+      "Préparation": [
+        {
+          "kind": "group",
+          "text": "J−2 · Insert fruité"
+        },
+        {
+          "kind": "step",
+          "text": "Chauffer la purée avec le zeste fin et les baies légèrement écrasées. Couvrir, laisser infuser 10 min puis filtrer."
+        },
+        {
+          "kind": "step",
+          "text": "Mélanger la pectine au sucre. Verser en pluie dans la purée tiède en fouettant. Porter à ébullition et maintenir 1 min en remuant."
+        },
+        {
+          "kind": "step",
+          "text": "Hors du feu, ajouter le jus de citron. Couler dans un moule de 16 cm de diamètre et congeler au moins 4 h, jusqu’à prise complète."
+        },
+        {
+          "kind": "group",
+          "text": "J−1 · Financier"
+        },
+        {
+          "kind": "step",
+          "text": "Préchauffer le four à 170 °C. Faire fondre le beurre jusqu’à ce qu’il prenne une teinte ambrée et sente la noisette. Le transvaser et le laisser tiédir."
+        },
+        {
+          "kind": "step",
+          "text": "Réunir sucre glace, poudre de noisettes, farine, sel et zeste. Incorporer les blancs non montés, puis le beurre noisette."
+        },
+        {
+          "kind": "step",
+          "text": "Verser dans un cercle beurré de 18 cm posé sur une plaque recouverte de papier cuisson. Enfourner 15 à 18 min. Démouler et laisser refroidir sur une grille."
+        },
+        {
+          "kind": "group",
+          "text": "Croustillant"
+        },
+        {
+          "kind": "step",
+          "text": "Faire fondre le chocolat au lait, puis incorporer le praliné. Ajouter les crêpes dentelles émiettées, les noisettes et la fleur de sel."
+        },
+        {
+          "kind": "step",
+          "text": "Étaler en couche fine sur le financier froid et réserver au congélateur."
+        },
+        {
+          "kind": "group",
+          "text": "Ganache du décor"
+        },
+        {
+          "kind": "step",
+          "text": "Verser 50 g de crème chaude sur les 40 g de chocolat haché. Mélanger au centre jusqu’à obtenir une ganache lisse. Ajouter les 50 g de crème froide restants, filmer au contact et réfrigérer une nuit."
+        },
+        {
+          "kind": "group",
+          "text": "Mousse au chocolat noir"
+        },
+        {
+          "kind": "step",
+          "text": "Réhydrater les feuilles de gélatine 10 min dans un grand bol d’eau froide. Faire fondre le chocolat noir."
+        },
+        {
+          "kind": "step",
+          "text": "Chauffer le lait, retirer du feu et y dissoudre la gélatine essorée. Verser en trois fois sur le chocolat en mélangeant au centre à chaque ajout."
+        },
+        {
+          "kind": "step",
+          "text": "Fouetter la crème froide jusqu’à obtenir un bec souple. Quand la ganache atteint environ 35 °C, incorporer un tiers de la crème au fouet, puis le reste délicatement à la maryse."
+        },
+        {
+          "kind": "group",
+          "text": "Montage à l’envers"
+        },
+        {
+          "kind": "step",
+          "text": "Tendre un film alimentaire sur le fond d’un cercle de 20 cm de diamètre et 6 cm de haut. Le poser sur une plaque bien plane et chemiser les côtés de rhodoïd."
+        },
+        {
+          "kind": "step",
+          "text": "Verser la moitié de la mousse et la faire remonter contre les parois. Centrer l’insert congelé, appuyer doucement puis recouvrir de mousse en laissant la place du socle."
+        },
+        {
+          "kind": "step",
+          "text": "Déposer le financier, croustillant contre la mousse. Presser jusqu’à ce que le biscuit affleure le bord, lisser et congeler toute une nuit."
+        },
+        {
+          "kind": "group",
+          "text": "Jour J · Finition"
+        },
+        {
+          "kind": "step",
+          "text": "Démouler l’entremets congelé et retirer le rhodoïd. Appliquer le velours alimentaire selon les indications du fabricant. Poser sur le plat et laisser décongeler 6 à 8 h au réfrigérateur."
+        },
+        {
+          "kind": "step",
+          "text": "Étaler les 20 g de chocolat fondu en couche fine sur du papier cuisson. Laisser figer puis casser en éclats."
+        },
+        {
+          "kind": "step",
+          "text": "Fouetter brièvement la ganache froide jusqu’à ce qu’elle tienne à la douille. Pocher quelques pointes en croissant de lune sur un côté du gâteau."
+        },
+        {
+          "kind": "step",
+          "text": "Juste avant de servir, intercaler des quartiers de clémentine pelés à vif et épongés, des zestes confits, des demi-noisettes et les éclats de chocolat. Ajouter quelques touches d’or si souhaité."
+        }
+      ],
+      "Cuisson": [
+        {
+          "kind": "text",
+          "text": "Financier · 15 à 18 min à 170 °C."
+        }
+      ],
+      "Notes": [
+        {
+          "kind": "text",
+          "text": "Prévoir 8 à 10 parts. Les quantités correspondent à un entremets de 20 cm. Pour changer le nombre de parts en gardant la même hauteur, adapter aussi la surface des moules."
+        },
+        {
+          "kind": "text",
+          "text": "Pour des tranches nettes, utiliser une lame chaude et essuyée entre chaque coupe."
+        },
+        {
+          "kind": "text",
+          "text": "Adaptation de l’entremets chocolat-mandarine d’Autour du Sucre. Proportions à tester. Visuel d’illustration généré par IA."
+        }
+      ]
+    },
+    "source": "https://www.autourdusucre.com/entremet-chocolat-mandarine/",
+    "image": true,
+    "photo": "assets/images/entremets-chocolat-clementine.webp",
+    "incomplete": false,
+    "review": false,
+    "vegetarian": false,
+    "addedAt": "2026-12-18T19:00:00Z",
+    "prepMinutes": 120,
+    "chef": "",
+    "status": "published",
+    "privateInBook": false,
+    "inBook": true
+  },
+  {
+    "id": "okonomiyaki",
+    "name": "Okonomiyaki d’Osaka",
+    "category": "Plats",
+    "categories": [
+      "Plats"
+    ],
+    "summary": "Une galette japonaise bien dorée, avec beaucoup de chou, de fines tranches de poitrine de porc et une sauce douce et acidulée. La bonite frémit encore quand la galette arrive à table.",
+    "portions": "2 personnes",
+    "yield": {
+      "base": 2,
+      "unit": "personne",
+      "plural": "personnes",
+      "estimate": false
+    },
+    "sections": {
+      "Ingrédients": [
+        {
+          "kind": "group",
+          "text": "Galettes"
+        },
+        {
+          "kind": "check",
+          "text": "250 g de chou blanc tendre"
+        },
+        {
+          "kind": "check",
+          "text": "2 cébettes"
+        },
+        {
+          "kind": "check",
+          "text": "80 g de farine de blé T55"
+        },
+        {
+          "kind": "check",
+          "text": "90 ml de bouillon dashi froid"
+        },
+        {
+          "kind": "check",
+          "text": "2 œufs"
+        },
+        {
+          "kind": "check",
+          "text": "15 g de gingembre rouge mariné (beni shōga)"
+        },
+        {
+          "kind": "check",
+          "text": "20 g de miettes de tempura (tenkasu), facultatif"
+        },
+        {
+          "kind": "check",
+          "text": "100 g de poitrine de porc fraîche en tranches très fines"
+        },
+        {
+          "kind": "check",
+          "text": "2 c. à café d’huile neutre"
+        },
+        {
+          "kind": "group",
+          "text": "Finition"
+        },
+        {
+          "kind": "check",
+          "text": "4 c. à soupe de sauce okonomi"
+        },
+        {
+          "kind": "check",
+          "text": "2 c. à soupe de mayonnaise japonaise"
+        },
+        {
+          "kind": "check",
+          "text": "1 c. à café d’algue aonori en paillettes"
+        },
+        {
+          "kind": "check",
+          "text": "5 g de copeaux de bonite séchée (katsuobushi)"
+        }
+      ],
+      "Préparation": [
+        {
+          "kind": "step",
+          "text": "Retire les grosses côtes du chou. Coupe les feuilles en lanières puis en petits carrés d’environ 1 cm. Émince les cébettes et hache le gingembre égoutté."
+        },
+        {
+          "kind": "step",
+          "text": "Délaye la farine avec le dashi froid, puis incorpore les œufs sans trop travailler la pâte. Répartis-la dans deux bols."
+        },
+        {
+          "kind": "step",
+          "text": "Juste avant la cuisson de chaque galette, ajoute dans un bol la moitié du chou, des cébettes, du gingembre et du tenkasu. Soulève le mélange à la cuillère pour enrober le chou tout en gardant de l’air."
+        }
+      ],
+      "Cuisson": [
+        {
+          "kind": "step",
+          "text": "Chauffe une cuillère à café d’huile à feu moyen dans une poêle antiadhésive. Dépose le contenu d’un bol et forme un disque de 16 à 18 cm sur 2 cm d’épaisseur, sans tasser."
+        },
+        {
+          "kind": "step",
+          "text": "Étale la moitié du porc sur la face supérieure, en une seule couche. Laisse dorer le dessous 4 minutes, jusqu’à ce que les bords se tiennent."
+        },
+        {
+          "kind": "step",
+          "text": "Retourne avec deux spatules. Couvre et cuis 5 minutes à feu moyen-doux, côté porc contre la poêle. Évite de presser la galette pour qu’elle reste moelleuse."
+        },
+        {
+          "kind": "step",
+          "text": "Avec des spatules propres, retourne à nouveau et cuis 2 à 3 minutes à découvert. Vérifie que le porc est bien cuit et le centre pris, sans pâte crue. Prolonge à feu doux si nécessaire."
+        },
+        {
+          "kind": "step",
+          "text": "Badigeonne le côté porc de sauce okonomi. Dessine des zigzags de mayonnaise puis parsème d’aonori et de bonite. Sers aussitôt et cuis la seconde galette de la même façon."
+        }
+      ],
+      "Notes": [
+        {
+          "kind": "text",
+          "text": "Sans sauce okonomi, mélange 2 c. à soupe de ketchup, 1 c. à soupe de sauce Worcestershire, 2 c. à café de sauce d’huître et 1 c. à café de sucre."
+        },
+        {
+          "kind": "text",
+          "text": "Pour servir les deux galettes en même temps, utilise deux poêles. Compte 15 minutes de préparation et environ 12 minutes de cuisson par galette."
+        }
+      ]
+    },
+    "source": "https://www.otafukusauce.com/e/recipes/014.html",
+    "image": true,
+    "photo": "assets/images/okonomiyaki.webp",
+    "incomplete": false,
+    "review": false,
+    "vegetarian": false,
+    "addedAt": "2026-12-20T11:00:00Z",
+    "prepMinutes": 15,
+    "chef": "",
+    "status": "published",
+    "privateInBook": false,
+    "inBook": true
+  }
+]

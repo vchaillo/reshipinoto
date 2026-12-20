@@ -3,7 +3,7 @@ const sources={
   'Gluten':'ble|orge|seigle|avoine|epeautre|chapelure|farine|baguette|pain|semoule|pates|spaghetti|ravioli|lasagne|pate (?:brisee|feuilletee|sablee)|gressin|biscuit|petits lu|biere|sauce soja',
   'Crustacés':'crevette|crabe|homard|langoustine|langouste|ecrevisse|crustace',
   'Œufs':'oeuf|mayonnaise|aioli|pate a blinis|ravioli',
-  'Poisson':'poisson|saumon|thon|cabillaud|lieu noir|anchois|truite|sardine|saumonette|worcestershire|tapenade',
+  'Poisson':'poisson|bonite|katsuobushi|saumon|thon|cabillaud|lieu noir|anchois|truite|sardine|saumonette|worcestershire|tapenade',
   'Arachides':'arachide|cacahuete|cacahouete',
   'Soja':'soja|tofu|miso|tempeh|edamame|tamari',
   'Lait':'lait|beurre|creme|fromage|chevre|parmesan|ricotta|mozzarella|yaourt|emmental|feta|comte|gruyere|mascarpone|reblochon|cheddar|philadelphia|appenzeller|beaufort|labneh?|lactose|queso|chocolat blanc|kiri|vache qui rit',
