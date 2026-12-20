@@ -48,6 +48,13 @@ jobs:
                       assert links['y']>=carousel['y']+carousel['height']-1
                   assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'),width
               print('Published home layout passed')
+              page.click('.catalog-sections button:last-child')
+              assert page.locator('#albums h2').text_content()=='Les collections'
+              page.click('.catalog-sections button:first-child')
+              for asset in ['assets/js/studio.js','assets/js/collections.js','assets/js/shopping.js','assets/js/recipe-view.js','assets/js/technique-art.js','assets/css/experience.css','data/techniques.js','sw.js']:
+                  response=page.request.get(base+asset+'?audit='+str(time.time_ns()))
+                  assert response.ok and response.text()==Path(asset).read_text(),asset
+              print('Published collections, shopping and illustration assets passed')
               rows=page.evaluate("""async()=> (await (await import('./assets/js/account.js?v=flow1')).catalog()).map(({id,name,status})=>[id,name,status])""")
               for row in rows:
                   print('PublicRow',json.dumps(row,ensure_ascii=False))
