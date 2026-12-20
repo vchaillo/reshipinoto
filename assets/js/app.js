@@ -1,4 +1,4 @@
-import {gallery,heading,featured} from './collections.js?v=offline1';
+import {slideTabs,gallery,heading,featured} from './collections.js?v=offline1';
 import { openCalendar } from './recipe-calendar.js';
 import { prepTag } from './prep.js';
 import { setupMealPicker } from './meal-picker.js?v=offline1';
@@ -114,6 +114,8 @@ async function start() {
   const albumHost=document.querySelector('#albums'),sections=document.querySelector('.catalog-sections');
   const ids=new Set(recipes.map(r=>r.id));
   sections.hidden=!groups.some(g=>g.ids.some(id=>ids.has(id)));
+  const recipePanel=document.getElementById('catalog-recipes');
+  const switchTab=slideTabs(recipePanel,albumHost);
   let selection=null;
   function showGroups(browse,group=null){
     selection=group?new Set(group.ids):null;
@@ -129,11 +131,11 @@ async function start() {
       albumHost.prepend(title);
     }
     if(group)heading(albumHost,group,()=>showGroups(true));
-    document.querySelector('#recettes').classList.toggle('albums-only',overview);
+    recipePanel.hidden=overview;
     updateCatalog();
   }
-  sections.querySelector('button:first-child').onclick=()=>showGroups(false);
-  sections.querySelector('button:last-child').onclick=()=>showGroups(true);
+  sections.querySelector('button:first-child').onclick=()=>switchTab(false,()=>showGroups(false));
+  sections.querySelector('button:last-child').onclick=()=>switchTab(true,()=>showGroups(true));
   const getResults=()=>allResults().filter(({recipe})=>!selection||selection.has(recipe.id));
   const {getResults:allResults,searchable,refreshChefs,accepts,preferred}=recipeFilters(recipes,search,updateCatalog);
   if(book)document.querySelector('#saved-only').hidden=true;
