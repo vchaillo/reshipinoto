@@ -51,7 +51,7 @@ jobs:
               page.click('.catalog-sections button:last-child')
               assert page.locator('#albums h2').text_content()=='Les collections'
               page.click('.catalog-sections button:first-child')
-              for asset in ['assets/js/studio.js','assets/js/collections.js','assets/js/shopping.js','assets/js/recipe-view.js','assets/js/technique-art.js','assets/css/experience.css','data/techniques.js','sw.js']:
+              for asset in ['assets/js/studio.js','assets/js/notebook.js','assets/js/collections.js','assets/js/shopping.js','assets/js/recipe-view.js','assets/js/technique-art.js','assets/css/experience.css','data/techniques.js','sw.js']:
                   response=page.request.get(base+asset+'?audit='+str(time.time_ns()))
                   assert response.ok and response.text()==Path(asset).read_text(),asset
               print('Published collections, shopping and illustration assets passed')
