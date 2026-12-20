@@ -139,6 +139,7 @@ def check_notebooks(browser, root):
         page.click('[data-tab=book]')
         page.click('button[data-view=list]')
         expect(recipe.locator('.membership')).to_be_hidden()
+        expect(recipe.locator('.prep-time')).to_be_visible()
         recipe.locator('.more').click()
         expect(page.locator('.action-sheet[open] .album-count')).to_have_text('1')
         page.locator('.action-sheet[open] button').filter(has_text='Ajouter à une collection').click()

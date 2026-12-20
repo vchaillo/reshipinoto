@@ -3,7 +3,7 @@ import {readOnly} from './offline.js';
 import {gallery,heading,editGroup,actions} from './collections.js?v=offline1';
 import {saveGroup} from './account.js?v=flow1';
 import {controls} from './notebook.js?v=offline1';
-import { minutes } from './prep.js';
+import { minutes, prepTag } from './prep.js';
 import { icon } from './ink.js?v=tiles1';
 import { recipeFilters } from './filters.js?v=rice1';
 import { account,profile,cloud,isDraft,listFavorite,saveOptions,catalog,writeRecipe,mine,proposals,propose,decide } from './account.js?v=flow1';
