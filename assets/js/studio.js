@@ -1,5 +1,5 @@
 import {readOnly} from './offline.js';
-import {gallery,heading,editGroup} from './collections.js?v=offline1';
+import {gallery,heading,editGroup,actions} from './collections.js?v=offline1';
 import {saveGroup} from './account.js?v=flow1';
 import {controls} from './notebook.js?v=offline1';
 import { minutes, prepTag } from './prep.js';
@@ -76,10 +76,12 @@ export async function studio(notebook,signal,navigate){
   review.className='review-list';
   if(notebook&&cloud&&!readOnly()){
     get('book-state').after(feedback,review);
-    try{inbox=await proposals();}
-    catch{feedback.textContent='Propositions momentanément indisponibles.';}
-    if(signal.aborted)return;
-    if(admin)paintInbox();
+    review.hidden=true;
+    proposals().then(items=>{
+      if(signal.aborted)return;
+      inbox=items;
+      if(admin)paintInbox();else draw();
+    }).catch(error=>console.warn('Submission status unavailable',error.code));
   }
   function paintInbox(){
     review.hidden=!inbox.length;
@@ -124,11 +126,28 @@ export async function studio(notebook,signal,navigate){
     setupFilters();
     draw();
   }
-  function editAlbum(group){
+  function editAlbum(group,initial=null,mode){
     editGroup(group,available(),async (item,remove)=>{
       await saveGroup(book,item,remove,rows);
-      if(!signal.aborted)openGroup(remove?null:item);
-    },signal,admin);
+      if(signal.aborted)return;
+      if(initial)draw();else openGroup(remove?null:item);
+    },signal,admin,initial,mode);
+  }
+  function memberships(trigger,r){
+    const choices=(book.groups||[]).map(group=>{
+      const member=group.ids.includes(r.id);
+      return [(member?'Retirer de « ':'Ajouter à « ')+group.name+' »',async()=>{
+        trigger.disabled=true;
+        const ids=member?group.ids.filter(id=>id!==r.id):[...group.ids,r.id];
+        try{
+          await saveGroup(book,{...group,ids},false,rows);
+          if(signal.aborted)return;
+          if(active)active=book.groups.find(g=>g.id===active.id)||null;
+          draw();
+        }catch{trigger.disabled=false;status.textContent='Collection non modifiée. Réessaie.';}
+      }];
+    });
+    actions(trigger,r.name,[['＋ Nouvelle collection',()=>editAlbum(null,r)],...choices]);
   }
   for(const tab of tabs)tab.onclick=()=>{
     browsing=tab.dataset.tab==='groups';
@@ -148,6 +167,7 @@ export async function studio(notebook,signal,navigate){
       tab.setAttribute('aria-pressed',String(!browsing&&pending===drafts));
       tab.textContent=(pending?'Brouillons':'Carnet')+' · '+rows.filter(r=>draft(r)===pending).length;
     }
+    get('create').hidden=browsing;
     albums.hidden=!browsing;
     get('studio').hidden=browsing&&!active;
     if(browsing&&!active)return gallery(albums,book.groups||[],available(),openGroup,editAlbum);
@@ -169,17 +189,22 @@ export async function studio(notebook,signal,navigate){
       const decision=!admin&&owned?inbox.find(item=>item.sourceId===r.id)?.status:null;
       const label={pending:'En attente de validation',accepted:'Acceptée sur le site',rejected:'Proposition refusée'}[decision];
       const editable=owned;
+      const eligible=book&&!draft(r)&&!privateCard(r);
+      const names=eligible?(book.groups||[]).filter(g=>g.ids.includes(r.id)).map(g=>escape(g.name)):[];
       const url='./'+(published?'':'?preview=1')+'#recette/'+encodeURIComponent(r.id);
       return `<article><a class="record-link" href="${url}">
         <div class="record-photo">${cover(r,true)}</div>
         <div><small>${draft(r)?escape(labels[r.status]&&r.status!=='private'?labels[r.status]:'Incomplète'):!owned?'Sauvegardée':published?'Publiée sur le site':'Personnelle'}${!draft(r)&&privateCard(r)?' <span class="private-tag">Privée</span>':''}${label?' · '+label:''}</small><h3>${escape(r.name)}</h3>${prepTag(r)}</div>
         </a><div data-id="${escape(r.id)}">
+        ${eligible?`<button class="membership" data-op="groups" aria-haspopup="dialog">${names.length?names.join(' · '):'＋ Collection'}</button>`:''}
+        <button class="more" data-op="more" aria-label="Actions pour ${escape(r.name)}" aria-haspopup="dialog">•••</button>
+        <template>
         ${admin&&r.status==='find'?'<button data-op="find">Rechercher ↗</button>':''}
         ${editable?'<button data-op="edit">Modifier</button>':''}
         ${book&&!draft(r)&&!owned?`<button data-op="privacy" aria-pressed="${privateCard(r)}">${privateCard(r)?'Rendre publique':'Garder privée'}</button>`:''}
         ${admin?`<button data-op="toggle">${published?'Dépublier du site':'Publier sur le site'}</button>`:''}
         ${cloud&&!admin&&owned&&decision!=='accepted'&&(!draft(r)||decision==='pending')?`<button data-op="submit">${decision==='pending'?'Retirer la proposition':decision==='rejected'?'Proposer à nouveau':'Proposer au site'}</button>`:''}
-        ${editable?'<button data-op="delete">Supprimer</button>':''}</div></article>`;
+        ${editable?'<button data-op="delete">Supprimer</button>':''}</template></div></article>`;
     }).join('') || (blank?`<div class="blank-book">
       <span class="brand-icon" aria-hidden="true"></span>
       <h2>${drafts?'Aucun brouillon':'À toi de remplir ces pages'}</h2>
@@ -247,6 +272,16 @@ export async function studio(notebook,signal,navigate){
     if(!button)return;
     if(button.hasAttribute('data-new'))return edit();
     const r=rows.find(item=>item.id===button.parentElement.dataset.id);
+    if(!r)return;
+    if(button.dataset.op==='groups')return memberships(button,r);
+    if(button.dataset.op==='more'){
+      const items=[...button.parentElement.querySelector('template').content.children].map(action=>
+        [action.textContent,()=>perform(action,r)]);
+      if(button.parentElement.querySelector('.membership'))items.unshift(['Gérer les collections',()=>memberships(button,r)]);
+      return actions(button,r.name,items);
+    }
+  };
+  async function perform(button,r){
     if(!r)return;
     const op=button.dataset.op;
     if(op==='privacy'&&book&&!mine(r)&&!draft(r)){

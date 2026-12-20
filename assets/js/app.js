@@ -121,7 +121,13 @@ async function start() {
     sections.querySelector('button:first-child').setAttribute('aria-pressed',String(!browse));
     sections.querySelector('button:last-child').setAttribute('aria-pressed',String(browse));
     albumHost.hidden=!browse;
-    if(overview)gallery(albumHost,groups,recipes,g=>showGroups(true,g));
+    if(overview){
+      gallery(albumHost,groups,recipes,g=>showGroups(true,g));
+      const title=document.createElement('h2');
+      title.textContent='Les collections';
+      title.className='catalog-heading';
+      albumHost.prepend(title);
+    }
     if(group)heading(albumHost,group,()=>showGroups(true));
     document.querySelector('#recettes').classList.toggle('albums-only',overview);
     updateCatalog();

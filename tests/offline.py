@@ -87,8 +87,18 @@ with TemporaryDirectory() as work, sync_playwright() as pw:
         const db=JSON.parse(localStorage.fixture);
         return ['okonomiyaki','entremets-chocolat-clementine'].every(id=>db['recipes/'+id]?.ownerId==='alice' && db['books/admin'].saved.includes(id))
     }''')
+    page.locator('#records .more').first.click()
+    expect(page.locator('.action-sheet')).to_contain_text('Modifier')
+    page.keyboard.press('Escape')
+    page.locator('#records .membership').first.click()
+    page.click('.action-sheet[open] > button:first-of-type')
+    expect(page.locator('.album-picker input[value="okonomiyaki"]')).to_be_checked()
+    page.keyboard.press('Escape')
     page.click('[data-tab=groups]')
     expect(page.locator('#my-albums')).to_contain_text('Tout chocolat')
+    page.locator('#my-albums .more').first.click()
+    expect(page.locator('.action-sheet')).to_contain_text('Renommer')
+    page.keyboard.press('Escape')
     page.reload()
     expect(page.locator('#records h3').filter(has_text='Okonomiyaki')).to_have_count(1)
     page.evaluate('localStorage.clear()')
@@ -109,6 +119,26 @@ with TemporaryDirectory() as work, sync_playwright() as pw:
         else:
             assert links['y']>=carousel['y']+carousel['height']-1
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'),width
+    page.click('.catalog-sections button:last-child')
+    expect(page.locator('#albums h2')).to_have_text('Les collections')
+    page.goto(base+'#recette/gratin-dauphinois')
+    expect(page.locator('#open-calendar')).to_contain_text('Ajouter au menu')
+    page.click('#add-cart')
+    page.goto(base+'panier/')
+    page.click('#source-count')
+    expect(page.locator('#portions img').first).to_be_visible()
+    page.locator('#groceries label').first.click()
+    assert page.locator('#progress').evaluate('el=>el.value')==1
+    page.click('#export')
+    expect(page.locator('#share .pending-option')).to_be_visible()
+    page.keyboard.press('Escape')
+    for width in [390,1280]:
+        page.set_viewport_size({'width':width,'height':845})
+        assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'),width
+    page.click('#empty-cart')
+    page.click('.confirmation button[value=ok]')
+    expect(page.locator('#no-cart')).to_be_visible()
+    print('Notebook actions, menu label and shopping interactions passed')
     page.emulate_media(reduced_motion='reduce')
     page.goto(base+'profil/')
     expect(page.locator('#member')).to_be_visible()

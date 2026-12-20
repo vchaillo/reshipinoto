@@ -43,7 +43,7 @@
   <link rel="stylesheet" href="assets/css/book.css?v=offline1">
   <link rel="stylesheet" href="assets/css/exports.css?v=night1">
   <link rel="stylesheet" href="assets/css/planner.css?v=week2" data-pages="menu" media="not all">
-  <link rel="stylesheet" href="assets/css/experience.css?v=motion1">
+  <link rel="stylesheet" href="assets/css/experience.css?v=organize2">
   <script type="importmap">{"imports":{"./assets/js/account.js?v=flow1":"./assets/js/account.js?v=author1"}}</script>
   <script type="module" src="assets/js/router.js?v=motion1"></script>
 </head>
@@ -394,8 +394,8 @@
 
 <template id="view-panier" data-title="Mon panier · Reshipinoto" data-description="Mon panier · Les carnets de Reshipinoto.">
 <main class="shell book shopping" id="main">
-    <h1 class="page-title">Mon panier</h1>
-    <button id="empty-cart">Vider le panier</button>
+    <div class="cart-title"><h1 class="page-title">Mon panier</h1>
+    <button id="empty-cart" hidden title="Vider le panier" aria-label="Vider le panier"><svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M9 6V3h6v3M5 6l1 14q0 1 2 1h8q2 0 2-1l1-14M10 10v7m4-7v7"/></svg></button></div>
 
     <p id="issue" role="alert"></p>
     <section id="no-cart" hidden><p>Ton panier est vide. Choisis une recette ou prépare les courses de la semaine.</p>
@@ -405,7 +405,7 @@
       <div class="cost-band" id="cart-budget" aria-live="polite"></div>
       <details id="sources"><summary id="source-count"></summary><label class="split">Partager le budget entre <input id="split" type="number" min="1" max="100" placeholder="—"> personnes</label><div id="portions"></div></details>
       <div class="topline"><strong id="remaining" role="status"></strong><button class="action" id="export">Partager la liste ↗</button></div>
-      <progress id="progress"></progress>
+      <div class="cart-meter"><progress id="progress" aria-label="Ingrédients cochés"></progress><i></i></div>
       <div id="groceries"></div>
       <p class="fine">Prix indicatifs pour les quantités utilisées. Un tiret indique une quantité ou un tarif inconnu. Le total reprend les budgets des recettes, assaisonnements compris. Cuillères et pincées sont converties approximativement. Pour une fourchette, le prix correspond à la quantité moyenne. Pour une alternative, il correspond au premier choix.</p>
     </section>
@@ -414,7 +414,7 @@
   <dialog class="plan-dialog export-dialog" id="share" aria-labelledby="share-title">
     <form method="dialog"><button class="filter">Fermer</button></form>
     <h2 id="share-title">Partager la liste</h2>
-    <label class="pending-option"><input id="pending" type="checkbox" checked> Uniquement ce qu’il reste à acheter</label>
+    <label class="pending-option"><input id="pending" type="checkbox" checked> Reste à acheter uniquement</label>
     <textarea id="plain" readonly rows="6" aria-label="Liste à partager"></textarea>
     <div class="exports">
       <div class="export-actions">

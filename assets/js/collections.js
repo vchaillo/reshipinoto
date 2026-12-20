@@ -16,9 +16,9 @@ export function gallery(host,groups,recipes,open,edit){
     const rows=group.ids.map(id=>index.get(id)).filter(Boolean);
     if(!edit&&!rows.length)return '';
     const photos=rows.sort((a,b)=>Number(!!a.noPhoto)-Number(!!b.noPhoto)).slice(0,3);
-    return `<button type="button" class="album" data-group="${i}">
+    return `${edit?'<div class="album-wrap">':''}<button type="button" class="album" data-group="${i}">
       <span class="album-art" data-size="${photos.length}">${photos.map(r=>cover(r,true)).join('')||'＋'}</span>
-      <strong>${escape(group.name)}</strong><small>${rows.length} recette${rows.length===1?'':'s'}</small></button>`;
+      <strong>${escape(group.name)}</strong><small>${rows.length} recette${rows.length===1?'':'s'}</small></button>${edit?`<button class="more" data-manage="${i}" aria-label="Actions pour ${escape(group.name)}" aria-haspopup="dialog">•••</button></div>`:''}`;
   }).join('');
   host.hidden=!edit&&!cards;
   host.innerHTML=(edit?`<div class="album-bar"><button class="book-cta" data-add>＋ Nouvelle collection</button></div>`:'')+
@@ -27,6 +27,11 @@ export function gallery(host,groups,recipes,open,edit){
     const button=e.target.closest('button');
     if(!button)return;
     if(button.hasAttribute('data-add'))edit();
+    else if(button.hasAttribute('data-manage'))actions(button,groups[button.dataset.manage].name,[
+      ['Gérer les recettes',()=>edit(groups[button.dataset.manage])],
+      ['Renommer',()=>edit(groups[button.dataset.manage],null,'rename')],
+      ['Supprimer',()=>edit(groups[button.dataset.manage],null,'delete')]
+    ]);
     else open(groups[button.dataset.group]);
   };
 }
@@ -42,7 +47,7 @@ export function heading(host,group,back,edit){
   };
 }
 
-export function editGroup(group,recipes,save,signal,admin=false){
+export function editGroup(group,recipes,save,signal,admin=false,initial=null,mode=''){
   const dialog=document.createElement('dialog');
   dialog.className='book-dialog album-dialog';
   dialog.setAttribute('aria-labelledby','album-title');
@@ -57,7 +62,7 @@ export function editGroup(group,recipes,save,signal,admin=false){
     <button class="book-cta">Enregistrer</button></footer></form>`;
   document.body.append(dialog);
   const form=dialog.querySelector('form'),name=form.querySelector('input'),search=form.querySelector('[type=search]');
-  const choices=form.querySelector('.album-picker'),selected=new Set(group?.ids);
+  const choices=form.querySelector('.album-picker'),selected=new Set(group?.ids||(initial?[initial.id]:[]));
   name.value=group?.name||'';
   if(admin)form.elements.site.checked=group?!!group.site:true;
   const count=()=>form.querySelector('output').textContent=selected.size+' sélectionnée'+(selected.size===1?'':'s');
@@ -75,14 +80,14 @@ export function editGroup(group,recipes,save,signal,admin=false){
   async function submit(remove){
     const error=form.querySelector('[role=alert]');
     if(!remove&&!name.value.trim()){error.textContent='Donne un nom à ta collection.';return;}
-    if(remove&&!await ask('Supprimer cette collection ? Les recettes resteront dans ton carnet.','Supprimer'))return;
+    if(remove&&!await ask('Supprimer cette collection ? Les recettes resteront dans ton carnet.','Supprimer')){if(mode==='delete')dialog.remove();return;}
     if(signal.aborted)return;
     const buttons=form.querySelectorAll('button');
     buttons.forEach(b=>b.disabled=true);
     try{
       await save({id:group?.id||crypto.randomUUID(),name:name.value.trim(),site:admin&&form.elements.site.checked,ids:[...selected]},remove);
-      dialog.close();
-    }catch{error.textContent='Enregistrement impossible. Réessaie après avoir rechargé le carnet.';}
+      if(dialog.open)dialog.close();else dialog.remove();
+    }catch{if(!dialog.open)dialog.showModal();error.textContent='Enregistrement impossible. Réessaie après avoir rechargé le carnet.';}
     finally{buttons.forEach(b=>b.disabled=false);}
   }
   form.onsubmit=e=>{e.preventDefault();submit(false);};
@@ -91,5 +96,35 @@ export function editGroup(group,recipes,save,signal,admin=false){
   signal.addEventListener('abort',close,{once:true});
   dialog.onclose=()=>{signal.removeEventListener('abort',close);dialog.remove();};
   draw();
+  if(mode!=='delete')dialog.showModal();
+  if(mode==='rename')name.select();
+  if(mode==='delete')submit(true);
+  if(group&&!mode)search.focus();
+}
+
+export function actions(trigger,title,items){
+  const dialog=document.createElement('dialog');
+  dialog.className='book-dialog action-sheet';
+  dialog.setAttribute('aria-label',title);
+  const header=document.createElement('header');
+  header.innerHTML='<strong></strong><button type="button" aria-label="Fermer">×</button>';
+  header.querySelector('strong').textContent=title;
+  header.querySelector('button').onclick=()=>dialog.close();
+  dialog.append(header);
+  for(const [label,run] of items){
+    const button=document.createElement('button');
+    button.type='button';
+    button.textContent=label;
+    if(label==='Supprimer')button.className='danger';
+    button.onclick=()=>{dialog.close();run();};
+    dialog.append(button);
+  }
+  trigger.closest('main').append(dialog);
+  dialog.onclick=e=>{
+    if(e.target!==dialog)return;
+    const rect=dialog.getBoundingClientRect();
+    if(e.clientX<rect.left||e.clientX>rect.right||e.clientY<rect.top||e.clientY>rect.bottom)dialog.close();
+  };
+  dialog.onclose=()=>dialog.remove();
   dialog.showModal();
 }

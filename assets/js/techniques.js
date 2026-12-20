@@ -5,7 +5,7 @@ import {normalize,slug} from './recipe-techniques.js';
 const topics=['Toutes',...new Set(lessons.map(l=>l.group))];
 const entries=lessons.map(l=>({...l,slug:slug(l),
   search:normalize([l.title,l.kit,l.group,...l.steps.map(s=>s.body)].join(' '))}));
-const covers=['sticks','breast','pan','roast','corner','peak','rice'];
+
 export function mount(signal){
   const get=id=>document.getElementById('tech-'+id);
   const search=get('search'),list=get('list'),topicsBar=get('topics'),reader=get('reader'),library=get('library');
@@ -19,8 +19,8 @@ export function mount(signal){
     list.innerHTML=topics.slice(1).map((name,i)=>{
       const set=rows.filter(l=>l.group===name);
       if(!set.length)return '';
-      return `<section class="tone-${i}"><h2>${name}</h2><div>`+set.map((l,n)=>
-        `<a href="techniques/#${l.slug}" data-slug="${l.slug}">${plate(!n&&!search.value?covers[i]:l.steps[1].image)}<span>${l.title}<small>${l.steps.length} étapes</small></span>${icon('next')}</a>`).join('')+'</div></section>';
+      return `<section class="tone-${i}"><h2>${name}</h2><div>`+set.map(l=>
+        `<a href="techniques/#${l.slug}" data-slug="${l.slug}">${plate(l.steps[1].image)}<span>${l.title}<small>${l.steps.length} étapes</small></span>${icon('next')}</a>`).join('')+'</div></section>';
     }).join('')||'<button type="button">Voir toutes les techniques</button>';
   }
   search.oninput=draw;

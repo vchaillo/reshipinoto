@@ -143,7 +143,7 @@ export function renderRecipe(recipe, {member=false, printing=false, showPrice=fa
           ${recipe.local ? (printing || preview ? '' : '<a class="recipe-source" href="importer/?edit='+recipe.id.slice(6)+'">Modifier ma fiche</a>') :
             printing ? (showPrice ? paperPrice(recipe,currentYield) : '') + (showNutrition ? nutrition(recipe,true) : '') :
             `${quickFacts(recipe,currentYield)}
-            ${!member || recipe.incomplete || preview || (recipe.managed && recipe.status!=='published') ? '' : `<div class="schedule-row"><button id="open-calendar" type="button" aria-haspopup="dialog">${icon('menu/')}<span>Ajouter au calendrier</span></button><a hidden>Voir le menu →</a></div>`}`}
+            ${!member || recipe.incomplete || preview || (recipe.managed && recipe.status!=='published') ? '' : `<div class="schedule-row"><button id="open-calendar" type="button" aria-haspopup="dialog">${icon('menu/')}<span>Ajouter au menu</span></button><a hidden>Voir le menu →</a></div>`}`}
           </div>
         </div>
         ${cover(recipe)}
