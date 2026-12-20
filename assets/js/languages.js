@@ -92,6 +92,12 @@ Dictionnaire culinaire|Culinary dictionary|Dizionario culinario|Diccionario culi
 Fruits et légumes de saison|Seasonal fruit and vegetables|Frutta e verdura di stagione|Frutas y verduras de temporada
 Comprendre la nutrition|Understanding nutrition|Capire la nutrizione|Entender la nutrición
 Nutrition|Nutrition|Nutrizione|Nutrición
+Se connecter avec Google|Sign in with Google|Accedi con Google|Iniciar sesión con Google
+Crée tes recettes et publie ton carnet.|Create recipes and publish your cookbook.|Crea ricette e pubblica il tuo ricettario.|Crea recetas y publica tu recetario.
+Mes menus|My menus|I miei menu|Mis menús
+Trouve des idées et compose tes repas de la semaine.|Find ideas and plan your weekly meals.|Trova idee e pianifica i pasti della settimana.|Encuentra ideas y planifica las comidas de la semana.
+Mes courses|My shopping list|La mia spesa|Mi compra
+Regroupe les ingrédients et coche tes achats.|Group ingredients and tick off your shopping.|Raggruppa gli ingredienti e spunta gli acquisti.|Agrupa los ingredientes y marca tus compras.
 Connexion|Sign in|Accedi|Iniciar sesión
 Se déconnecter|Sign out|Esci|Cerrar sesión
 Partager l’application|Share the app|Condividi l’app|Compartir la aplicación
