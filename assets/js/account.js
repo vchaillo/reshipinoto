@@ -3,7 +3,7 @@ import {readCache,saveCache,clearMember,readOnly,markOffline} from './offline.js
 import { firebaseConfig } from './firebase-config.js?v=compat1';
 import { chefFor } from './chefs.js?v=compat1';
 import { localRecipes } from './local-recipes.js?v=compat1';
-import {draftEditionId,editionTargets,editionRecord,photoEditionId,editionPhoto} from './draft-edition.js?v=compat1';
+import {draftEditionId,editionTargets,editionRecord,photoEditionId,editionPhoto,rollEditionId,rollTargets,rollRecord} from './draft-edition.js?v=compat1';
 
 export const cloud=Boolean(firebaseConfig && typeof window!=='undefined' && window.document);
 const demoKey='reshipinoto.demo';
@@ -508,6 +508,33 @@ async function importDraftPhotos(own){
   if(changed){groupsResource.clear();publicCatalog.clear();}
   return changed;
 }
+// Apply the requested variants once, after the original family recipes exist.
+let rollEditionDone=false;
+async function importRollVariants(own){
+  if(rollEditionDone||!account.owner||!account.user||readOnly())return false;
+  const registry=collectionRef();
+  const existing=await api.getDocFromServer(registry);
+  const existingGroups=existing.data()?.groups||[];
+  if(imported(existingGroups,rollEditionId)){rollEditionDone=true;return false;}
+  if(!imported(existingGroups,draftEditionId))return false;
+  const response=await fetch('data/roll-variants-20261221.json?v=1');
+  if(!response.ok)throw Error('Family roll variants unavailable');
+  const targets=rollTargets(await response.json(),own);
+  const uid=account.user.uid;
+  const changed=await api.runTransaction(db,async tx=>{
+    const marker=await tx.get(registry);
+    const groups=marker.data()?.groups||[];
+    if(imported(groups,rollEditionId))return false;
+    const refs=targets.map(target=>recipeRef(target.id));
+    const docs=await Promise.all(refs.map(ref=>tx.get(ref)));
+    for(let i=0;i<targets.length;i++)tx.set(refs[i],rollRecord(targets[i],docs[i].exists()?docs[i].data():null,uid));
+    tx.set(registry,{groups:[...groups,{imported:rollEditionId}]});
+    return true;
+  });
+  rollEditionDone=true;
+  if(changed){groupsResource.clear();publicCatalog.clear();}
+  return changed;
+}
 function mergeAdminRows(own,site){
   const rows=new Map(own.map(r=>[r.id,r]));
   for(const row of site)if(!rows.has(row.id))rows.set(row.id,{...row,ownerId:account.user.uid,creatorName:row.creatorName||adminName});
@@ -555,6 +582,8 @@ async function readCatalog(manage){
     if(await importDraftEdition(own).catch(error=>{console.warn('Draft edition import deferred',error.code||error.message);return false;}))
       own=await load(api.where('ownerId','==',account.user.uid));
     if(await importDraftPhotos(own).catch(error=>{console.warn('Draft photo import deferred',error.code||error.message);return false;}))
+      own=await load(api.where('ownerId','==',account.user.uid));
+    if(await importRollVariants(own).catch(error=>{console.warn('Family roll variants deferred',error.code||error.message);return false;}))
       own=await load(api.where('ownerId','==',account.user.uid));
 
     const external=published.filter(r=>!mine(r)&&(!releases.includes(r.id)||r.ownerId));

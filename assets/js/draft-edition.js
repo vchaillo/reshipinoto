@@ -32,3 +32,20 @@ export function editionPhoto(target,current,uid){
   if(!current||current.ownerId!==uid||current.photo||target.row.id==='gateau-roule-de-maman'||!target.row.photo)return null;
   return {photo:target.row.photo,image:true,noPhoto:false};
 }
+
+// The two family variants share the actual génoise ID, even if it already existed.
+export const rollEditionId='family-roll-variants-20261221';
+export function rollTargets(items,owned){
+  const legacy=owned.find(r=>r.id==='gateau-roule-de-maman')||owned.find(r=>sameName(r.name,'Gâteau roulé de Maman'));
+  const lookup=legacy?owned.map(r=>r.id===legacy.id?{...r,name:items.find(x=>x.id==='gateau-roule-de-maman').name}:r):owned;
+  return editionTargets(items,lookup).filter(target=>target.row.category==='Desserts');
+}
+export function rollRecord(target,current,uid){
+  const row=target.row;
+  if(!current)return {...row,ownerId:uid,creatorName:'Valentin'};
+  if(current.ownerId!==uid)throw Error('Recipe owner mismatch');
+  const patch={name:row.name,summary:row.summary,sections:row.sections,portions:row.portions,yield:row.yield,prepMinutes:row.prepMinutes};
+  if(!current.chef)patch.chef=row.chef;
+  if(!current.photo&&row.id!=='gateau-roule-de-maman'&&row.name.endsWith('au chocolat'))Object.assign(patch,{photo:row.photo,image:true,noPhoto:false});
+  return {...current,...patch};
+}
