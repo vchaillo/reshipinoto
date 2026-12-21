@@ -3,6 +3,7 @@ import {readCache,saveCache,clearMember,readOnly,markOffline} from './offline.js
 import { firebaseConfig } from './firebase-config.js?v=compat1';
 import { chefFor } from './chefs.js?v=compat1';
 import { localRecipes } from './local-recipes.js?v=compat1';
+import {draftEditionId,editionTargets,editionRecord} from './draft-edition.js?v=compat1';
 
 export const cloud=Boolean(firebaseConfig && typeof window!=='undefined' && window.document);
 const demoKey='reshipinoto.demo';
@@ -445,6 +446,36 @@ async function importEdition(items){
     publicCatalog.clear(); groupsResource.clear();
   }
 }
+// Only an authenticated administrator can materialize these unpublished records.
+// A registry receipt makes the import idempotent, including after a draft is deleted.
+let draftEditionDone=false;
+async function importDraftEdition(own){
+  if(draftEditionDone||!account.owner||!account.user||readOnly())return false;
+  const registry=collectionRef();
+  const existing=await api.getDocFromServer(registry);
+  if(imported(existing.data()?.groups||[],draftEditionId)){draftEditionDone=true;return false;}
+  const response=await fetch('data/drafts-20261221.json?v=1');
+  if(!response.ok)throw Error('Draft edition unavailable');
+  const items=await response.json();
+  const targets=editionTargets(items,own);
+  const uid=account.user.uid;
+  const changed=await api.runTransaction(db,async tx=>{
+    const marker=await tx.get(registry);
+    const groups=marker.data()?.groups||[];
+    if(imported(groups,draftEditionId))return false;
+    const refs=targets.map(target=>recipeRef(target.id));
+    const docs=await Promise.all(refs.map(ref=>tx.get(ref)));
+    for(let i=0;i<targets.length;i++){
+      const record=editionRecord(targets[i],docs[i].exists()?docs[i].data():null,uid);
+      if(record)tx.set(refs[i],record);
+    }
+    tx.set(registry,{groups:[...groups,{imported:draftEditionId}]});
+    return true;
+  });
+  draftEditionDone=true;
+  if(changed){groupsResource.clear();publicCatalog.clear();}
+  return changed;
+}
 function mergeAdminRows(own,site){
   const rows=new Map(own.map(r=>[r.id,r]));
   for(const row of site)if(!rows.has(row.id))rows.set(row.id,{...row,ownerId:account.user.uid,creatorName:row.creatorName||adminName});
@@ -488,7 +519,9 @@ async function readCatalog(manage){
     const published=await catalog();
     await importEdition(published.filter(r=>releases.includes(r.id)&&!r.ownerId))
       .catch(error=>console.warn('Catalog import deferred',error.code));
-    const own=await load(api.where('ownerId','==',account.user.uid));
+    let own=await load(api.where('ownerId','==',account.user.uid));
+    if(await importDraftEdition(own).catch(error=>{console.warn('Draft edition import deferred',error.code||error.message);return false;}))
+      own=await load(api.where('ownerId','==',account.user.uid));
 
     const external=published.filter(r=>!mine(r)&&(!releases.includes(r.id)||r.ownerId));
     // Only claim records still published at commit time. Never touch member documents.
