@@ -349,5 +349,6 @@ async function init() {
   }
   el('generate').disabled=false;
 }
-await init().catch(() => { el('days').textContent = 'Impossible de charger le carnet. Recharge la page.'; });
+await init().catch(() => { if(signal.aborted)return; el('days').textContent = 'Impossible de charger le carnet. Recharge la page.'; });
 }
+

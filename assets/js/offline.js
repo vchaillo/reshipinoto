@@ -81,9 +81,16 @@ export function install(root){
       ready=true;partial=e.data.partial;paint();
     }
   });
-  navigator.serviceWorker.register(new URL('sw.js',root),{scope:root.href,updateViaCache:'none'})
+  // Avoid competing with the initial route for bandwidth on a cold launch.
+  const register=()=>navigator.serviceWorker.register(new URL('sw.js',root),{scope:root.href,updateViaCache:'none'})
     .then(()=>navigator.serviceWorker.ready)
     .then(reg=>reg.active.postMessage('offline-status'))
     .catch(()=>{problem=true;paint();});
+  let registrationStarted=false;
+  const start=()=>{if(!registrationStarted){registrationStarted=true;register();}};
+  // A fallback also covers an error or an offline-only route.
+  const fallback=setTimeout(start,3500);
+  window.addEventListener('route-rendered',()=>{clearTimeout(fallback);setTimeout(start,150);},{once:true});
   window.addEventListener('route-rendered',paint);
 }
+
