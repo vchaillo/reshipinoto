@@ -53,8 +53,42 @@ for(const link of document.querySelectorAll('.masthead nav a')){
 }
 
 installDock(nav,navLink,account);
+if(account.user)import('./account.js?v=flow1').then(m=>m.trackActivity?.());
+document.querySelector('.footer-inner').append(document.getElementById('dock-sheet').querySelector('[data-report]').cloneNode(true));
+const feedback=document.querySelector('.footer-inner [data-report]');
+feedback.className='filter';
+feedback.onclick=()=>document.querySelector('#dock-sheet [data-report]').click();
 window.installThemePicker?.();
 if(['en','es','it'].includes(localStorage.getItem('reshipinoto.language'))){
   const {localize}=await import('./languages.js');
   localize(localStorage.getItem('reshipinoto.language'));
 }
+
+const standalone=matchMedia('(display-mode: standalone)');
+function showInstall(){
+  const target=document.querySelector('#member .profile-summary');
+  if(!target||target.querySelector('.install-app')||standalone.matches||navigator.standalone)return;
+  const panel=document.createElement('details');
+  panel.className='install-app';
+  panel.innerHTML=`<summary>Installer l’application</summary>
+    <p><strong>iPhone ou iPad</strong> · Dans Safari, touche Partager puis « Sur l’écran d’accueil ». Active « Ouvrir comme app web » si proposé et confirme avec Ajouter.</p>
+    <p><strong>Android</strong> · Dans Chrome, ouvre ⋮ puis « Ajouter à l’écran d’accueil » et « Installer ».</p>`;
+  target.append(panel);
+  const offer=()=>{
+    if(!window.installOffer||panel.querySelector('button'))return;
+    const button=document.createElement('button');
+    button.className='filter';button.textContent='Installer maintenant';
+    button.onclick=async()=>{
+      const offer=window.installOffer;
+      if(!offer)return;
+      window.installOffer=null;button.remove();
+      try{await offer.prompt();await offer.userChoice;}catch{/* Manual instructions remain visible. */}
+    };
+    panel.querySelector('summary').after(button);
+  };
+  panel.ontoggle=offer;
+  offer();
+}
+window.addEventListener('route-rendered',showInstall);
+window.addEventListener('appinstalled',()=>document.querySelector('.install-app')?.remove());
+showInstall();

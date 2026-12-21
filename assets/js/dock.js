@@ -50,10 +50,11 @@ export function installDock(header,link,account){
     updateBadge();
     dock.append(book,copy('menu/'),cart);
     items.append(copy('profil/'));
+    if(account.owner)items.append(link('admin/','Administration'));
     for(const guide of document.querySelectorAll('.footer nav a'))items.append(guide.cloneNode(true));
   }else{
     dock.append(link('saisons/','Saisons'),link('nutrition/','Nutrition'));
-    items.append(link('apprendre/','École de cuisine'),link('monde/','Cuisines du monde'),link('techniques/', 'Techniques culinaires'),link('dictionnaire/','Dictionnaire culinaire'));
+    items.append(link('apprendre/','Apprendre la cuisine'),link('monde/','Cuisines du monde'),link('techniques/', 'Techniques culinaires'),link('dictionnaire/','Dictionnaire culinaire'));
   }
   dock.append(more);
   document.body.append(dock,sheet);
@@ -88,16 +89,26 @@ export function installDock(header,link,account){
     report.setAttribute('aria-labelledby','report-title');
     report.innerHTML=`<header><h2 id="report-title">Signaler un bug</h2><button aria-label="Fermer">${icon('close')}</button></header>
       <form><label>Que s’est-il passé ?<textarea required maxlength="1200" rows="5" placeholder="Indique la page et les étapes pour reproduire le problème."></textarea></label>
-      <p class="fine">Simulation uniquement. Aucun message ne sera envoyé.</p>
-      <button class="primary-button">Simuler l’envoi</button></form>`;
+      <p class="fine">Le message, ton nom et la page seront transmis à l’administrateur. N’indique aucun mot de passe.</p>
+      <button class="primary-button">Envoyer</button></form>`;
+    if(!account.user)report.querySelector('form').innerHTML='<p>Connecte-toi pour envoyer un message à l’administrateur.</p><a class="primary-button" href="connexion/">Connexion</a>';
     document.body.append(report);
     report.querySelector('header button').onclick=()=>report.close();
-    report.querySelector('form').onsubmit=e=>{
+    report.querySelector('form').onsubmit=async e=>{
       e.preventDefault();
       const field=report.querySelector('textarea');
       if(!field.value.trim()){field.value='';field.reportValidity();return;}
-      status.textContent='Simulation terminée. Aucun signalement envoyé.';
-      report.close();
+      const submit=report.querySelector('form button');
+      submit.disabled=true;
+      try{
+        const {sendReport}=await import('./account.js?v=flow1');
+        await sendReport(field.value);
+        status.textContent='Signalement envoyé.';
+        report.querySelector('form').innerHTML='<p role="status">Signalement envoyé. Merci !</p>';
+      }catch{
+        report.querySelector('.fine').textContent='Envoi non confirmé. Vérifie ta connexion ou réessaie plus tard.';
+        submit.disabled=false;
+      }
     };
     report.onclose=()=>report.remove();
     status.textContent='';

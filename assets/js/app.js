@@ -90,6 +90,12 @@ async function start() {
     styleBook(host,book);
     empty.textContent='Aucune recette à afficher.';
   }
+  if(!account.user){
+    const invite=document.createElement('a');
+    invite.href='connexion/';invite.className='guest-invite';
+    invite.textContent=book?'Crée et partage ton propre carnet →':'Garde tes recettes préférées dans ton carnet →';
+    home.querySelector('#catalog-recipes').append(invite);
+  }
   const recipes=book?book.recipes:await catalog();
   if(signal.aborted)return;
   let preview;
@@ -285,6 +291,7 @@ async function start() {
       </div>
       ${recipe===preview?'<p class="eyebrow">Aperçu privé · <a href="carnet/">Mon carnet ↗</a></p>':''}
       ${notice(recipe)}${recipeView(recipe)}
+      ${!account.user?'<a class="guest-invite" href="connexion/">Connecte-toi pour sauvegarder cette recette et préparer tes menus →</a>':''}
       `;
     if(!book && account.user && recipe!==preview && !recipe.local){
       const button=detail.querySelector('#bookmark');

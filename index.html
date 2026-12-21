@@ -120,7 +120,7 @@
     <div class="shell footer-inner">
       <a class="brand" href="./" aria-label="Reshipinoto, accueil"><span class="brand-icon" aria-hidden="true"></span> <span lang="ja">レシピノート</span></a>
       <nav aria-label="Guides de cuisine">
-        <a href="apprendre/"><span>École de cuisine</span></a>
+        <a href="apprendre/"><span>Apprendre la cuisine</span></a>
         <a href="monde/"><span>Cuisines du monde</span></a>
         <a href="techniques/"><span>Techniques culinaires</span></a>
         <a href="dictionnaire/"><span>Dictionnaire culinaire</span></a>
@@ -430,9 +430,12 @@
       <div id="reminders">
         <a class="filter" id="run-reminders">Rappels Apple</a>
         <button id="reminder-help" aria-label="Configurer Rappels Apple" aria-expanded="false" aria-controls="shortcut-help">?</button>
+        <a class="shortcut-add" href="https://www.icloud.com/shortcuts/f0008e4fff8045d792056f3ad00fbeea" target="_blank" rel="noopener noreferrer">Installer le raccourci ↗</a>
       </div>
       <div id="shortcut-help" hidden>
-      <p>Pour créer un rappel par ingrédient, configure une fois l’app Raccourcis.</p>
+      <p>Ajoute le raccourci une fois, puis reviens ici et touche « Rappels Apple ». Vérifie son nom et ses actions avant de confirmer.</p>
+      <a class="filter" target="_blank" rel="noopener noreferrer" href="https://www.icloud.com/shortcuts/f0008e4fff8045d792056f3ad00fbeea">Ajouter Courses Reshipinoto ↗</a>
+      <p>Pour le créer manuellement</p>
       <ol>
         <li>Crée un raccourci nommé <strong>Courses Reshipinoto</strong>.</li>
         <li>Ajoute <strong>Scinder le texte</strong>. Choisis « Entrée du raccourci » et le séparateur « Nouvelles lignes ».</li>
@@ -483,6 +486,7 @@
       </article>
     </div>
     <button id="login" class="primary-button"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3h6v18h-6M3 12h12m-5-5 5 5-5 5"/></svg>Se connecter avec Google</button>
+    <small class="fine">Ton nom et ta dernière activité seront visibles par l’administrateur.</small>
     <p class="fine" id="demo-note" hidden>Simulation sur ce navigateur. Les modifications restent locales. Utilise des données fictives pour tester le profil.</p>
   </section>
 </main>
@@ -507,6 +511,7 @@
     </div>
     
       </section>
+      <a hidden class="primary-button" id="admin-link" href="admin/">Administration</a>
       <section class="profile-card" id="profile-badges"></section>
       <section class="profile-card sync-card">
         <span data-symbol="download" aria-hidden="true"></span>
@@ -639,8 +644,11 @@
   <div id="sheets" aria-hidden="true"></div>
 </template>
 
-<template id="view-apprendre" data-title="L’école de cuisine · Reshipinoto" data-description="Treize ateliers pratiques pour apprendre à cuisiner.">
-<main id="main" class="shell academy"><h1 class="page-title">L’école de cuisine</h1><div id="school" tabindex="-1"></div></main>
+<template id="view-admin" data-title="Administration · Reshipinoto" data-description="Tableau de bord privé">
+<main class="shell academy" id="main"><h1 class="page-title">Administration</h1><section id="ops">Chargement…</section></main>
+</template>
+<template id="view-apprendre" data-title="Apprendre la cuisine · Reshipinoto" data-description="Treize ateliers pratiques pour apprendre à cuisiner.">
+<main id="main" class="shell academy"><h1 class="page-title">Apprendre la cuisine</h1><div id="school" tabindex="-1"></div></main>
 </template>
 <template id="view-monde" data-title="Cuisines du monde · Reshipinoto" data-description="Explore les recettes et techniques par continent.">
 <main class="shell atlas" id="main">

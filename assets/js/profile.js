@@ -38,6 +38,7 @@ if(!user){
   return;
 }
 get('member').hidden=false;
+get('admin-link').hidden=!account.owner||!cloud;
 badges(get('profile-badges'));
 if(!cloud)get('demo-active').hidden=false;
 action('logout',disconnect);

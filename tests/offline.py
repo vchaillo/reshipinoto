@@ -29,12 +29,17 @@ with TemporaryDirectory() as work, sync_playwright() as pw:
         file.write_text(file.read_text().replace('https://www.gstatic.com/firebasejs/11.10.0/',base))
     (path/'firebase-app.js').write_text('export const initializeApp=()=>({});')
     (path/'firebase-auth.js').write_text("""
-    const auth={currentUser:localStorage.signedOut?null:{uid:'alice',displayName:'Alice'},authStateReady:async()=>{}};
+    const auth={currentUser:localStorage.signedOut?null:{uid:'alice',displayName:'Alice',getIdTokenResult:async()=>({claims:{name:'Alice'}})},authStateReady:async()=>{}};
     export const getAuth=()=>auth, onAuthStateChanged=()=>{}, signOut=async()=>{localStorage.signedOut='1';auth.currentUser=null};
     """)
     (path/'firebase-firestore.js').write_text("""
     export const getFirestore=()=>'',doc=(...p)=>p.filter(Boolean).join('/'),collection=doc,query=p=>p,where=()=>null;
     export const onSnapshot=(ref,opts,next)=>{setTimeout(()=>next({metadata:{},docs:[]}),1);return ()=>{}};
+    export const serverTimestamp=()=>({toMillis:()=>Date.now(),toDate:()=>new Date()});
+    const activity={},reports={};
+    export const setDoc=async(k,v)=>{activity[k]=v;};
+    export const addDoc=async(k,v)=>{reports[k+'/test']=v;localStorage.report=v.message;};
+    export const updateDoc=async(k,v)=>{if(reports[k])Object.assign(reports[k],v);};
     const rows=FIXTURE_ROWS;
     const owner=localStorage.admin==='yes';
     const store=JSON.parse(localStorage.fixture||'{}');
@@ -65,6 +70,7 @@ with TemporaryDirectory() as work, sync_playwright() as pw:
     }
     export async function getDocsFromServer(path){
       if(!navigator.onLine)throw Error('offline');
+      if(owner&&['activity','reports'].includes(path))return {docs:Object.entries(path==='reports'?reports:activity).map(([k,v])=>snap(k.split('/')[1],v))};
       if(owner)return {docs:path==='recipes'?Object.entries(store).filter(([k])=>k.startsWith('recipes/')).map(([k,v])=>snap(v.id,v)):[]};
       const personal={...rows[0],name:'Recette privée',ownerId:'alice',status:'private',inBook:true,photo:'assets/images/aioli.webp'};
       return {docs:path==='recipes'?rows.slice(0,-1).map(r=>snap(r.id,{...r,status:'published'})):path==='users/alice/recipes'?[snap('recipe-personal',personal)]:[]};
@@ -135,6 +141,21 @@ with TemporaryDirectory() as work, sync_playwright() as pw:
         assert page.locator('.season-export a').get_attribute('download').endswith(('juin' if period=='6' else 'calendrier')+'.png')
         page.keyboard.press('Escape')
     print('Owner edit, menu and seasonal PNGs passed')
+    page.goto(base+'admin/')
+    page.click('#app-dock button')
+    page.click('#dock-sheet [data-report]')
+    page.fill('.bug-report textarea','Essai admin')
+    page.click('.bug-report .primary-button')
+    expect(page.locator('.bug-report')).to_contain_text('Signalement envoyé')
+    page.keyboard.press('Escape')
+    page.keyboard.press('Escape')
+    page.click('.ops-bar button')
+    expect(page.locator('#ops-list')).to_contain_text('Alice')
+    page.locator('.ops-tabs button').nth(1).click()
+    expect(page.locator('#ops-list')).to_contain_text('Essai admin')
+    page.click('#ops-list button')
+    expect(page.locator('#ops-list')).to_contain_text('Résolu')
+    print('Admin activity, reports and resolution passed')
     page.goto(base+'apprendre/')
     expect(page.locator('.school-list a')).to_have_count(13)
     page.click('.school-hero a')
@@ -233,10 +254,12 @@ with TemporaryDirectory() as work, sync_playwright() as pw:
     for mode in ['dark','light','system']:
         page.click('.dock-tools .theme-picker button')
         assert page.evaluate("localStorage.getItem('reshipinoto.theme')")==mode
-    page.click('[data-report]')
+    page.click('#dock-sheet [data-report]')
     page.fill('.bug-report textarea','Essai')
     page.click('.bug-report .primary-button')
-    expect(page.locator('#dock-sheet output')).to_contain_text('Aucun signalement envoyé')
+    expect(page.locator('#dock-sheet output')).to_contain_text('Signalement envoyé')
+    assert page.evaluate('localStorage.report')=='Essai'
+    page.keyboard.press('Escape')
     page.evaluate("Object.defineProperty(navigator,'share',{configurable:true,value:async data=>window.shared=data})")
     page.click('#dock-sheet [data-send]')
     assert page.evaluate('window.shared.url')==base
