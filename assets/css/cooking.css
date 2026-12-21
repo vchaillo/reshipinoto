@@ -71,3 +71,14 @@ html:has(#cook[open]),body:has(#cook[open]) {overflow:hidden;overscroll-behavior
   .cook-finale h2,.cook-finale .steam path:nth-child(2){animation-delay:.17s}
   .cook-finale p,.cook-finale .steam path:last-child{animation-delay:.32s}
 }
+
+
+/* Clip lateral slide transitions without sacrificing long-step vertical scrolling. */
+#cook-stage,#cook-items{overflow-x:hidden;overflow-y:auto;min-width:0;min-height:0;scrollbar-width:thin;scrollbar-color:var(--border) transparent}
+#cook-stage::-webkit-scrollbar,#cook-items::-webkit-scrollbar{width:7px}
+#cook-stage::-webkit-scrollbar-thumb,#cook-items::-webkit-scrollbar-thumb{background:var(--border);border-radius:10px}
+@media(min-width:1025px){
+  .cook-inner{max-width:1320px;padding-inline:clamp(30px,5vw,75px)}
+  .cook-copy{padding-inline:clamp(12px,2.5vw,38px)}
+  #cook-text{font-size:clamp(1.75rem,3vw,2.8rem)}
+}

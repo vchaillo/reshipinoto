@@ -34,7 +34,7 @@
   <link rel="stylesheet" href="assets/css/print.css?v=night1" data-pages="home connexion profil saisons" media="not all">
   <link rel="stylesheet" href="assets/css/menu.css?v=night1" data-pages="home menu panier connexion profil" media="not all">
   <link rel="stylesheet" href="assets/css/ideas.css?v=compose1" data-pages="carnet" media="not all">
-  <link rel="stylesheet" href="assets/css/cooking.css?v=serve1" data-pages="home" media="not all">
+  <link rel="stylesheet" href="assets/css/cooking.css?v=wide2" data-pages="home" media="not all">
   <link rel="stylesheet" href="assets/css/techniques.css?v=osaka1" data-pages="techniques" media="not all">
   <link rel="stylesheet" href="assets/css/navigation.css?v=author1">
   <link rel="stylesheet" href="assets/css/chefs.css?v=night1" data-pages="home connexion profil carnet saisons" media="not all">
@@ -44,9 +44,9 @@
   <link rel="stylesheet" href="assets/css/book.css?v=offline1">
   <link rel="stylesheet" href="assets/css/exports.css?v=night1">
   <link rel="stylesheet" href="assets/css/planner.css?v=week2" data-pages="menu" media="not all">
-  <link rel="stylesheet" href="assets/css/experience.css?v=world1">
-  <script type="importmap">{"imports":{"./assets/js/account.js?v=flow1":"./assets/js/account.js?v=author1"}}</script>
-  <script type="module" src="assets/js/router.js?v=motion1"></script>
+  <link rel="stylesheet" href="assets/css/experience.css?v=admin2">
+  <script type="importmap">{"imports":{"./assets/js/account.js?v=flow1":"./assets/js/account.js?v=admin2"}}</script>
+  <script type="module" src="assets/js/router.js?v=admin2"></script>
 </head>
 <body>
   <div id="launch-screen" role="status" aria-label="Chargement de Reshipinoto">
@@ -487,7 +487,7 @@
     </div>
     <button id="login" class="primary-button"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3h6v18h-6M3 12h12m-5-5 5 5-5 5"/></svg>Se connecter avec Google</button>
     <small class="fine">Ton nom et ta dernière activité seront visibles par l’administrateur.</small>
-    <p class="fine" id="demo-note" hidden>Simulation sur ce navigateur. Les modifications restent locales. Utilise des données fictives pour tester le profil.</p>
+    <p class="fine" id="demo-note" hidden>Les modifications restent sur cet appareil.</p>
   </section>
 </main>
 </template>
@@ -503,15 +503,17 @@
           <div><h2 id="display-name"></h2><p id="email"></p></div>
           <button id="logout" class="filter" aria-label="Déconnexion"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 4H4v16h6m-1-8h12m-5-5 5 5-5 5"/></svg><span>Déconnexion</span></button>
         </div>
-        <p id="demo-active" class="fine" hidden>Profil de démonstration · Les changements restent sur ce navigateur.</p>
-        <a class="notebook-link" href="carnet/">Mon carnet <svg class="profile-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a><div class="profile-stats">
+        <p id="demo-active" class="fine" hidden>Les modifications restent sur cet appareil.</p>
+        <a hidden class="primary-button" id="admin-link" href="admin/">Administration</a>
+      </section>
+      <section class="profile-card profile-recipes">
+        <h2>Mes recettes</h2><div class="profile-stats">
       <a href="carnet/?scope=saved"><strong id="saved-count">—</strong>Sauvegardées<svg class="profile-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a>
       <a id="created-link"><strong id="created-count">—</strong>Créées<svg class="profile-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a>
       <a href="carnet/?status=drafts" id="waiting-link" hidden><strong id="waiting-count">—</strong>Brouillons<svg class="profile-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a>
     </div>
     
       </section>
-      <a hidden class="primary-button" id="admin-link" href="admin/">Administration</a>
       <section class="profile-card" id="profile-badges"></section>
       <section class="profile-card sync-card">
         <span data-symbol="download" aria-hidden="true"></span>
@@ -757,3 +759,4 @@
 </template>
 </body>
 </html>
+

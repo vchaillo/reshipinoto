@@ -77,6 +77,7 @@ export async function controls(signal,rows){
   refresh();
   let busy=false;
   function open(config){
+    dialog.classList.toggle('book-settings-dialog',config);
     dialog.innerHTML=`<header><h2 id="book-heading">${config?'Paramètres du carnet':'Partager le carnet'}</h2><button aria-label="Fermer">${icon('close')}</button></header>`+
       (config?`<form>
       <label>Titre du carnet<input required maxlength="60" name="title"></label>
@@ -182,3 +183,4 @@ export async function controls(signal,rows){
   share.onclick=()=>open(false);
   return book;
 }
+

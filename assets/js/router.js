@@ -7,7 +7,7 @@ const pages=new Map(Object.entries({
   assiette:'learn',etiquettes:'learn'
 }));
 const aliases={index:'',semaine:'menu',idees:'importer'};
-const load=name=>name==='techniques'?import('./techniques.js?v=osaka1'):name==='menu'?import('./week.js?v=mark2'):name==='home'?import('./app.js?v=motion1'):import('./'+pages.get(name)+'.js?v=motion1');
+const load=name=>name==='techniques'?import('./techniques.js?v=osaka1'):name==='menu'?import('./week.js?v=mark2'):name==='home'?import('./app.js?v=motion1'):import('./'+pages.get(name)+'.js?v=admin2');
 const base=document.querySelector('base');
 base.href=root.href;
 let current,controller,progress,outlet;
@@ -147,7 +147,7 @@ async function boot(){
   install(root);
   progress=document.getElementById('route-progress');
   outlet=document.getElementById('outlet');
-  import('./navigation.js?v=author1').then(activeLinks).catch(console.error);
+  import('./navigation.js?v=admin2').then(activeLinks).catch(console.error);
   document.addEventListener('click',event=>{
     if(event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
     const anchor=event.target.closest?.('a[href]');
@@ -180,3 +180,4 @@ async function boot(){
   await render(route);
 }
 boot().catch(failure);
+

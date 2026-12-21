@@ -524,3 +524,87 @@ html[data-theme=dark] #school .school-hero small{color:var(--accent)}
  .nutri-extra details[open] p,.nutri-extra [role=status]:not(:empty),#ops-list article,.install-app[open] p{animation:soft-rise .26s ease-out}
  .ops-tabs button{transition:background .22s,color .22s}
 }
+
+
+/* Shared desktop content frame; keep narrow reading and sign-in layouts intentional. */
+@media(min-width:1025px){
+  #main.shell:not(.welcome){width:calc(100% - 104px);max-width:1200px}
+  #school{max-width:900px;margin-inline:auto}
+}
+
+/* Segmented administration navigation with the same moving indicator as the notebook. */
+#ops{--ops-gap:clamp(12px,2vw,22px)}
+#ops .ops-tabs{position:relative;isolation:isolate;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:4px;background:var(--cream);border-radius:18px;width:min(100%,560px)}
+#ops .ops-tabs::before{content:'';position:absolute;inset:4px auto 4px 4px;width:calc((100% - 16px)/3);transform:translateX(calc(var(--selected,0) * (100% + 4px)));background:var(--paper);border-radius:14px;box-shadow:0 2px 8px #24181114;z-index:-1}
+#ops .ops-tabs button{display:flex;align-items:center;justify-content:center;gap:6px;min-width:0;min-height:48px;padding:6px 4px;border:0;border-radius:14px;background:transparent;color:var(--muted);font:650 .9rem/1.2 "DM Sans",sans-serif}
+#ops .ops-tabs button[aria-selected=true]{color:var(--accent)}
+#ops .ops-tabs svg{width:18px;height:18px;flex:none}
+#ops .ops-tabs b{font:650 .72rem/1.2 "DM Sans",sans-serif;background:var(--surface,var(--paper));border-radius:20px;padding:3px 6px}
+#ops .ops-bar{margin:var(--ops-gap) 0 12px;gap:12px}
+#ops .ops-bar h2{margin:0;font:650 clamp(1.3rem,3vw,1.8rem)/1.2 var(--serif)}
+.ops-live,.ops-presence{display:inline-flex;align-items:center;gap:6px;font-size:.78rem;color:var(--muted);white-space:nowrap}
+.ops-live i,.ops-presence i{width:7px;height:7px;border-radius:50%;background:currentColor;flex:none}
+.ops-live,.ops-presence.online{color:var(--green,#47764a)}
+.ops-status:empty{display:none}
+.ops-status{color:var(--accent);margin-bottom:10px}
+.ops-search{display:flex;align-items:center;gap:10px;padding:0 15px;min-height:48px;background:var(--surface,var(--paper));border:1px solid var(--border);border-radius:15px;max-width:420px;margin-bottom:var(--ops-gap)}
+.ops-search svg{color:var(--muted);flex:none;width:19px}
+.ops-search input{border:0;background:transparent;color:var(--ink);font:inherit;width:100%;min-width:0;padding:12px 0;outline:none}
+.ops-search:focus-within{border-color:var(--accent)}
+.ops-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--ops-gap);margin-bottom:var(--ops-gap)}
+.ops-metrics>div{display:grid;gap:5px;background:var(--cream);border-radius:20px;padding:clamp(14px,2.4vw,25px)}
+.ops-metrics>div:last-child{background:var(--sage,#e3eedb);color:var(--green,#365330)}
+.ops-metrics strong{font:650 clamp(1.9rem,4vw,2.8rem)/1 var(--serif)}
+.ops-metrics span{font-size:.87rem;font-weight:600}
+.ops-people{background:var(--surface,var(--paper));border:1px solid var(--border);border-radius:20px;padding:4px 16px}
+#ops-list .ops-person{display:flex;align-items:center;gap:12px;margin:0;padding:14px 0;border:0;border-bottom:1px solid var(--border);border-radius:0;background:transparent;animation:none}
+#ops-list .ops-person:last-child{border-bottom:0}
+.ops-avatar{width:43px;height:43px;flex:none;display:grid;place-items:center;border-radius:50%;background:var(--tint,var(--cream));color:var(--accent);font-weight:700}
+.ops-person-info{flex:1;min-width:0;display:grid;gap:3px}
+.ops-person-info span{font-size:.78rem;color:var(--muted)}
+.ops-presence{border-radius:99px;background:var(--cream);padding:5px 9px}
+.ops-presence.online{background:var(--sage,#e3eedb)}
+#ops-list .ops-record{padding:clamp(16px,2vw,25px);animation:none}
+.ops-record header,.ops-actions{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.ops-actions{justify-content:flex-end;margin-top:12px}
+.ops-empty{text-align:center;color:var(--muted);padding:22px}
+#ops [hidden]{display:none!important}
+@media(max-width:420px){#ops .ops-tabs svg{display:none}#ops .ops-tabs button{font-size:.79rem}.ops-person-info span{font-size:.72rem}.ops-person{gap:8px}}
+@media(prefers-reduced-motion:no-preference){#ops .ops-tabs::before{transition:transform .39s cubic-bezier(.25,.78,.26,1)}}
+
+/* Desktop guide dropdown, sourced from the same links as the mobile dock. */
+.desktop-guides{position:relative;flex:none}
+.guides-toggle{width:44px;height:44px;display:grid;place-items:center;border:0;border-radius:50%;background:var(--cream);color:var(--ink)}
+.guides-toggle:is(:hover,[aria-expanded=true]){color:var(--accent);background:var(--tint,var(--cream))}
+.guides-panel{position:absolute;z-index:30;right:0;top:calc(100% + 12px);width:310px;display:grid;gap:3px;padding:8px;border:1px solid var(--border);background:var(--paper);border-radius:20px;box-shadow:0 14px 46px #24181126;transform-origin:top right}
+.guides-panel[hidden]{display:none}
+.masthead .app-header nav .guides-panel a{justify-content:flex-start;min-height:48px;padding:10px 12px;border-radius:12px;gap:12px;width:100%;text-align:left}
+.masthead .app-header nav .guides-panel a:is(:hover,:focus-visible,[aria-current]){background:var(--cream);color:var(--accent)}
+@media(min-width:1025px){.masthead{position:relative;z-index:20}.footer .footer-inner nav{display:none}.footer .footer-inner{min-height:76px;padding-block:1rem}}
+@media(max-width:1024px){.desktop-guides{display:none}}
+@media(prefers-reduced-motion:no-preference){.guides-panel:not([hidden]){animation:guides-enter .23s cubic-bezier(.2,.8,.2,1)}}
+@keyframes guides-enter{from{opacity:0;transform:translateY(-8px) scale(.96)}to{opacity:1;transform:none}}
+
+/* Profile actions and installation card. */
+#member #admin-link{margin-top:16px;border:0;border-radius:16px;text-decoration:none}
+#member .profile-recipes .profile-stats{margin-top:14px}
+#preferences .profile-save button.primary-button{border:0;box-shadow:none}
+#member .install-app{background:var(--surface,var(--paper));border:1px solid var(--border);border-radius:20px;padding:16px;margin:0}
+#member .install-app summary{display:flex;align-items:center;gap:12px;padding:0;list-style:none}
+#member .install-app summary::-webkit-details-marker{display:none}
+.install-app-icon{width:44px;height:44px;display:grid;place-items:center;border-radius:13px;background:var(--tint,var(--cream));color:var(--accent);flex:none}
+.install-app summary strong,.install-app summary small{display:block}
+.install-app summary small{font-size:.75rem;color:var(--muted);font-weight:400;margin-top:4px}
+.install-chevron{margin-left:auto;color:var(--muted);display:flex}
+.install-app[open] .install-chevron{transform:rotate(90deg)}
+.install-app .primary-button{width:100%;margin-top:12px;border:0}
+@media(prefers-reduced-motion:no-preference){.install-chevron{transition:transform .25s ease}.install-app[open] p{animation:soft-rise .3s ease-out}}
+@media(min-width:1025px){
+  #main .book-settings-dialog{width:min(760px,calc(100vw - 64px));max-width:760px;padding:26px}
+  #main .book-settings-dialog form:not([hidden]){grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 20px}
+  .book-settings-dialog form>fieldset,.book-settings-dialog form>.book-option,.book-settings-dialog form>button{grid-column:1/-1}
+}
+
+.ops-live.disconnected{color:var(--muted)}
+
+#ops .primary-button{margin:0;border:0;border-radius:999px;min-height:44px}

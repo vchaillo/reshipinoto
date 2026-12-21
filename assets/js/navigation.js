@@ -46,13 +46,32 @@ if(!account.user){
   nav.prepend(navLink('carnet/','Mon carnet'));
 }
 
-nav.prepend(navLink('monde/','Cuisines du monde'));
+
 for(const link of document.querySelectorAll('.masthead nav a')){
   const svg=link.querySelector('svg');
   if(svg)svg.outerHTML=icon(link.getAttribute('href')==='connexion/'?'profil/':link.getAttribute('href'));
 }
 
 installDock(nav,navLink,account);
+const guides=document.createElement('div');
+guides.className='desktop-guides';
+guides.innerHTML=`<button type="button" class="guides-toggle" aria-label="Guides de cuisine" aria-expanded="false" aria-controls="desktop-guides-panel">${icon('more')}</button><div id="desktop-guides-panel" class="guides-panel" inert hidden></div>`;
+const toggle=guides.querySelector('button'),guidePanel=guides.querySelector('.guides-panel');
+document.querySelectorAll('.footer nav a').forEach(link=>guidePanel.append(link.cloneNode(true)));
+nav.append(guides);
+function setGuides(open,focus=false){
+  toggle.setAttribute('aria-expanded',String(open));
+  guidePanel.hidden=!open;
+  guidePanel.inert=!open;
+  if(focus)toggle.focus();
+}
+toggle.onclick=()=>setGuides(toggle.getAttribute('aria-expanded')!=='true');
+document.addEventListener('pointerdown',e=>{if(!guides.contains(e.target))setGuides(false);});
+document.addEventListener('focusin',e=>{if(!guides.contains(e.target))setGuides(false);});
+guides.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();setGuides(false,true);}});
+guidePanel.addEventListener('click',e=>{if(e.target.closest('a'))setGuides(false);});
+window.addEventListener('routechange',()=>setGuides(false));
+matchMedia('(max-width: 1024px)').addEventListener('change',()=>setGuides(false));
 if(account.user)import('./account.js?v=flow1').then(m=>m.trackActivity?.());
 document.querySelector('.footer-inner').append(document.getElementById('dock-sheet').querySelector('[data-report]').cloneNode(true));
 const feedback=document.querySelector('.footer-inner [data-report]');
@@ -67,17 +86,17 @@ if(['en','es','it'].includes(localStorage.getItem('reshipinoto.language'))){
 const standalone=matchMedia('(display-mode: standalone)');
 function showInstall(){
   const target=document.querySelector('#member .profile-summary');
-  if(!target||target.querySelector('.install-app')||standalone.matches||navigator.standalone)return;
+  if(!target||document.querySelector('.install-app')||standalone.matches||navigator.standalone)return;
   const panel=document.createElement('details');
   panel.className='install-app';
-  panel.innerHTML=`<summary>Installer l’application</summary>
+  panel.innerHTML=`<summary><span class="install-app-icon">${icon('download')}</span><span><strong>Installer Reshipinoto</strong><small>Accès direct depuis ton écran d’accueil</small></span><span class="install-chevron">${icon('next')}</span></summary>
     <p><strong>iPhone ou iPad</strong> · Dans Safari, touche Partager puis « Sur l’écran d’accueil ». Active « Ouvrir comme app web » si proposé et confirme avec Ajouter.</p>
     <p><strong>Android</strong> · Dans Chrome, ouvre ⋮ puis « Ajouter à l’écran d’accueil » et « Installer ».</p>`;
-  target.append(panel);
+  target.after(panel);
   const offer=()=>{
     if(!window.installOffer||panel.querySelector('button'))return;
     const button=document.createElement('button');
-    button.className='filter';button.textContent='Installer maintenant';
+    button.className='primary-button';button.textContent='Installer maintenant';
     button.onclick=async()=>{
       const offer=window.installOffer;
       if(!offer)return;
@@ -87,8 +106,10 @@ function showInstall(){
     panel.querySelector('summary').after(button);
   };
   panel.ontoggle=offer;
+  window.addEventListener('beforeinstallprompt',()=>queueMicrotask(offer),{once:true});
   offer();
 }
 window.addEventListener('route-rendered',showInstall);
 window.addEventListener('appinstalled',()=>document.querySelector('.install-app')?.remove());
 showInstall();
+
