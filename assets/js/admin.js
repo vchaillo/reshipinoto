@@ -19,14 +19,13 @@ export async function mount(signal){
   const date=t=>t?.toDate?.().toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short'})||'—';
   const millis=t=>t?.toMillis?.()||0;
   const active=item=>Date.now()-millis(item.seen)<300000;
-  let tab=0,busy=false,search='',visibleRows=[];
+  let tab=0,busy=false,visibleRows=[];
   const data=Array(3).fill(undefined),connected=Array(3).fill(false);
   host.innerHTML=`<div class="ops-tabs" role="tablist" aria-label="Administration">${titles.map((t,i)=>`<button id="ops-tab-${i}" role="tab" aria-controls="ops-panel">${icon(keys[i])}<span>${t}</span><b>…</b></button>`).join('')}</div>
     <div class="tab-stage ops-stage"><section id="ops-panel" role="tabpanel"><div class="ops-bar"><h2></h2><span class="ops-live" hidden><i></i> En direct</span></div>
-    <p class="ops-status" role="status"></p><div class="ops-search" hidden><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg><input type="search" aria-label="Rechercher un compte" placeholder="Rechercher un compte"></div><div id="ops-list" class="ops-list"></div></section></div>`;
+    <p class="ops-status" role="status"></p><div id="ops-list" class="ops-list"></div></section></div>`;
   const tabs=[...host.querySelectorAll('[role=tab]')],list=host.querySelector('#ops-list');
   const panel=host.querySelector('#ops-panel'),status=host.querySelector('[role=status]');
-  const searchBox=host.querySelector('.ops-search'),input=searchBox.querySelector('input');
   const live=host.querySelector('.ops-live');
   function updateTabs(){
     host.querySelector('.ops-tabs').style.setProperty('--selected',tab);
@@ -44,18 +43,15 @@ export async function mount(signal){
     live.hidden=!Array.isArray(rows);
     live.classList.toggle('disconnected',!connected[tab]);
     live.lastChild.textContent=connected[tab]?' En direct':' Données en cache';
-    searchBox.hidden=tab!==0||!rows?.length;
     if(rows===undefined){list.textContent='Chargement…';return;}
     if(rows===null){list.textContent='Lecture indisponible. Vérifie ta connexion.';return;}
     if(tab===0){
-      const people=rows.slice().sort((a,b)=>millis(b.seen)-millis(a.seen));
-      const filtered=people.filter(r=>(r.name||'Membre').toLocaleLowerCase('fr').includes(search.toLocaleLowerCase('fr'))||r.id.toLowerCase().includes(search.toLowerCase()));
-      list.innerHTML=`<div class="ops-metrics"><div><strong>${people.length}</strong><span>Comptes recensés</span></div><div><strong>${people.filter(active).length}</strong><span>Actifs ces 5 dernières minutes</span></div></div>
-        <div class="ops-people">${filtered.map(r=>{
+      const people=rows.slice().sort((a,b)=>Number(active(b))-Number(active(a))||millis(b.seen)-millis(a.seen)||(a.name||'').localeCompare(b.name||'','fr'));
+      list.innerHTML=`<div class="ops-people">${people.map(r=>{
           const name=r.name||'Membre';
           const initials=name.trim().split(/\s+/).slice(0,2).map(s=>Array.from(s)[0]||'').join('').toUpperCase();
-          return `<article class="ops-person"><span class="ops-avatar">${escape(initials||'M')}</span><div class="ops-person-info"><strong>${escape(name)}</strong><span>Dernière activité · ${date(r.seen)}</span></div><span class="ops-presence ${active(r)?'online':''}"><i></i>${active(r)?'Actif':'Inactif'}</span></article>`;
-        }).join('')||'<p class="ops-empty">'+(people.length?'Aucun résultat.':'Aucun compte recensé.')+'</p>'}</div>`;
+          return `<article class="ops-person"><span class="ops-avatar">${escape(initials||'M')}</span><div class="ops-person-info"><strong>${escape(name)}</strong><span>${r.name?'Dernière activité · '+date(r.seen):'UID · '+escape(r.id)}</span></div><span class="ops-presence ${active(r)?'online':''}" title="Présence estimée sur les cinq dernières minutes"><i></i>${active(r)?'Actif':'Inactif'}</span></article>`;
+        }).join('')||'<p class="ops-empty">Aucun compte recensé.</p>'}</div>`;
       return;
     }
     visibleRows=rows.slice();
@@ -97,7 +93,6 @@ export async function mount(signal){
       if(next!==undefined){e.preventDefault();select(next,true);}
     };
   });
-  input.oninput=()=>{search=input.value;draw();};
   function lock(value){
     busy=value;
     host.querySelectorAll('button').forEach(button=>button.disabled=value);
@@ -108,6 +103,7 @@ export async function mount(signal){
     const row=visibleRows[+button.dataset.item];
     if(!row)return;
     lock(true);
+    status.textContent='';
     try{
       if(tab===1)await resolveReport(row.id,!row.resolved);
       else{
@@ -115,7 +111,7 @@ export async function mount(signal){
         if(!await ask(action+' « '+row.recipe.name+' » ?',action)||signal.aborted)return;
         await decide(row,accept,await loadBook());
       }
-      if(!signal.aborted)status.textContent='Modification enregistrée.';
+      if(!signal.aborted&&tab===2)status.textContent='Modification enregistrée.';
     }catch{if(!signal.aborted)status.textContent='Action non confirmée. Réessaie dans un instant.';}
     finally{if(!signal.aborted){draw();lock(false);}}
   };

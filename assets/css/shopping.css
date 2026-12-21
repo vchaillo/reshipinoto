@@ -32,14 +32,19 @@
 #portions button:last-child {color:var(--accent);background:none}
 #portions button:disabled {opacity:.4}
 #progress {width:100%;height:.65rem;accent-color:#406244;margin-block:1rem}
-#groceries {columns:2;column-gap:2rem;margin-bottom:1.5rem}
+#groceries {margin-bottom:1.5rem;overflow-anchor:none;overflow-x:clip}
+.cart-lines {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:2rem}
+.cart-lines[hidden]{display:none}
+#groceries-checked:not([hidden]){margin-top:14px;border-top:1px solid var(--border)}
+#groceries-pending[hidden]+#groceries-checked{margin-top:0;border-top:0}
+#groceries label.is-checked{color:var(--muted)}
 #groceries label {display:flex;gap:.8rem;align-items:start;break-inside:avoid;padding:13px 0;border-bottom:1px dotted var(--border);cursor:pointer;overflow-wrap:anywhere;font-weight:500}
 #groceries input:checked+span {text-decoration:line-through;color:var(--muted)}
 #plain {resize:vertical;min-height:80px}
 #share .filter {display:inline-flex;align-items:center;min-height:44px}
 #export-info {color:var(--green,#406244)}
 @media(max-width:680px){
- #groceries {columns:1}
+ .cart-lines {grid-template-columns:1fr}
  .plan-dialog {padding:16px}
  .plan-dialog .filter {padding:.5rem .7rem}
  .plan-dialog .primary-button {padding:.7rem 1rem}
@@ -73,3 +78,35 @@
 #shortcut-help li {margin:6px 0}
 
 #export-info:empty {display:none}
+
+
+/* Cart header and estimated budget use the recipe toolbar's quiet surface. */
+#main .cart-title h1{flex:1;min-width:0}
+#main .cart-title .cart-share:not([hidden]){
+  display:grid;place-items:center;flex:none;width:44px;height:44px;min-height:44px;
+  padding:0;background:var(--surface,var(--paper));color:var(--ink)
+}
+#main .cart-title .cart-share svg{width:21px;height:21px}
+#main .cart-title .cart-share:hover{color:var(--accent);border-color:var(--accent)}
+#sources .cart-source-inner{display:flow-root}
+#cart-budget{
+  display:flex;align-items:center;justify-content:flex-start;gap:12px;
+  padding:clamp(14px,2.4vw,25px);border:1px solid var(--border);
+  background:var(--surface,var(--paper));border-radius:20px
+}
+.cart-budget-icon{
+  display:grid;place-items:center;width:48px;height:48px;flex:none;
+  background:var(--cream);color:var(--accent);border-radius:16px
+}
+.cart-budget-icon svg{width:25px;height:25px}
+.cart-budget-main{display:grid;gap:4px;flex:1;min-width:0}
+#cart-budget .cart-budget-main span{font-size:.83rem;color:var(--muted);font-weight:600}
+#cart-budget .cart-budget-main strong{font:650 clamp(1.55rem,4vw,2.35rem)/1.14 var(--serif);font-variant-numeric:tabular-nums;color:var(--ink)}
+#cart-budget .cart-budget-share{margin-left:auto;background:var(--cream);color:var(--muted);border-radius:100px;padding:7px 10px;font-size:.81rem;white-space:nowrap}
+#cart-budget small{padding-left:60px;font-size:.8rem}
+@media(max-width:420px){
+  #cart-budget{gap:9px}
+  .cart-budget-icon{width:40px;height:40px;border-radius:13px}
+  #cart-budget .cart-budget-share{font-size:.75rem;padding:6px 8px}
+  #cart-budget small{padding-left:49px}
+}

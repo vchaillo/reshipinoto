@@ -1,6 +1,7 @@
 import { decorate, printOnly } from './exports.js';
 import { ask } from './dialogs.js';
 import { groceries } from './groceries.js';
+import { icon } from './ink.js';
 import { euros } from './budget.js?v=prices1';
 import { estimate, priceLine } from './estimates.js';
 import { readCart, persist, shoppingList } from './cart.js?v=flow1';
@@ -14,6 +15,93 @@ const node=(tag,text)=>{
 };
 let cart=readCart();
 let lines=[];
+let lineNodes=new Map();
+const rowMoves=new Map();
+const motionAllowed=()=>matchMedia('(prefers-reduced-motion: no-preference)').matches;
+const sources=el('sources'),summary=el('source-count'),sourceBody=sources.querySelector('.cart-source-body');
+let expanded=sources.open,sourceMotion;
+// Animate the actual height in both directions. Keep details open until the
+// closing animation finishes so Safari and older browsers can animate it too.
+function finishSources(open){
+  sources.open=open;
+  sourceBody.inert=!open;
+  sourceBody.style.removeProperty('height');
+  sourceBody.style.removeProperty('overflow');
+  sourceMotion=null;
+}
+summary.onclick=event=>{
+  event.preventDefault();
+  expanded=!expanded;
+  const from=sources.open?sourceBody.getBoundingClientRect().height:0;
+  sourceMotion?.cancel();
+  sources.dataset.expanded=String(expanded);
+  summary.setAttribute('aria-expanded',String(expanded));
+  if(!motionAllowed()||!sourceBody.animate){finishSources(expanded);return;}
+  sources.open=true;
+  sourceBody.inert=!expanded;
+  sourceBody.style.overflow='hidden';
+  sourceBody.style.height=from+'px';
+  const to=expanded?sourceBody.firstElementChild.getBoundingClientRect().height:0;
+  const animation=sourceBody.animate([{height:from+'px',opacity:from===0?.45:1},{height:to+'px',opacity:expanded?1:.45}],
+    {duration:340,easing:'cubic-bezier(.22,.75,.22,1)',fill:'forwards'});
+  sourceMotion=animation;
+  animation.onfinish=()=>{
+    if(sourceMotion!==animation)return;
+    animation.cancel();
+    finishSources(expanded);
+  };
+};
+sources.dataset.expanded=String(expanded);
+summary.setAttribute('aria-expanded',String(expanded));
+el('export').innerHTML=icon('share');
+function cancelRowMoves(){
+  rowMoves.forEach(animation=>animation.cancel());
+  rowMoves.clear();
+}
+signal.addEventListener('abort',()=>{
+  sourceMotion?.cancel();
+  cancelRowMoves();
+},{once:true});
+// A resize can change the number of grid columns mid-flight.
+window.addEventListener('resize',cancelRowMoves,{signal});
+
+// Keep the existing checkbox elements and animate their change in layout
+// position (FLIP), including when a row moves between the two desktop grids.
+function reorderLines(animate=false){
+  const pending=el('groceries-pending'),checked=el('groceries-checked');
+  const focus=document.activeElement;
+  const useMotion=animate&&motionAllowed();
+  const first=new Map();
+  if(useMotion)for(const label of lineNodes.values()){
+    if(label.isConnected)first.set(label,label.getBoundingClientRect());
+  }
+  cancelRowMoves();
+  const done=new Set(cart.checked),remainingRows=[],doneRows=[];
+  for(const [text,label] of lineNodes){
+    const isDone=done.has(text);
+    label.classList.toggle('is-checked',isDone);
+    label.querySelector('input').checked=isDone;
+    (isDone?doneRows:remainingRows).push(label);
+  }
+  pending.replaceChildren(...remainingRows);
+  checked.replaceChildren(...doneRows);
+  pending.hidden=!remainingRows.length;
+  checked.hidden=!doneRows.length;
+  if(focus?.isConnected&&focus.closest('#groceries'))focus.focus({preventScroll:true});
+  if(!useMotion)return;
+  for(const label of lineNodes.values()){
+    const previous=first.get(label);
+    if(!previous||!label.animate)continue;
+    const next=label.getBoundingClientRect();
+    const x=previous.left-next.left,y=previous.top-next.top;
+    if(Math.abs(x)+Math.abs(y)<1)continue;
+    const animation=label.animate([{transform:'translate('+x+'px,'+y+'px)'},{transform:'none'}],
+      {duration:390,easing:'cubic-bezier(.22,.75,.22,1)'});
+    rowMoves.set(label,animation);
+    animation.onfinish=()=>{if(rowMoves.get(label)===animation)rowMoves.delete(label);};
+  }
+}
+
 function save() {
   const valid=new Set(shoppingList(cart.entries));
   cart.checked=cart.checked.filter(text=>valid.has(text));
@@ -21,7 +109,9 @@ function save() {
     cart=readCart();
     el('issue').textContent='Impossible de sauvegarder les modifications.';
     draw();
+    return false;
   }
+  return true;
 }
 function progress() {
   const count=cart.checked.length;
@@ -42,9 +132,22 @@ function defaultSplit() {
 }
 function drawBudget() {
   const result = estimate(cart.entries.map(cartItem));
-  const label = result.missing ? 'Sous-total estimé' : 'Total estimé';
-  el('cart-budget').replaceChildren(node('strong',label),node('span',priceLine(result, cart.split || defaultSplit())));
-  if (result.missing) el('cart-budget').append(node('small',result.missing+' sans estimation · hors total'));
+  const label = result.missing&&result.priced ? 'Sous-total estimé' : 'Total estimé';
+  const main=node('div','');
+  main.className='cart-budget-main';
+  main.append(node('span',label),node('strong',result.priced?'≈ '+euros(result.total):'Prix indisponible'));
+  const glyph=node('div','');
+  glyph.className='cart-budget-icon';
+  glyph.innerHTML=icon('coin');
+  const value=el('cart-budget');
+  value.replaceChildren(glyph,main);
+  const people=cart.split||defaultSplit();
+  if(people&&result.priced){
+    const share=node('span',euros(result.total/people)+' / pers.');
+    share.className='cart-budget-share';
+    value.append(share);
+  }
+  if(result.missing)value.append(node('small',result.missing+' sans estimation · hors total'));
 }
 el('split').oninput = e => {
   if (!e.target.validity.valid) return;
@@ -56,6 +159,7 @@ function draw() {
   const empty=!cart.entries.length;
   el('contents').hidden=empty;
   el('empty-cart').hidden=empty;
+  el('export').hidden=empty;
   el('no-cart').hidden=!empty;
   if(empty){ el('cart-budget').replaceChildren(); return; }
   el('split').value = cart.split || '';
@@ -101,7 +205,7 @@ function draw() {
   const rows=groceries(cart.entries);
   lines=rows.map(row=>row.text);
   cart.checked=cart.checked.filter(text=>lines.includes(text));
-  el('groceries').replaceChildren(...rows.map(({text,cost})=>{
+  lineNodes=new Map(rows.map(({text,cost})=>{
     const label=node('label','');
     const box=document.createElement('input');
     box.type='checkbox';
@@ -109,14 +213,14 @@ function draw() {
     box.onchange=()=>{
       cart.checked=cart.checked.filter(x=>x!==text);
       if(box.checked)cart.checked.push(text);
-      save();
-      progress();
+      if(save()){reorderLines(true);progress();}
     };
     const price=node('small',cost===null?'—':cost<.005?'< 0,01 €':'≈ '+euros(cost));
     price.title=cost===null?'Quantité ou tarif indisponible':'Coût estimé de la quantité indiquée';
     label.append(box,node('span',text),price);
-    return label;
+    return [text,label];
   }));
+  reorderLines();
   progress();
 }
 let rawText='';
@@ -186,3 +290,4 @@ draw();
 
 
 }
+
