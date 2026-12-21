@@ -1,0 +1,20 @@
+    match /activity/{uid} {
+      allow read: if owner();
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['name','seen'])
+        && request.resource.data.name == request.auth.token.get('name','')
+        && request.resource.data.seen == request.time;
+    }
+    match /reports/{id} {
+      allow read: if owner();
+      allow create: if request.auth != null
+        && request.resource.data.keys().hasOnly(['uid','name','message','page','created','resolved'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.name == request.auth.token.get('name','')
+        && request.resource.data.message is string
+        && request.resource.data.message.size() > 0 && request.resource.data.message.size() <= 1200
+        && request.resource.data.page is string && request.resource.data.page.size() <= 100
+        && request.resource.data.created == request.time && request.resource.data.resolved == false;
+      allow update: if owner() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['resolved'])
+        && request.resource.data.resolved is bool;
+    }

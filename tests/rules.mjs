@@ -1,6 +1,6 @@
 import {readFileSync} from 'node:fs';
 import {initializeTestEnvironment,assertFails,assertSucceeds} from '@firebase/rules-unit-testing';
-import {writeBatch,collection,query,getDocs,where,getDoc,doc,setDoc,updateDoc,deleteDoc} from 'firebase/firestore';
+import {serverTimestamp,writeBatch,collection,query,getDocs,where,getDoc,doc,setDoc,updateDoc,deleteDoc} from 'firebase/firestore';
 const rules=readFileSync('firestore.rules','utf8').replace('REMPLACER_PAR_MON_UID','admin');
 const env=await initializeTestEnvironment({projectId:'demo-reshipinoto',firestore:{rules}});
 const [admin,writer,other]=['admin','writer','other'].map(uid=>env.authenticatedContext(uid).firestore());
@@ -100,5 +100,26 @@ try{
   await assertSucceeds(deleteDoc(ref(admin)));
   await assertFails(setDoc(ref(writer),recipe));
   console.log('Admin-only writes, diets and public reads passed');
+  const actor=env.authenticatedContext('actor',{name:'Alice'}).firestore();
+  const presence={name:'Alice',seen:serverTimestamp()};
+  await assertSucceeds(setDoc(doc(actor,'activity/actor'),presence));
+  await assertFails(setDoc(doc(actor,'activity/other'),presence));
+  await assertFails(setDoc(doc(actor,'activity/actor'),{...presence,name:'Other'}));
+  const report={uid:'actor',name:'Alice',page:'/panier/',message:'Test',created:serverTimestamp(),resolved:false};
+  await assertSucceeds(setDoc(doc(actor,'reports/example'),report));
+  await assertFails(setDoc(doc(publicDb,'reports/anon'),report));
+  await assertFails(setDoc(doc(actor,'reports/other'),{...report,uid:'other'}));
+  for(const name of ['reports','activity']){
+    await assertFails(getDocs(collection(actor,name)));
+    await assertFails(getDocs(collection(other,name)));
+    await assertFails(getDocs(collection(publicDb,name)));
+    await assertSucceeds(getDocs(collection(admin,name)));
+  }
+  await assertFails(getDoc(doc(actor,'reports/example')));
+  await assertFails(updateDoc(doc(actor,'reports/example'),{resolved:true}));
+  await assertFails(updateDoc(doc(admin,'reports/example'),{message:'Changed'}));
+  await assertSucceeds(updateDoc(doc(admin,'reports/example'),{resolved:true}));
+  console.log('Private activity and report rules passed');
 }finally{await env.cleanup();}
+
 

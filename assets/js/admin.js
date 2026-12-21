@@ -31,7 +31,7 @@ export async function mount(signal){
     });
     host.querySelector('h2').textContent=['Dernière activité','Signalements','À valider'][tab];
     if(!rows){
-      list.innerHTML='<p>Lecture impossible. Vérifie la connexion et les règles Firestore.</p>';
+      list.innerHTML='<p>Lecture impossible. Vérifie la connexion et les règles Firestore.</p><a href="https://github.com/vchaillo/reshipinoto/blob/main/admin-access.rules" target="_blank" rel="noopener">Voir les règles complémentaires ↗</a>';
       return;
     }
     if(!rows.length){list.textContent=['Aucun compte recensé.','Aucun signalement.','Aucune recette en attente.'][tab];return;}
