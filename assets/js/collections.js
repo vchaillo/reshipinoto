@@ -1,6 +1,6 @@
-import {icon} from './ink.js?v=tiles1';
-import {cover,escape} from './recipe-view.js?v=rice1';
-import {ask,prepareSheet,dismissSheet} from './dialogs.js';
+import {icon} from './ink.js?v=compat1';
+import {cover,escape} from './recipe-view.js?v=compat1';
+import {ask,prepareSheet,dismissSheet} from './dialogs.js?v=compat1';
 
 const fold=value=>value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replaceAll('œ','oe');
 export function featured(recipes){

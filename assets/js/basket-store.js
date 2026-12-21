@@ -1,4 +1,4 @@
-import {readPlan,savePlan} from './account.js?v=flow1';
+import {readPlan,savePlan} from './account.js?v=compat1';
 export function readCart(){
   try{
     const saved=readPlan('basket');
@@ -13,3 +13,4 @@ export function persist(cart){
     return true;
   }catch{return false;}
 }
+

@@ -1,6 +1,6 @@
-import { annotate } from './glossary.js?v=flow1';
-import { escape } from './recipe-view.js?v=ink1';
-import { icon } from './ink.js';
+import { annotate } from './glossary.js?v=compat1';
+import { escape } from './recipe-view.js?v=compat1';
+import { icon } from './ink.js?v=compat1';
 const plain=text=>text.replace(/\[([^\]]+)\]\([^)]+\)/g,'$1').trim();
 
 export function cookingSteps(recipe){

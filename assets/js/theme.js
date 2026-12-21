@@ -33,7 +33,8 @@
     apply(value);
     try{localStorage.setItem(key,value);}catch{/* Session only */}
   };
-  system.addEventListener('change', () => apply(mode));
+  if(system.addEventListener)system.addEventListener('change', () => apply(mode));
+  else system.addListener(() => apply(mode));
   window.addEventListener('storage', e => { if (!e.key || e.key === key) restore(); });
   window.addEventListener('pageshow', restore);
   window.installThemePicker = () => {
@@ -59,7 +60,8 @@
       (sheet && compact.matches ? sheet.querySelector('.dock-tools') : footer).prepend(picker);
     }
     picker.onclick = event => event.stopPropagation();
-    compact.addEventListener('change', placePicker);
+    if(compact.addEventListener)compact.addEventListener('change', placePicker);
+    else compact.addListener(placePicker);
     placePicker();
     apply(mode);
   };

@@ -1,17 +1,17 @@
-import { account,mealScheduled } from './account.js?v=flow1';
-import { readCart,addItems } from './cart.js?v=flow1';
-import { openCalendar } from './recipe-calendar.js';
-import { openMenu } from './meal-menu.js?v=export1';
-import {shareText} from './notebook.js?v=discover3';
-import {prepareSheet,dismissSheet} from './dialogs.js';
-import { minutes, duration, shortDescription } from './prep.js';
-import { icon } from './ink.js';
-import { suggestMeal, sequence as coreSequence, alternatives } from './single-meal.js?v=prep1';
-import { seasonalRecipes } from './catalog.js?v=season2';
-import { warning } from './preferences.js';
-import {preferredDiet} from './diet.js?v=book2';
-import { budget, euros, budgetBadge } from './budget.js?v=discover3';
-import { escape, cover } from './recipe-view.js?v=rice1';
+import { account,mealScheduled } from './account.js?v=compat1';
+import { readCart,addItems } from './cart.js?v=compat1';
+import { openCalendar } from './recipe-calendar.js?v=compat1';
+import { openMenu } from './meal-menu.js?v=compat1';
+import {shareText} from './notebook.js?v=compat1';
+import {prepareSheet,dismissSheet} from './dialogs.js?v=compat1';
+import { minutes, duration, shortDescription } from './prep.js?v=compat1';
+import { icon } from './ink.js?v=compat1';
+import { suggestMeal, sequence as coreSequence, alternatives } from './single-meal.js?v=compat1';
+import { seasonalRecipes } from './catalog.js?v=compat1';
+import { warning } from './preferences.js?v=compat1';
+import {preferredDiet} from './diet.js?v=compat1';
+import { budget, euros, budgetBadge } from './budget.js?v=compat1';
+import { escape, cover } from './recipe-view.js?v=compat1';
 
 // Keep the catalogue categories and the picker positions aligned with saved meals.
 export const mealCategories=['Apéritifs','Entrées','Plats','Desserts'];

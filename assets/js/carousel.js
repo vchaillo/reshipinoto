@@ -1,4 +1,4 @@
-import { escape } from './recipe-view.js?v=spa1';
+import { escape } from './recipe-view.js?v=compat1';
 
 let lastFeatured;
 export function carousel(items,signal) {
@@ -92,3 +92,4 @@ export function carousel(items,signal) {
   link.onclick=e=>{if(suppressClick && e.detail)e.preventDefault();};
   if(typeof matchMedia==='function')autoplay(!reduced);
 }
+

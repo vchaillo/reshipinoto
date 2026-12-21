@@ -1,4 +1,4 @@
-import { groups } from '../../data/groups.js';
+import { groups } from '../../data/groups.js?v=compat1';
 
 export const families = {produce:'Fruits et légumes',protein:'Protéines',starch:'Féculents'};
 export const sides = {
@@ -31,3 +31,4 @@ export function hint(ids) {
 export function recipeBalance(recipe) {
   return recipe.incomplete ? '' : '<div class="balance">'+hint([recipe.id])+'<br><a href="menu/?recipe='+encodeURIComponent(recipe.id)+'">Ajouter à ma semaine →</a></div>';
 }
+

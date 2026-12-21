@@ -1,4 +1,4 @@
-import { pageActions } from './exports.js';
+import { pageActions } from './exports.js?v=compat1';
 const el=id=>document.getElementById(id);
 
 // Use the browser's actual line breaks, font metrics and column positions.
@@ -109,3 +109,4 @@ export function sharing(){
   }
   return {reset,refresh};
 }
+

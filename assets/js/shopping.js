@@ -1,11 +1,11 @@
-import {createCartShare} from './account.js?v=flow1';
-import { decorate } from './exports.js';
-import { ask,prepareSheet,dismissSheet } from './dialogs.js';
-import { groceries } from './groceries.js';
-import { icon } from './ink.js';
-import { euros } from './budget.js?v=prices1';
-import { estimate, priceLine } from './estimates.js';
-import { readCart, persist, shoppingList } from './cart.js?v=flow1';
+import {createCartShare} from './account.js?v=compat1';
+import { decorate } from './exports.js?v=compat1';
+import { ask,prepareSheet,dismissSheet } from './dialogs.js?v=compat1';
+import { groceries } from './groceries.js?v=compat1';
+import { icon } from './ink.js?v=compat1';
+import { euros } from './budget.js?v=compat1';
+import { estimate, priceLine } from './estimates.js?v=compat1';
+import { readCart, persist, shoppingList } from './cart.js?v=compat1';
 
 export async function mount(signal,navigate) {
 const el=id=>document.getElementById(id);

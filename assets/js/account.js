@@ -1,8 +1,8 @@
-import {shoppingList} from './groceries.js';
-import {readCache,saveCache,clearMember,readOnly,markOffline} from './offline.js';
-import { firebaseConfig } from './firebase-config.js';
-import { chefFor } from './chefs.js?v=flow1';
-import { localRecipes } from './local-recipes.js?v=dates1';
+import {shoppingList} from './groceries.js?v=compat1';
+import {readCache,saveCache,clearMember,readOnly,markOffline} from './offline.js?v=compat1';
+import { firebaseConfig } from './firebase-config.js?v=compat1';
+import { chefFor } from './chefs.js?v=compat1';
+import { localRecipes } from './local-recipes.js?v=compat1';
 
 export const cloud=Boolean(firebaseConfig && typeof window!=='undefined' && window.document);
 const demoKey='reshipinoto.demo';
@@ -869,7 +869,7 @@ export async function warmData(){
   const notebook=warmMember();
   const rows=await catalog();
   if(readOnly())return;
-  const {featured}=await import('./collections.js?v=booknext1');
+  const {featured}=await import('./collections.js?v=compat1');
   await Promise.all([siteGroups(featured(rows)),notebook]);
 }
 async function readBookState(rows){
@@ -911,7 +911,7 @@ async function readBookState(rows){
     for(const row of rows)if(mine(row)){row.inBook=included.has(row.id);migratedMembership.set(row.id,row.inBook);}
   }
   if(rows&&account.owner){
-    const {featured}=await import('./collections.js?v=booknext1');
+    const {featured}=await import('./collections.js?v=compat1');
     const defaults=await siteGroups(featured(rows.filter(r=>r.status==='published')));
     data=await api.runTransaction(db,async tx=>{
       const current=(await tx.get(ref)).data();

@@ -1,8 +1,8 @@
-import {icon} from './ink.js?v=tiles1';
-import {prepareSheet,dismissSheet} from './dialogs.js';
-import { suggestChefs } from './chefs.js';
-import { toRecipe, readIdeas } from './local-recipes.js?v=chef1';
-import { renderRecipe } from './recipe-view.js?v=spa1';
+import {icon} from './ink.js?v=compat1';
+import {prepareSheet,dismissSheet} from './dialogs.js?v=compat1';
+import { suggestChefs } from './chefs.js?v=compat1';
+import { toRecipe, readIdeas } from './local-recipes.js?v=compat1';
+import { renderRecipe } from './recipe-view.js?v=compat1';
 
 export function createEditor(signal) {
 const get=id=>document.getElementById(id);

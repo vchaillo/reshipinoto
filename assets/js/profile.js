@@ -1,11 +1,11 @@
-import {award,badges} from './awards.js';
-import {icon} from './ink.js';
+import {award,badges} from './awards.js?v=compat1';
+import {icon} from './ink.js?v=compat1';
 const symbols={
   leaf:'M4 20C2 4 14 8 21 3c0 11-2 17-13 16M3 22l12-12M10 15l4 .5',
   sprout:'M12 21v-7C6 14 3 11 3 6c6 0 9 2 9 8Zm0-3c0-6 4-8 9-8 0 6-4 8-9 8ZM6 21h12',
   plate:'M4 3v6q0 3 3 3t3-3V3M7 3v18M19 21V3c-3 2-4 6-4 10h4'
 };
-import { account,cloud,ready,connect,disconnect,profile,saveProfile,catalog,mine,isDraft } from './account.js?v=flow1';
+import { account,cloud,ready,connect,disconnect,profile,saveProfile,catalog,mine,isDraft } from './account.js?v=compat1';
 
 export async function mount(signal,navigate) {
 const get=id=>document.getElementById(id);

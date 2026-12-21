@@ -1,8 +1,8 @@
-import {catalog} from './account.js?v=flow1';
-import {cover,escape} from './recipe-view.js?v=rice1';
-import {lessons} from '../../data/techniques.js';
-import {slug} from './recipe-techniques.js';
-import {plate} from './technique-art.js';
+import {catalog} from './account.js?v=compat1';
+import {cover,escape} from './recipe-view.js?v=compat1';
+import {lessons} from '../../data/techniques.js?v=compat1';
+import {slug} from './recipe-techniques.js?v=compat1';
+import {plate} from './technique-art.js?v=compat1';
 
 const regions=[
   ['Asie',105,'okonomiyaki houmous labne-poires-miel-zaatar sauce-yaourt-tahini',/^(Japon|Corée|Chine|Inde|Liban) ·/],
@@ -173,3 +173,4 @@ export async function mount(signal){
   recipes=new Map(rows.map(r=>[r.id,r]));
   show();
 }
+

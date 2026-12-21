@@ -1,7 +1,7 @@
-import {lessons} from '../../data/techniques.js';
-import {plate} from './technique-art.js';
-import {icon} from './ink.js';
-import {normalize,slug} from './recipe-techniques.js';
+import {lessons} from '../../data/techniques.js?v=compat1';
+import {plate} from './technique-art.js?v=compat1';
+import {icon} from './ink.js?v=compat1';
+import {normalize,slug} from './recipe-techniques.js?v=compat1';
 const topics=['Toutes',...new Set(lessons.map(l=>l.group))];
 const entries=lessons.map(l=>({...l,slug:slug(l),
   search:normalize([l.title,l.kit,l.group,...l.steps.map(s=>s.body)].join(' '))}));
@@ -85,3 +85,4 @@ export function mount(signal){
   window.addEventListener('hashchange',openHash,{signal});
   draw();openHash();
 }
+

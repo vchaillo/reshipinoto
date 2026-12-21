@@ -1,4 +1,4 @@
-import { icon } from './ink.js?v=export1';
+import { icon } from './ink.js?v=compat1';
 
 export function decorate(dialog){
   const close=dialog.querySelector('form[method=dialog] button');
@@ -101,3 +101,4 @@ export function pageActions(dialog,state){
   }
   return {reset,prepare};
 }
+

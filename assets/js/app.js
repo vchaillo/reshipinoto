@@ -1,24 +1,24 @@
-import {slideTabs,gallery,heading,featured} from './collections.js?v=booknext1';
-import { openCalendar } from './recipe-calendar.js';
-import { duration, minutes, shortDescription } from './prep.js';
-import { setupMealPicker, setupRandomRecipe } from './meal-picker.js?v=discover3';
-import { icon } from './ink.js?v=tiles1';
-import { cookingMode } from './cooking.js?v=meal1';
-import { suggest } from './missing.js';
-import { recipeScreen } from './screen.js?v=flow1';
-import { recipeFilters } from './filters.js?v=rice1';
-import { attachAllergens } from './allergens.js';
-import { seasonalRecipes, ingredientLinks } from './catalog.js?v=season2';
-import { carousel } from './carousel.js?v=export1';
-import { addItems } from './cart.js?v=flow1';
-import { chefFor, setChef } from './chefs.js?v=flow1';
-import { catalog,account,ready,mine,profile,saveProfile,privateRecipe,readBook,siteGroups } from './account.js?v=flow1';
-import { warning } from './preferences.js';
-import { renderRecipe, section, cover, escape, byline } from './recipe-view.js?v=author1';
-import { budget, breakdown, budgetBadge } from './budget.js?v=discover3';
-import { setupPrinting } from "./printing.js?v=export1";
-import { dictionary } from './glossary.js?v=flow1';
-import {prepareSheet,dismissSheet} from './dialogs.js';
+import {slideTabs,gallery,heading,featured} from './collections.js?v=compat1';
+import { openCalendar } from './recipe-calendar.js?v=compat1';
+import { duration, minutes, shortDescription } from './prep.js?v=compat1';
+import { setupMealPicker, setupRandomRecipe } from './meal-picker.js?v=compat1';
+import { icon } from './ink.js?v=compat1';
+import { cookingMode } from './cooking.js?v=compat1';
+import { suggest } from './missing.js?v=compat1';
+import { recipeScreen } from './screen.js?v=compat1';
+import { recipeFilters } from './filters.js?v=compat1';
+import { attachAllergens } from './allergens.js?v=compat1';
+import { seasonalRecipes, ingredientLinks } from './catalog.js?v=compat1';
+import { carousel } from './carousel.js?v=compat1';
+import { addItems } from './cart.js?v=compat1';
+import { chefFor, setChef } from './chefs.js?v=compat1';
+import { catalog,account,ready,mine,profile,saveProfile,privateRecipe,readBook,siteGroups } from './account.js?v=compat1';
+import { warning } from './preferences.js?v=compat1';
+import { renderRecipe, section, cover, escape, byline } from './recipe-view.js?v=compat1';
+import { budget, breakdown, budgetBadge } from './budget.js?v=compat1';
+import { setupPrinting } from "./printing.js?v=compat1";
+import { dictionary } from './glossary.js?v=compat1';
+import {prepareSheet,dismissSheet} from './dialogs.js?v=compat1';
 
 export async function mount(signal,navigate,token=null,ownReader=false) {
 function notice(recipe){
@@ -78,7 +78,7 @@ async function start() {
       return;
     }
     if(signal.aborted)return;
-    const {styleBook}=await import('./notebook.js?v=discover3');
+    const {styleBook}=await import('./notebook.js?v=compat1');
     if(signal.aborted)return;
     const host=home.closest('main');
     host.classList.add('public-catalog');
@@ -403,8 +403,9 @@ async function start() {
   route();
 }
 
-await start().catch(() => {
+await start().catch(error => {
   if(signal.aborted)return;
+  if(!token&&!ownReader)throw error;
   empty.textContent = 'Le carnet est momentanément indisponible.';
   empty.hidden = false;
 });

@@ -1,4 +1,4 @@
-import {lessons} from '../../data/techniques.js';
+import {lessons} from '../../data/techniques.js?v=compat1';
 
 export const normalize=s=>s.toLowerCase().normalize('NFD').replace(/\p{M}/gu,'').replaceAll('œ','oe').replace(/[^a-z0-9]+/g,' ').trim();
 export const slug=lesson=>normalize(lesson.title).replaceAll(' ','-');
@@ -96,3 +96,4 @@ export function relatedTechniques(recipe){
     return curated[recipe.id]?.includes(key)||instructions.some(line=>patterns[key]?.test(line));
   }).map(lesson=>({title:lesson.title,slug:slug(lesson)}));
 }
+

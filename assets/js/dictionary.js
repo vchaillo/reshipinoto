@@ -1,4 +1,4 @@
-import { dictionary, normalize } from './glossary.js?v=spa1';
+import { dictionary, normalize } from './glossary.js?v=compat1';
 
 export async function mount(signal,navigate) {
 const get = id => document.getElementById(id);
@@ -60,4 +60,5 @@ window.addEventListener('hashchange',route,{signal});
 render();
 route();
 }
+
 

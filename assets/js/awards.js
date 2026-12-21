@@ -1,6 +1,6 @@
-import {icon} from './ink.js';
-import {account} from './account.js?v=flow1';
-import {course} from '../../data/course.js';
+import {icon} from './ink.js?v=compat1';
+import {account} from './account.js?v=compat1';
+import {course} from '../../data/course.js?v=compat1';
 
 const key=()=> 'reshipinoto.school.v1.'+(account.user?.uid||'guest');
 const memory=new Map();
@@ -33,3 +33,4 @@ export function badges(host){
     <div class="medals">${items.map(([symbol,name,goal,earned])=>`<div class="${earned?'earned':''}"><i>${icon(symbol)}</i><div><strong>${name}</strong><small>${earned?'Obtenu · ':''}${goal}</small></div></div>`).join('')}</div>
     <a class="filter" href="apprendre/">Mon parcours · ${n}/${course.length}</a>`;
 }
+
