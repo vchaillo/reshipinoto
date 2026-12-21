@@ -158,7 +158,7 @@ with TemporaryDirectory() as work, sync_playwright() as pw:
     page.keyboard.press('Escape')
     expect(page.locator('.ops-bar button')).to_have_count(0)
     expect(page.locator('#ops-list')).to_contain_text('Alice')
-    page.evaluate("async()=>{const {setDoc,serverTimestamp}=await import('../firebase-firestore.js');await setDoc('activity/bob',{name:'Bob',seen:serverTimestamp()});}")
+    page.evaluate("async()=>{const {setDoc,serverTimestamp}=await import(new URL('firebase-firestore.js',document.baseURI).href);await setDoc('activity/bob',{name:'Bob',seen:serverTimestamp()});}")
     expect(page.locator('#ops-list')).to_contain_text('Bob')
     page.fill('.ops-search input','Bob')
     expect(page.locator('.ops-person')).to_have_count(1)
