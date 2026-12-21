@@ -1,0 +1,703 @@
+[
+  {
+    "id": "ecorces-orange-confites",
+    "name": "Écorces d’orange confites",
+    "category": "Desserts",
+    "categories": [
+      "Desserts"
+    ],
+    "summary": "Des lanières d’écorce d’orange tendres et translucides, à grignoter ou à utiliser en pâtisserie.",
+    "portions": "1 lot",
+    "sections": {
+      "Ingrédients": [
+        {
+          "kind": "check",
+          "text": "4 oranges non traitées après récolte"
+        },
+        {
+          "kind": "check",
+          "text": "250 g de sucre"
+        },
+        {
+          "kind": "check",
+          "text": "250 ml d’eau"
+        },
+        {
+          "kind": "check",
+          "text": "Sucre cristallisé pour l’enrobage (facultatif)"
+        }
+      ],
+      "Préparation": [
+        {
+          "kind": "step",
+          "text": "Laver les oranges. Inciser l’écorce en quartiers, la retirer puis la découper en lanières de 5 à 8 mm. Conserver une fine épaisseur de peau blanche."
+        },
+        {
+          "kind": "step",
+          "text": "Mettre les écorces dans une casserole d’eau froide, porter à ébullition 5 minutes et égoutter. Répéter deux fois avec de l’eau fraîche."
+        },
+        {
+          "kind": "step",
+          "text": "Chauffer le sucre et les 250 ml d’eau jusqu’à dissolution. Ajouter les écorces et laisser frémir très doucement 45 à 60 minutes, jusqu’à ce qu’elles soient translucides et tendres."
+        },
+        {
+          "kind": "step",
+          "text": "Laisser refroidir dans le sirop, puis égoutter sur une grille. Laisser sécher 12 à 24 heures à température ambiante, dans un endroit propre et sec."
+        },
+        {
+          "kind": "step",
+          "text": "Rouler éventuellement dans le sucre cristallisé une fois les écorces presque sèches."
+        }
+      ],
+      "Cuisson": [
+        {
+          "kind": "text",
+          "text": "3 blanchiments de 5 min ; 45 à 60 min de confisage à feu doux. Repos : 12 à 24 h."
+        }
+      ],
+      "Notes": [
+        {
+          "kind": "text",
+          "text": "Ne pas faire bouillir violemment le sirop. Ajouter un peu d’eau si les écorces ne sont plus immergées."
+        },
+        {
+          "kind": "text",
+          "text": "Conserver au réfrigérateur dans une boîte hermétique et consommer rapidement ; cette méthode n’est pas une mise en conserve."
+        }
+      ]
+    },
+    "image": false,
+    "photo": "",
+    "noPhoto": true,
+    "source": "",
+    "incomplete": true,
+    "review": false,
+    "vegetarian": true,
+    "addedAt": "2026-12-21T15:55:00Z",
+    "status": "incomplete",
+    "prepMinutes": 25,
+    "chef": "",
+    "privateInBook": false,
+    "inBook": false,
+    "yield": {
+      "base": 1,
+      "unit": "lot",
+      "plural": "lots",
+      "estimate": true
+    }
+  },
+  {
+    "id": "quartiers-mandarines-confits",
+    "name": "Quartiers de mandarines confits",
+    "category": "Desserts",
+    "categories": [
+      "Desserts"
+    ],
+    "summary": "Des quartiers de mandarine entiers, tendres et brillants, confits progressivement dans un sirop.",
+    "portions": "1 lot",
+    "sections": {
+      "Ingrédients": [
+        {
+          "kind": "check",
+          "text": "6 mandarines fermes, si possible sans pépins"
+        },
+        {
+          "kind": "check",
+          "text": "300 g de sucre"
+        },
+        {
+          "kind": "check",
+          "text": "300 ml d’eau"
+        },
+        {
+          "kind": "check",
+          "text": "1 càs de jus de citron"
+        }
+      ],
+      "Préparation": [
+        {
+          "kind": "step",
+          "text": "Peler les mandarines et séparer délicatement les quartiers. Retirer les filaments blancs sans abîmer la membrane des quartiers."
+        },
+        {
+          "kind": "step",
+          "text": "Faire chauffer l’eau, le sucre et le jus de citron jusqu’à dissolution, puis laisser frémir 3 minutes."
+        },
+        {
+          "kind": "step",
+          "text": "Baisser le feu au minimum. Déposer les quartiers dans le sirop sans les superposer ; maintenir un léger frémissement pendant 8 à 10 minutes sans remuer."
+        },
+        {
+          "kind": "step",
+          "text": "Couper le feu et laisser refroidir les quartiers dans le sirop. Couvrir et placer au réfrigérateur une nuit."
+        },
+        {
+          "kind": "step",
+          "text": "Le lendemain, retirer les quartiers à l’écumoire, faire réduire le sirop seul 5 minutes puis couper le feu. Replacer les quartiers dans le sirop chaud et laisser refroidir. Répéter une fois si nécessaire le lendemain."
+        },
+        {
+          "kind": "step",
+          "text": "Déposer délicatement sur une grille. Laisser égoutter et sécher 2 à 4 heures au réfrigérateur, sans chercher à obtenir un fruit dur."
+        }
+      ],
+      "Cuisson": [
+        {
+          "kind": "text",
+          "text": "8 à 10 min à feu très doux ; 1 à 2 réductions du sirop seul de 5 min. Repos : 1 à 2 nuits au réfrigérateur."
+        }
+      ],
+      "Notes": [
+        {
+          "kind": "text",
+          "text": "Les quartiers sont fragiles : éviter de les remuer avec une cuillère. Résultat moelleux et sirupeux, pas un fruit confit de longue conservation."
+        },
+        {
+          "kind": "text",
+          "text": "Conserver au réfrigérateur dans le sirop et consommer dans les quelques jours."
+        }
+      ]
+    },
+    "image": false,
+    "photo": "",
+    "noPhoto": true,
+    "source": "",
+    "incomplete": true,
+    "review": false,
+    "vegetarian": true,
+    "addedAt": "2026-12-21T15:55:00Z",
+    "status": "incomplete",
+    "prepMinutes": 20,
+    "chef": "",
+    "privateInBook": false,
+    "inBook": false,
+    "yield": {
+      "base": 1,
+      "unit": "lot",
+      "plural": "lots",
+      "estimate": true
+    }
+  },
+  {
+    "id": "croquetas-jambon-fromage",
+    "name": "Croquetas jambon-fromage",
+    "category": "Apéritifs",
+    "categories": [
+      "Apéritifs"
+    ],
+    "summary": "Des croquetas espagnoles à la béchamel épaisse, croustillantes dehors et fondantes à cœur.",
+    "portions": "20 croquetas",
+    "sections": {
+      "Ingrédients": [
+        {
+          "kind": "check",
+          "text": "50 g de beurre"
+        },
+        {
+          "kind": "check",
+          "text": "60 g de farine"
+        },
+        {
+          "kind": "check",
+          "text": "500 ml de lait entier"
+        },
+        {
+          "kind": "check",
+          "text": "100 g de jambon blanc coupé en petits dés"
+        },
+        {
+          "kind": "check",
+          "text": "100 g de manchego ou de comté râpé"
+        },
+        {
+          "kind": "check",
+          "text": "1 pincée de noix de muscade"
+        },
+        {
+          "kind": "check",
+          "text": "Sel et poivre"
+        },
+        {
+          "kind": "check",
+          "text": "60 g de farine (panure)"
+        },
+        {
+          "kind": "check",
+          "text": "2 œufs"
+        },
+        {
+          "kind": "check",
+          "text": "120 g de chapelure"
+        },
+        {
+          "kind": "check",
+          "text": "Huile de friture"
+        }
+      ],
+      "Préparation": [
+        {
+          "kind": "step",
+          "text": "Faire fondre le beurre dans une casserole, ajouter les 60 g de farine et cuire le roux 2 minutes en remuant."
+        },
+        {
+          "kind": "step",
+          "text": "Verser le lait progressivement en fouettant, puis cuire à feu moyen-doux 8 à 12 minutes en remuant jusqu’à ce que la béchamel soit très épaisse et se détache du fond."
+        },
+        {
+          "kind": "step",
+          "text": "Ajouter le jambon et le fromage hors du feu. Assaisonner avec muscade, poivre et un peu de sel selon le fromage."
+        },
+        {
+          "kind": "step",
+          "text": "Étaler dans un plat, filmer au contact, laisser tiédir brièvement puis réfrigérer au moins 4 heures, idéalement une nuit."
+        },
+        {
+          "kind": "step",
+          "text": "Façonner 20 croquetas avec les mains légèrement farinées. Passer chacune dans la farine, les œufs battus puis la chapelure. Réfrigérer 30 minutes."
+        },
+        {
+          "kind": "step",
+          "text": "Frire par petites quantités dans une huile à 175 °C, 2 à 3 minutes, jusqu’à coloration dorée. Égoutter sur une grille ou du papier absorbant et servir chaud."
+        }
+      ],
+      "Cuisson": [
+        {
+          "kind": "text",
+          "text": "Béchamel : 10 à 14 min. Friture : 2 à 3 min par fournée à 175 °C. Repos : 4 h 30 minimum."
+        }
+      ],
+      "Notes": [
+        {
+          "kind": "text",
+          "text": "La béchamel doit vraiment être ferme avant le refroidissement. Si elle reste souple, prolonger un peu la cuisson."
+        },
+        {
+          "kind": "text",
+          "text": "Ne pas surcharger le bain de friture. Paner soigneusement pour éviter que la garniture ne s’échappe."
+        }
+      ]
+    },
+    "image": false,
+    "photo": "",
+    "noPhoto": true,
+    "source": "",
+    "incomplete": true,
+    "review": false,
+    "vegetarian": false,
+    "addedAt": "2026-12-21T15:55:00Z",
+    "status": "incomplete",
+    "prepMinutes": 35,
+    "chef": "",
+    "privateInBook": false,
+    "inBook": false,
+    "yield": {
+      "base": 20,
+      "unit": "croqueta",
+      "plural": "croquetas",
+      "estimate": true
+    }
+  },
+  {
+    "id": "croquetas-fromage",
+    "name": "Croquetas au fromage",
+    "category": "Apéritifs",
+    "categories": [
+      "Apéritifs"
+    ],
+    "summary": "Des croquetas espagnoles à la béchamel épaisse, croustillantes dehors et fondantes à cœur.",
+    "portions": "20 croquetas",
+    "sections": {
+      "Ingrédients": [
+        {
+          "kind": "check",
+          "text": "50 g de beurre"
+        },
+        {
+          "kind": "check",
+          "text": "60 g de farine"
+        },
+        {
+          "kind": "check",
+          "text": "500 ml de lait entier"
+        },
+        {
+          "kind": "check",
+          "text": "140 g de manchego, comté ou cheddar affiné râpé"
+        },
+        {
+          "kind": "check",
+          "text": "1 pincée de noix de muscade"
+        },
+        {
+          "kind": "check",
+          "text": "Sel et poivre"
+        },
+        {
+          "kind": "check",
+          "text": "60 g de farine (panure)"
+        },
+        {
+          "kind": "check",
+          "text": "2 œufs"
+        },
+        {
+          "kind": "check",
+          "text": "120 g de chapelure"
+        },
+        {
+          "kind": "check",
+          "text": "Huile de friture"
+        }
+      ],
+      "Préparation": [
+        {
+          "kind": "step",
+          "text": "Faire fondre le beurre dans une casserole, ajouter les 60 g de farine et cuire le roux 2 minutes en remuant."
+        },
+        {
+          "kind": "step",
+          "text": "Verser le lait progressivement en fouettant, puis cuire à feu moyen-doux 8 à 12 minutes en remuant jusqu’à ce que la béchamel soit très épaisse et se détache du fond."
+        },
+        {
+          "kind": "step",
+          "text": "Ajouter le fromage râpé hors du feu et mélanger jusqu’à ce qu’il fonde. Assaisonner avec muscade, poivre et un peu de sel selon le fromage."
+        },
+        {
+          "kind": "step",
+          "text": "Étaler dans un plat, filmer au contact, laisser tiédir brièvement puis réfrigérer au moins 4 heures, idéalement une nuit."
+        },
+        {
+          "kind": "step",
+          "text": "Façonner 20 croquetas avec les mains légèrement farinées. Passer chacune dans la farine, les œufs battus puis la chapelure. Réfrigérer 30 minutes."
+        },
+        {
+          "kind": "step",
+          "text": "Frire par petites quantités dans une huile à 175 °C, 2 à 3 minutes, jusqu’à coloration dorée. Égoutter sur une grille ou du papier absorbant et servir chaud."
+        }
+      ],
+      "Cuisson": [
+        {
+          "kind": "text",
+          "text": "Béchamel : 10 à 14 min. Friture : 2 à 3 min par fournée à 175 °C. Repos : 4 h 30 minimum."
+        }
+      ],
+      "Notes": [
+        {
+          "kind": "text",
+          "text": "La béchamel doit vraiment être ferme avant le refroidissement. Si elle reste souple, prolonger un peu la cuisson."
+        },
+        {
+          "kind": "text",
+          "text": "Ne pas surcharger le bain de friture. Paner soigneusement pour éviter que la garniture ne s’échappe."
+        }
+      ]
+    },
+    "image": false,
+    "photo": "",
+    "noPhoto": true,
+    "source": "",
+    "incomplete": true,
+    "review": false,
+    "vegetarian": true,
+    "addedAt": "2026-12-21T15:55:00Z",
+    "status": "incomplete",
+    "prepMinutes": 35,
+    "chef": "",
+    "privateInBook": false,
+    "inBook": false,
+    "yield": {
+      "base": 20,
+      "unit": "croqueta",
+      "plural": "croquetas",
+      "estimate": true
+    }
+  },
+  {
+    "id": "beignets-cheddar-jalapeno",
+    "name": "Beignets chili cheddar et jalapeño",
+    "category": "Apéritifs",
+    "categories": [
+      "Apéritifs"
+    ],
+    "summary": "De petites bouchées croustillantes au cheddar coulant, relevées de jalapeño et de piment.",
+    "portions": "18 beignets",
+    "sections": {
+      "Ingrédients": [
+        {
+          "kind": "check",
+          "text": "200 g de cheddar fort râpé"
+        },
+        {
+          "kind": "check",
+          "text": "80 g de fromage frais"
+        },
+        {
+          "kind": "check",
+          "text": "2 jalapeños frais (ou 40 g de jalapeños égouttés)"
+        },
+        {
+          "kind": "check",
+          "text": "1/2 càc de paprika fumé"
+        },
+        {
+          "kind": "check",
+          "text": "1 pincée de piment de Cayenne (facultatif)"
+        },
+        {
+          "kind": "check",
+          "text": "80 g de farine"
+        },
+        {
+          "kind": "check",
+          "text": "2 œufs"
+        },
+        {
+          "kind": "check",
+          "text": "120 g de chapelure panko"
+        },
+        {
+          "kind": "check",
+          "text": "Huile de friture"
+        }
+      ],
+      "Préparation": [
+        {
+          "kind": "step",
+          "text": "Épépiner et hacher finement les jalapeños (ou égoutter et sécher les jalapeños en bocal)."
+        },
+        {
+          "kind": "step",
+          "text": "Mélanger le cheddar, le fromage frais, les jalapeños et les épices. Former 18 boulettes et placer 30 minutes au congélateur pour les raffermir."
+        },
+        {
+          "kind": "step",
+          "text": "Passer chaque boulette dans la farine, l’œuf battu puis la chapelure. Répéter le passage dans l’œuf et la chapelure pour une enveloppe épaisse et étanche."
+        },
+        {
+          "kind": "step",
+          "text": "Réfrigérer 30 minutes. Chauffer l’huile à 175 °C."
+        },
+        {
+          "kind": "step",
+          "text": "Frire quelques bouchées à la fois 2 à 3 minutes jusqu’à ce qu’elles soient dorées. Égoutter et servir immédiatement."
+        }
+      ],
+      "Cuisson": [
+        {
+          "kind": "text",
+          "text": "Friture : 2 à 3 min par fournée à 175 °C. Repos : 1 h au total."
+        }
+      ],
+      "Notes": [
+        {
+          "kind": "text",
+          "text": "Doser le piment selon les goûts ; retirer les membranes intérieures des jalapeños pour un résultat plus doux."
+        },
+        {
+          "kind": "text",
+          "text": "La double panure limite les fuites de fromage."
+        }
+      ]
+    },
+    "image": false,
+    "photo": "",
+    "noPhoto": true,
+    "source": "",
+    "incomplete": true,
+    "review": false,
+    "vegetarian": true,
+    "addedAt": "2026-12-21T15:55:00Z",
+    "status": "incomplete",
+    "prepMinutes": 25,
+    "chef": "",
+    "privateInBook": false,
+    "inBook": false,
+    "yield": {
+      "base": 18,
+      "unit": "beignet",
+      "plural": "beignets",
+      "estimate": true
+    }
+  },
+  {
+    "id": "genoise",
+    "name": "Génoise",
+    "category": "Pâtes",
+    "categories": [
+      "Pâtes"
+    ],
+    "summary": "Un biscuit souple aux œufs séparés et au beurre fondu, idéal pour un gâteau roulé.",
+    "portions": "1 plaque",
+    "sections": {
+      "Ingrédients": [
+        {
+          "kind": "check",
+          "text": "4 beaux œufs"
+        },
+        {
+          "kind": "check",
+          "text": "125 g de sucre"
+        },
+        {
+          "kind": "check",
+          "text": "100 g de farine (ou mélange farine et fécule)"
+        },
+        {
+          "kind": "check",
+          "text": "30 g de beurre"
+        },
+        {
+          "kind": "check",
+          "text": "20 g de beurre pour le papier"
+        },
+        {
+          "kind": "check",
+          "text": "1/2 càc de levure chimique (facultatif)"
+        }
+      ],
+      "Préparation": [
+        {
+          "kind": "step",
+          "text": "Faire fondre doucement le beurre puis le laisser refroidir. Séparer les jaunes et les blancs."
+        },
+        {
+          "kind": "step",
+          "text": "Fouetter les jaunes avec le sucre jusqu’à ce que le mélange blanchisse et double de volume. Monter les blancs en neige ferme."
+        },
+        {
+          "kind": "step",
+          "text": "Mélanger un tiers de la farine aux jaunes sucrés, puis incorporer délicatement le beurre fondu refroidi, la levure et un tiers des blancs."
+        },
+        {
+          "kind": "step",
+          "text": "Incorporer alternativement le reste de farine et les blancs, en terminant par les blancs. La pâte doit garder de la tenue et rester aérée."
+        },
+        {
+          "kind": "step",
+          "text": "Garnir la plaque du four de papier cuisson beurré. Étaler la pâte à la spatule en laissant 2 à 3 cm libres sur le pourtour."
+        },
+        {
+          "kind": "step",
+          "text": "Enfourner 10 à 12 minutes dans un four préchauffé à 220 °C (la recette d’origine indique 220 à 240 °C). Le biscuit doit être blond doré et souple au toucher."
+        },
+        {
+          "kind": "step",
+          "text": "Pour un gâteau roulé, faire glisser le biscuit avec son papier hors de la plaque dès la sortie du four et le rouler encore chaud avec le papier. Laisser refroidir environ 2 heures."
+        }
+      ],
+      "Cuisson": [
+        {
+          "kind": "text",
+          "text": "10 à 12 min à 220 °C, surveiller la coloration. Repos pour un roulé : 2 h."
+        }
+      ],
+      "Notes": [
+        {
+          "kind": "text",
+          "text": "Recette familiale d’après le livre de cuisine de Maman."
+        },
+        {
+          "kind": "text",
+          "text": "Utiliser un fouet et une spatule pour incorporer les blancs sans les faire retomber."
+        }
+      ]
+    },
+    "image": false,
+    "photo": "",
+    "noPhoto": true,
+    "source": "",
+    "incomplete": true,
+    "review": false,
+    "vegetarian": true,
+    "addedAt": "2026-12-21T15:55:00Z",
+    "status": "incomplete",
+    "prepMinutes": 20,
+    "chef": "Maman",
+    "privateInBook": false,
+    "inBook": false,
+    "yield": {
+      "base": 1,
+      "unit": "plaque",
+      "plural": "plaques",
+      "estimate": true
+    }
+  },
+  {
+    "id": "gateau-roule-de-maman",
+    "name": "Gâteau roulé de Maman",
+    "category": "Desserts",
+    "categories": [
+      "Desserts"
+    ],
+    "summary": "Le gâteau roulé familial : un biscuit léger au beurre, garni de confiture et saupoudré de sucre glace.",
+    "portions": "8 parts",
+    "sections": {
+      "Ingrédients": [
+        {
+          "kind": "check",
+          "text": "1 [génoise](#recette/genoise) pour gâteau roulé"
+        },
+        {
+          "kind": "check",
+          "text": "Confiture au choix, selon le goût"
+        },
+        {
+          "kind": "check",
+          "text": "Sucre glace, noix ou noisettes hachées pour décorer"
+        }
+      ],
+      "Préparation": [
+        {
+          "kind": "step",
+          "text": "Préparer la [génoise](#recette/genoise) en suivant sa fiche. Rouler le biscuit chaud avec son papier à la sortie du four."
+        },
+        {
+          "kind": "step",
+          "text": "Laisser refroidir environ 2 heures. Dérouler délicatement le biscuit et retirer le papier cuisson."
+        },
+        {
+          "kind": "step",
+          "text": "Étaler une couche régulière de confiture au choix, puis rouler de nouveau sans trop serrer."
+        },
+        {
+          "kind": "step",
+          "text": "Saupoudrer de sucre glace ou décorer de noix ou de noisettes hachées. Découper en tranches."
+        }
+      ],
+      "Cuisson": [
+        {
+          "kind": "text",
+          "text": "Génoise : 10 à 12 min à 220 °C. Repos : 2 h."
+        }
+      ],
+      "Notes": [
+        {
+          "kind": "text",
+          "text": "Variantes de garniture mentionnées dans le livre : confiture, crème chantilly ou crème pâtissière."
+        },
+        {
+          "kind": "text",
+          "text": "La recette de la génoise reprend les étapes du livre de cuisine de Maman."
+        }
+      ]
+    },
+    "image": true,
+    "photo": "assets/images/gateau-roule-de-maman.webp?v=2",
+    "noPhoto": false,
+    "source": "",
+    "incomplete": true,
+    "review": false,
+    "vegetarian": true,
+    "addedAt": "2026-12-21T15:55:00Z",
+    "status": "incomplete",
+    "prepMinutes": 20,
+    "chef": "Maman",
+    "privateInBook": false,
+    "inBook": false,
+    "yield": {
+      "base": 8,
+      "unit": "part",
+      "plural": "parts",
+      "estimate": true
+    }
+  }
+]
