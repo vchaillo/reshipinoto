@@ -348,6 +348,8 @@ with TemporaryDirectory() as work, sync_playwright() as pw:
     expect(page.locator('#open-calendar')).to_contain_text('Ajouter au menu')
     page.click('#add-cart')
     page.click('.masthead .basket')
+    expect(page.locator('#source-count')).to_be_visible()
+    page.wait_for_function("!document.querySelector('#outlet').inert")
     assert page.evaluate('''() => {
         document.querySelector('#source-count').click();
         const body=document.querySelector('.cart-source-body');
