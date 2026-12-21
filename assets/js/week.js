@@ -1,4 +1,4 @@
-import { setupMealPicker,mealCategories } from './meal-picker.js?v=mealflow2';
+import { setupMealPicker,mealCategories } from './meal-picker.js?v=mealflow3';
 import { prepareSheet,dismissSheet } from './dialogs.js';
 import { slotFor } from './recipe-calendar.js?v=reel1';
 import { icon } from './ink.js';
