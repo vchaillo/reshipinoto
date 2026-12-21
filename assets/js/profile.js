@@ -83,7 +83,8 @@ if(user){
   const controls=fields.map(key=>preferenceField(key));
   const form=get('preferences');
   const save=form.querySelector('button[type="submit"]');
-  const dirty=()=>{get('saved-message').textContent='Modifications non enregistrées';};
+  let changed=false;
+  const dirty=()=>{changed=true;get('saved-message').textContent='Modifications non enregistrées';};
   form.oninput=dirty;
   form.addEventListener('click',e=>{if(e.target.closest('[data-base],[data-extra]'))dirty();});
   form.onsubmit=async e=>{
@@ -94,10 +95,11 @@ if(user){
     try{
       await saveProfile({diet:diet(),vegetarian:['vegetarian','vegan'].includes(diet()),...Object.fromEntries(controls.map(read=>read()))},
         {noDairy:!allow.dairy,noEggs:!allow.eggs});
-      if(out.textContent==='Enregistrement…')out.textContent='Préférences enregistrées.';
+      if(out.textContent==='Enregistrement…'){changed=false;out.textContent='Préférences enregistrées.';}
     }catch(error){out.textContent=error.code==='permission-denied'?'Tu ne peux pas modifier ce profil avec ce compte.' :'Enregistrement impossible.';}
     finally{save.disabled=false;}
   };
+  async function refreshCounts(){
   try{
     const rows=await catalog(true);
     const publicRows=account.owner?rows:await catalog();
@@ -113,6 +115,18 @@ if(user){
       get('waiting-count').textContent=rows.filter(r=>mine(r)&&isDraft(r)).length;
     }
   }catch{if(!signal.aborted)get('account-status').textContent='Catalogue indisponible.';}
+  }
+  await refreshCounts();
+  window.addEventListener('member-update',event=>{
+    if(event.detail==='profile'||event.detail==='options'){
+      if(!changed&&!save.disabled){
+        base=profile.diet==='fish'?'vegetarian':profile.diet;
+        Object.assign(allow,{fish:profile.diet==='fish',dairy:!account.food?.noDairy,eggs:!account.food?.noEggs});
+        drawDiet();controls.forEach(read=>read.refresh?.());
+      }
+    }
+    if(['profile','recipes','catalog'].includes(event.detail))refreshCounts();
+  },{signal});
 }
 
 // Keep the existing string format for Firestore and ingredient matching.
@@ -141,7 +155,12 @@ function preferenceField(key){
     input.value.split(/[,;\n]/).forEach(add);
     input.value='';
   }
-  (profile[key]||'').split(/[,;\n]/).forEach(add);
+  function refresh(){
+    for(const chip of container.querySelectorAll('button'))chip.remove();
+    tags.clear();input.value='';
+    (profile[key]||'').split(/[,;\n]/).forEach(add);
+  }
+  refresh();
   input.onkeydown=event=>{
     if(event.isComposing)return;
     if(['Enter',',',';'].includes(event.key)){
@@ -161,10 +180,11 @@ function preferenceField(key){
     input.dispatchEvent(new Event('input',{bubbles:true}));
   };
   container.onclick=event=>{if(event.target===container)input.focus();};
-  return ()=>{
+  const read=()=>{
     commit();
     return [key,[...tags.values()].join(', ')];
   };
+  read.refresh=refresh;return read;
 }
 }
 

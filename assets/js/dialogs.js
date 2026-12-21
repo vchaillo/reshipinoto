@@ -101,15 +101,15 @@ export function ask(message,action,sheet=false) {
   dialog.innerHTML='<p id="confirmation-question"></p><form method="dialog"><button class="filter" autofocus value="cancel">Annuler</button><button class="primary-button" value="ok"></button></form>';
   dialog.querySelector('p').textContent=message;
   dialog.querySelector('[value=ok]').textContent=action;
-  if(sheet)prepareSheet(dialog).classList.add('always-sheet');
+  prepareSheet(dialog);
+  if(sheet)dialog.classList.add('always-sheet');
   document.body.append(dialog);
   return new Promise(resolve=>{
     // Commit before a new navigation can interrupt the asynchronous close event.
     dialog.querySelector('form').onsubmit=event=>{
       event.preventDefault();
       const value=event.submitter?.value||'cancel';
-      if(sheet){dialog.returnValue=value;dismissSheet(dialog,()=>resolve(value==='ok'));}
-      else{dialog.close(value);resolve(value==='ok');}
+      dialog.returnValue=value;dismissSheet(dialog,()=>resolve(value==='ok'));
     };
     dialog.addEventListener('close',()=>{
       dialog.remove();

@@ -968,3 +968,71 @@ html dialog:is(#meal-share,.season-export,.meal-details).always-sheet::backdrop{
 .season-export img{display:block;width:auto;max-width:100%;max-height:58dvh;margin:0 auto;aspect-ratio:1200/1697;object-fit:contain}
 .season-page-nav{display:flex;align-items:center;justify-content:center;gap:14px;margin:10px 0}
 .season-export footer a{flex:1;display:grid;place-items:center}
+
+/* Search controls: clear the query without resetting any other filters. */
+.search{position:relative}
+.search input[type=search]{min-width:0;flex:1}
+.search input[type=search]::-webkit-search-cancel-button{appearance:none;display:none}
+.search .clear-search{display:grid;place-items:center;flex:0 0 36px;width:36px;height:36px;border:0;border-radius:50%;padding:0;background:transparent;color:var(--muted)}
+.search .clear-search:hover,.search .clear-search:active{background:var(--cream);color:var(--ink)}
+.search .clear-search svg{width:18px;height:18px}
+
+/* Extra typefaces use system fonts; the public and personal notebooks share them. */
+[data-type=editorial]{--serif:Georgia,"Times New Roman",serif}
+[data-type=classic]{--serif:Palatino,"Palatino Linotype",Georgia,serif}
+[data-type=humanist]{--serif:"Trebuchet MS", "DM Sans",sans-serif}
+[data-type=mono]{--serif:ui-monospace,"Courier New",monospace}
+.book-settings-dialog .book-swatches{grid-template-columns:repeat(6,minmax(0,1fr))}
+.book-settings-dialog input,.book-settings-dialog select{min-height:44px}
+.book-settings-dialog form>button[type=submit]{width:100%;margin:0}
+.book-settings-dialog form[hidden]{display:none}
+@media(max-width:1024px),(display-mode:standalone){
+  html #main .book-settings-dialog.bottom-sheet[open]{display:flex;flex-direction:column;gap:8px;padding:12px 16px max(12px,env(safe-area-inset-bottom))}
+  #main .book-settings-dialog header{flex:none}
+  #main .book-settings-dialog header h2{font-size:clamp(1.2rem,4.7vw,1.55rem)}
+  #main .book-settings-dialog form:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr);gap:8px;min-height:0;overflow:auto}
+  #main .book-settings-dialog label{gap:3px;font-size:.86rem}
+  #main .book-settings-dialog :is(input:not([type=radio],[type=checkbox]),select){padding:6px 10px;min-height:42px}
+  #main .book-settings-dialog .book-swatches label{height:36px}
+  #main .book-settings-dialog .book-swatches label span{width:27px;height:27px}
+  #main .book-settings-dialog legend{font-size:.87rem;margin-bottom:2px}
+  #main .book-settings-dialog form>button[type=submit]{position:sticky;bottom:0;z-index:1;min-height:44px}
+  #main .book-settings-dialog .book-option{min-height:34px}
+}
+
+/* Consistent bottom sheets for details, forms, and export dialogs, with a
+   full-height editor and cooking mode intentionally kept as full-screen views. */
+@media(max-width:1024px),(display-mode:standalone){
+  html dialog.bottom-sheet[open]:not(#editor,#cook,#meal-picker){position:fixed;inset:auto 0 0;margin:0;width:100%;max-width:none;box-sizing:border-box;max-height:calc(100dvh - env(safe-area-inset-top) - 8px);border:0;border-radius:26px 26px 0 0;overscroll-behavior:contain;background:var(--paper);color:var(--ink);padding:16px max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+  html dialog#sheet.bottom-sheet[open]{width:100%;max-width:none}
+  #sheet #food{padding-top:2px}
+  #sheet #matches{overflow-wrap:anywhere}
+  html dialog#meal-picker.always-sheet[open]{inset:auto 0 0;margin:0;width:100%;max-width:none;border-radius:27px 27px 0 0;max-height:calc(100dvh - env(safe-area-inset-top) - 8px);padding:14px 14px max(14px,env(safe-area-inset-bottom));overflow:hidden}
+  #meal-picker .meal-step:not([hidden]){flex:1 1 auto;min-height:0;gap:8px}
+  #meal-picker #meal-courses{overflow:auto;min-height:0;flex:1 1 auto;align-content:start;overscroll-behavior:contain}
+  #meal-picker .meal-step:not([hidden])>#meal-generate{flex:none}
+}
+#meal-picker .meal-actions-row{display:flex;flex-wrap:wrap;flex:0 0 auto;align-items:center;justify-content:center;gap:8px;padding:8px 0 0;border-top:1px solid var(--border);background:var(--paper)}
+#meal-picker .meal-actions-row #meal-again{height:46px;min-height:46px;min-width:0;flex:1 1 124px;display:flex;align-items:center;justify-content:center;gap:5px;padding:0 12px;line-height:1.15;white-space:nowrap;margin:0;border-radius:999px}
+#meal-picker .meal-actions-row :is(#meal-cart,#meal-calendar,#meal-send,#meal-details){display:grid;place-items:center;flex:0 0 46px;width:46px;min-width:46px;height:46px;min-height:46px;padding:0;margin:0;line-height:1;border-radius:50%}
+#meal-picker .meal-actions-row .action-round svg{width:23px;height:23px;flex:none}
+@media(max-width:420px){
+  #meal-picker .meal-actions-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;justify-items:center}
+  #meal-picker .meal-actions-row:has(#meal-calendar[hidden]){grid-template-columns:repeat(3,minmax(0,1fr))}
+  #meal-picker .meal-actions-row #meal-again{grid-column:1/-1;width:100%;font-size:.95rem}
+  #meal-picker .meal-actions-row #meal-again svg{display:block;width:20px;height:20px}
+}
+
+/* The poster scales to the available height; the two actions stay visible. */
+html dialog.season-export.always-sheet.bottom-sheet[open]:not(#editor){display:flex;flex-direction:column;gap:8px;overflow:hidden;height:min(720px,calc(100dvh - 26px));max-height:calc(100dvh - env(safe-area-inset-top) - 8px);padding:12px 16px max(14px,env(safe-area-inset-bottom))}
+.season-export header h2{font-size:clamp(1.15rem,4.5vw,1.5rem)}
+.season-export header,.season-export select,.season-export footer,.season-export .season-page-nav{flex:none}
+.season-export select{margin:0;height:42px}
+.season-export .season-preview{flex:1 1 auto;min-height:0;display:grid;place-items:center;overflow:hidden}
+.season-export .season-preview img{width:100%;height:100%;max-height:100%;min-height:0;object-fit:contain;aspect-ratio:auto;border:none;border-radius:6px}
+.season-export .season-page-nav{margin:0;gap:8px}
+.season-export .season-page-nav button{width:36px;height:36px}
+.season-export footer{position:static;display:flex;align-items:center;gap:8px;padding:0}
+.season-export footer :is(a,button){height:46px;min-height:46px;margin:0;align-self:center}
+.season-export footer a{flex:1;display:grid;place-items:center;padding:0 12px;border-radius:999px}
+.season-export footer button{flex:0 0 46px;width:46px}

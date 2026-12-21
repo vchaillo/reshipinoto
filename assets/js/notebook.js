@@ -19,10 +19,11 @@ const colors={
   cocoa:['Cacao','#674333','#e6bb9f'],
   slate:['Ardoise','#465461','#bfd2dc']
 };
+const fonts={serif:'Fraunces',sans:'DM Sans',editorial:'Georgia',classic:'Palatino',humanist:'Trebuchet MS',mono:'Monospace'};
 function palette(host,color,font){
   const [,day,night]=colors[Object.hasOwn(colors,color)?color:'clay'];
   host.dataset.paper=color;
-  host.dataset.type=font;
+  host.dataset.type=Object.hasOwn(fonts,font)?font:'serif';
   host.style.setProperty('--book-day',day);
   host.style.setProperty('--book-night',night);
 }
@@ -30,8 +31,9 @@ export function styleBook(host,book){
   palette(host,book.color,book.font);
   host.querySelector('h1').textContent=book.title;
   if(host.classList.contains('public-catalog')){
-    host.dataset.cards=book.layoutMode||'grid';
-    host.dataset.corners=book.corners||'round';
+    host.dataset.cards='grid';
+    host.dataset.corners='round';
+    host.querySelector('.book-intro')?.remove();
     if(book.intro){
       const intro=document.createElement('p');
       intro.className='book-intro';intro.textContent=book.intro;
@@ -58,7 +60,7 @@ export async function controls(signal,rows){
     return null;
   }
   if(signal.aborted)return null;
-  book.intro??='';book.layoutMode??='grid';book.corners??='round';
+  book.intro??='';
   if(book.active)award('publisher');
   const host=byId('main');
   if(readOnly()){styleBook(host,book);state.hidden=true;return book;}
@@ -74,6 +76,11 @@ export async function controls(signal,rows){
     state.querySelector('button').onclick=()=>open(false);
   }
   refresh();
+  window.addEventListener('member-update',event=>{
+    if(event.detail!=='book'||signal.aborted)return;
+    refresh();
+    // Never overwrite settings that the user is currently editing.
+  },{signal});
   let busy=false;
   function open(config){
     dialog.classList.toggle('book-settings-dialog',config);
@@ -81,12 +88,10 @@ export async function controls(signal,rows){
       (config?`<form>
       <label>Titre du carnet<input required maxlength="60" name="title"></label>
       <label>Présentation publique<input name="intro" maxlength="160" placeholder="Un mot pour tes lecteurs…"></label>
-      <label>Recettes<select name="layoutMode"><option value="grid">Galerie</option><option value="list">Liste compacte</option></select></label>
-      <label>Photos<select name="corners"><option value="round">Angles arrondis</option><option value="square">Angles droits</option></select></label>
       <fieldset><legend>Couleur · <span id="current-color"></span></legend>
       <div class="book-swatches">${Object.entries(colors).map(([key,[name,day,night]])=>`<label title="${name}" style="--day:${day};--night:${night}"><input type="radio" name="color" value="${key}" aria-label="${name}"><span></span></label>`).join('')}</div></fieldset>
-      <label>Typographie<select name="font"><option value="serif">Classique</option><option value="sans">Moderne</option></select></label>
-      <label class="book-option"><input name="shortcuts" type="checkbox"><span>Afficher les raccourcis<small>Au hasard, De saison, On mange quoi ? et Toutes les recettes</small></span></label>
+      <label>Typographie<select name="font">${Object.entries(fonts).map(([key,name])=>`<option value="${key}">${name}</option>`).join('')}</select></label>
+      <label class="book-option"><input name="shortcuts" type="checkbox"><span>Afficher les raccourcis</span></label>
       <button type="submit" class="book-cta">Enregistrer</button></form>`:
       `<div class="book-publish-control">
         <div><strong>Publier le carnet</strong><small id="publish-description"></small></div>
@@ -102,12 +107,13 @@ export async function controls(signal,rows){
       '<p role="status"></p>';
     const report=dialog.querySelector('[role=status]');
     const form=dialog.querySelector('form');
+    const baseline={...book};
     const values=()=>({title:form.elements.namedItem('title').value.trim(),color:form.elements.namedItem('color').value,
-      intro:form.elements.intro.value.trim(),layoutMode:form.elements.layoutMode.value,corners:form.elements.corners.value,
+      intro:form.elements.intro.value.trim(),
       font:form.elements.namedItem('font').value,shortcuts:form.elements.namedItem('shortcuts').checked});
     function close(){
       if(busy)return;
-      if(form && Object.entries(values()).some(([key,value])=>value!==book[key])){
+      if(form && Object.entries(values()).some(([key,value])=>value!==baseline[key])){
         if(dialog.querySelector('.pending-settings'))return;
         form.hidden=true;
         report.textContent='';
@@ -153,7 +159,7 @@ export async function controls(signal,rows){
       finally{busy=false;button.disabled=false;}
     }
     if(config){
-      for(const key of ['title','color','font','intro','layoutMode','corners'])form.elements.namedItem(key).value=book[key];
+      for(const key of ['title','color','font','intro'])form.elements.namedItem(key).value=book[key];
       form.elements.namedItem('shortcuts').checked=book.shortcuts;
       form.oninput=()=>{
         const draft=values();
@@ -165,7 +171,7 @@ export async function controls(signal,rows){
         event.preventDefault();
         const draft=values();
         if(!draft.title){report.textContent='Choisis un titre.';return;}
-        save(form.querySelector('button'),draft);
+        save(form.querySelector('button'),Object.fromEntries(Object.entries(draft).filter(([key,value])=>value!==baseline[key])));
       };
     }else{
       palette(dialog,book.color,book.font);
