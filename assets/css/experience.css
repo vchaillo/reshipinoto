@@ -499,12 +499,12 @@ html[data-theme=dark] #school .school-hero small{color:var(--accent)}
 .ops-tabs b{font:650 1.8rem var(--serif)}
 .ops-tabs button[aria-pressed=true]{background:var(--solid,var(--accent));color:white}
 .ops-bar{display:flex;align-items:center;justify-content:space-between;margin:24px 0 8px}
-#ops-list article{padding:16px;border:1px solid var(--border);border-radius:18px;margin-block:10px;background:var(--surface,#fffaf4)}
-#ops-list small{color:var(--green);background:var(--sage);padding:4px 8px;border-radius:99px}
-#ops-list p,.install-app p,.nutri-extra p{margin:8px 0 14px;line-height:1.55;white-space:pre-line}
-#ops-list summary,.install-app summary,.nutri-extra summary{padding:12px 0;font-weight:600;cursor:pointer}
-#ops-list input{width:100%;font-size:16px}
-#ops-list li{margin:6px 0 6px 16px}
+.ops-list article{padding:16px;border:1px solid var(--border);border-radius:18px;margin-block:10px;background:var(--surface,#fffaf4)}
+.ops-list small{color:var(--green);background:var(--sage);padding:4px 8px;border-radius:99px}
+.ops-list p,.install-app p,.nutri-extra p{margin:8px 0 14px;line-height:1.55;white-space:pre-line}
+.ops-list summary,.install-app summary,.nutri-extra summary{padding:12px 0;font-weight:600;cursor:pointer}
+.ops-list input{width:100%;font-size:16px}
+.ops-list li{margin:6px 0 6px 16px}
 #admin-link[hidden]{display:none}
 #admin-link,.guest-invite{display:flex;align-items:center;justify-content:center;min-height:48px}
 .guest-invite,.nutri-extra{padding:18px;background:var(--cream);border-radius:20px;margin-block:22px}
@@ -521,7 +521,7 @@ html[data-theme=dark] #school .school-hero small{color:var(--accent)}
 .public-catalog[data-cards=list] #recipe-grid .card-summary{display:none}
 .public-catalog[data-corners=square] :is(.card-photo,.card-photo img,.recipe-card,.album img){border-radius:0}
 @media(prefers-reduced-motion:no-preference){
- .nutri-extra details[open] p,.nutri-extra [role=status]:not(:empty),#ops-list article,.install-app[open] p{animation:soft-rise .26s ease-out}
+ .nutri-extra details[open] p,.nutri-extra [role=status]:not(:empty),.ops-list article,.install-app[open] p{animation:soft-rise .26s ease-out}
  .ops-tabs button{transition:background .22s,color .22s}
 }
 
@@ -557,14 +557,14 @@ html[data-theme=dark] #school .school-hero small{color:var(--accent)}
 .ops-metrics strong{font:650 clamp(1.9rem,4vw,2.8rem)/1 var(--serif)}
 .ops-metrics span{font-size:.87rem;font-weight:600}
 .ops-people{background:var(--surface,var(--paper));border:1px solid var(--border);border-radius:20px;padding:4px 16px}
-#ops-list .ops-person{display:flex;align-items:center;gap:12px;margin:0;padding:14px 0;border:0;border-bottom:1px solid var(--border);border-radius:0;background:transparent;animation:none}
-#ops-list .ops-person:last-child{border-bottom:0}
+.ops-list .ops-person{display:flex;align-items:center;gap:12px;margin:0;padding:14px 0;border:0;border-bottom:1px solid var(--border);border-radius:0;background:transparent;animation:none}
+.ops-list .ops-person:last-child{border-bottom:0}
 .ops-avatar{width:43px;height:43px;flex:none;display:grid;place-items:center;border-radius:50%;background:var(--tint,var(--cream));color:var(--accent);font-weight:700}
 .ops-person-info{flex:1;min-width:0;display:grid;gap:3px}
 .ops-person-info span{font-size:.78rem;color:var(--muted)}
 .ops-presence{border-radius:99px;background:var(--cream);padding:5px 9px}
 .ops-presence.online{background:var(--sage,#e3eedb)}
-#ops-list .ops-record{padding:clamp(16px,2vw,25px);animation:none}
+.ops-list .ops-record{padding:clamp(16px,2vw,25px);animation:none}
 .ops-record header,.ops-actions{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .ops-actions{justify-content:flex-end;margin-top:12px}
 .ops-empty{text-align:center;color:var(--muted);padding:22px}
@@ -608,3 +608,71 @@ html[data-theme=dark] #school .school-hero small{color:var(--accent)}
 .ops-live.disconnected{color:var(--muted)}
 
 #ops .primary-button{margin:0;border:0;border-radius:999px;min-height:44px}
+
+/* The administration uses the same full-width slide as the notebook. */
+.ops-stage.sliding>.departing{position:absolute;inset:0 0 auto;pointer-events:none}
+
+/* Single-column More menu with evenly spaced tools and a consistent palette. */
+#dock-sheet nav{grid-template-columns:minmax(0,1fr);gap:5px}
+#dock-sheet nav a,#dock-sheet nav a[href="apprendre/"],#dock-sheet nav a[href="profil/"]{
+  display:grid;grid-template-columns:30px minmax(0,1fr) 10px;align-items:center;
+  gap:12px;padding:10px 12px;min-height:48px;border-radius:13px;
+  color:var(--ink);background:var(--cream);font-size:.92rem;line-height:1.2;box-shadow:none;
+}
+#dock-sheet nav a:is([aria-current],:active){color:var(--ink);background:var(--cream);box-shadow:none}
+#dock-sheet nav a svg[viewBox],#dock-sheet nav a[href="apprendre/"] svg{color:var(--accent);width:24px;height:24px}
+#dock-sheet nav a::after{content:"";width:7px;height:7px;transform:rotate(45deg);border:solid var(--muted);border-width:1.6px 1.6px 0 0}
+#dock-sheet .dock-tools{margin:18px 0 0;padding:14px 0 0;border-top:1px solid var(--border);gap:8px;justify-content:space-evenly}
+#dock-sheet .dock-tools .language-flag{width:24px;height:24px}
+@media(max-height:700px){#dock-sheet nav a,#dock-sheet nav a[href="apprendre/"],#dock-sheet nav a[href="profil/"]{min-height:44px;padding-block:7px}}
+@media screen and (max-width:1024px){
+  .app-compact{--dock-bottom:max(4px,calc(env(safe-area-inset-bottom) - 5px));--dock-space:calc(82px + var(--dock-bottom))}
+}
+
+/* The same edge-to-edge surface and entry/exit motion for the mobile bottom sheets. */
+@media(max-width:1024px),(display-mode:standalone){
+  html #dock-sheet.bottom-sheet[open],html .book-dialog.bottom-sheet[open],html #main .action-sheet.bottom-sheet[open]{
+    position:fixed;inset:auto 0 0;width:100%;max-width:none;margin:0;
+    max-height:calc(100dvh - env(safe-area-inset-top) - 8px);box-sizing:border-box;
+    border-radius:28px 28px 0 0;border:0;
+    padding:18px max(18px,env(safe-area-inset-right)) calc(20px + env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left));
+    background:var(--paper);overflow:auto;overscroll-behavior:contain;
+  }
+}
+@media(max-width:1024px) and (prefers-reduced-motion:no-preference),(display-mode:standalone) and (prefers-reduced-motion:no-preference){
+  html dialog.bottom-sheet[open]:not(.sheet-leaving){animation:sheet-up .28s cubic-bezier(.2,.8,.25,1)!important}
+  html dialog.bottom-sheet[open]::backdrop{animation:sheet-shade .28s ease both}
+  html dialog.bottom-sheet.sheet-leaving[open]{animation:none!important;pointer-events:none}
+  html dialog.bottom-sheet.sheet-leaving[open]::backdrop{animation:sheet-shade-out .28s ease both}
+}
+@keyframes sheet-up{from{transform:translateY(100%)}to{transform:translateY(0)}}
+@keyframes sheet-shade{from{opacity:0}to{opacity:1}}
+@keyframes sheet-shade-out{from{opacity:1}to{opacity:0}}
+
+/* Two clear choices in the creation sheet. */
+#main .create-sheet[open]{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#main .create-sheet header{grid-column:1/-1}
+#main .create-sheet>button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;min-height:106px;border:0;border-radius:18px;background:var(--cream);font-weight:650;color:var(--ink);text-decoration:none;padding:14px}
+#main .create-sheet>button svg{width:30px;height:30px;color:var(--accent)}
+#main .create-sheet>button:active{transform:scale(.97)}
+#main .membership-sheet .collection-choice{min-height:52px;color:var(--ink);background:transparent;text-decoration:none;border:0;border-bottom:1px solid var(--border);border-radius:0}
+#main .membership-sheet .collection-choice:is(:hover,:active,:focus-visible){background:transparent;text-decoration:none}
+#main .membership-sheet .collection-choice[aria-pressed=true]{color:var(--accent)}
+#main .membership-sheet .collection-choice::after{text-decoration:none}
+#main .membership-sheet .new-collection{width:100%;display:flex;justify-content:center;align-items:center;gap:8px;border:0;border-radius:999px;background:var(--solid,var(--accent));color:white;min-height:48px;text-decoration:none;margin:4px 0 10px;font-weight:650}
+#main .membership-sheet .new-collection:is(:hover,:focus-visible){background:var(--solid,var(--accent));color:white;text-decoration:none}
+#main .membership-sheet .new-collection svg{width:20px;height:20px}
+
+/* Compact source toolbar. Pasted multi-line recipes keep their original text in memory. */
+.creator[open]{width:min(560px,calc(100% - 28px))}
+.creator form .source-row{display:grid;grid-template-columns:minmax(0,1fr) repeat(3,44px);gap:5px;align-items:center}
+.creator .source-row input{min-width:0;width:100%;height:46px;padding:0 10px;border-radius:14px;background:var(--cream);font-size:16px}
+.creator .source-row :is(.source-icon,.source-submit){width:44px;height:46px;min-height:44px;display:grid;place-items:center;padding:0;border:0;border-radius:13px;background:var(--cream);color:var(--accent);margin:0}
+.creator .source-row .source-submit{background:var(--solid,var(--accent));color:white}
+.creator .source-row .source-submit[aria-busy=true]{opacity:.65}
+.creator .photo-options:not([hidden]){display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.creator .photo-options button{min-height:44px;padding:8px;border-radius:12px;background:var(--cream);color:var(--ink);font-weight:600}
+.creator .manual-create{width:100%;min-height:46px;padding:10px;border:1px solid var(--border);border-radius:999px;color:var(--accent);font-weight:650;background:transparent}
+.creator output:empty,.creator [role=alert]:empty{display:none}
+@media(max-width:355px){.creator form .source-row{grid-template-columns:minmax(0,1fr) repeat(3,42px);gap:4px}.creator .source-row :is(.source-icon,.source-submit){width:42px}}
+#main .create-sheet>button:only-of-type{grid-column:1/-1}

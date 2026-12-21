@@ -3,6 +3,7 @@ import {escape} from './recipe-view.js?v=rice1';
 import {ask} from './dialogs.js';
 import {icon} from './ink.js';
 import {readOnly} from './offline.js';
+import {slideMotion} from './collections.js?v=offline1';
 
 export async function mount(signal){
   await ready;
@@ -21,8 +22,8 @@ export async function mount(signal){
   let tab=0,busy=false,search='',visibleRows=[];
   const data=Array(3).fill(undefined),connected=Array(3).fill(false);
   host.innerHTML=`<div class="ops-tabs" role="tablist" aria-label="Administration">${titles.map((t,i)=>`<button id="ops-tab-${i}" role="tab" aria-controls="ops-panel">${icon(keys[i])}<span>${t}</span><b>…</b></button>`).join('')}</div>
-    <section id="ops-panel" role="tabpanel"><div class="ops-bar"><h2></h2><span class="ops-live" hidden><i></i> En direct</span></div>
-    <p class="ops-status" role="status"></p><div class="ops-search" hidden><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg><input type="search" aria-label="Rechercher un compte" placeholder="Rechercher un compte"></div><div id="ops-list"></div></section>`;
+    <div class="tab-stage ops-stage"><section id="ops-panel" role="tabpanel"><div class="ops-bar"><h2></h2><span class="ops-live" hidden><i></i> En direct</span></div>
+    <p class="ops-status" role="status"></p><div class="ops-search" hidden><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg><input type="search" aria-label="Rechercher un compte" placeholder="Rechercher un compte"></div><div id="ops-list" class="ops-list"></div></section></div>`;
   const tabs=[...host.querySelectorAll('[role=tab]')],list=host.querySelector('#ops-list');
   const panel=host.querySelector('#ops-panel'),status=host.querySelector('[role=status]');
   const searchBox=host.querySelector('.ops-search'),input=searchBox.querySelector('input');
@@ -39,7 +40,7 @@ export async function mount(signal){
     const rows=data[tab];
     updateTabs();
     panel.setAttribute('aria-labelledby','ops-tab-'+tab);
-    host.querySelector('h2').textContent=['Utilisateurs','Signalements','Recettes à valider'][tab];
+    panel.querySelector('h2').textContent=['Utilisateurs','Signalements','Recettes à valider'][tab];
     live.hidden=!Array.isArray(rows);
     live.classList.toggle('disconnected',!connected[tab]);
     live.lastChild.textContent=connected[tab]?' En direct':' Données en cache';
@@ -71,12 +72,23 @@ export async function mount(signal){
         <div class="ops-actions"><button class="filter" data-item="${i}">Refuser</button><button class="primary-button" data-accept data-item="${i}">Publier</button></div></article>`;
     }).join('')||`<p class="ops-empty">${tab===1?'Aucun signalement.':'Aucune recette en attente.'}</p>`;
   }
+  let finishSlide;
   function select(i,focus=false){
     if(busy||tab===i)return;
-    const direction=i>tab?1:-1;
+    finishSlide?.();
+    const forward=i>tab;
+    let previous;
+    if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+      previous=panel.cloneNode(true);
+      previous.removeAttribute('id');
+      previous.querySelectorAll('[id]').forEach(node=>node.removeAttribute('id'));
+      previous.setAttribute('aria-hidden','true');
+      previous.removeAttribute('role');
+      panel.before(previous);
+    }
     tab=i;status.textContent='';draw();
     if(focus)tabs[i].focus();
-    if(!matchMedia('(prefers-reduced-motion: reduce)').matches)panel.animate([{opacity:.3,transform:'translateX('+direction*12+'px)'},{opacity:1,transform:'none'}],{duration:240,easing:'ease-out'});
+    if(previous)finishSlide=slideMotion(panel.parentElement,previous,panel,forward,()=>{previous.remove();finishSlide=null;});
   }
   tabs.forEach((button,i)=>{
     button.onclick=()=>select(i);
@@ -118,5 +130,5 @@ export async function mount(signal){
     if(!busy){if(i===tab)draw();else updateTabs();}
   }));
   const timer=setInterval(()=>{if(tab===0&&!busy&&!document.hidden)draw();},30000);
-  signal.addEventListener('abort',()=>{stops.forEach(stop=>stop());clearInterval(timer);},{once:true});
+  signal.addEventListener('abort',()=>{finishSlide?.();stops.forEach(stop=>stop());clearInterval(timer);},{once:true});
 }

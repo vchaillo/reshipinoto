@@ -167,7 +167,7 @@ export async function studio(notebook,signal,navigate){
       });
       return save;
     },ids.includes(r.id)]);
-    actions(trigger,r.name,[['＋ Nouvelle collection',()=>editAlbum(null,r)],...choices]);
+    actions(trigger,r.name,[['Nouvelle collection',()=>editAlbum(null,r)],...choices],'membership-sheet');
   }
   const switchTab=slideTabs(get('studio'),albums);
   for(const tab of tabs)tab.onclick=()=>{
@@ -378,7 +378,7 @@ export async function studio(notebook,signal,navigate){
   function choose(){
     const items=[['Recette',()=>create()]];
     if(book)items.push(['Collection',()=>editAlbum()]);
-    actions(get('create'),'Créer',items);
+    actions(get('create'),'Créer',items,'create-sheet');
   }
   get('create').disabled=false;
   get('create').onclick=choose;
@@ -390,3 +390,4 @@ export async function studio(notebook,signal,navigate){
   if(params.has('new')&&!readOnly())create({title:params.get('title'),ingredient:params.get('ingredient')});
   return item=>edit(null,item);
 }
+
