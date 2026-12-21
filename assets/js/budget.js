@@ -1,5 +1,5 @@
-import { bills, references } from '../../data/costs.js?v=prices1';
-import { market } from '../../data/market.js';
+import { bills, references } from '../../data/costs.js?v=compat1';
+import { market } from '../../data/market.js?v=compat1';
 
 const currency = new Intl.NumberFormat('fr-FR', {style:'currency',currency:'EUR'});
 export const euros = amount => currency.format(amount);

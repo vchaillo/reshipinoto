@@ -1,17 +1,17 @@
-import {award} from './awards.js';
-import {recipeCreator} from './import-demo.js?v=polish1';
-import {readOnly} from './offline.js';
-import {slideTabs,gallery,heading,editGroup,actions} from './collections.js?v=booknext1';
-import {saveGroup} from './account.js?v=flow1';
-import {controls} from './notebook.js?v=discover3';
-import { minutes, prepTag, duration, activeMinutes, shortDescription } from './prep.js';
-import { icon } from './ink.js?v=tiles1';
-import { recipeFilters } from './filters.js?v=rice1';
-import { account,profile,cloud,isDraft,listFavorite,saveOptions,catalog,writeRecipe,mine,proposals,propose,decide,privateRecipe } from './account.js?v=flow1';
-import { ask } from './dialogs.js';
-import { createEditor } from './editor.js?v=polish1';
-import { budgetBadge } from './budget.js?v=discover3';
-import { escape,cover } from './recipe-view.js?v=rice1';
+import {award} from './awards.js?v=compat1';
+import {recipeCreator} from './import-demo.js?v=compat1';
+import {readOnly} from './offline.js?v=compat1';
+import {slideTabs,gallery,heading,editGroup,actions} from './collections.js?v=compat1';
+import {saveGroup} from './account.js?v=compat1';
+import {controls} from './notebook.js?v=compat1';
+import { minutes, prepTag, duration, activeMinutes, shortDescription } from './prep.js?v=compat1';
+import { icon } from './ink.js?v=compat1';
+import { recipeFilters } from './filters.js?v=compat1';
+import { account,profile,cloud,isDraft,listFavorite,saveOptions,catalog,writeRecipe,mine,proposals,propose,decide,privateRecipe } from './account.js?v=compat1';
+import { ask } from './dialogs.js?v=compat1';
+import { createEditor } from './editor.js?v=compat1';
+import { budgetBadge } from './budget.js?v=compat1';
+import { escape,cover } from './recipe-view.js?v=compat1';
 
 const get=id=>document.getElementById(id);
 const labels={incomplete:'Brouillon',try:'À tester',refine:'À améliorer',published:'Publiée sur le site'};
@@ -27,7 +27,7 @@ function editable(r){
 }
 function merge(draft,r){
   const original=r?editable(r):{};
-  const next=r?structuredClone(r):{id:'recipe-'+crypto.randomUUID(),addedAt:new Date().toISOString(),sections:{},yield:null,portions:''};
+  const next=r?(typeof structuredClone==='function'?structuredClone(r):JSON.parse(JSON.stringify(r))):{id:'recipe-'+crypto.randomUUID(),addedAt:new Date().toISOString(),sections:{},yield:null,portions:''};
   Object.assign(next,{prepMinutes:Number(draft.prepMinutes)||null,name:draft.name,chef:draft.chef,source:draft.url,summary:draft.summary,photo:draft.photo,
     noPhoto:!draft.photo,category:draft.category,vegetarian:draft.vegetarian,status:draft.stage,
     review:false,incomplete:draft.stage==='incomplete'});

@@ -1,11 +1,11 @@
-import { minutes, fitsTime } from './prep.js';
-import { icon } from './ink.js?v=tiles1';
-import { dietFilter,preferredDiet } from './diet.js?v=book2';
-import { seasonalRecipes } from './catalog.js?v=season2';
-import { names } from './chefs.js?v=flow1';
-import { account,profile } from './account.js?v=flow1';
-import { escape } from './recipe-view.js?v=ink1';
-import { budget } from './budget.js';
+import { minutes, fitsTime } from './prep.js?v=compat1';
+import { icon } from './ink.js?v=compat1';
+import { dietFilter,preferredDiet } from './diet.js?v=compat1';
+import { seasonalRecipes } from './catalog.js?v=compat1';
+import { names } from './chefs.js?v=compat1';
+import { account,profile } from './account.js?v=compat1';
+import { escape } from './recipe-view.js?v=compat1';
+import { budget } from './budget.js?v=compat1';
 const normalize = (value) => value.toLocaleLowerCase('fr')
   .replaceAll('œ', 'oe').normalize('NFD').replace(/\p{Diacritic}/gu, '');
 

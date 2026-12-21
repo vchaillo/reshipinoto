@@ -1,6 +1,6 @@
-import { prepareSheet,dismissSheet } from './dialogs.js';
-import { icon } from './ink.js?v=date1';
-import * as planner from './account.js?v=flow1';
+import { prepareSheet,dismissSheet } from './dialogs.js?v=compat1';
+import { icon } from './ink.js?v=compat1';
+import * as planner from './account.js?v=compat1';
 
 const format=(date,options)=>date.toLocaleDateString('fr-FR',options);
 const dayKey=date=>[date.getFullYear(),String(date.getMonth()+1).padStart(2,'0'),String(date.getDate()).padStart(2,'0')].join('-');

@@ -1,4 +1,4 @@
-import { produce } from '../../data/produce.js';
+import { produce } from '../../data/produce.js?v=compat1';
 
 // Use the defining produce, so a clove of garlic cannot qualify a summer dish in winter.
 const highlights = {
@@ -103,3 +103,4 @@ export function ingredientLinks(recipes, escape) {
     return html + escape(text.slice(offset));
   };
 }
+

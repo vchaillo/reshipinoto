@@ -1,4 +1,4 @@
-import { ingredientLinks } from './catalog.js?v=season2';
+import { ingredientLinks } from './catalog.js?v=compat1';
 
 const meat=/\b(?:viande|boeuf|veau|porc|agneau|volaille|canard|poulet|dinde|lapin|jambon|lardon|bacon|chorizo|saucisse|saindoux|pancetta|guanciale|magret|foie gras|gelatine|boudin|rillettes|charcuterie|merguez|steak|rumsteck|fond de veau)s?\b/;
 const fish=/\b(?:poisson|saumon|thon|cabillaud|lieu noir|anchois|truite|sardine|maquereau|hareng|merlu|colin|morue|dorade|bar|haddock|fletan|gravlax|surimi|nuoc mam|worcestershire|bonite|dashi)s?\b/;

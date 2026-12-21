@@ -1,5 +1,5 @@
-import { icon } from './ink.js';
-import {prepareSheet,dismissSheet} from './dialogs.js';
+import { icon } from './ink.js?v=compat1';
+import {prepareSheet,dismissSheet} from './dialogs.js?v=compat1';
 export function installDock(header,link,account){
   const dock=document.createElement('nav');
   dock.id='app-dock';
@@ -109,7 +109,7 @@ export function installDock(header,link,account){
       const submit=report.querySelector('form button');
       submit.disabled=true;
       try{
-        const {sendReport}=await import('./account.js?v=flow1');
+        const {sendReport}=await import('./account.js?v=compat1');
         await sendReport(field.value);
         status.textContent='Signalement envoyé.';
         report.querySelector('form').innerHTML='<p role="status">Signalement envoyé. Merci !</p>';
@@ -144,7 +144,7 @@ export function installDock(header,link,account){
   const exit=sheet.querySelector('[data-exit]');
   if(exit)exit.onclick=async()=>{
     exit.disabled=true;
-    try{await (await import('./account.js?v=flow1')).disconnect();}
+    try{await (await import('./account.js?v=compat1')).disconnect();}
     catch{status.textContent='Déconnexion impossible';exit.disabled=false;}
   };
   sheet.onclose=()=>{

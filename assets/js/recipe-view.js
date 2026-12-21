@@ -1,11 +1,11 @@
-import {relatedTechniques} from './recipe-techniques.js';
-import { minutes, duration, timeBreakdown, shortDescription } from './prep.js';
-import { icon } from './ink.js?v=tiles1';
-import { allergens } from './allergens.js';
-import { nutrition, nutritionLabel } from './nutrition.js?v=tiles1';
-import { breakdown, budget, euros } from './budget.js?v=date1';
-import { annotate } from './glossary.js?v=flow1';
-import { scaleIngredient } from './portions.js?v=basket2';
+import {relatedTechniques} from './recipe-techniques.js?v=compat1';
+import { minutes, duration, timeBreakdown, shortDescription } from './prep.js?v=compat1';
+import { icon } from './ink.js?v=compat1';
+import { allergens } from './allergens.js?v=compat1';
+import { nutrition, nutritionLabel } from './nutrition.js?v=compat1';
+import { breakdown, budget, euros } from './budget.js?v=compat1';
+import { annotate } from './glossary.js?v=compat1';
+import { scaleIngredient } from './portions.js?v=compat1';
 
 export const escape = (value) => String(value).replace(/[&<>"']/g, (char) => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',

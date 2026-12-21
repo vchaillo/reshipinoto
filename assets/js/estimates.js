@@ -1,5 +1,5 @@
-import { budget, euros } from './budget.js?v=prices1';
-import { shoppingItems } from './plan.js';
+import { budget, euros } from './budget.js?v=compat1';
+import { shoppingItems } from './plan.js?v=compat1';
 
 export function estimate(items) {
   let total = 0, missing = 0;
@@ -20,3 +20,4 @@ export function priceLine({total, missing, priced}, people, unit = 'pers.') {
 export function planPrice(slots, lookup, people) {
   return priceLine(estimate(shoppingItems(slots, lookup, people)), people);
 }
+

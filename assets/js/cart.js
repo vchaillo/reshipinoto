@@ -1,6 +1,6 @@
-import { shoppingList } from './groceries.js';
+import { shoppingList } from './groceries.js?v=compat1';
 export { shoppingList };
-import { readCart, persist } from './basket-store.js?v=flow1';
+import { readCart, persist } from './basket-store.js?v=compat1';
 export { readCart, persist };
 export function addItems(items,source='',people=null,replaceSlot=null) {
   const cart=readCart();
@@ -17,3 +17,4 @@ export function addItems(items,source='',people=null,replaceSlot=null) {
   cart.checked=cart.checked.filter(line=>lines.has(line));
   return persist(cart);
 }
+

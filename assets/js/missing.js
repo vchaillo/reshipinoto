@@ -1,5 +1,5 @@
-import {catalog} from './account.js?v=flow1';
-import {cover,escape} from './recipe-view.js?v=flow1';
+import {catalog} from './account.js?v=compat1';
+import {cover,escape} from './recipe-view.js?v=compat1';
 
 export function suggest(container,recipes){
   const cards=container.querySelector('.lost-recipes');
@@ -28,3 +28,4 @@ export async function mount(signal){
     // Keep the illustrated recovery links available when the catalogue is offline.
   }
 }
+

@@ -1,12 +1,12 @@
-import {prepareSheet,dismissSheet} from './dialogs.js';
-import {icon} from './ink.js?v=tiles1';
-import { minutes, duration } from './prep.js';
-import { setupPrinting } from './printing.js?v=flow1';
-import { renderRecipe,escape } from './recipe-view.js?v=rice1';
-import { attachAllergens } from './allergens.js';
-import { ingredientLinks } from './catalog.js?v=month2';
-import { produce, icons } from '../../data/produce.js';
-import { seasonalRecipes } from './catalog.js?v=month2';
+import {prepareSheet,dismissSheet} from './dialogs.js?v=compat1';
+import {icon} from './ink.js?v=compat1';
+import { minutes, duration } from './prep.js?v=compat1';
+import { setupPrinting } from './printing.js?v=compat1';
+import { renderRecipe,escape } from './recipe-view.js?v=compat1';
+import { attachAllergens } from './allergens.js?v=compat1';
+import { ingredientLinks } from './catalog.js?v=compat1';
+import { produce, icons } from '../../data/produce.js?v=compat1';
+import { seasonalRecipes } from './catalog.js?v=compat1';
 
 export async function mount(signal,navigate) {
 const months = 'Janvier Février Mars Avril Mai Juin Juillet Août Septembre Octobre Novembre Décembre'.split(' ');
@@ -22,7 +22,7 @@ const button = name => `<button data-food="${name}">${art(name)}<span>${name}</s
 const norm = s => s.toLowerCase().normalize('NFD').replace(/\p{Diacritic}/gu,'');
 const calendar = Object.assign({},...produce);
 let admin=false;
-const recipes = import('./account.js?v=flow1').then(async m=>{await m.ready;admin=m.account.owner;return m.catalog();}).then(rows=>{
+const recipes = import('./account.js?v=compat1').then(async m=>{await m.ready;admin=m.account.owner;return m.catalog();}).then(rows=>{
   attachAllergens(rows,ingredientLinks(rows,escape));
   return rows;
 }).catch(()=>null);

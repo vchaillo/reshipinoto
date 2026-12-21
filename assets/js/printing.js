@@ -1,5 +1,5 @@
-import { sharing } from './recipe-share.js?v=export1';
-import {prepareSheet,dismissSheet} from './dialogs.js';
+import { sharing } from './recipe-share.js?v=compat1';
+import {prepareSheet,dismissSheet} from './dialogs.js?v=compat1';
 export function setupPrinting({ signal, selectedYield, searchable, normalize, escape, render, current, results, batchTitle }) {
   const dialog = prepareSheet(document.querySelector('#binder'));
   const close=dialog.querySelector('form[method=dialog]');

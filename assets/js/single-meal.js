@@ -1,4 +1,4 @@
-import { minutes } from './prep.js';
+import { minutes } from './prep.js?v=compat1';
 
 export function alternatives(group,selection,index,limit){
   if(!limit)return group;
@@ -6,8 +6,8 @@ export function alternatives(group,selection,index,limit){
   return group.filter(r=>other+minutes(r)<=limit);
 }
 
-import { meal } from './balance.js?v=plan1';
-import { seasonalRecipes } from './catalog.js?v=account1';
+import { meal } from './balance.js?v=compat1';
+import { seasonalRecipes } from './catalog.js?v=compat1';
 
 export const sequence=['Entrée','Plat','Dessert'];
 const categories=['Entrées','Plats','Desserts'];

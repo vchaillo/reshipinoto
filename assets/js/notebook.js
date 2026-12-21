@@ -1,8 +1,8 @@
-import {award} from './awards.js';
-import {readOnly} from './offline.js';
-import {loadBook,updateBook,cloud} from './account.js?v=flow1';
-import {icon} from './ink.js';
-import {ask,prepareSheet,dismissSheet} from './dialogs.js';
+import {award} from './awards.js?v=compat1';
+import {readOnly} from './offline.js?v=compat1';
+import {loadBook,updateBook,cloud} from './account.js?v=compat1';
+import {icon} from './ink.js?v=compat1';
+import {ask,prepareSheet,dismissSheet} from './dialogs.js?v=compat1';
 
 const byId=id=>document.getElementById(id);
 const colors={

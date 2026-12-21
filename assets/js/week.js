@@ -1,17 +1,17 @@
-import { setupMealPicker,mealCategories } from './meal-picker.js?v=mealflow3';
-import { prepareSheet,dismissSheet } from './dialogs.js';
-import { slotFor } from './recipe-calendar.js?v=reel1';
-import { icon } from './ink.js';
-import { prepTag } from './prep.js';
-import { dietFilter,preferredDiet } from './diet.js?v=book2';
-import { catalog,profile,account,readPlan,savePlan } from './account.js?v=flow1';
-import { conflicts,warning } from './preferences.js';
-import { courses, courseFor, sections, openMenu } from './meal-menu.js?v=export1';
-import { planPrice } from './estimates.js';
-import { extras, shoppingItems, sideAmounts } from './plan.js?v=prep1';
-import { addItems, readCart } from './cart.js?v=flow1';
-import { families, sides, meal, week, hint } from './balance.js?v=flow1';
-import { priceTag } from './budget.js?v=prices1';
+import { setupMealPicker,mealCategories } from './meal-picker.js?v=compat1';
+import { prepareSheet,dismissSheet } from './dialogs.js?v=compat1';
+import { slotFor } from './recipe-calendar.js?v=compat1';
+import { icon } from './ink.js?v=compat1';
+import { prepTag } from './prep.js?v=compat1';
+import { dietFilter,preferredDiet } from './diet.js?v=compat1';
+import { catalog,profile,account,readPlan,savePlan } from './account.js?v=compat1';
+import { conflicts,warning } from './preferences.js?v=compat1';
+import { courses, courseFor, sections, openMenu } from './meal-menu.js?v=compat1';
+import { planPrice } from './estimates.js?v=compat1';
+import { extras, shoppingItems, sideAmounts } from './plan.js?v=compat1';
+import { addItems, readCart } from './cart.js?v=compat1';
+import { families, sides, meal, week, hint } from './balance.js?v=compat1';
+import { priceTag } from './budget.js?v=compat1';
 
 export async function mount(signal,navigate) {
 const el = id => document.getElementById(id);

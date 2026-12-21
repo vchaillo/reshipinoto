@@ -1,6 +1,6 @@
-import { readQuantity, scaleIngredient } from './portions.js?v=basket3';
-import { references } from '../../data/costs.js?v=groceries1';
-import { market } from '../../data/market.js';
+import { readQuantity, scaleIngredient } from './portions.js?v=compat1';
+import { references } from '../../data/costs.js?v=compat1';
+import { market } from '../../data/market.js?v=compat1';
 
 const metric = { kg:['g',1000], g:['g',1], mg:['g',.001], l:['ml',1000], dl:['ml',100], cl:['ml',10], ml:['ml',1] };
 const format = n => n.toLocaleString('fr-FR',{maximumFractionDigits:3});
@@ -303,3 +303,4 @@ export function groceries(entries){
   });
 }
 export const shoppingList=entries=>groceries(entries).map(row=>row.text);
+

@@ -1,7 +1,7 @@
-import {prepareSheet,dismissSheet} from './dialogs.js';
-import {icon} from './ink.js';
-import {shareText} from './notebook.js?v=discover3';
-import { pageActions } from './exports.js';
+import {prepareSheet,dismissSheet} from './dialogs.js?v=compat1';
+import {icon} from './ink.js?v=compat1';
+import {shareText} from './notebook.js?v=compat1';
+import { pageActions } from './exports.js?v=compat1';
 export const courses=['Apéritif','Entrée','Plat','Accompagnement','Dessert'];
 export function courseFor(id, recipe, overrides) {
   if(courses.includes(overrides?.[id])) return overrides[id];

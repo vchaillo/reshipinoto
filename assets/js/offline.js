@@ -41,7 +41,7 @@ export function install(root){
   async function paint(){
     const node=document.getElementById('offline-info');
     if(!node)return;
-    const {ready:loaded,account}=await import('./account.js?v=flow1');
+    const {ready:loaded,account}=await import('./account.js?v=compat1');
     await loaded;
     const [catalog,saved]=await Promise.all([readCache('catalog'),account.user?readCache('member'):null]);
     const member=saved&&saved.uid===account.user?.uid?saved:null;

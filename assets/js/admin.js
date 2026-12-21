@@ -1,9 +1,9 @@
-import {account,ready,watchAdmin,resolveReport,decide,loadBook} from './account.js?v=flow1';
-import {escape} from './recipe-view.js?v=rice1';
-import {ask} from './dialogs.js';
-import {icon} from './ink.js';
-import {readOnly} from './offline.js';
-import {slideMotion} from './collections.js?v=booknext1';
+import {account,ready,watchAdmin,resolveReport,decide,loadBook} from './account.js?v=compat1';
+import {escape} from './recipe-view.js?v=compat1';
+import {ask} from './dialogs.js?v=compat1';
+import {icon} from './ink.js?v=compat1';
+import {readOnly} from './offline.js?v=compat1';
+import {slideMotion} from './collections.js?v=compat1';
 
 export async function mount(signal){
   await ready;
