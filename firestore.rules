@@ -142,9 +142,13 @@ service cloud.firestore {
     }
     // Unlisted, expiring shopping-list links. The owner mapping is never public.
     match /cartShareOwners/{token} {
-      allow get, delete: if request.auth != null && resource.data.uid == request.auth.uid;
+      allow get: if self(resource.data.uid);
+      allow delete: if self(resource.data.uid)
+        && !existsAfter(/databases/$(database)/documents/cartShares/$(token));
       allow create: if request.auth != null
         && token.matches('[a-f0-9-]{36}')
+        && !exists(/databases/$(database)/documents/cartShares/$(token))
+        && existsAfter(/databases/$(database)/documents/cartShares/$(token))
         && request.resource.data.keys().hasOnly(['uid'])
         && request.resource.data.uid == request.auth.uid;
     }
