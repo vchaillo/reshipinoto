@@ -109,7 +109,7 @@ async function showRecipes(month,annual){
     a.href='./#recette/'+encodeURIComponent(recipe.id);
     if(recipe.noPhoto || (recipe.local&&!recipe.photo)){
       const placeholder=document.createElement('img');
-      placeholder.src='assets/images/recipe-notebook.webp';placeholder.alt='';placeholder.setAttribute('aria-hidden','true');a.append(placeholder);
+      placeholder.src='assets/images/recipe-notebook.webp?v=2';placeholder.alt='';placeholder.setAttribute('aria-hidden','true');a.append(placeholder);
     }else{
       const img=document.createElement('img');
       img.src=recipe.photo||'assets/images/'+recipe.id+'.webp';

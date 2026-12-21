@@ -1,10 +1,24 @@
 // Restrict cache keys and eviction to this app on the shared GitHub Pages origin.
 const root=self.registration.scope;
 const prefix='reshipinoto:'+new URL(root).pathname+':';
-const version=prefix+'read-39';
+const version=prefix+'read-40';
 const url=path=>new URL(path,root).href;
 const sdk=['app','auth','firestore'].map(name=>'https://www.gstatic.com/firebasejs/11.10.0/firebase-'+name+'.js');
 const files=[
+  "assets/images/draft-chutney-oignons.webp",
+  "assets/images/draft-celeri-remoulade.webp",
+  "assets/images/draft-potatoes.webp",
+  "assets/images/draft-concombres-yaourt-grecque.webp",
+  "assets/images/draft-guacamole.webp",
+  "assets/images/draft-chili-con-carne.webp",
+  "assets/images/draft-fajitas.webp",
+  "assets/images/draft-burritos.webp",
+  "assets/images/draft-cabillaud-beurre-blanc.webp",
+  "assets/images/draft-poulet-creme-champignons-lardons.webp",
+  "assets/images/draft-glace-pistache.webp",
+  "assets/images/draft-veloute-potimarron.webp",
+  "assets/images/draft-puree-pommes-de-terre.webp",
+
   "assets/images/gateau-roule-de-maman-chocolat.webp",
   "assets/images/ecorces-orange-confites.webp",
   "assets/images/quartiers-mandarines-confits.webp",
@@ -128,6 +142,7 @@ const files=[
   "assets/images/welsh-rarebit.webp",
   "assets/js/account.js",
   "assets/js/draft-edition.js",
+  "assets/js/missing-photos.js",
   "assets/js/allergens.js",
   "assets/js/app.js",
   "assets/js/balance.js",

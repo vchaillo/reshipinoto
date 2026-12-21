@@ -12,6 +12,7 @@ import { ask } from './dialogs.js?v=compat1';
 import { createEditor } from './editor.js?v=compat1';
 import { budgetBadge } from './budget.js?v=compat1';
 import { escape,cover } from './recipe-view.js?v=compat1';
+import {hasMissingPhoto} from './missing-photos.js?v=compat1';
 
 const get=id=>document.getElementById(id);
 const labels={incomplete:'Brouillon',try:'À tester',refine:'À améliorer',published:'Publiée sur le site'};
@@ -19,7 +20,7 @@ const fields={ingredients:['Ingrédients','check'],notes:['Préparation','step']
 function editable(r){
   const values={prepMinutes:activeMinutes(r),name:r.name,summary:shortDescription(r),chef:r.chef,stage:r.status==='review'?'try':r.status==='find'?'incomplete':r.status,category:r.category,url:r.source,
     servings:r.yield?.unit==='personne'?r.yield.base:'',vegetarian:r.vegetarian,
-    photo:r.noPhoto?'':r.photo||'assets/images/'+r.id+'.webp'};
+    photo:hasMissingPhoto(r)?'':r.photo||'assets/images/'+r.id+'.webp'};
   for(const [key,[section]] of Object.entries(fields)){
     values[key]=(r.sections[section]||[]).map(line=>(line.kind==='group'?'## ':'')+line.text).join('\n');
   }
@@ -201,7 +202,7 @@ export async function studio(notebook,signal,navigate){
     document.querySelector('.record-tools').hidden=blank;
     document.querySelector('#studio .filters-row').hidden=blank;
     const matchesStatus=r=>filter.value==='all'||(filter.value==='drafts'?draft(r):
-      filter.value==='pending'?r.status!=='published':filter.value==='no-photo'?mine(r)&&Boolean(r.noPhoto||r.image===false&&!r.photo):r.status===filter.value);
+      filter.value==='pending'?r.status!=='published':filter.value==='no-photo'?mine(r)&&hasMissingPhoto(r):r.status===filter.value);
     const visible=options.getResults().map(item=>item.recipe).filter(r=>
       (!active||active.ids.includes(r.id)&&!draft(r)&&!privateCard(r)) && inScope(r,scope.value) && matchesStatus(r)
     );
