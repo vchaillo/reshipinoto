@@ -55,6 +55,7 @@ export function setupMealPicker(recipes,accepts,preferred,profile,signal){
     button.innerHTML=icon(added?'done':glyph);
     button.classList.toggle('added',added);
     button.setAttribute('aria-label',added?label+' · déjà ajouté':label);
+    button.setAttribute('aria-pressed',String(added));
     if(added&&!was&&motion())button.animate([{transform:'scale(.7)'},{transform:'scale(1.13)'},{transform:'none'}],{duration:320});
   }
   function status(){
@@ -65,6 +66,7 @@ export function setupMealPicker(recipes,accepts,preferred,profile,signal){
     if(context.onSave&&!enabled.some((on,i)=>on&&!selection[i]))context.onSave(ids());
     status();
   }
+  if(signal)for(const event of ['plan-update','cartchange'])window.addEventListener(event,()=>{if(dialog.open&&selection)status();},{signal});
   const send=get('send');
   send.innerHTML=icon('share');
   get('details').innerHTML=icon('list');

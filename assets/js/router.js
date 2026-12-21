@@ -11,7 +11,7 @@ const modules=new Map();
 const load=name=>{
   const file=pages.get(name);
   if(!modules.has(file)){
-    const task=import('./'+file+'.js?v=mealflow1');
+    const task=import('./'+file+'.js?v=mealflow2');
     modules.set(file,task);
     task.catch(()=>{if(modules.get(file)===task)modules.delete(file);});
   }
@@ -164,7 +164,7 @@ async function boot(){
   const route=identify(new URL(location.href));
   history.replaceState(null,'',route.href);
   if(!document.getElementById('outlet')){
-    const response=await fetch(new URL('index.html?v=mealflow1',root));
+    const response=await fetch(new URL('index.html?v=mealflow2',root));
     if(!response.ok)throw Error('Missing application shell');
     const shell=new DOMParser().parseFromString(await response.text(),'text/html');
     for(const node of shell.head.querySelectorAll('meta[name=description],link:not([rel=manifest]):not([rel=apple-touch-icon])')){
@@ -186,7 +186,7 @@ async function boot(){
   install(root);
   progress=document.getElementById('route-progress');
   outlet=document.getElementById('outlet');
-  import('./navigation.js?v=mealflow1').then(activeLinks).catch(console.error);
+  import('./navigation.js?v=mealflow2').then(activeLinks).catch(console.error);
   document.addEventListener('click',event=>{
     if(event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
     const anchor=event.target.closest?.('a[href]');
