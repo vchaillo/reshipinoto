@@ -1,3 +1,4 @@
+import {prepareSheet,dismissSheet} from './dialogs.js';
 import { suggestChefs } from './chefs.js';
 import { toRecipe, readIdeas } from './local-recipes.js?v=chef1';
 import { renderRecipe } from './recipe-view.js?v=spa1';
@@ -202,7 +203,8 @@ function preview(show) {
   form.querySelector('.sheet-inner').scrollTop=0;
 }
 get('toggle-view').onclick=()=>preview(get('preview').hidden);
-get('cancel').onclick=()=>get('editor').close();
+prepareSheet(get('editor'));
+get('cancel').onclick=()=>dismissSheet(get('editor'));
 form.noValidate=true;
 function openEditor(item, options, commit) {
   session++;
@@ -252,7 +254,7 @@ function openEditor(item, options, commit) {
     else {
       submit.disabled=true;
       try{
-        if(await commit(item)){if(!signal.aborted)get('editor').close();return;}
+        if(await commit(item)){if(!signal.aborted)dismissSheet(get('editor'));return;}
         message.textContent='Enregistrement impossible. Vérifie le stockage local ou retire la photo.';
       }catch(error){message.textContent=error.message.startsWith('Ajoute')?error.message:'Enregistrement impossible. Vérifie la connexion ou réduis la taille de la photo.';}
       finally{submit.disabled=false;}
@@ -262,3 +264,4 @@ function openEditor(item, options, commit) {
 }
 return openEditor;
 }
+

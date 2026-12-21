@@ -1,6 +1,6 @@
 import {icon} from './ink.js?v=tiles1';
 import {cover,escape} from './recipe-view.js?v=rice1';
-import {ask} from './dialogs.js';
+import {ask,prepareSheet,dismissSheet} from './dialogs.js';
 
 const fold=value=>value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replaceAll('œ','oe');
 export function featured(recipes){
@@ -49,6 +49,7 @@ export function heading(host,group,back,edit){
 export function editGroup(group,recipes,save,signal,admin=false,initial=null,mode=''){
   const dialog=document.createElement('dialog');
   dialog.className='book-dialog album-dialog';
+  prepareSheet(dialog);
   dialog.setAttribute('aria-labelledby','album-title');
   dialog.innerHTML=`<form><header><h2 id="album-title">${group?'Modifier la collection':'Nouvelle collection'}</h2>
     <button type="button" aria-label="Fermer">${icon('close')}</button></header>
@@ -75,7 +76,7 @@ export function editGroup(group,recipes,save,signal,admin=false,initial=null,mod
   choices.onchange=e=>{const box=e.target;selected[box.checked?'add':'delete'](box.value);count();};
   search.oninput=draw;
   search.onkeydown=e=>{if(e.key==='Enter')e.preventDefault();};
-  form.querySelector('header button').onclick=()=>dialog.close();
+  form.querySelector('header button').onclick=()=>dismissSheet(dialog);
   async function submit(remove){
     const error=form.querySelector('[role=alert]');
     if(!remove&&!name.value.trim()){error.textContent='Donne un nom à ta collection.';return;}
@@ -85,7 +86,7 @@ export function editGroup(group,recipes,save,signal,admin=false,initial=null,mod
     buttons.forEach(b=>b.disabled=true);
     try{
       await save({id:group?.id||crypto.randomUUID(),name:name.value.trim(),site:admin&&form.elements.site.checked,ids:[...selected]},remove);
-      if(dialog.open)dialog.close();else dialog.remove();
+      if(dialog.open)dismissSheet(dialog);else dialog.remove();
     }catch(reason){
       console.warn('Collection save failed',reason.code||reason.message);
       if(!dialog.open)dialog.showModal();
@@ -106,19 +107,22 @@ export function editGroup(group,recipes,save,signal,admin=false,initial=null,mod
   if(group&&!mode)search.focus();
 }
 
-export function actions(trigger,title,items){
+export function actions(trigger,title,items,kind=''){
   const dialog=document.createElement('dialog');
-  dialog.className='book-dialog action-sheet';
+  dialog.className='book-dialog action-sheet'+(kind?' '+kind:'');
+  prepareSheet(dialog);
   dialog.setAttribute('aria-label',title);
   const header=document.createElement('header');
   header.innerHTML=`<strong></strong><button type="button" aria-label="Fermer">${icon('close')}</button>`;
   header.querySelector('strong').textContent=title;
-  header.querySelector('button').onclick=()=>dialog.close();
+  header.querySelector('button').onclick=()=>dismissSheet(dialog);
   dialog.append(header);
   for(const [label,run,checked] of items){
     const button=document.createElement('button');
     button.type='button';
     button.textContent=label;
+    if(kind==='create-sheet')button.insertAdjacentHTML('afterbegin',icon(label==='Recette'?'carnet/':'grid'));
+    if(kind==='membership-sheet'&&label==='Nouvelle collection'){button.className='new-collection';button.insertAdjacentHTML('afterbegin',icon('grid'));}
     if(typeof checked==='number'&&checked>0){
       const badge=document.createElement('span');
       badge.className='album-count';
@@ -144,7 +148,7 @@ export function actions(trigger,title,items){
       };
     }else{
       if(label==='Supprimer')button.className='danger';
-      button.onclick=()=>{dialog.close();run();};
+      button.onclick=()=>dismissSheet(dialog,run);
     }
     dialog.append(button);
   }
@@ -152,38 +156,44 @@ export function actions(trigger,title,items){
   dialog.onclick=e=>{
     if(e.target!==dialog)return;
     const rect=dialog.getBoundingClientRect();
-    if(e.clientX<rect.left||e.clientX>rect.right||e.clientY<rect.top||e.clientY>rect.bottom)dialog.close();
+    if(e.clientX<rect.left||e.clientX>rect.right||e.clientY<rect.top||e.clientY>rect.bottom)dismissSheet(dialog);
   };
   dialog.onclose=()=>dialog.remove();
   dialog.showModal();
 }
 
-// Keep both panels in the same viewport while the selection changes.
+// Move the outgoing and incoming content by a full viewport in opposite directions.
+export function slideMotion(stage,from,to,forward,cleanup){
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches){cleanup();return ()=>{};}
+  const distance=innerWidth*(forward?1:-1);
+  const options={duration:390,easing:'cubic-bezier(.25,.78,.26,1)'};
+  stage.classList.add('sliding');
+  from.classList.add('departing');
+  from.inert=true;
+  const slide=(el,x,y)=>el.animate([{transform:'translateX('+x+'px)'},{transform:'translateX('+y+'px)'}],options);
+  const exit=slide(from,0,-distance),entry=slide(to,distance,0);
+  let finished=false;
+  function finish(){
+    if(finished)return;
+    finished=true;
+    exit.cancel();entry.cancel();
+    from.inert=false;
+    from.classList.remove('departing');
+    stage.classList.remove('sliding');
+    cleanup();
+  }
+  entry.onfinish=entry.oncancel=finish;
+  return finish;
+}
 export function slideTabs(recipes,collections){
   const stage=recipes?.parentElement;
-  let running;
+  let finish;
   return (forward,render)=>{
-    running?.finish();
+    finish?.();
     const [from,to]=forward?[recipes,collections]:[collections,recipes];
     const animate=!from.hidden&&to.hidden&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
     render();
     if(!animate||to.hidden||!from.hidden)return;
-    const distance=innerWidth*(forward?1:-1);
-    const options={duration:390,easing:'cubic-bezier(.25,.78,.26,1)'};
-    stage.classList.add('sliding');
-    from.classList.add('departing');
-    from.inert=true;
-    const slide=(el,x,y)=>el.animate([{transform:'translateX('+x+'px)'},{transform:'translateX('+y+'px)'}],options);
-    const exit=slide(from,0,-distance),entry=slide(to,distance,0);
-    function finish(){
-      if(running?.finish!==finish)return;
-      running=null;
-      exit.cancel();entry.cancel();
-      from.inert=false;
-      from.classList.remove('departing');
-      stage.classList.remove('sliding');
-    }
-    running={finish};
-    entry.onfinish=entry.oncancel=finish;
+    finish=slideMotion(stage,from,to,forward,()=>{finish=null;});
   };
 }

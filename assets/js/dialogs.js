@@ -15,9 +15,51 @@ document.addEventListener('click',event=>{
   pressed=null;
   if(dialog && backdrop(event)===dialog) {
     if(dialog.requestClose) dialog.requestClose();
-    else dialog.close();
+    else if(dialog.classList.contains('bottom-sheet')){
+      const cancel=new Event('cancel',{cancelable:true});
+      if(dialog.dispatchEvent(cancel))dismissSheet(dialog);
+    }else dialog.close();
   }
 },true);
+
+// Keep sheets in the top layer until their exit motion has finished.
+const closingSheets=new WeakMap();
+export function dismissSheet(dialog,after){
+  if(!dialog.open||closingSheets.has(dialog))return;
+  const complete=()=>{
+    closingSheets.delete(dialog);
+    dialog.classList.remove('sheet-leaving');
+    if(!dialog.open)return;
+    dialog.close();
+    after?.();
+  };
+  if(!matchMedia('(max-width: 1024px), (display-mode: standalone)').matches||
+     matchMedia('(prefers-reduced-motion: reduce)').matches||!dialog.animate){
+    complete();return;
+  }
+  const start=getComputedStyle(dialog).transform;
+  dialog.classList.add('sheet-leaving');
+  const motion=dialog.animate([{transform:start==='none'?'translateY(0)':start},{transform:'translateY(100%)'}],
+    {duration:280,easing:'cubic-bezier(.2,.8,.25,1)',fill:'forwards'});
+  closingSheets.set(dialog,motion);
+  motion.finished.then(()=>{
+    motion.cancel();complete();
+  },()=>{closingSheets.delete(dialog);dialog.classList.remove('sheet-leaving');});
+}
+export function prepareSheet(dialog){
+  dialog.classList.add('bottom-sheet');
+  dialog.addEventListener('cancel',event=>{
+    if(event.defaultPrevented||typeof dialog.oncancel==='function')return;
+    event.preventDefault();
+    dismissSheet(dialog);
+  });
+  dialog.addEventListener('close',()=>{
+    closingSheets.get(dialog)?.cancel();
+    closingSheets.delete(dialog);
+    dialog.classList.remove('sheet-leaving');
+  });
+  return dialog;
+}
 
 export function ask(message,action) {
   const dialog=document.createElement('dialog');
@@ -92,3 +134,4 @@ if (navigator.standalone || matchMedia('(display-mode: standalone)').matches) {
   });
   syncScrollLock();
 }
+

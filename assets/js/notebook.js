@@ -2,7 +2,7 @@ import {award} from './awards.js';
 import {readOnly} from './offline.js';
 import {loadBook,updateBook,cloud} from './account.js?v=flow1';
 import {icon} from './ink.js';
-import {ask} from './dialogs.js';
+import {ask,prepareSheet,dismissSheet} from './dialogs.js';
 
 const byId=id=>document.getElementById(id);
 const colors={
@@ -115,9 +115,9 @@ export async function controls(signal,rows){
         const [save,discard,resume]=prompt.querySelectorAll('button');
         resume.onclick=()=>{prompt.remove();form.hidden=false;form.querySelector('input').focus();};
         save.onclick=()=>{resume.click();form.requestSubmit();};
-        discard.onclick=()=>dialog.close();
+        discard.onclick=()=>dismissSheet(dialog);
         save.focus();
-      }else dialog.close();
+      }else dismissSheet(dialog);
     }
     dialog.oncancel=event=>{event.preventDefault();close();};
     dialog.querySelector('header button').onclick=close;
@@ -136,8 +136,7 @@ export async function controls(signal,rows){
         if(changes.active)award('publisher');
         if(signal.aborted)return;
         refresh();
-        dialog.close();
-        if(changes.active)open(false);
+        dismissSheet(dialog,()=>{if(changes.active&&!signal.aborted)open(false);});
       }catch{report.textContent='Enregistrement impossible. Vérifie ta connexion.';}
       finally{busy=false;button.disabled=false;}
     }
@@ -176,6 +175,7 @@ export async function controls(signal,rows){
         if(!signal.aborted)await save(button,{active:!book.active});
       };
     }
+    if(!dialog.classList.contains('bottom-sheet'))prepareSheet(dialog);
     dialog.showModal();
   }
   settings.disabled=share.disabled=false;

@@ -171,6 +171,11 @@ def check_notebooks(browser, root):
         page.click('#create')
         page.locator('.action-sheet[open]').get_by_role('button',name='Recette',exact=True).click()
         expect(page.locator('.creator [data-method]')).to_have_count(3)
+        page.click('[data-method=camera]')
+        expect(page.locator('[data-photo=gallery]')).to_be_visible()
+        expect(page.locator('[data-photo=camera]')).to_be_visible()
+        page.click('[data-method=camera]')
+        assert page.locator('.creator .source-row').evaluate('e=>e.scrollWidth<=e.clientWidth')
         page.click('[data-method=manual]')
         page.fill('#name','Entremets test')
         for host in ['ingredient-rows','step-rows','heat-rows']:
@@ -210,9 +215,9 @@ def check_notebooks(browser, root):
             page.click('#create')
             page.locator('.action-sheet[open]').get_by_role('button',name='Recette',exact=True).click()
             if method=='url':
-                page.fill('.creator textarea','https://example.org/tarte')
+                page.fill('.creator input[name=paste]','https://example.org/tarte')
             elif method=='text':
-                page.fill('.creator textarea',sample)
+                page.locator('.creator input[name=paste]').evaluate('''(el,text)=>{const data=new DataTransfer();data.setData('text/plain',text);el.dispatchEvent(new ClipboardEvent('paste',{clipboardData:data,bubbles:true,cancelable:true}));}''',sample)
             elif method=='file':
                 page.set_input_files('.creator input[name=file]',{'name':'test.txt','mimeType':'text/plain','buffer':sample.encode()})
             else:
@@ -251,3 +256,4 @@ def check_notebooks(browser, root):
         assert not errors,errors
         page.close()
         print('Notebook checks passed at',width)
+

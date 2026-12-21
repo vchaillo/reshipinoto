@@ -131,6 +131,7 @@ with TemporaryDirectory() as work, sync_playwright() as pw:
     page.goto(base+'#recette/okonomiyaki')
     page.click('.edit-direct')
     expect(page.locator('#name')).to_have_value('Okonomiyaki d’Osaka')
+    page.wait_for_function("document.querySelector('#editor').getAnimations().length===0")
     assert page.locator('#editor').bounding_box()==dict(x=0,y=0,width=390,height=844)
     assert page.locator('#editor .editor-buttons .action').bounding_box()['height']>=44
     expect(page.locator('#veg-label')).to_contain_text('Recette végétarienne')
@@ -155,7 +156,9 @@ with TemporaryDirectory() as work, sync_playwright() as pw:
     page.click('.bug-report .primary-button')
     expect(page.locator('.bug-report')).to_contain_text('Signalement envoyé')
     page.keyboard.press('Escape')
+    expect(page.locator('.bug-report')).to_have_count(0)
     page.keyboard.press('Escape')
+    expect(page.locator('#dock-sheet')).not_to_be_visible()
     expect(page.locator('.ops-bar button')).to_have_count(0)
     expect(page.locator('#ops-list')).to_contain_text('Alice')
     page.evaluate("async()=>{const {setDoc,serverTimestamp}=await import(new URL('firebase-firestore.js',document.baseURI).href);await setDoc('activity/bob',{name:'Bob',seen:serverTimestamp()});}")
@@ -163,7 +166,12 @@ with TemporaryDirectory() as work, sync_playwright() as pw:
     page.fill('.ops-search input','Bob')
     expect(page.locator('.ops-person')).to_have_count(1)
     page.fill('.ops-search input','')
-    page.locator('.ops-tabs button').nth(1).click()
+    assert page.evaluate('''() => {
+        document.querySelectorAll('.ops-tabs button')[1].click();
+        const stage=document.querySelector('.ops-stage');
+        const old=stage.querySelector('.departing'),next=stage.querySelector('#ops-panel');
+        return old?.inert && old.getAnimations().some(a=>a.effect.getKeyframes()[1].transform==='translateX('+(-innerWidth)+'px)') && next.getAnimations().some(a=>a.effect.getKeyframes()[0].transform==='translateX('+innerWidth+'px)');
+    }''')
     expect(page.locator('#ops-list')).to_contain_text('Essai admin')
     page.click('#ops-list button')
     expect(page.locator('#ops-list')).to_contain_text('Résolu')
@@ -255,13 +263,16 @@ with TemporaryDirectory() as work, sync_playwright() as pw:
             assert links['y']>=carousel['y']+carousel['height']-1
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'),width
     page.set_viewport_size({'width':390,'height':844})
-    for code,label in [('en','Guides'),('it','Guide'),('es','Guías'),('fr','Guides')]:
+    for code,label in [('en','More'),('it','Altro'),('es','Más'),('fr','Plus')]:
         page.click('#app-dock button')
         with page.expect_navigation():
             page.select_option('#dock-sheet select',code)
         expect(page.locator('#app-dock button span')).to_have_text(label)
     page.click('#app-dock button')
     expect(page.locator('#dock-title .kana')).to_be_visible()
+    expect(page.locator('#dock-sheet nav a[href="admin/"]')).to_have_count(0)
+    page.wait_for_function("document.querySelector('#dock-sheet').getAnimations().length===0")
+    assert page.locator('#dock-sheet').evaluate('e=>Math.abs(e.getBoundingClientRect().bottom-innerHeight)<1')
     expect(page.locator('.dock-tools .theme-picker button')).to_have_count(1)
     for mode in ['dark','light','system']:
         page.click('.dock-tools .theme-picker button')
@@ -449,3 +460,4 @@ with TemporaryDirectory() as work, sync_playwright() as pw:
     finally:
         ctx.close()
         server.shutdown()
+

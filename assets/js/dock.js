@@ -1,10 +1,12 @@
 import { icon } from './ink.js';
+import {prepareSheet,dismissSheet} from './dialogs.js';
 export function installDock(header,link,account){
   const dock=document.createElement('nav');
   dock.id='app-dock';
   dock.setAttribute('aria-label','Navigation principale');
   const sheet=document.createElement('dialog');
   sheet.id='dock-sheet';
+  prepareSheet(sheet);
   sheet.setAttribute('aria-labelledby','dock-title');
   sheet.innerHTML=`
     <div class="dock-caption">
@@ -16,7 +18,7 @@ export function installDock(header,link,account){
     </div>
     <nav aria-label="Autres rubriques"></nav>
     <div class="dock-tools">
-      <label>${icon('language')}<select aria-label="Langue" title="Langue">
+      <label><svg class="language-flag" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M5 22V3"/><path d="M5 4h15l-3 5 3 5H5z" fill="currentColor" stroke="none"/><path d="M5 4h15l-3 5 3 5H5z"/></svg><select aria-label="Langue" title="Langue">
         <option value="fr">Français</option><option value="en">English</option>
         <option value="it">Italiano</option><option value="es">Español</option>
       </select></label>
@@ -29,7 +31,7 @@ export function installDock(header,link,account){
   more.setAttribute('aria-controls',sheet.id);
   more.setAttribute('aria-haspopup','dialog');
   more.setAttribute('aria-expanded','false');
-  more.innerHTML=icon('more')+'<span>Guides</span>';
+  more.innerHTML=icon('more')+'<span>Plus</span>';
   const items=sheet.querySelector('nav');
   const copy=path=>{
     const a=header.querySelector('[href="'+path+'"]').cloneNode(true);
@@ -50,7 +52,6 @@ export function installDock(header,link,account){
     updateBadge();
     dock.append(book,copy('menu/'),cart);
     items.append(copy('profil/'));
-    if(account.owner)items.append(link('admin/','Administration'));
     for(const guide of document.querySelectorAll('.footer nav a'))items.append(guide.cloneNode(true));
   }else{
     dock.append(link('saisons/','Saisons'),link('nutrition/','Nutrition'));
@@ -80,12 +81,19 @@ export function installDock(header,link,account){
     highlight();
   };
   sheet.onclick=event=>{
-    if(event.target.closest('.dock-caption button,a'))sheet.close();
+    if(!sheet.open)return;
+    if(event.target.closest('.dock-caption button'))dismissSheet(sheet);
+    const anchor=event.target.closest('a[href]');
+    if(anchor&&!event.defaultPrevented&&!event.ctrlKey&&!event.metaKey&&!event.shiftKey&&!event.altKey){
+      event.preventDefault();
+      dismissSheet(sheet,()=>anchor.click());
+    }
   };
   const status=sheet.querySelector('output');
   sheet.querySelector('[data-report]').onclick=()=>{
     const report=document.createElement('dialog');
     report.className='book-dialog bug-report';
+    prepareSheet(report);
     report.setAttribute('aria-labelledby','report-title');
     report.innerHTML=`<header><h2 id="report-title">Signaler un bug</h2><button aria-label="Fermer">${icon('close')}</button></header>
       <form><label>Que s’est-il passé ?<textarea required maxlength="1200" rows="5" placeholder="Indique la page et les étapes pour reproduire le problème."></textarea></label>
@@ -93,7 +101,7 @@ export function installDock(header,link,account){
       <button class="primary-button">Envoyer</button></form>`;
     if(!account.user)report.querySelector('form').innerHTML='<p>Connecte-toi pour envoyer un message à l’administrateur.</p><a class="primary-button" href="connexion/">Connexion</a>';
     document.body.append(report);
-    report.querySelector('header button').onclick=()=>report.close();
+    report.querySelector('header button').onclick=()=>dismissSheet(report);
     report.querySelector('form').onsubmit=async e=>{
       e.preventDefault();
       const field=report.querySelector('textarea');
@@ -155,3 +163,4 @@ export function installDock(header,link,account){
   layout();
   highlight();
 }
+
