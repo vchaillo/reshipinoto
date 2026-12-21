@@ -4,7 +4,7 @@ import {readOnly} from './offline.js';
 import {slideTabs,gallery,heading,editGroup,actions} from './collections.js?v=booknext1';
 import {saveGroup} from './account.js?v=flow1';
 import {controls} from './notebook.js?v=discover3';
-import { minutes, prepTag, duration } from './prep.js';
+import { minutes, prepTag, duration, activeMinutes, shortDescription } from './prep.js';
 import { icon } from './ink.js?v=tiles1';
 import { recipeFilters } from './filters.js?v=rice1';
 import { account,profile,cloud,isDraft,listFavorite,saveOptions,catalog,writeRecipe,mine,proposals,propose,decide } from './account.js?v=flow1';
@@ -17,7 +17,7 @@ const get=id=>document.getElementById(id);
 const labels={submitted:'Soumise',rejected:'Refusée',find:'À rechercher',try:'À tester',refine:'À améliorer',incomplete:'Brouillon',private:'Terminée',published:'Publiée sur le site'};
 const fields={ingredients:['Ingrédients','check'],notes:['Préparation','step'],tips:['Notes','text'],cooking:['Cuisson','text']};
 function editable(r){
-  const values={prepMinutes:minutes(r),name:r.name,summary:r.summary,chef:r.chef,stage:r.status==='review'?'try':r.status,category:r.category,url:r.source,
+  const values={prepMinutes:activeMinutes(r),name:r.name,summary:shortDescription(r),chef:r.chef,stage:r.status==='review'?'try':r.status,category:r.category,url:r.source,
     servings:r.yield?.unit==='personne'?r.yield.base:'',vegetarian:r.vegetarian,
     photo:r.noPhoto?'':r.photo||'assets/images/'+r.id+'.webp'};
   for(const [key,[section]] of Object.entries(fields)){
@@ -89,7 +89,7 @@ export async function studio(notebook,signal,navigate){
       if(!r)return '';
       return `<details><summary>${escape(r.name)}</summary>
         <p>${[r.category,r.chef,r.portions,r.prepMinutes?r.prepMinutes+' min':'',r.source].filter(Boolean).map(escape).join(' · ')}</p>
-        ${r.photo?cover(r):''}<p>${escape(r.summary)}</p>
+        ${r.photo?cover(r):''}<p>${escape(shortDescription(r))}</p>
         ${['Ingrédients','Préparation','Cuisson'].map(key=>r.sections[key].length?
           '<h3>'+key+'</h3><ul>'+r.sections[key].map(line=>'<li>'+escape(line.text)+'</li>').join('')+'</ul>':'').join('')}
         <div class="album-bar" data-index="${i}"><button class="filter">Refuser</button>
@@ -216,7 +216,7 @@ export async function studio(notebook,signal,navigate){
       const url='carnet/?preview=1#recette/'+encodeURIComponent(r.id);
       return `<article><a class="record-link" href="${url}">
         <div class="record-photo card-photo">${cover(r,true)}</div>
-        <div class="record-copy card-copy"><span class="card-category">${escape(r.category||"Autres")}</span><small>${draft(r)?'<span class="draft-tag">Brouillon</span>'+(['find','try','refine','review'].includes(r.status)?' · '+escape(labels[r.status==='review'?'try':r.status]):''):!owned?'Sauvegardée':published?'Publiée sur le site':'Personnelle'}${!draft(r)&&privateCard(r)?' <span class="private-tag">Privée</span>':''}${label?' · '+label:''}</small><h3 class="card-title">${escape(r.name)}</h3>${list.dataset.view==="grid"&&r.summary?'<p class="card-summary">'+escape(r.summary)+'</p>':''}<div class="card-metadata">${list.dataset.view==="list"?prepTag(r):'<span>'+duration(minutes(r))+'</span>'}${budgetBadge(r)}</div></div>
+        <div class="record-copy card-copy"><span class="card-category">${escape(r.category||"Autres")}</span><small>${draft(r)?'<span class="draft-tag">Brouillon</span>'+(['find','try','refine','review'].includes(r.status)?' · '+escape(labels[r.status==='review'?'try':r.status]):''):!owned?'Sauvegardée':published?'Publiée sur le site':'Personnelle'}${!draft(r)&&privateCard(r)?' <span class="private-tag">Privée</span>':''}${label?' · '+label:''}</small><h3 class="card-title">${escape(r.name)}</h3>${list.dataset.view==="grid"&&shortDescription(r)?'<p class="card-summary">'+escape(shortDescription(r))+'</p>':''}<div class="card-metadata">${list.dataset.view==="list"?prepTag(r):'<span>'+duration(minutes(r))+'</span>'}${budgetBadge(r)}</div></div>
         </a><div data-id="${escape(r.id)}">
         <button class="more" data-op="more" aria-label="Actions pour ${escape(r.name)}" aria-haspopup="dialog">•••</button>
         <template>
