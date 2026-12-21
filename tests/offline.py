@@ -150,6 +150,24 @@ with TemporaryDirectory() as work, sync_playwright() as pw:
     expect(page.locator('.school-stats')).to_contain_text('100 XP')
     page.goto(base+'profil/')
     expect(page.locator('#profile-badges .earned').first).to_contain_text('Premier service')
+    page.goto(base+'apprendre/')
+    page.wait_for_selector('.school-list')
+    assert page.evaluate('''async()=>{
+        const {course}=await import('./data/course.js');
+        const recipes=await (await fetch('./data/recipes.json')).json();
+        for(const [index,chapter] of course.entries()){
+            if(!recipes.some(r=>r.id===chapter.recipe))return false;
+            document.querySelectorAll('.school-list a')[index].click();
+            if(index){
+                document.querySelectorAll('[data-answer]')[chapter.quiz[3]].click();
+                document.querySelectorAll('.study input').forEach(box=>box.click());
+                document.querySelector('#finish').click();
+            }
+            document.querySelector('.school-back').click();
+        }
+        return document.querySelectorAll('.school-list .finished').length===13 &&
+          document.querySelector('.school-stats').innerText.includes('1300 XP');
+    }''')
     print('School workshop, quiz, persistence and profile badges passed')
     page.goto(base+'monde/')
     expect(page.locator('#journey')).to_contain_text('Okonomiyaki')
