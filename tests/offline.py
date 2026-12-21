@@ -34,12 +34,19 @@ with TemporaryDirectory() as work, sync_playwright() as pw:
     """)
     (path/'firebase-firestore.js').write_text("""
     export const getFirestore=()=>'',doc=(...p)=>p.filter(Boolean).join('/'),collection=doc,query=p=>p,where=()=>null;
-    export const onSnapshot=(ref,opts,next)=>{setTimeout(()=>next({metadata:{},docs:[]}),1);return ()=>{}};
+    const listeners=new Map();
+    const notify=ref=>{for(const next of listeners.get(ref)||[])getDocsFromServer(ref).then(s=>next({...s,metadata:{fromCache:false}}));};
+    export const onSnapshot=(ref,opts,next)=>{
+      if(!['activity','reports','submissions'].includes(ref)){setTimeout(()=>next({metadata:{},docs:[]}),1);return ()=>{};}
+      if(!listeners.has(ref))listeners.set(ref,new Set());
+      listeners.get(ref).add(next);notify(ref);
+      return ()=>listeners.get(ref).delete(next);
+    };
     export const serverTimestamp=()=>({toMillis:()=>Date.now(),toDate:()=>new Date()});
     const activity={},reports={};
-    export const setDoc=async(k,v)=>{activity[k]=v;};
-    export const addDoc=async(k,v)=>{reports[k+'/test']=v;localStorage.report=v.message;};
-    export const updateDoc=async(k,v)=>{if(reports[k])Object.assign(reports[k],v);};
+    export const setDoc=async(k,v)=>{activity[k]=v;if(k.startsWith('activity/'))notify('activity');};
+    export const addDoc=async(k,v)=>{reports[k+'/test']=v;localStorage.report=v.message;notify('reports');};
+    export const updateDoc=async(k,v)=>{if(reports[k]){Object.assign(reports[k],v);notify('reports');}};
     const rows=FIXTURE_ROWS;
     const owner=localStorage.admin==='yes';
     const store=JSON.parse(localStorage.fixture||'{}');
@@ -149,8 +156,13 @@ with TemporaryDirectory() as work, sync_playwright() as pw:
     expect(page.locator('.bug-report')).to_contain_text('Signalement envoyé')
     page.keyboard.press('Escape')
     page.keyboard.press('Escape')
-    page.click('.ops-bar button')
+    expect(page.locator('.ops-bar button')).to_have_count(0)
     expect(page.locator('#ops-list')).to_contain_text('Alice')
+    page.evaluate("async()=>{const {setDoc,serverTimestamp}=await import('../firebase-firestore.js');await setDoc('activity/bob',{name:'Bob',seen:serverTimestamp()});}")
+    expect(page.locator('#ops-list')).to_contain_text('Bob')
+    page.fill('.ops-search input','Bob')
+    expect(page.locator('.ops-person')).to_have_count(1)
+    page.fill('.ops-search input','')
     page.locator('.ops-tabs button').nth(1).click()
     expect(page.locator('#ops-list')).to_contain_text('Essai admin')
     page.click('#ops-list button')
