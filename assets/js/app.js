@@ -18,6 +18,7 @@ import { renderRecipe, section, cover, escape, byline } from './recipe-view.js?v
 import { budget, breakdown, budgetBadge } from './budget.js?v=discover3';
 import { setupPrinting } from "./printing.js?v=export1";
 import { dictionary } from './glossary.js?v=flow1';
+import {prepareSheet,dismissSheet} from './dialogs.js';
 
 export async function mount(signal,navigate,token=null,ownReader=false) {
 function notice(recipe){
@@ -109,7 +110,7 @@ async function start() {
       if(item)preview=item;
     }
   }
-  const linkIngredient = ingredientLinks(recipes, escape);
+  let linkIngredient = ingredientLinks(recipes, escape);
   attachAllergens(preview?[...recipes,preview]:recipes,linkIngredient);
   const groups=book?(book.groups||[]):await siteGroups(featured(recipes));
   if(signal.aborted)return;
@@ -139,7 +140,7 @@ async function start() {
   sections.querySelector('button:first-child').onclick=()=>switchTab(false,()=>showGroups(false));
   sections.querySelector('button:last-child').onclick=()=>switchTab(true,()=>showGroups(true));
   const getResults=()=>allResults().filter(({recipe})=>!selection||selection.has(recipe.id));
-  const {getResults:allResults,searchable,refreshChefs,accepts,preferred}=recipeFilters(recipes,search,updateCatalog);
+  const {getResults:allResults,searchable,refreshChefs,accepts,preferred,refresh}=recipeFilters(recipes,search,updateCatalog);
   if(book)document.querySelector('#saved-only').hidden=true;
   if(!book && account.owner && empty.querySelector('a'))empty.querySelector('a').hidden=false;
   const season=home.querySelector('.carnet-links a');
@@ -174,10 +175,10 @@ async function start() {
   }
 
 
-  const credit=document.querySelector('#credit');
+  const credit=prepareSheet(document.querySelector('#credit'));
   const chefInput=document.querySelector('#credit-name');
   const chefError=document.querySelector('#credit-error');
-  document.querySelector('#credit-cancel').addEventListener('click',()=>credit.close());
+  document.querySelector('#credit-cancel').addEventListener('click',()=>dismissSheet(credit));
   detail.addEventListener('click',event=>{
     if(!event.target.closest('#edit-chef') || !activeRecipe || activeRecipe.local || !credit.showModal)return;
     chefInput.value=activeRecipe.chef;
@@ -366,6 +367,37 @@ async function start() {
     checks.set(activeRecipe.id, checked);
   });
 
+  let liveRevision=0;
+  window.addEventListener('member-update',async event=>{
+    if(event.detail==='theme'||event.detail==='book')return;
+    if(book)return; // A public read-only book is independent of the member's private data.
+    const revision=++liveRevision;
+    try{
+      const latest=await catalog();
+      let nextPreview=preview;
+      if(ownReader&&location.hash.startsWith('#recette/')){
+        const id=location.hash.slice(9);
+        nextPreview=latest.find(r=>r.id===id)||await privateRecipe(id).catch(()=>null);
+      }
+      if(signal.aborted||revision!==liveRevision)return;
+      const previous=activeRecipe;
+      recipes.splice(0,recipes.length,...latest);
+      preview=nextPreview;
+      linkIngredient=ingredientLinks(recipes,escape);
+      attachAllergens(preview?[...recipes,preview]:recipes,linkIngredient);
+      byId.clear();for(const recipe of recipes)byId.set(recipe.id,recipe);
+      if(preview)byId.set(preview.id,preview);
+      refresh();updateCatalog();
+      const current=previous&&byId.get(previous.id);
+      if(previous&&(!current||JSON.stringify(previous)!==JSON.stringify(current)||event.detail==='profile')){
+        const position=window.scrollY;
+        // Don't close an open cooking session or a dialog just to redraw a recipe.
+        const redraw=()=>{if(!signal.aborted&&location.hash==='#recette/'+previous.id){route();window.scrollTo(0,position);}};
+        const open=[...document.querySelectorAll('dialog[open]')].at(-1);
+        if(open&&current)open.addEventListener('close',redraw,{once:true,signal});else redraw();
+      }
+    }catch(error){console.warn('Live catalog refresh unavailable',error.code||error.message);}
+  },{signal});
   window.addEventListener('hashchange', route,{signal});
   updateCatalog();
   route();
@@ -378,7 +410,8 @@ await start().catch(() => {
 });
 
 if(signal.aborted)return;
-const dialog = document.querySelector('#definition');
+const dialog = prepareSheet(document.querySelector('#definition'));
+dialog.querySelector('form[method=dialog]').onsubmit=event=>{event.preventDefault();dismissSheet(dialog);};
 detail.addEventListener('click', event => {
   const link = event.target.closest('a[data-word]');
   if (!link || !dialog?.showModal || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;

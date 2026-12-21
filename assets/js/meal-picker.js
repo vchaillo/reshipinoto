@@ -9,6 +9,7 @@ import { icon } from './ink.js';
 import { suggestMeal, sequence as coreSequence, alternatives } from './single-meal.js?v=prep1';
 import { seasonalRecipes } from './catalog.js?v=season2';
 import { warning } from './preferences.js';
+import {preferredDiet} from './diet.js?v=book2';
 import { budget, euros, budgetBadge } from './budget.js?v=discover3';
 import { escape, cover } from './recipe-view.js?v=rice1';
 
@@ -30,10 +31,16 @@ export function setupMealPicker(recipes,accepts,preferred,profile,signal){
   const courses=get('courses'),again=get('again'),feedback=get('feedback');
   dialog.querySelector('form button').innerHTML=icon('close');
   again.innerHTML=icon('refresh')+'<span>Un autre repas</span>';
-  const eligible=recipes.filter(r=>!r.incomplete&&!r.review&&!warning(r,profile)&&accepts(r.id,preferred));
-  const prices=new Map(eligible.map(r=>[r.id,budget(r)]));
-  const vegetarian=['vegetarian','vegan'].includes(preferred)||(preferred==='custom'&&profile.diet==='vegetarian');
-  veg.checked=veg.disabled=vegetarian;
+  let eligible=[],prices=new Map();
+  function refreshEligible(){
+    preferred=preferredDiet(account,profile);
+    eligible=recipes.filter(r=>!r.incomplete&&!r.review&&!warning(r,profile)&&accepts(r.id,preferred));
+    prices=new Map(eligible.map(r=>[r.id,budget(r)]));
+    const vegetarian=['vegetarian','vegan'].includes(preferred)||(preferred==='custom'&&profile.diet==='vegetarian');
+    veg.disabled=vegetarian;
+    if(vegetarian)veg.checked=true;
+  }
+  refreshEligible();
   const time=get('time');
   const chips=[...dialog.querySelectorAll('[data-meal-time]')];
   for(const chip of chips)chip.onclick=()=>{
@@ -210,6 +217,7 @@ export function setupMealPicker(recipes,accepts,preferred,profile,signal){
     dialog.scrollTop=0;
   }
   function open(options={}){
+    refreshEligible();
     context=options;
     get('heading').textContent=options.title||'On mange quoi ?';
     context.extraIds=[];

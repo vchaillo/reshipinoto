@@ -12,6 +12,8 @@ export async function mount(signal,navigate) {
 const months = 'Janvier Février Mars Avril Mai Juin Juillet Août Septembre Octobre Novembre Décembre'.split(' ');
 const current = new Date().getMonth()+1;
 const get = id => document.getElementById(id);
+const produceSheet=prepareSheet(get('sheet'));
+produceSheet.querySelector('form').onsubmit=event=>{event.preventDefault();dismissSheet(produceSheet);};
 const art = name => {
   const [sheet, x, y] = icons[name];
   return `<i aria-hidden="true" style="background-image:url(assets/produce/${sheet}.webp);background-position:${x*50}% ${y*100/3}%"></i>`;
@@ -158,7 +160,7 @@ document.addEventListener('click',async e=>{
   get('food').innerHTML=art(name)+'<h2>'+name+'</h2><p>'+calendar[name].map(m=>months[m-1]).join(' · ')+'</p>';
   const links=get('matches');
   links.textContent='Recherche dans le carnet…';
-  get('sheet').showModal();
+  produceSheet.showModal();
   const explore=importButton(name);
 
   const data=await recipes;
@@ -233,7 +235,7 @@ share.onclick=()=>{
   dialog.setAttribute('aria-label','Partager le calendrier');
   dialog.innerHTML='<header><h2>Partager le calendrier</h2><button aria-label="Fermer">'+icon('close')+'</button></header>'+
     '<select aria-label="Période">'+months.map((m,i)=>'<option value="'+(i+1)+'">'+m+'</option>').join('')+'<option value="0">Toute l’année</option></select>'+
-    '<p role="status">Création de l’image…</p><img hidden alt="Aperçu A4"><div class="season-page-nav" hidden><button class="action-round" data-prev aria-label="Page précédente">'+icon('back')+'</button><span></span><button class="action-round" data-next aria-label="Page suivante">'+icon('next')+'</button></div>'+
+    '<div class="season-preview"><p role="status">Création de l’image…</p><img hidden alt="Aperçu A4"></div><div class="season-page-nav" hidden><button class="action-round" data-prev aria-label="Page précédente">'+icon('back')+'</button><span></span><button class="action-round" data-next aria-label="Page suivante">'+icon('next')+'</button></div>'+
     '<footer><a class="primary-button" hidden>Télécharger</a><button class="action-round" aria-label="Partager" hidden>'+icon('share')+'</button></footer>';
   document.body.append(dialog);
   const select=dialog.querySelector('select'),status=dialog.querySelector('p'),image=dialog.querySelector('img'),link=dialog.querySelector('footer a'),send=dialog.querySelector('footer button'),nav=dialog.querySelector('.season-page-nav');

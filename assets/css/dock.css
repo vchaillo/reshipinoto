@@ -121,11 +121,11 @@
 #studio .collection-tabs svg {width:17px;height:17px}
 #studio .record-tools .search {width:100%;margin:0}
 #studio .search input {background:none;border:none;padding:.55rem 0;margin:0}
-#studio .record-tools label.search {display:flex;align-items:center;gap:.55rem}
+#studio .record-tools .search {display:flex;align-items:center;gap:.55rem}
 #studio .search input {min-width:0}
 #studio .filters-row button.food-icon {border:1px solid #94ab88}
 @media (max-width:680px){
-  #studio .record-tools label.search {grid-column:1/-1}
+  #studio .record-tools .search {grid-column:1/-1}
 }
 #storage:empty,#meal-picker p:empty {display:none}
 #cook-text a.word {color:inherit;text-decoration:underline dotted var(--accent);text-underline-offset:.18em}
@@ -278,7 +278,7 @@ html.app-compact {scroll-padding-top:0}
 #filter-panel .filter-switches svg {width:19px;height:19px}
 #filter-panel #reset-filters {margin-left:auto;color:var(--accent);background:none;border:0;min-height:44px;font:600 .85rem "DM Sans",sans-serif}
 #studio .record-tools {grid-template-columns:minmax(0,1fr) auto}
-#studio .record-tools label.search {grid-column:1}
+#studio .record-tools .search {grid-column:1}
 #studio .collection-tabs {display:grid;grid-template-columns:auto 1fr auto;gap:.35rem}
 #studio .collection-tabs button {justify-content:center;padding:.45rem .7rem}
 #studio .collection-tabs svg {display:none}

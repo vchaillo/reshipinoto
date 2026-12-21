@@ -1,6 +1,9 @@
 import { sharing } from './recipe-share.js?v=export1';
+import {prepareSheet,dismissSheet} from './dialogs.js';
 export function setupPrinting({ signal, selectedYield, searchable, normalize, escape, render, current, results, batchTitle }) {
-  const dialog = document.querySelector('#binder');
+  const dialog = prepareSheet(document.querySelector('#binder'));
+  const close=dialog.querySelector('form[method=dialog]');
+  if(close)close.onsubmit=event=>{event.preventDefault();dismissSheet(dialog);};
   const list = document.querySelector('#pick-list');
   const search = dialog.querySelector('input[type=search]');
   const submit = document.querySelector('#print-now');

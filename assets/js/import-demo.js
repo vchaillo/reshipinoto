@@ -134,7 +134,7 @@ export function recipeCreator(signal,edit){
           }
         }
         if(!dialog.open||signal.aborted)return;
-        dismissSheet(dialog,()=>{if(!signal.aborted)edit({...item,stage:'try'});});
+        dismissSheet(dialog,()=>{if(!signal.aborted)edit({...item,stage:'incomplete'});});
       }catch{error.textContent='Source illisible. Vérifie le lien, l’image ou le texte (60 000 caractères maximum).';}
       finally{submit.disabled=false;submit.removeAttribute('aria-busy');choices.inert=false;paste.readOnly=false;}
     };

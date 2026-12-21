@@ -40,6 +40,7 @@ async function initialize(){
   identity.onAuthStateChanged(auth,async next=>{
     if(next?.uid!==user?.uid){
       signedOut=true;
+      stopMemberLive();
       await clearMember();
       location.reload();
     }
@@ -78,6 +79,71 @@ async function initialize(){
 
 }
 let signedOut=false;
+const liveStops=[];
+let liveStarted=false,bookWatchStop,bookWatchToken,liveCacheTimer;
+const memberEvent=kind=>window.dispatchEvent(new CustomEvent('member-update',{detail:kind}));
+function stopMemberLive(){
+  for(const stop of liveStops.splice(0))stop();
+  bookWatchStop?.();bookWatchStop=null;bookWatchToken=null;
+  clearTimeout(liveCacheTimer);
+}
+function refreshMemberCache(){
+  clearTimeout(liveCacheTimer);
+  liveCacheTimer=setTimeout(()=>syncLater(),400);
+}
+function watchServer(ref,receive){
+  return api.onSnapshot(ref,{includeMetadataChanges:true},snapshot=>{
+    if(signedOut||!account.user||snapshot.metadata?.fromCache||snapshot.metadata?.hasPendingWrites)return;
+    receive(snapshot);
+  },error=>console.warn('Live account update unavailable',error.code||error.message));
+}
+function startMemberLive(){
+  if(liveStarted||!cloud||!account.user||signedOut||readOnly())return;
+  liveStarted=true;
+  const uid=account.user.uid;
+  liveStops.push(watchServer(profileRef,snapshot=>{
+    if(typeof snapshot.data!=='function')return;
+    const before=JSON.stringify(profile);
+    restore(snapshot.data()||{saved:[],allergies:'',intolerances:'',dislikes:''});
+    if(before===JSON.stringify(profile))return;
+    managedRows.clear();memberEvent('profile');refreshMemberCache();
+  }));
+  function watchRecipes(ref,kind){
+    let signature;
+    liveStops.push(watchServer(ref,snapshot=>{
+      if(!Array.isArray(snapshot.docs))return;
+      const next=JSON.stringify(snapshot.docs.map(doc=>[doc.id,doc.data()]));
+      if(next===signature)return;
+      signature=next;
+      if(kind==='catalog')publicCatalog.clear();
+      managedRows.clear();migratedMembership.clear();memberEvent(kind);refreshMemberCache();
+    }));
+  }
+  const main=api.collection(db,'recipes');
+  watchRecipes(api.query(main,api.where('status','==','published')),'catalog');
+  watchRecipes(account.owner?api.query(main,api.where('ownerId','==',uid)):api.collection(profileRef,'recipes'),'recipes');
+  window.addEventListener('theme-change',event=>{
+    if(!['light','dark','system'].includes(event.detail)||signedOut)return;
+    saveOptions({theme:event.detail}).catch(()=>plannerWarning());
+  });
+}
+function watchBook(ref,token,initial){
+  if(bookWatchToken===token)return;
+  bookWatchStop?.();
+  bookWatchToken=token;
+  let signature=JSON.stringify(initial);
+  bookWatchStop=watchServer(ref,snapshot=>{
+    const data=snapshot.data?.();
+    if(!data||!Array.isArray(data.saved))return;
+    const next=JSON.stringify(data);
+    if(next===signature)return;
+    signature=next;
+    const decoded={...decodeBook(data),ref,token};
+    if(bookState)Object.assign(bookState,decoded);
+    else bookState=decoded;
+    memberEvent('book');refreshMemberCache();
+  });
+}
 async function restoreMember(user){
   markOffline();
   if(!user)return;
@@ -136,13 +202,22 @@ export const ready=initialize().then(async()=>{
   }
   await restoreMember(auth?.currentUser);
 });
-export async function connect(method="google"){
+// Start after initialization so all Firestore paths and caches are ready.
+ready.then(()=>{
+  if(!account.error){
+    startMemberLive();
+    if(cloud&&account.user&&!readOnly()&&!account.theme&&plannerRef){
+      const choice=window.getAccountTheme?.()||'system';
+      updateBasket(null,{theme:choice},null,true).then(applyOptions).catch(()=>{});
+    }
+  }
+});
+export async function connect(){
   if(cloud&&readOnly())throw Error('Connection required');
   if(cloud && !auth)throw Error("Unavailable");
   if(cloud){
-    const provider=method==="apple"?new identity.OAuthProvider("apple.com"):new identity.GoogleAuthProvider();
-    if(method==="apple"){provider.addScope("email");provider.addScope("name");}
-    else provider.setCustomParameters({prompt:"select_account"});
+    const provider=new identity.GoogleAuthProvider();
+    provider.setCustomParameters({prompt:"select_account"});
     await identity.signInWithPopup(auth,provider);
   }
   else localStorage.setItem(demoKey,'1');
@@ -151,6 +226,7 @@ export async function connect(method="google"){
 export async function disconnect(){
   if(cloud){
     signedOut=true;
+    stopMemberLive();
     await clearMember();
     await identity.signOut(auth);
   }
@@ -160,22 +236,44 @@ export async function disconnect(){
 export async function saveProfile(changes,food){
   if(cloud&&readOnly())throw Error('Connection required');
   if(!account.user || account.error)throw Error('Profile unavailable');
-  const next={...profile,...changes};
-  if(food)await saveOptions({food},next);
-  else if(cloud){
-    const batch=api.writeBatch(db);
-    batch.set(profileRef,next);
+  let next={...profile,...changes};
+  if(cloud){
     const removed=changes.saved?profile.saved.filter(id=>!changes.saved.includes(id)):[];
     const added=changes.saved?changes.saved.filter(id=>!profile.saved.includes(id)):[];
-    if(!account.owner && (removed.length || added.length)){
-      const book=await loadBook();
-      if(removed.length)batch.update(book.ref,{saved:api.arrayRemove(...removed)});
-      if(added.length)batch.update(book.ref,{saved:api.arrayUnion(...added)});
-      await batch.commit();
-      book.saved=book.saved.filter(id=>!removed.includes(id)).concat(added);
-    }else await batch.commit();
+    const book=!account.owner&&(removed.length||added.length)?await loadBook():null;
+    const apply=(data)=>{
+      const result={...profile,...data,...changes};
+      if(changes.saved)result.saved=[...new Set([...(data?.saved||[]).filter(id=>!removed.includes(id)),...added])];
+      return result;
+    };
+    const write=()=>api.runTransaction(db,async tx=>{
+      const snapshot=await tx.get(profileRef);
+      const result=apply(snapshot.data());
+      let settings;
+      if(food){
+        if(!plannerRef)throw Error('Planner unavailable');
+        const basket=api.doc(plannerRef,'basket');
+        const current=JSON.parse((await tx.get(basket)).data()?.json||'{}');
+        settings={...current.settings,food};
+        tx.set(basket,{json:JSON.stringify({...current,settings})});
+      }
+      tx.set(profileRef,result);
+      if(book){
+        if(removed.length)tx.update(book.ref,{saved:api.arrayRemove(...removed)});
+        if(added.length)tx.update(book.ref,{saved:api.arrayUnion(...added)});
+      }
+      return {result,settings};
+    });
+    const task=food?writes.then(write):write();
+    if(food)writes=task.catch(plannerWarning);
+    const saved=await task;
+    next=saved.result;
+    if(saved.settings)applyOptions(saved.settings);
+    if(book)book.saved=[...new Set([...book.saved.filter(id=>!removed.includes(id)),...added])];
+  }else{
+    if(food)await saveOptions({food});
+    localStorage.setItem(profileKey,JSON.stringify(next));
   }
-  if(!cloud)localStorage.setItem(profileKey,JSON.stringify(next));
   Object.assign(profile,next);
   if(changes.saved){managedRows.clear();warmMember();}
   syncLater();
@@ -205,7 +303,7 @@ function attributed(row){
 }
 function readRecipe(snapshot){
   const source=snapshot.data(),id=snapshot.id;
-  const r=source.status==='review'?{...source,status:'try',review:false}:source;
+  const r=source.status==='review'?{...source,status:'try',review:false}:source.status==='find'?{...source,status:'incomplete',incomplete:true}:source;
   if(!/^[a-z0-9-]+$/.test(id))return null;
   if(!id.startsWith('recipe-'))return attributed({...r,id,managed:true});
   const text=v=>typeof v==='string'?v:'';
@@ -505,20 +603,28 @@ let plannerRef;
 let writes=Promise.resolve();
 let pendingCart=0;
 function applyOptions(options){
+  const previous=JSON.stringify([account.food,account.view]);
   if(options?.food)account.food=options.food;
   account.view=options?.view==='list'?'list':'grid';
+  if(['light','dark','system'].includes(options?.theme)&&account.theme!==options.theme){
+    account.theme=options.theme;
+    window.setAccountTheme?.(account.theme);
+    memberEvent('theme');
+  }
+  if(previous!==JSON.stringify([account.food,account.view]))memberEvent('options');
   account.cartShare=options?.cartShare||null;
   watchCartShare(account.cartShare);
 }
 // The deployed rules allow a single non-week document. Keep settings separate
 // from its grocery fields, including when a different device empties the cart.
-function updateBasket(cart,options,nextProfile){
+function updateBasket(cart,options,nextProfile,initialTheme=false){
   if(!plannerRef)return Promise.reject(Error('Planner unavailable'));
   const ref=api.doc(plannerRef,'basket');
   const task=writes.then(()=>api.runTransaction(db,async transaction=>{
     const snapshot=await transaction.get(ref);
     const previous=JSON.parse(snapshot.data()?.json||'{}');
     const settings={...previous.settings,...options};
+    if(initialTheme&&['light','dark','system'].includes(previous.settings?.theme))settings.theme=previous.settings.theme;
     const value={...(cart??previous),settings};
     transaction.set(ref,{json:JSON.stringify(value)});
     if(nextProfile)transaction.set(profileRef,nextProfile);
@@ -833,6 +939,7 @@ async function readBookState(rows){
   const decoded={...decodeBook(data),ref,token};
   if(bookState)Object.assign(bookState,decoded);
   else bookState=decoded;
+  watchBook(ref,token,data);
   return bookState;
 }
 
@@ -843,7 +950,8 @@ const layoutOf=data=>data.saved.find(value=>value?.kind==='layout');
 function decodeBook(data){
   const options=layoutOf(data);
   return {...data,intro:typeof options?.intro==='string'?options.intro.slice(0,160):'',
-    layoutMode:options?.layoutMode==='list'?'list':'grid',corners:options?.corners==='square'?'square':'round',
+    font:['serif','sans','editorial','classic','humanist','mono'].includes(options?.typeface)?options.typeface:(data.font==='sans'?'sans':'serif'),
+    layoutMode:'grid',corners:'round',
     color:typeof options?.accent==='string'?options.accent:data.color,
     groups:Array.isArray(options?.groups)?options.groups.filter(g=>g&&typeof g.id==='string'&&typeof g.name==='string'&&Array.isArray(g.ids)).map(g=>({id:g.id,site:g.site===true,name:g.name.slice(0,60),ids:g.ids.filter(id=>typeof id==='string')})):[],
     shortcuts:options?.shortcuts===true,saved:data.saved.filter(id=>typeof id==='string')};
@@ -862,10 +970,13 @@ export async function updateBook(settings){
   if('active' in settings)await api.updateDoc(book.ref,{active:settings.active});
   else await api.runTransaction(db,async tx=>{
     const current=(await tx.get(book.ref)).data();
+    const next={...decodeBook(current),...settings};
     const saved=current.saved.filter(id=>typeof id==='string');
-    saved.push({...layoutOf(current),...layout(settings.color,settings.shortcuts),
-      intro:settings.intro??'',layoutMode:settings.layoutMode??'grid',corners:settings.corners??'round',groups:decodeBook(current).groups});
-    tx.update(book.ref,{title:settings.title,font:settings.font,saved});
+    saved.push({...layoutOf(current),...layout(next.color,next.shortcuts),
+      intro:next.intro??'',layoutMode:'grid',corners:'round',typeface:next.font,groups:next.groups});
+    // The deployed rules restrict the legacy font field to serif/sans. Store the
+    // richer typography in the existing layout record without broadening access.
+    tx.update(book.ref,{title:next.title,font:['sans','humanist','mono'].includes(next.font)?'sans':'serif',saved});
   });
   Object.assign(book,settings);
   syncLater();

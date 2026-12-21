@@ -11,7 +11,7 @@ const modules=new Map();
 const load=name=>{
   const file=pages.get(name);
   if(!modules.has(file)){
-    const task=import('./'+file+'.js?v=mealflow3');
+    const task=import('./'+file+'.js?v=sync1');
     modules.set(file,task);
     task.catch(()=>{if(modules.get(file)===task)modules.delete(file);});
   }
@@ -164,7 +164,7 @@ async function boot(){
   const route=identify(new URL(location.href));
   history.replaceState(null,'',route.href);
   if(!document.getElementById('outlet')){
-    const response=await fetch(new URL('index.html?v=mealflow3',root));
+    const response=await fetch(new URL('index.html?v=sync1',root));
     if(!response.ok)throw Error('Missing application shell');
     const shell=new DOMParser().parseFromString(await response.text(),'text/html');
     for(const node of shell.head.querySelectorAll('meta[name=description],link:not([rel=manifest]):not([rel=apple-touch-icon])')){

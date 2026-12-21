@@ -11,6 +11,24 @@ const normalize = (value) => value.toLocaleLowerCase('fr')
 
 export function recipeFilters(recipes,search,updateCatalog,{notebook=false}={}){
   const filters=document.querySelector('#filters');
+  const searchHost=search.closest('.search')||search.parentElement;
+  let clear=searchHost.querySelector('.clear-search');
+  if(!clear){
+    clear=document.createElement('button');
+    clear.className='clear-search';clear.type='button';
+    clear.setAttribute('aria-label','Effacer la recherche');clear.title='Effacer la recherche';
+    clear.innerHTML=icon('close');
+    searchHost.append(clear);
+  }
+  const paintSearch=()=>{clear.hidden=!search.value;};
+  if(search._paintClear)search.removeEventListener('input',search._paintClear);
+  search._paintClear=paintSearch;
+  search.addEventListener('input',paintSearch);
+  clear.onclick=event=>{
+    event.preventDefault();search.value='';
+    search.dispatchEvent(new Event('input',{bubbles:true}));search.focus();
+  };
+  paintSearch();
   const season=document.querySelector('#season-filter');
   let seasonal=false;
   season.innerHTML=icon('season');
@@ -21,8 +39,9 @@ export function recipeFilters(recipes,search,updateCatalog,{notebook=false}={}){
     season.setAttribute('aria-pressed',String(seasonal));
     updateCatalog();
   });
-  const accepts=dietFilter(recipes,undefined,{...account.food,base:profile.diet});
-  const preferred=preferredDiet(account,profile);
+  let acceptDiet=dietFilter(recipes,undefined,{...account.food,base:profile.diet});
+  const accepts=(id,diet)=>acceptDiet(id,diet);
+  let preferred=preferredDiet(account,profile);
   const order=document.querySelector('#sort');
   order.addEventListener('change',updateCatalog);
   const types=['Apéritifs','Entrées','Plats','Desserts','Sauces','Condiments','Pâtes'];
@@ -47,6 +66,7 @@ export function recipeFilters(recipes,search,updateCatalog,{notebook=false}={}){
     const options=names(recipes).map(name=>`<option value="${escape(name)}">${escape(name)}</option>`).join('');
     chefFilter.innerHTML='<option value="">Tous les chefs</option>'+options+'<option value=":none">Sans chef</option>';
     chefFilter.value=current;
+    if(chefFilter.selectedIndex<0)chefFilter.value='';
     if(!notebook)document.querySelector('#chef-names').innerHTML=options;
   }
   refreshChefs();
@@ -83,14 +103,16 @@ export function recipeFilters(recipes,search,updateCatalog,{notebook=false}={}){
     updateCatalog();
   });
   const allCategory = 'Tout';
-  const categories = [allCategory, ...new Set([...types,...recipes.flatMap((recipe) => recipe.categories)])];
-  const searchable = recipes.slice().sort((a,b) => Number(a.incomplete) - Number(b.incomplete) || a.name.localeCompare(b.name, "fr")).map((recipe) => ({
+  const categories = ()=>[allCategory, ...new Set([...types,...recipes.flatMap((recipe) => recipe.categories)])];
+  const index = ()=>recipes.slice().sort((a,b) => Number(a.incomplete) - Number(b.incomplete) || a.name.localeCompare(b.name, "fr")).map((recipe) => ({
     recipe,
     text: normalize([recipe.name, recipe.summary, ...recipe.categories,
       ...(recipe.sections['Ingrédients']||[]).map(({text}) => text)].join(' ')),
   }));
+  const searchable=index();
   let category = allCategory;
   function getResults() {
+    paintSearch();
     const words = normalize(search.value).trim().split(/\s+/).filter(Boolean);
     const current=seasonal?new Set(seasonalRecipes(recipes,new Date().getMonth()+1,
       {includeUnpictured:true}).map(item=>item.recipe.id)):null;
@@ -102,7 +124,7 @@ export function recipeFilters(recipes,search,updateCatalog,{notebook=false}={}){
       accepts(recipe.id,diet) && (!savedOnly || profile.saved.includes(recipe.id)) &&
       (category === allCategory || recipe.categories.includes(category)) && words.every((word) => text.includes(word) || normalize(window.recipeLabel?.(recipe.name)||"").includes(word) || normalize(recipe.chef || "").includes(word))).sort(compare);
   }
-  filters.innerHTML = categories.map(item =>
+  filters.innerHTML = categories().map(item =>
     `<option value="${escape(item)}">${item===allCategory?'Tous les types':escape(item)}</option>`).join('');
   filters.addEventListener('change', () => {
     category = filters.value;
@@ -156,5 +178,15 @@ export function recipeFilters(recipes,search,updateCatalog,{notebook=false}={}){
     paint();
   }
 
-  return {getResults,searchable,refreshChefs,accepts,preferred};
+  function refresh(){
+    searchable.splice(0,searchable.length,...index());
+    acceptDiet=dietFilter(recipes,undefined,{...account.food,base:profile.diet});
+    const old=preferred;preferred=preferredDiet(account,profile);
+    if(diet===old)diet=preferred;
+    filters.innerHTML=categories().map(item=>`<option value="${escape(item)}">${item===allCategory?'Tous les types':escape(item)}</option>`).join('');
+    filters.value=category;
+    if(filters.selectedIndex<0){category=allCategory;filters.value=category;}
+    refreshChefs();paintDiet();paintSearch();
+  }
+  return {getResults,searchable,refreshChefs,accepts,preferred,refresh};
 }

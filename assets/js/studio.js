@@ -7,17 +7,17 @@ import {controls} from './notebook.js?v=discover3';
 import { minutes, prepTag, duration, activeMinutes, shortDescription } from './prep.js';
 import { icon } from './ink.js?v=tiles1';
 import { recipeFilters } from './filters.js?v=rice1';
-import { account,profile,cloud,isDraft,listFavorite,saveOptions,catalog,writeRecipe,mine,proposals,propose,decide } from './account.js?v=flow1';
+import { account,profile,cloud,isDraft,listFavorite,saveOptions,catalog,writeRecipe,mine,proposals,propose,decide,privateRecipe } from './account.js?v=flow1';
 import { ask } from './dialogs.js';
 import { createEditor } from './editor.js?v=polish1';
 import { budgetBadge } from './budget.js?v=discover3';
 import { escape,cover } from './recipe-view.js?v=rice1';
 
 const get=id=>document.getElementById(id);
-const labels={submitted:'Soumise',rejected:'Refusée',find:'À rechercher',try:'À tester',refine:'À améliorer',incomplete:'Brouillon',private:'Terminée',published:'Publiée sur le site'};
+const labels={incomplete:'Brouillon',try:'À tester',refine:'À améliorer',published:'Publiée sur le site'};
 const fields={ingredients:['Ingrédients','check'],notes:['Préparation','step'],tips:['Notes','text'],cooking:['Cuisson','text']};
 function editable(r){
-  const values={prepMinutes:activeMinutes(r),name:r.name,summary:shortDescription(r),chef:r.chef,stage:r.status==='review'?'try':r.status,category:r.category,url:r.source,
+  const values={prepMinutes:activeMinutes(r),name:r.name,summary:shortDescription(r),chef:r.chef,stage:r.status==='review'?'try':r.status==='find'?'incomplete':r.status,category:r.category,url:r.source,
     servings:r.yield?.unit==='personne'?r.yield.base:'',vegetarian:r.vegetarian,
     photo:r.noPhoto?'':r.photo||'assets/images/'+r.id+'.webp'};
   for(const [key,[section]] of Object.entries(fields)){
@@ -201,7 +201,7 @@ export async function studio(notebook,signal,navigate){
     document.querySelector('.record-tools').hidden=blank;
     document.querySelector('#studio .filters-row').hidden=blank;
     const matchesStatus=r=>filter.value==='all'||(filter.value==='drafts'?draft(r):
-      filter.value==='pending'?r.status!=='published':r.status===filter.value);
+      filter.value==='pending'?r.status!=='published':filter.value==='no-photo'?mine(r)&&Boolean(r.noPhoto||r.image===false&&!r.photo):r.status===filter.value);
     const visible=options.getResults().map(item=>item.recipe).filter(r=>
       (!active||active.ids.includes(r.id)&&!draft(r)&&!privateCard(r)) && inScope(r,scope.value) && matchesStatus(r)
     );
@@ -216,11 +216,10 @@ export async function studio(notebook,signal,navigate){
       const url='carnet/?preview=1#recette/'+encodeURIComponent(r.id);
       return `<article><a class="record-link" href="${url}">
         <div class="record-photo card-photo">${cover(r,true)}</div>
-        <div class="record-copy card-copy"><span class="card-category">${escape(r.category||"Autres")}</span><small>${draft(r)?'<span class="draft-tag">Brouillon</span>'+(['find','try','refine','review'].includes(r.status)?' · '+escape(labels[r.status==='review'?'try':r.status]):''):!owned?'Sauvegardée':published?'Publiée sur le site':'Personnelle'}${!draft(r)&&privateCard(r)?' <span class="private-tag">Privée</span>':''}${label?' · '+label:''}</small><h3 class="card-title">${escape(r.name)}</h3>${list.dataset.view==="grid"&&shortDescription(r)?'<p class="card-summary">'+escape(shortDescription(r))+'</p>':''}<div class="card-metadata">${list.dataset.view==="list"?prepTag(r):'<span>'+duration(minutes(r))+'</span>'}${budgetBadge(r)}</div></div>
+        <div class="record-copy card-copy"><span class="card-category">${escape(r.category||"Autres")}</span><small>${draft(r)?'<span class="draft-tag">Brouillon</span>'+(['try','refine','review'].includes(r.status)?' · '+escape(labels[r.status==='review'?'try':r.status]):''):!owned?'Sauvegardée':published?'Publiée sur le site':'Personnelle'}${!draft(r)&&privateCard(r)?' <span class="private-tag">Privée</span>':''}${label?' · '+label:''}</small><h3 class="card-title">${escape(r.name)}</h3>${list.dataset.view==="grid"&&shortDescription(r)?'<p class="card-summary">'+escape(shortDescription(r))+'</p>':''}<div class="card-metadata">${list.dataset.view==="list"?prepTag(r):'<span>'+duration(minutes(r))+'</span>'}${budgetBadge(r)}</div></div>
         </a><div data-id="${escape(r.id)}">
         <button class="more" data-op="more" aria-label="Actions pour ${escape(r.name)}" aria-haspopup="dialog">•••</button>
         <template>
-        ${admin&&r.status==='find'?'<button data-op="find">Rechercher ↗</button>':''}
         ${editable?'<button data-op="edit">Modifier</button>':''}
         ${book&&!draft(r)&&!owned?`<button data-op="privacy" aria-pressed="${privateCard(r)}">${privateCard(r)?'Rendre publique':'Garder privée'}</button>`:''}
         ${admin?`<button data-op="toggle">${published?'Dépublier du site':'Publier sur le site'}</button>`:''}
@@ -257,13 +256,22 @@ export async function studio(notebook,signal,navigate){
 
   }
   function edit(r=null,idea=null){
-    get('stage').replaceChildren(...Object.entries(labels).filter(([v])=>v!=='rejected'&&v!=='submitted'&&(admin||v!=='published')).map(([v,t])=>new Option(t,v)));
-    const data=r?editable(r):{...idea,stage:idea?.stage==='done'?'refine':idea?.stage||(admin?'published':'private')};
-    if(['submitted','rejected'].includes(data.stage)||data.stage==='incomplete'&&!complete(r||{}))data.stage='private';
+    const choices=Object.entries(labels).filter(([v])=>admin||v!=='published');
+    // Keep an existing personal recipe personal; membership is not a workflow status.
+    if(r?.status==='private'||!admin)choices.push(['private','Dans mon carnet']);
+    get('stage').replaceChildren(...choices.map(([v,t])=>new Option(t,v)));
+    const data=r?editable(r):{...idea,stage:'incomplete'};
+    if(!choices.some(([v])=>v===data.stage))data.stage='incomplete';
     const privacy=get('private-recipe');
     if(admin)privacy.closest('label').querySelector('small').textContent='Masquée dans ce carnet uniquement';
     privacy.checked=r?privateCard(r):false;
     openEditor(data,{editing:!!r,managed:true,notice:idea?.notice,stats:idea?.stats},async draft=>{
+      if(r&&cloud){
+        const latest=await privateRecipe(r.id);
+        if(!latest||JSON.stringify(editable(latest))!==JSON.stringify(editable(r))||latest.privateInBook!==r.privateInBook){
+          throw Error('Cette recette a changé sur un autre appareil. Ferme l’éditeur et ouvre de nouveau la fiche.');
+        }
+      }
       const record=merge(draft,r);
       if(notebook&&cloud&&!book)throw Error('Impossible de vérifier la confidentialité. Recharge le carnet avant de réessayer.');
       record.privateInBook=privacy.checked;
@@ -277,7 +285,8 @@ export async function studio(notebook,signal,navigate){
     });
   }
   if(!notebook)return item=>edit(null,item);
-  filter.append(...Object.entries(labels).filter(([v])=>!['submitted','rejected'].includes(v)&&(admin||v!=='published')).map(([v,t])=>new Option(t,v)));
+  filter.append(new Option('Sans photo','no-photo'));
+  filter.append(...Object.entries(labels).filter(([v])=>v!=='incomplete'&&(admin||v!=='published')).map(([v,t])=>new Option(t,v)));
   const initial=params.get('tab')==='drafts'?'drafts':params.get('status');
   if(initial && [...filter.options].some(o=>o.value===initial))filter.value=initial;
   scope.onchange=draw;
@@ -334,16 +343,12 @@ export async function studio(notebook,signal,navigate){
       return;
     }
     if(op==='edit')return edit(r);
-    if(op==='find'){
-      create({title:r.name});
-      return;
-    }
     const remove=op==='delete';
     if(remove&&inbox.some(item=>item.sourceId===r.id&&item.status==='pending')){
       feedback.textContent='Retire la proposition avant de supprimer la recette.';
       return;
     }
-    const next=r.status==='published'?'private':'published';
+    const next=r.status==='published'?'incomplete':'published';
     if(!remove&&next==='published'&&!complete(r)){
       status.textContent='Ingrédients et préparation requis avant publication.';
       return;
@@ -376,6 +381,23 @@ export async function studio(notebook,signal,navigate){
   if(signal.aborted)return;
   setupFilters();
   draw();
+  let updateSequence=0;
+  window.addEventListener('member-update',async event=>{
+    const kind=event.detail;
+    if(kind==='theme')return;
+    if(kind==='options'){setView(account.view||'grid');options.refresh();draw();return;}
+    if(kind==='book'){
+      if(active)active=book?.groups.find(group=>group.id===active.id)||null;
+      draw();return;
+    }
+    const sequence=++updateSequence;
+    try{
+      const latest=await catalog(true);
+      if(signal.aborted||sequence!==updateSequence)return;
+      rows.splice(0,rows.length,...latest);
+      options.refresh();draw();
+    }catch(error){console.warn('Notebook refresh unavailable',error.code||error.message);}
+  },{signal});
   const create=recipeCreator(signal,item=>edit(null,item));
   function choose(){
     const items=[['Une recette',()=>create()]];

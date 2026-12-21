@@ -219,7 +219,7 @@ function openEditor(item, options, commit) {
   pending=false;
   for(const id of inputs) get(id).value=item[id] || '';
   get('category').value ||= 'Autres';
-  get('stage').value=item.stage || (item.url?'try':'find');
+  get('stage').value=item.stage || 'incomplete';
   get('heading').textContent=options.editing?'Modifier la recette':'Nouvelle recette';
   get('mock').hidden=!options.notice;
   get('mock-info').textContent=options.notice||'';
@@ -261,7 +261,7 @@ function openEditor(item, options, commit) {
       try{
         if(await commit(item)){if(!signal.aborted)dismissSheet(get('editor'));return;}
         message.textContent='Enregistrement impossible. Vérifie le stockage local ou retire la photo.';
-      }catch(error){message.textContent=error.message.startsWith('Ajoute')?error.message:'Enregistrement impossible. Vérifie la connexion ou réduis la taille de la photo.';}
+      }catch(error){message.textContent=(/^(Ajoute|Cette recette)/.test(error.message))?error.message:'Enregistrement impossible. Vérifie la connexion ou réduis la taille de la photo.';}
       finally{submit.disabled=false;}
     }
     form.querySelector('.sheet-inner').scrollTop=0;
