@@ -383,7 +383,7 @@ with TemporaryDirectory() as work, sync_playwright() as pw:
     page.keyboard.press('Escape')
     for width in [390,1280]:
         page.set_viewport_size({'width':width,'height':845})
-        assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'),width
+        assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'),(width,page.evaluate('''() => [...document.querySelectorAll('body *')].filter(e=>e.getBoundingClientRect().right>innerWidth+1&&e.getClientRects().length).slice(0,12).map(e=>[e.id,e.className,e.getBoundingClientRect().right])'''))
     page.click('#empty-cart')
     page.click('.confirmation button[value=ok]')
     expect(page.locator('#no-cart')).to_be_visible()

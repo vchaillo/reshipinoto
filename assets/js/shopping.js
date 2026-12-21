@@ -54,11 +54,16 @@ summary.onclick=event=>{
 sources.dataset.expanded=String(expanded);
 summary.setAttribute('aria-expanded',String(expanded));
 el('export').innerHTML=icon('share');
-signal.addEventListener('abort',()=>{
-  sourceMotion?.cancel();
+function cancelRowMoves(){
   rowMoves.forEach(animation=>animation.cancel());
   rowMoves.clear();
+}
+signal.addEventListener('abort',()=>{
+  sourceMotion?.cancel();
+  cancelRowMoves();
 },{once:true});
+// A resize can change the number of grid columns mid-flight.
+window.addEventListener('resize',cancelRowMoves,{signal});
 
 // Keep the existing checkbox elements and animate their change in layout
 // position (FLIP), including when a row moves between the two desktop grids.
@@ -70,8 +75,7 @@ function reorderLines(animate=false){
   if(useMotion)for(const label of lineNodes.values()){
     if(label.isConnected)first.set(label,label.getBoundingClientRect());
   }
-  rowMoves.forEach(animation=>animation.cancel());
-  rowMoves.clear();
+  cancelRowMoves();
   const done=new Set(cart.checked),remainingRows=[],doneRows=[];
   for(const [text,label] of lineNodes){
     const isDone=done.has(text);
