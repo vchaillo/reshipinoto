@@ -136,13 +136,12 @@ export const ready=initialize().then(async()=>{
   }
   await restoreMember(auth?.currentUser);
 });
-export async function connect(method="google"){
+export async function connect(){
   if(cloud&&readOnly())throw Error('Connection required');
   if(cloud && !auth)throw Error("Unavailable");
   if(cloud){
-    const provider=method==="apple"?new identity.OAuthProvider("apple.com"):new identity.GoogleAuthProvider();
-    if(method==="apple"){provider.addScope("email");provider.addScope("name");}
-    else provider.setCustomParameters({prompt:"select_account"});
+    const provider=new identity.GoogleAuthProvider();
+    provider.setCustomParameters({prompt:"select_account"});
     await identity.signInWithPopup(auth,provider);
   }
   else localStorage.setItem(demoKey,'1');
