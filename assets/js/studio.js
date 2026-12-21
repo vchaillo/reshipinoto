@@ -3,13 +3,14 @@ import {recipeCreator} from './import-demo.js?v=polish1';
 import {readOnly} from './offline.js';
 import {slideTabs,gallery,heading,editGroup,actions} from './collections.js?v=booknext1';
 import {saveGroup} from './account.js?v=flow1';
-import {controls} from './notebook.js?v=polish1';
-import { minutes, prepTag } from './prep.js';
+import {controls} from './notebook.js?v=discover3';
+import { minutes, prepTag, duration } from './prep.js';
 import { icon } from './ink.js?v=tiles1';
 import { recipeFilters } from './filters.js?v=rice1';
 import { account,profile,cloud,isDraft,listFavorite,saveOptions,catalog,writeRecipe,mine,proposals,propose,decide } from './account.js?v=flow1';
 import { ask } from './dialogs.js';
 import { createEditor } from './editor.js?v=polish1';
+import { budgetBadge } from './budget.js?v=discover3';
 import { escape,cover } from './recipe-view.js?v=rice1';
 
 const get=id=>document.getElementById(id);
@@ -214,8 +215,8 @@ export async function studio(notebook,signal,navigate){
 
       const url='carnet/?preview=1#recette/'+encodeURIComponent(r.id);
       return `<article><a class="record-link" href="${url}">
-        <div class="record-photo">${cover(r,true)}</div>
-        <div><small>${draft(r)?'<span class="draft-tag">Brouillon</span>'+(['find','try','refine','review'].includes(r.status)?' · '+escape(labels[r.status==='review'?'try':r.status]):''):!owned?'Sauvegardée':published?'Publiée sur le site':'Personnelle'}${!draft(r)&&privateCard(r)?' <span class="private-tag">Privée</span>':''}${label?' · '+label:''}</small><h3>${escape(r.name)}</h3>${list.dataset.view==='list'?prepTag(r):''}</div>
+        <div class="record-photo card-photo">${cover(r,true)}</div>
+        <div class="record-copy card-copy"><span class="card-category">${escape(r.category||"Autres")}</span><small>${draft(r)?'<span class="draft-tag">Brouillon</span>'+(['find','try','refine','review'].includes(r.status)?' · '+escape(labels[r.status==='review'?'try':r.status]):''):!owned?'Sauvegardée':published?'Publiée sur le site':'Personnelle'}${!draft(r)&&privateCard(r)?' <span class="private-tag">Privée</span>':''}${label?' · '+label:''}</small><h3 class="card-title">${escape(r.name)}</h3>${list.dataset.view==="grid"&&r.summary?'<p class="card-summary">'+escape(r.summary)+'</p>':''}<div class="card-metadata">${list.dataset.view==="list"?prepTag(r):'<span>'+duration(minutes(r))+'</span>'}${budgetBadge(r)}</div></div>
         </a><div data-id="${escape(r.id)}">
         <button class="more" data-op="more" aria-label="Actions pour ${escape(r.name)}" aria-haspopup="dialog">•••</button>
         <template>

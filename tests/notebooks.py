@@ -261,6 +261,8 @@ def check_notebooks(browser, root):
         page.goto(root+'carnet/?book=shortcuts')
         expect(page.locator('.carnet-links')).to_be_visible()
         page.click('.surprise')
+        expect(page.locator('#random-open')).to_be_visible()
+        page.click('#random-open')
         expect(page.locator('#recipe h1')).to_be_visible()
         assert not errors,errors
         page.close()

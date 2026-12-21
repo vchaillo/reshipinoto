@@ -1,6 +1,6 @@
 import { icon } from './ink.js?v=atelier1';
 import './dialogs.js';
-import { installDock } from './dock.js?v=author1';
+import { installDock } from './dock.js?v=discover3';
 import { readCart } from './basket-store.js?v=flow1';
 
 const header=document.querySelector('.masthead-inner');
@@ -79,7 +79,7 @@ feedback.className='filter';
 feedback.onclick=()=>document.querySelector('#dock-sheet [data-report]').click();
 window.installThemePicker?.();
 if(['en','es','it'].includes(localStorage.getItem('reshipinoto.language'))){
-  const {localize}=await import('./languages.js?v=booknext1');
+  const {localize}=await import('./languages.js?v=discover3');
   localize(localStorage.getItem('reshipinoto.language'));
 }
 

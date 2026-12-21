@@ -330,8 +330,27 @@ with TemporaryDirectory() as work, sync_playwright() as pw:
     box=page.locator('#meal-picker').bounding_box()
     assert box['x']==0 and box['width']==390 and box['y']>30 and abs(box['y']+box['height']-844)<1,box
     assert page.locator('#meal-picker').evaluate('el=>getComputedStyle(el).borderTopLeftRadius')=='28px'
+    expect(page.locator('#meal-questions')).to_be_visible()
+    expect(page.locator('#meal-result')).to_be_hidden()
+    page.select_option('#meal-time','60')
+    page.click('#meal-generate')
+    expect(page.locator('#meal-result')).to_be_visible()
+    expect(page.locator('#meal-criteria')).to_contain_text('1 h max.')
+    expect(page.locator('#meal-courses .course')).to_have_count(1)
+    page.click('#meal-back')
+    expect(page.locator('#meal-questions')).to_be_visible()
+    expect(page.locator('#meal-time')).to_have_value('60')
     page.keyboard.press('Escape')
     expect(page.locator('#meal-picker')).not_to_be_visible()
+    page.click('.surprise')
+    expect(page.locator('#random-recipe')).to_be_visible()
+    expect(page.locator('#random-open')).to_be_visible()
+    previous=page.locator('#random-open').get_attribute('href')
+    page.click('#random-again')
+    expect(page.locator('#random-open')).to_be_visible()
+    assert page.locator('#random-open').get_attribute('href')!=previous
+    page.keyboard.press('Escape')
+    expect(page.locator('#random-recipe')).not_to_be_visible()
     page.emulate_media(reduced_motion='no-preference')
     for target,sign in [('last',1),('first',-1)]:
         assert page.evaluate('''([target,sign])=>{
@@ -396,7 +415,8 @@ with TemporaryDirectory() as work, sync_playwright() as pw:
     expect(page.locator('#share textarea,#share .pending-option')).to_have_count(0)
     page.wait_for_function("document.querySelector('#share').getAnimations().length===0")
     assert abs(page.locator('#share').bounding_box()['y']+page.locator('#share').bounding_box()['height']-845)<=1
-    assert page.locator('.cart-title h1').bounding_box()['x']<page.locator('#export').bounding_box()['x']<page.locator('#empty-cart').bounding_box()['x']
+    assert page.locator('.cart-title h1').bounding_box()['x']<page.locator('#export').bounding_box()['x']
+    assert page.locator('#empty-cart').bounding_box()['y']>page.locator('.cart-title').bounding_box()['y']
     page.keyboard.press('Escape')
     expect(page.locator('#share')).not_to_be_visible()
     for width in [390,1280]:

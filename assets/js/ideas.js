@@ -1,5 +1,5 @@
 import {account,ready} from './account.js?v=flow1';
-import {studio} from './studio.js?v=polish1';
+import {studio} from './studio.js?v=discover3';
 
 export async function mount(signal,navigate){
   await ready;
