@@ -1,15 +1,14 @@
-import { setupMealPicker } from './meal-picker.js?v=reel1';
+import { setupMealPicker,mealCategories } from './meal-picker.js?v=aperitif1';
 import { prepareSheet,dismissSheet } from './dialogs.js';
 import { slotFor } from './recipe-calendar.js?v=reel1';
 import { icon } from './ink.js';
-import { minutes, duration, mealMinutes, prepTag } from './prep.js';
+import { prepTag } from './prep.js';
 import { dietFilter,preferredDiet } from './diet.js?v=book2';
-import { suggestMeal,sequence,alternatives } from './single-meal.js?v=prep1';
 import { catalog,profile,account,readPlan,savePlan } from './account.js?v=flow1';
 import { conflicts,warning } from './preferences.js';
 import { courses, courseFor, sections, openMenu } from './meal-menu.js?v=export1';
 import { planPrice } from './estimates.js';
-import { generate, extras, shoppingItems, sideAmounts } from './plan.js?v=prep1';
+import { extras, shoppingItems, sideAmounts } from './plan.js?v=prep1';
 import { addItems, readCart } from './cart.js?v=flow1';
 import { families, sides, meal, week, hint } from './balance.js?v=flow1';
 import { priceTag } from './budget.js?v=prices1';
@@ -34,10 +33,8 @@ const storageError = () => el('storage').textContent = 'Stockage indisponible. L
 async function init() {
   const recipes=(await catalog()).filter(r=>!r.incomplete);
   if(signal.aborted)return;
-  const preferred=preferredDiet(account,profile,el('veg-week'),el('single-veg'));
-  el('veg-week').value=preferred;
+  const preferred=preferredDiet(account,profile);
   const lookup = new Map(recipes.map(r => [r.id,r]));
-  const prep=ids=>'Temps total ≈ '+duration(mealMinutes(ids,lookup));
   const titleOf = id => lookup.get(id)?.name ?? sides[id]?.[0] ?? id;
   const accepts=dietFilter(recipes,id=>extras[id]?.[1]||sideAmounts[id]||[],{...account.food,base:profile.diet});
   const conflict=id=>lookup.has(id)?warning(lookup.get(id),profile):conflicts(extras[id]?.[1]||sideAmounts[id]||[],profile);
@@ -46,7 +43,7 @@ async function init() {
   const pickerDialog=document.getElementById('view-home').content.querySelector('#meal-picker').cloneNode(true);
   el('main').after(pickerDialog);
   const picker=setupMealPicker(recipes,accepts,preferred,profile);
-  for(const id of ['generator','compose','serving-dialog']){
+  for(const id of ['compose','serving-dialog']){
     const sheet=prepareSheet(el(id));sheet.classList.add('always-sheet');
     const form=sheet.querySelector('form[method=dialog]');
     if(form)form.onsubmit=event=>{event.preventDefault();dismissSheet(sheet);};
@@ -70,9 +67,6 @@ async function init() {
   for(const id of modes) el(id).onchange=()=>{
     try { localStorage.setItem('reshipinoto.weekView',id); } catch { /* Session only */ }
   };
-  for(const [id,glyph] of Object.entries({generate:'dice','week-cart':'panier/'})){
-    el(id).insertAdjacentHTML?.('afterbegin',icon(glyph));
-  }
   for(const key of ['score','budget']){
     const toggle=el(key+'-toggle');
     toggle.innerHTML='<i>'+icon(key==='score'?'leaf':'coin')+'</i><span>'+toggle.firstChild.textContent+'</span>'+toggle.querySelector('strong').outerHTML;
@@ -116,7 +110,6 @@ async function init() {
     el('week-budget').textContent = budget || 'Budget à estimer';
     el('total-price').textContent = budget ? budget.split(' · ')[0]+(budget.includes('partiel')?' (partiel)':'') : '—';
     el('pending-recipe').textContent = pending ? 'Choisis un repas pour ajouter '+titleOf(pending)+'.' : '';
-    el('week-cart').disabled=!w.count;
     const average = w.count ? w.mean.toFixed(1).replace('.',',')+' / 3' : '— / 3';
     el('week-score').textContent=average;
     el('summary').innerHTML = `<div><strong>${average}</strong><br>Indice de la semaine · ${w.count}/14 repas</div>
@@ -163,64 +156,6 @@ async function init() {
     el('save').textContent = ids.length ? 'Enregistrer le repas' : 'Laisser le créneau vide';
     el('manual-actions').hidden=!!pending||!ids.length||ids.length!==slots[active].length||ids.some(id=>!slots[active].includes(id));
   }
-  let target,selection;
-  function describe(){
-    el('single-info').textContent=meal(selection).score+'/3 · '+price([selection])+' · '+prep(selection);
-  }
-  function propose(){
-    const limit=Number(el('single-time').value)||Infinity;
-    const result=suggestMeal(recipes,{
-      limit,
-      veg:false,allowed:id=>accepts(id,el('single-veg').value)&&!conflict(id),
-      used:new Set(slots.flat()),month:shift(start,Math.floor(target/2)).getMonth()+1,previous:selection
-    });
-    const container=el('single-courses');
-    el('apply-single').disabled=el('reshuffle').disabled=!!result.missing;
-    container.replaceChildren();
-    if(result.missing){
-      el('single-info').textContent=result.tooLong?'Aucun repas complet dans ce délai. Augmente la durée.':'Choix insuffisant pour ces services · '+result.missing.join(', ')+'. Tu peux composer le repas à la main avec Ajouter ou Modifier.';
-      return;
-    }
-    selection=result.ids;
-    const selects=result.groups.map((group,i)=>{
-      const label=document.createElement('label');
-      label.textContent=sequence[i];
-      const select=document.createElement('select');
-      for(const r of group)select.add(new Option(duration(minutes(r))+" · "+r.name,r.id));
-      select.value=selection[i];
-      select.onchange=()=>{selection[i]=select.value;refreshChoices();};
-      label.append(select);
-      container.append(label);
-      return select;
-    });
-    function refreshChoices(){
-      const selected=selection.map(id=>lookup.get(id));
-      selects.forEach((select,i)=>{
-        const valid=new Set(alternatives(result.groups[i],selected,i,limit).map(r=>r.id));
-        for(const option of select.options)option.disabled=!valid.has(option.value);
-      });
-      describe();
-    }
-    refreshChoices();
-  }
-  function single(index){
-    target=index;
-    selection=slots[index];
-    el('single-date').textContent=labelOf(index);
-    el('single-veg').value=preferred;
-    el('apply-single').textContent=selection.length?'Remplacer ce repas':'Ajouter ce repas';
-    el('single-note').textContent=(selection.length?'Seul ce repas sera remplacé. ':'')+
-      (profile.allergies||profile.intolerances?'Vérifie les ingrédients et les traces éventuelles.':'Tu peux changer chaque recette avant de valider.');
-    propose();
-    el('single').showModal();
-  }
-  el('single-time').onchange=el('single-veg').onchange=el('reshuffle').onclick=propose;
-  el('apply-single').onclick=()=>{
-    slots[target]=selection.slice();
-    assignments[target]=Object.fromEntries(selection.map((id,i)=>[id,sequence[i]]));
-    el('single').close();
-    storeWeek();
-  };
   function manual(index){
     active=index;
     draftCourses={...assignments[active]};
@@ -243,7 +178,7 @@ async function init() {
     }
     if(button.dataset.buy!==undefined)return order(Number(button.dataset.buy));
     const i=Number(button.dataset.slot);
-    if(pending||slots[i].some(id=>!['Entrées','Plats','Desserts'].includes(lookup.get(id)?.category))||new Set(slots[i].map(id=>lookup.get(id)?.category)).size!==slots[i].length)return manual(i);
+    if(pending||slots[i].some(id=>!mealCategories.includes(lookup.get(id)?.category))||new Set(slots[i].map(id=>lookup.get(id)?.category)).size!==slots[i].length)return manual(i);
     picker.open({title:periods[i%2]+' · '+dayName(selected),month:selected.getMonth()+1,initial:slots[i],onManual:()=>manual(i),onShare:()=>shareSlot(i),onOrder:()=>order(i),
       onSave:ids=>{slots[i]=ids;assignments[i]={};storeWeek();}});
   };
@@ -262,38 +197,6 @@ async function init() {
     persistWeek();
     draw();
   }
-  let suggestion;
-  function suggest() {
-    const period=el('period').value;
-    const diet=el('veg-week').value;
-    suggestion=generate(slots,recipes,period,['vegetarian','vegan'].includes(diet),el('replace-week').checked,id=>accepts(id,diet)&&!conflict(id),
-      ids=>!el('week-time').value||mealMinutes(ids,lookup)<=Number(el('week-time').value));
-    const {indices,next}=suggestion;
-    el('confirm-week').disabled=!indices.length;
-    el('proposal').innerHTML=indices.map(i=>{
-      const ids=next[i];
-      return `<div><small>${dayName(shift(start,Math.floor(i/2)))} · ${periods[i%2]}</small>
-      <strong>${ids.map(name).join(' + ')}</strong><div class="estimate">${price([ids])} · ${prep(ids)}</div>${extras[ids[0]]?'<em>Exemple</em>':''}</div>`;
-    }).join('') || '<p>Ces créneaux sont déjà remplis. Coche « Remplacer » pour les recomposer.</p>';
-    if(suggestion.blocked)el('proposal').textContent='Aucune suggestion compatible trouvée. Compose les repas manuellement.';
-    else if(profile.allergies||profile.intolerances)el('proposal').insertAdjacentHTML('afterbegin','<p>Vérifie les ingrédients et les traces éventuelles avant de valider.</p>');
-    el('proposal').scrollTop=0;
-    el('proposal-count').textContent=indices.length+' repas proposés · '+(14-indices.length)+' créneaux inchangés';
-  }
-  el('generate').onclick=()=>{
-    el('replace-week').checked=false;
-    suggest();
-    el('generator').showModal();
-  };
-  el('generator').onchange=suggest;
-  el('shuffle').onclick=suggest;
-  el('confirm-week').onclick=()=>{
-    for(const i of suggestion.indices)assignments[i]={};
-    slots=suggestion.next;
-    dismissSheet(el('generator'));
-    storeWeek();
-  };
-  el('week-cart').onclick=()=>order(null);
   function order(index){
     orderSlot=index;
     const single=index!==null;
@@ -385,7 +288,6 @@ async function init() {
   el('previous').onclick = () => changeWeek(new Date(selected.getFullYear(),selected.getMonth()-1,1,12),el('previous'));
   el('next').onclick = () => changeWeek(new Date(selected.getFullYear(),selected.getMonth()+1,1,12),el('next'));
   load();
-  el('generate').disabled=false;
 }
 await init().catch(() => { if(signal.aborted)return; el('days').textContent = 'Impossible de charger le carnet. Recharge la page.'; });
 }
