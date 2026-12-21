@@ -199,7 +199,7 @@ function draw() {
     const image=new Image();
     image.alt='';
     image.loading='lazy';
-    const fallback='assets/images/recipe-notebook.webp';
+    const fallback='assets/images/recipe-notebook.webp?v=2';
     image.onerror=()=>{image.onerror=null;image.src=fallback;};
     image.src=entry.photo||(entry.noPhoto?fallback:'assets/images/'+encodeURIComponent(entry.id)+'.webp');
     row.append(image,label,stepper);

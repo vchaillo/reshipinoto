@@ -4,6 +4,7 @@ import { firebaseConfig } from './firebase-config.js?v=compat1';
 import { chefFor } from './chefs.js?v=compat1';
 import { localRecipes } from './local-recipes.js?v=compat1';
 import {draftEditionId,editionTargets,editionRecord,photoEditionId,editionPhoto,rollEditionId,rollTargets,rollRecord} from './draft-edition.js?v=compat1';
+import {missingPhotoTargets,missingPhotoPatch} from './missing-photos.js?v=compat1';
 
 export const cloud=Boolean(firebaseConfig && typeof window!=='undefined' && window.document);
 const demoKey='reshipinoto.demo';
@@ -535,6 +536,33 @@ async function importRollVariants(own){
   if(changed){groupsResource.clear();publicCatalog.clear();}
   return changed;
 }
+// Only backfill the exact named drafts, never replace a custom image.
+async function importMissingDraftPhotos(own){
+  if(!account.owner||!account.user||readOnly())return false;
+  const uid=account.user.uid;
+  const registry=collectionRef();
+  const existing=await api.getDocFromServer(registry);
+  const candidates=missingPhotoTargets(own,uid,existing.data()?.groups||[]);
+  if(!candidates.length)return false;
+  const changed=await api.runTransaction(db,async tx=>{
+    const marker=await tx.get(registry);
+    const groups=marker.data()?.groups||[];
+    const targets=candidates.filter(t=>!imported(groups,t.receipt));
+    const refs=targets.map(target=>recipeRef(target.id));
+    const docs=await Promise.all(refs.map(ref=>tx.get(ref)));
+    const receipts=[];
+    for(let i=0;i<targets.length;i++){
+      const patch=missingPhotoPatch(targets[i],docs[i].exists()?docs[i].data():null,uid);
+      if(!patch)continue;
+      tx.update(refs[i],patch);
+      receipts.push({imported:targets[i].receipt});
+    }
+    if(receipts.length)tx.set(registry,{groups:[...groups,...receipts]});
+    return Boolean(receipts.length);
+  });
+  if(changed){groupsResource.clear();publicCatalog.clear();}
+  return changed;
+}
 function mergeAdminRows(own,site){
   const rows=new Map(own.map(r=>[r.id,r]));
   for(const row of site)if(!rows.has(row.id))rows.set(row.id,{...row,ownerId:account.user.uid,creatorName:row.creatorName||adminName});
@@ -584,6 +612,8 @@ async function readCatalog(manage){
     if(await importDraftPhotos(own).catch(error=>{console.warn('Draft photo import deferred',error.code||error.message);return false;}))
       own=await load(api.where('ownerId','==',account.user.uid));
     if(await importRollVariants(own).catch(error=>{console.warn('Family roll variants deferred',error.code||error.message);return false;}))
+      own=await load(api.where('ownerId','==',account.user.uid));
+    if(await importMissingDraftPhotos(own).catch(error=>{console.warn('Missing draft photos deferred',error.code||error.message);return false;}))
       own=await load(api.where('ownerId','==',account.user.uid));
 
     const external=published.filter(r=>!mine(r)&&(!releases.includes(r.id)||r.ownerId));

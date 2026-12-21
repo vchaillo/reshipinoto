@@ -6,6 +6,7 @@ import { nutrition, nutritionLabel } from './nutrition.js?v=compat1';
 import { breakdown, budget, euros } from './budget.js?v=compat1';
 import { annotate } from './glossary.js?v=compat1';
 import { scaleIngredient } from './portions.js?v=compat1';
+import {hasMissingPhoto,fallbackPhoto} from './missing-photos.js?v=compat1';
 
 export const escape = (value) => String(value).replace(/[&<>"']/g, (char) => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
@@ -39,8 +40,8 @@ export function byline(recipe, editable=false) {
 }
 
 export function cover(recipe, lazy = false) {
+  if(hasMissingPhoto(recipe))return '<img class="notebook-cover" src="'+fallbackPhoto+'" alt="">';
   if(recipe.photo) return `<img src="${escape(recipe.photo)}" alt="${escape(recipe.name)}"${lazy ? ' loading="lazy" decoding="async"' : ''}>`;
-  if (recipe.local || recipe.noPhoto) return '<img class="notebook-cover" src="assets/images/recipe-notebook.webp" alt="">';
   return `<img src="assets/images/${escape(recipe.id)}.webp" alt="${escape(recipe.name)}"${lazy ? ' loading="lazy" decoding="async"' : ''}>`;
 }
 
