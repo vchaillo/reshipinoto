@@ -44,10 +44,10 @@
   <link rel="stylesheet" href="assets/css/book.css?v=offline1">
   <link rel="stylesheet" href="assets/css/exports.css?v=night1">
   <link rel="stylesheet" href="assets/css/planner.css?v=week2" data-pages="menu" media="not all">
-  <link rel="stylesheet" href="assets/css/experience.css?v=polish1">
+  <link rel="stylesheet" href="assets/css/experience.css?v=discover3">
   <script type="importmap">{"imports":{"./assets/js/account.js?v=flow1":"./assets/js/account.js?v=polish1","./assets/js/dialogs.js":"./assets/js/dialogs.js?v=polish1"}}</script>
   <link rel="modulepreload" href="assets/js/account.js?v=polish1">
-  <script type="module" src="assets/js/router.js?v=polish1"></script>
+  <script type="module" src="assets/js/router.js?v=discover3"></script>
 </head>
 <body>
   <div id="launch-screen" role="status" aria-label="Chargement de Reshipinoto">
@@ -122,7 +122,7 @@
     <div class="shell footer-inner">
       <a class="brand" href="./" aria-label="Reshipinoto, accueil"><span class="brand-icon" aria-hidden="true"></span> <span lang="ja">レシピノート</span></a>
       <nav aria-label="Guides de cuisine">
-        <a href="apprendre/"><span>Apprendre la cuisine</span></a>
+        <a href="apprendre/"><span>Apprendre à cuisiner</span></a>
         <a href="monde/"><span>Cuisines du monde</span></a>
         <a href="techniques/"><span>Techniques culinaires</span></a>
         <a href="dictionnaire/"><span>Dictionnaire culinaire</span></a>
@@ -149,7 +149,7 @@
             </div>
           </div>
           <div class="carnet-links">
-            <button class="surprise" type="button">Une recette au hasard</button>
+            <button class="surprise" type="button" aria-haspopup="dialog">Une recette au hasard</button>
             <a href="#recettes">Recettes de saison</a>
             <button type="button" id="meal-idea" aria-haspopup="dialog">On mange quoi ?</button>
             <button type="button" id="browse-all">Toutes les recettes</button>
@@ -221,23 +221,36 @@
   <dialog id="meal-picker" aria-labelledby="meal-heading">
     <form method="dialog"><button aria-label="Fermer" autofocus><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M5 6q7 5 14 13M6 19Q13 10 19 5"/></svg></button></form>
     <h2 id="meal-heading">On mange quoi ?</h2>
-    <div class="meal-options">
-      <label><input type="checkbox" id="meal-season">De saison</label>
-      <label><input type="checkbox" id="meal-veg">Végétarien</label>
-      <label><input type="checkbox" id="meal-cheap">Petit budget</label>
-    </div>
-    <label class="prep-limit">Préparation totale
-      <select id="meal-time" class="filter">
-        <option value="">Sans limite</option><option value="15">15 min max.</option>
-        <option value="30">30 min max.</option><option value="45">45 min max.</option>
-        <option value="60">1 h max.</option><option value="90">1 h 30 max.</option>
-      </select>
-    </label>
-    <p class="prep-note" id="meal-total" role="status">Hors cuisson et repos</p>
-    <p class="fine" id="meal-hint"></p>
-    <div id="meal-courses"></div>
-    <p role="status" id="meal-feedback"></p>
-    <div class="meal-actions-row"><button class="primary-button" id="meal-again">Un autre repas</button><button id="meal-send" class="filter" aria-label="Partager le repas" title="Partager le repas"></button></div>
+    <section id="meal-questions" class="meal-step">
+      <h3>Quelles sont tes envies ?</h3>
+      <div class="meal-options">
+        <label><input type="checkbox" id="meal-veg"><span class="meal-option-icon" data-meal-icon="leaf"></span><span>Végétarien</span><i></i></label>
+        <label><input type="checkbox" id="meal-season"><span class="meal-option-icon" data-meal-icon="season"></span><span>De saison</span><i></i></label>
+        <label><input type="checkbox" id="meal-cheap"><span class="meal-option-icon" data-meal-icon="coin"></span><span>Petit budget</span><i></i></label>
+      </div>
+      <label class="prep-limit">Temps de préparation
+        <select id="meal-time" class="filter">
+          <option value="">Sans limite</option><option value="15">15 min max.</option>
+          <option value="30">30 min max.</option><option value="45">45 min max.</option>
+          <option value="60">1 h max.</option><option value="90">1 h 30 max.</option>
+        </select>
+      </label>
+      <button class="primary-button" id="meal-generate">Composer mon repas</button>
+    </section>
+    <section id="meal-result" class="meal-step" hidden>
+      <div class="meal-result-top"><button id="meal-back" type="button" class="filter">Précédent</button><div id="meal-criteria"></div></div>
+      <p class="prep-note" id="meal-total" role="status">Hors cuisson et repos</p>
+      <p class="fine" id="meal-hint"></p>
+      <div id="meal-courses"></div>
+      <p role="status" id="meal-feedback"></p>
+      <div class="meal-actions-row"><button class="primary-button" id="meal-again">Un autre repas</button><button id="meal-send" class="filter" aria-label="Partager le repas" title="Partager le repas"></button></div>
+    </section>
+  </dialog>
+  <dialog id="random-recipe" class="always-sheet" aria-labelledby="random-heading">
+    <header><h2 id="random-heading">Une recette au hasard</h2><button id="random-close" aria-label="Fermer"></button></header>
+    <div id="random-reel" aria-hidden="true" hidden></div>
+    <div id="random-result" aria-live="polite"></div>
+    <div class="random-actions"><button id="random-again" class="filter">Relancer</button><a id="random-open" class="primary-button" hidden>Voir la recette</a></div>
   </dialog>
   <dialog id="definition" aria-labelledby="word-title">
     <form method="dialog"><button aria-label="Fermer" autofocus><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M5 6q7 5 14 13M6 19Q13 10 19 5"/></svg></button></form>
@@ -402,15 +415,16 @@
 <template id="view-panier" data-title="Mon panier · Reshipinoto" data-description="Mon panier · Les carnets de Reshipinoto.">
 <main class="shell book shopping" id="main">
     <div class="cart-title"><h1 class="page-title">Mon panier</h1><div class="cart-actions"><button class="filter cart-share" id="export" hidden title="Partager la liste" aria-label="Partager la liste"></button>
-    <button id="empty-cart" hidden title="Vider le panier" aria-label="Vider le panier"><svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M9 6V3h6v3M5 6l1 14q0 1 2 1h8q2 0 2-1l1-14M10 10v7m4-7v7"/></svg></button></div></div>
+    </div></div>
+    <button id="empty-cart" hidden title="Vider le panier" aria-label="Vider le panier"><svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M9 6V3h6v3M5 6l1 14q0 1 2 1h8q2 0 2-1l1-14M10 10v7m4-7v7"/></svg><span>Vider le panier</span></button>
 
     <p id="issue" role="alert"></p>
     <section id="no-cart" hidden><p>Ton panier est vide. Choisis une recette ou prépare les courses de la semaine.</p>
       <a class="primary-button" href="./#recettes">Les recettes</a> <a class="primary-button" href="menu/">Ma semaine</a>
     </section>
     <section id="contents" hidden>
-      <label class="split cart-split">Partager le budget entre <input id="split" type="number" min="1" max="100" placeholder="—"> personnes</label>
       <div class="cost-band" id="cart-budget" aria-live="polite"></div>
+      <label class="split cart-split">Partager le budget entre <input id="split" type="number" inputmode="numeric" min="1" max="100" placeholder="—"> personnes</label>
       <details id="sources"><summary id="source-count"></summary><div class="cart-source-body"><div class="cart-source-inner"><div id="portions"></div></div></div></details>
       <div class="topline"><strong id="remaining" role="status"></strong></div>
       <div class="cart-meter"><progress id="progress" aria-label="Ingrédients cochés"></progress><i></i></div>
@@ -600,7 +614,7 @@
 <section class="recipe-section"><h2>Cuisson</h2><div id="heat-rows"></div><button type="button" id="add-heat">＋ Cuisson</button></section>
 <section class="recipe-section"><h2>Notes</h2><textarea id="tips" rows="1" placeholder="Tes astuces…" aria-label="Notes"></textarea></section>
 <label class="source-field">Source<input id="url" type="url" pattern="https?://.+" placeholder="https://…"></label>
-</div></div></div></div><div class="editor-actions"><label id="stage-label"><span>Statut</span><select class="filter" aria-label="Statut" id="stage"><option value="find">À chercher</option><option value="try">À tester</option><option value="refine">À améliorer</option><option value="done">Au carnet local</option></select></label><div class="editor-buttons"><button class="action">Enregistrer</button></div></div></form></dialog>
+</div></div></div></div><div class="editor-actions"><label id="stage-label"><select class="filter" aria-label="Statut" id="stage"><option value="find">À chercher</option><option value="try">À tester</option><option value="refine">À améliorer</option><option value="done">Au carnet local</option></select></label><div class="editor-buttons"><button class="action">Enregistrer</button></div></div></form></dialog>
 
 <datalist id="chef-names"></datalist>
 </template>
@@ -648,8 +662,8 @@
 <template id="view-admin" data-title="Administration · Reshipinoto" data-description="Tableau de bord privé">
 <main class="shell academy" id="main"><h1 class="page-title">Administration</h1><section id="ops">Chargement…</section></main>
 </template>
-<template id="view-apprendre" data-title="Apprendre la cuisine · Reshipinoto" data-description="Treize ateliers pratiques pour apprendre à cuisiner.">
-<main id="main" class="shell academy"><h1 class="page-title">Apprendre la cuisine</h1><div id="school" tabindex="-1"></div></main>
+<template id="view-apprendre" data-title="Apprendre à cuisiner · Reshipinoto" data-description="Treize ateliers pratiques pour apprendre à cuisiner.">
+<main id="main" class="shell academy"><h1 class="page-title">Apprendre à cuisiner</h1><div id="school" tabindex="-1"></div></main>
 </template>
 <template id="view-monde" data-title="Cuisines du monde · Reshipinoto" data-description="Explore les recettes et techniques par continent.">
 <main class="shell atlas" id="main">

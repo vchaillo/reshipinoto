@@ -295,7 +295,18 @@ el('reminder-help').onclick=()=>help(el('shortcut-help').hidden);
 el('share').onclose=()=>{if(!signal.aborted)help(false);};
 el('empty-cart').onclick=async()=>{
   if(await ask('Vider le panier et sa liste de courses ?', 'Vider le panier',true)){
-    cart={entries:[],checked:[]};save();draw();
+    const button=el('empty-cart');
+    button.disabled=true;
+    cart={entries:[],checked:[]};
+    if(save()&&motionAllowed()){
+      const glyph=button.querySelector('svg');
+      glyph.animate([{transform:'rotate(0)'},{transform:'rotate(-24deg) scale(1.15)'},{transform:'rotate(12deg)'},{transform:'none'}],{duration:380,easing:'ease-out'});
+      const rows=el('contents').animate([{opacity:1,transform:'none'},{opacity:0,transform:'translateY(12px) scale(.98)'}],{duration:340,easing:'ease-in',fill:'forwards'});
+      try{await rows.finished;}catch{}
+      rows.cancel();
+    }
+    button.disabled=false;
+    if(!signal.aborted)draw();
   }
 };
 window.addEventListener('plan-update',event=>{if(event.detail==='basket'){cart=readCart();draw();}},{signal});

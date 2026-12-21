@@ -1,7 +1,7 @@
 import {slideTabs,gallery,heading,featured} from './collections.js?v=booknext1';
 import { openCalendar } from './recipe-calendar.js';
 import { duration, minutes } from './prep.js';
-import { setupMealPicker } from './meal-picker.js?v=polish1';
+import { setupMealPicker, setupRandomRecipe } from './meal-picker.js?v=discover3';
 import { icon } from './ink.js?v=tiles1';
 import { cookingMode } from './cooking.js?v=meal1';
 import { suggest } from './missing.js';
@@ -15,7 +15,7 @@ import { chefFor, setChef } from './chefs.js?v=flow1';
 import { catalog,account,ready,mine,profile,saveProfile,privateRecipe,readBook,siteGroups } from './account.js?v=flow1';
 import { warning } from './preferences.js';
 import { renderRecipe, section, cover, escape, byline } from './recipe-view.js?v=author1';
-import { budget, breakdown } from './budget.js?v=date1';
+import { budget, breakdown, budgetBadge } from './budget.js?v=discover3';
 import { setupPrinting } from "./printing.js?v=export1";
 import { dictionary } from './glossary.js?v=flow1';
 
@@ -37,18 +37,16 @@ const empty = document.querySelector('#empty');
 const normalize = (value) => value.toLocaleLowerCase('fr')
   .replaceAll('œ', 'oe').normalize('NFD').replace(/\p{Diacritic}/gu, '');
 
-const compactPrice=new Intl.NumberFormat('fr-FR',{style:'currency',currency:'EUR',minimumFractionDigits:0,maximumFractionDigits:2});
 function card(recipe) {
-  const cost=budget(recipe);
   return `<a class="recipe-card" href="#recette/${escape(recipe.id)}">
     <div class="card-photo">${cover(recipe, true)}</div>
     <div class="card-copy">
       <span class="card-category">${escape(recipe.category)}</span>
       <h3 class="card-title">${escape(recipe.name)}</h3>
       ${byline(recipe)}${notice(recipe)}
-      <div class="card-metadata"><span title="Temps de préparation estimé, hors cuisson et repos">${duration(minutes(recipe))}</span>${cost?`<span title="Prix indicatif par ${escape(cost.unit)}" aria-label="Prix estimé : ${compactPrice.format(cost.amount)} par ${escape(cost.unit)}">${compactPrice.format(cost.amount)}</span>`:''}</div>
       ${recipe.summary ? `<p class="card-summary">${escape(recipe.summary)}</p>` : ''}
       ${recipe.incomplete ? '<span class="card-status">Fiche incomplète</span>' : recipe.review ? '<span class="card-status">À vérifier</span>' : ''}
+      <div class="card-metadata"><span title="Temps de préparation estimé, hors cuisson et repos">${duration(minutes(recipe))}</span>${budgetBadge(recipe)}</div>
     </div>
   </a>`;
 }
@@ -79,7 +77,7 @@ async function start() {
       return;
     }
     if(signal.aborted)return;
-    const {styleBook}=await import('./notebook.js?v=polish1');
+    const {styleBook}=await import('./notebook.js?v=discover3');
     if(signal.aborted)return;
     const host=home.closest('main');
     host.classList.add('public-catalog');
@@ -153,11 +151,7 @@ async function start() {
   };
   setupMealPicker(recipes,accepts,preferred,profile);
   if(!book)carousel(seasonalRecipes(recipes.filter(r=>accepts(r.id,preferred) && !warning(r,profile)),new Date().getMonth()+1),signal);
-  document.querySelector('.surprise').addEventListener('click', () => {
-    const choices = getResults().map(item => item.recipe).filter(recipe => !recipe.incomplete && !recipe.review);
-    const pick = choices[Math.floor(Math.random() * choices.length)];
-    if (pick) location.hash = '#recette/' + pick.id;
-  });
+  setupRandomRecipe(()=>getResults().map(item=>item.recipe).filter(recipe=>!recipe.incomplete&&!recipe.review&&!warning(recipe,profile)),signal);
   const byId = new Map(recipes.map((recipe) => [recipe.id, recipe]));
   if(preview)byId.set(preview.id,preview);
   const checks = new Map();
@@ -170,7 +164,7 @@ async function start() {
 
   function updateCatalog() {
     const results = getResults();
-    document.querySelector('.surprise').disabled = !results.some(({recipe}) => !recipe.incomplete && !recipe.review);
+    document.querySelector('.surprise').disabled = !results.some(({recipe}) => !recipe.incomplete && !recipe.review && !warning(recipe,profile));
     grid.innerHTML = results.map(({recipe}) => card(recipe)).join('');
     if(book)for(const link of grid.querySelectorAll('a.recipe-card')){
       link.href=location.pathname+location.search+link.hash;

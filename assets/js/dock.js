@@ -55,7 +55,7 @@ export function installDock(header,link,account){
     for(const guide of document.querySelectorAll('.footer nav a'))items.append(guide.cloneNode(true));
   }else{
     dock.append(link('saisons/','Saisons'),link('nutrition/','Nutrition'));
-    items.append(link('apprendre/','Apprendre la cuisine'),link('monde/','Cuisines du monde'),link('techniques/', 'Techniques culinaires'),link('dictionnaire/','Dictionnaire culinaire'));
+    items.append(link('apprendre/','Apprendre à cuisiner'),link('monde/','Cuisines du monde'),link('techniques/', 'Techniques culinaires'),link('dictionnaire/','Dictionnaire culinaire'));
   }
   dock.append(more);
   document.body.append(dock,sheet);

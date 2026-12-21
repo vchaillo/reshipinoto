@@ -23,6 +23,12 @@ export function budget(recipe, count = recipe.yield?.base) {
   return {items,total,amount,unit,level};
 }
 
+// Keep the same three tiers as the recipe detail.
+export function budgetBadge(recipe) {
+  const b=budget(recipe);
+  return b?.level?`<span class="budget-badge" title="${levels[b.level-1]} · ${euros(b.amount)} par unité" aria-label="Budget ${levels[b.level-1]}">${'€'.repeat(b.level)}</span>`:'<span class="budget-unknown" title="Budget par unité indisponible" aria-label="Budget indisponible">—</span>';
+}
+
 export function priceTag(r) {
   const b = budget(r);
   if (!b) return '';
@@ -47,3 +53,4 @@ export function breakdown(r, count) {
     <p>* Médianes françaises hors promotions sur 180 jours, calculées le ${date} avec <a href="https://prices.openfoodfacts.org/">Open Prices · Open Food Facts</a> (ODbL). Autres prix indicatifs fixés dans le carnet.</p>
     <p>Par personne ou unité affichée · € moins de 2 € · €€ de 2 à moins de 4 € · €€€ dès 4 €. Sans rendement connu, seul le coût total est indiqué.</p></details></section>`;
 }
+

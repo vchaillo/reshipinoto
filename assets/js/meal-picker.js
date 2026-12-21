@@ -1,11 +1,11 @@
-import {shareText} from './notebook.js?v=polish1';
+import {shareText} from './notebook.js?v=discover3';
 import {prepareSheet,dismissSheet} from './dialogs.js';
 import { minutes, duration } from './prep.js';
 import { icon } from './ink.js';
 import { suggestMeal, sequence, alternatives } from './single-meal.js?v=prep1';
 import { seasonalRecipes } from './catalog.js?v=season2';
 import { warning } from './preferences.js';
-import { budget, euros } from './budget.js';
+import { budget, euros, budgetBadge } from './budget.js?v=discover3';
 import { escape, cover } from './recipe-view.js?v=rice1';
 
 export function setupMealPicker(recipes,accepts,preferred,profile){
@@ -14,6 +14,8 @@ export function setupMealPicker(recipes,accepts,preferred,profile){
   prepareSheet(dialog).classList.add('always-sheet');
   dialog.querySelector('form').onsubmit=event=>{event.preventDefault();dismissSheet(dialog);};
   const get=id=>dialog.querySelector('#meal-'+id);
+  for(const item of dialog.querySelectorAll('[data-meal-icon]'))item.innerHTML=icon(item.dataset.mealIcon);
+  get('back').innerHTML=icon('back')+'<span>Précédent</span>';
   const veg=get('veg'),season=get('season'),cheap=get('cheap');
   const courses=get('courses'),again=get('again'),feedback=get('feedback');
   dialog.querySelector('form button').innerHTML=icon('close');
@@ -53,7 +55,7 @@ export function setupMealPicker(recipes,accepts,preferred,profile){
       if(!r)return `<div class="course"><span class="no-choice">${label} · Aucun choix compatible</span>${remove}</div>`;
       const cost=prices.get(r.id);
       return `<div class="course">
-        <a href="#recette/${encodeURIComponent(r.id)}">
+        <a href="${escape(location.pathname+location.search)}#recette/${encodeURIComponent(r.id)}">
           ${cover(r)}
           <span><small>${label} · ${duration(minutes(r))}</small><strong>${escape(r.name)}</strong>
           ${cost?'<small>≈ '+euros(cost.amount)+' / '+escape(cost.unit)+'</small>':''}</span>
@@ -134,14 +136,91 @@ export function setupMealPicker(recipes,accepts,preferred,profile){
     reveal(courses.children[i].querySelector('a'));
     replacement.focus({preventScroll:true});
   };
+  function showStep(result){
+    get('questions').hidden=result;
+    get('result').hidden=!result;
+    dialog.dataset.step=result?'result':'questions';
+    if(result){
+      const criteria=[veg.checked?'Végétarien':'',season.checked?'De saison':'',cheap.checked?'Petit budget':'',time.value?time.selectedOptions[0].textContent:'Sans limite'].filter(Boolean);
+      get('criteria').textContent=criteria.join(' · ');
+      reveal(get('result'));
+      if(motion())Array.from(courses.children).forEach((row,i)=>row.animate(
+        [{opacity:0,transform:'translateY(12px) scale(.96)'},{opacity:1,transform:'none'}],
+        {duration:350,delay:80+i*85,easing:'cubic-bezier(.2,.8,.25,1)',fill:'backwards'}));
+    }else reveal(get('questions'));
+    dialog.scrollTop=0;
+  }
   document.querySelector('#meal-idea').onclick=()=>{
-    if(!selection)propose();
+    showStep(false);
     dialog.showModal();
   };
-  for(const input of [veg,season,cheap,time])input.onchange=()=>propose();
+  get('generate').onclick=()=>{
+    selection=undefined;
+    propose();
+    showStep(true);
+    get('back').focus({preventScroll:true});
+  };
+  get('back').onclick=()=>{showStep(false);get('generate').focus({preventScroll:true});};
   again.onclick=()=>{
     spin(again);
     propose(true);
+    if(motion())Array.from(courses.children).forEach((row,i)=>row.animate(
+      [{opacity:0,transform:'translateY(9px)'},{opacity:1,transform:'none'}],
+      {duration:300,delay:i*65,easing:'ease-out',fill:'backwards'}));
   };
 }
 
+// A short decelerating draw shows names only until the selected recipe is revealed.
+export function setupRandomRecipe(getChoices,signal){
+  const dialog=prepareSheet(document.querySelector('#random-recipe'));
+  const reel=dialog.querySelector('#random-reel'),result=dialog.querySelector('#random-result');
+  const again=dialog.querySelector('#random-again'),open=dialog.querySelector('#random-open');
+  const motion=()=>!matchMedia('(prefers-reduced-motion: reduce)').matches;
+  dialog.querySelector('#random-close').innerHTML=icon('close');
+  dialog.querySelector('#random-close').onclick=()=>dismissSheet(dialog);
+  again.innerHTML=icon('refresh')+'<span>Relancer</span>';
+  let previous,timer,generation=0;
+  function cancel(){clearTimeout(timer);generation++;}
+  dialog.addEventListener('close',cancel);
+  signal.addEventListener('abort',cancel,{once:true});
+  open.onclick=()=>dialog.close();
+  function draw(){
+    cancel();
+    const pool=getChoices();
+    const choices=pool.filter(r=>r.id!==previous);
+    const candidates=choices.length?choices:pool;
+    const picked=candidates[Math.floor(Math.random()*candidates.length)];
+    result.replaceChildren();open.hidden=true;
+    if(!picked){reel.hidden=true;result.textContent='Aucune recette disponible avec ces filtres.';again.disabled=true;return;}
+    again.disabled=true;
+    const token=generation;
+    function finish(){
+      if(token!==generation||!dialog.open)return;
+      previous=picked.id;
+      reel.hidden=true;
+      result.innerHTML=`<div class="random-card"><div class="random-photo">${cover(picked)}</div>
+        <div class="card-copy"><span class="card-category">${escape(picked.category)}</span><h3 class="card-title">${escape(picked.name)}</h3>
+        ${picked.summary?'<p>'+escape(picked.summary)+'</p>':''}<div class="card-metadata"><span>${duration(minutes(picked))}</span>${budgetBadge(picked)}</div></div></div>`;
+      open.href=location.pathname+location.search+'#recette/'+encodeURIComponent(picked.id);
+      open.hidden=false;again.disabled=pool.length<2;
+      if(motion())result.animate([{opacity:0,transform:'translateY(10px) scale(.96)'},{opacity:1,transform:'none'}],{duration:380,easing:'cubic-bezier(.2,.8,.25,1)'});
+    }
+    if(!motion()||pool.length===1){finish();return;}
+    reel.hidden=false;
+    const delays=[45,45,50,55,60,70,85,105,130,165,220,280,340];
+    let frame=0,last;
+    function tick(){
+      if(token!==generation||!dialog.open)return;
+      if(frame===delays.length){finish();return;}
+      const options=pool.filter(r=>r.id!==last);
+      const item=frame===delays.length-1?picked:options[Math.floor(Math.random()*options.length)]||picked;
+      last=item.id;
+      reel.textContent=item.name;
+      reel.animate([{transform:'translateY(-13px)',opacity:.35},{transform:'translateY(0)',opacity:1}],{duration:Math.min(delays[frame],180),easing:'ease-out'});
+      timer=setTimeout(tick,delays[frame++]);
+    }
+    tick();
+  }
+  document.querySelector('.surprise').onclick=()=>{dialog.showModal();draw();};
+  again.onclick=draw;
+}

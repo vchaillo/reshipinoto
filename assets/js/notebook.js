@@ -89,7 +89,7 @@ export async function controls(signal,rows){
       <label class="book-option"><input name="shortcuts" type="checkbox"><span>Afficher les raccourcis<small>Au hasard, De saison, On mange quoi ? et Toutes les recettes</small></span></label>
       <button type="submit" class="book-cta">Enregistrer</button></form>`:
       `<div class="book-publish-control">
-        <div><strong>Publier le carnet</strong><small>Accessible à toute personne ayant le lien</small></div>
+        <div><strong>Publier le carnet</strong><small id="publish-description"></small></div>
         <button id="publish-book" class="publish-switch" role="switch" aria-label="Publier le carnet" aria-checked="${book.active?'true':'false'}"><span></span></button>
       </div>
       <a class="book-public-status visit-book" href="${url}" target="_blank" rel="noopener" hidden>
@@ -134,6 +134,7 @@ export async function controls(signal,rows){
     function renderShare(){
       const active=!!book.active;
       byId('publish-book').setAttribute('aria-checked',String(active));
+      byId('publish-description').textContent=active?'Accessible à toute personne ayant le lien.':'Toi seul peux consulter ton carnet.';
       const visit=dialog.querySelector('.visit-book');
       visit.hidden=!active;visit.classList.toggle('live',active);
       dialog.querySelector('.private-status').hidden=active;
@@ -172,8 +173,18 @@ export async function controls(signal,rows){
       field.value=url;
       field.onclick=()=>field.select();
       const manual=()=>{report.textContent='Sélectionne le lien pour le copier.';field.select();};
-      byId('copy-book').onclick=async()=>{
-        try{await navigator.clipboard.writeText(url);report.textContent='Lien copié.';}catch{manual();}
+      let copyTimer;
+      const copy=byId('copy-book');
+      copy.onclick=async()=>{
+        try{
+          await navigator.clipboard.writeText(url);
+          report.textContent='';
+          clearTimeout(copyTimer);
+          copy.innerHTML=icon('done');copy.classList.add('copied');
+          copy.setAttribute('aria-label','Lien copié');
+          if(!matchMedia('(prefers-reduced-motion: reduce)').matches)copy.animate([{transform:'scale(.84)'},{transform:'scale(1.12)'},{transform:'scale(1)'}],{duration:280,easing:'ease-out'});
+          copyTimer=setTimeout(()=>{copy.innerHTML=icon('copy');copy.classList.remove('copied');copy.setAttribute('aria-label','Copier le lien');},2200);
+        }catch{manual();}
       };
       byId('send-book').onclick=async()=>{
         try{report.textContent=await shareText(book.title,book.title,url);}catch{manual();}
