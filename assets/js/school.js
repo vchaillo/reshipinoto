@@ -35,12 +35,12 @@ export async function mount(signal){
       <small>${i<0?'13 ateliers réussis':state.started?'Prochain atelier':'13 ateliers · 26 leçons'}</small>
       <h2>${i<0?'À toi de jouer !':state.started?current.title:'Des bases au premier service'}</h2>
       <p>${i<0?'Refais ton service avec un autre menu de saison.':state.started?current.task:'Apprends un geste, teste tes choix et réalise une recette chez toi. Chaque atelier se termine par une autoévaluation.'}</p>
-      <a class="primary-button" href="#atelier-${i<0?1:i+1}">${i<0?'Revoir le parcours':state.started?'Reprendre':'Commencer'}</a></section>
+      <a class="primary-button" href="apprendre/#atelier-${i<0?1:i+1}">${i<0?'Revoir le parcours':state.started?'Reprendre':'Commencer'}</a></section>
       ${summary()}
       <h2>Les ateliers</h2>
       <div class="school-list">${course.map((c,k)=>{
         const done=completed(c);
-        return `<a href="#atelier-${k+1}" class="${done?'finished':k===i?'current':''}"><b>${done?'✓':String(k+1).padStart(2,'0')}</b>
+        return `<a href="apprendre/#atelier-${k+1}" class="${done?'finished':k===i?'current':''}"><b>${done?'✓':String(k+1).padStart(2,'0')}</b>
           <div><strong>${c.title}</strong><small>${c.name} · ${c.time} min</small><small>${done?'Terminé':state.work[c.recipe]?.quiz?'Défi pratique':state.work[c.recipe]?'En cours':''}</small></div>${icon('next')}</a>`;
       }).join('')}</div>
       <section id="school-badges"></section>
@@ -54,7 +54,7 @@ export async function mount(signal){
     const w=state.work[c.recipe]??={checks:[]};
     persist();
     const [question,a,b,correct,why]=c.quiz;
-    display(`<a href="#parcours" class="school-back">‹ Tous les ateliers</a>
+    display(`<a href="apprendre/#parcours" class="school-back">‹ Tous les ateliers</a>
       <section class="school-hero">${plate(guide.steps[1].image)}<small>Atelier ${i+1} sur ${total} · ${c.time} min</small><h2>${c.title}</h2><p>${c.name}</p></section>
       ${summary()}
       ${c.lessons.map(([title,text],j)=>`<section class="study"><small>Leçon 0${j+1}</small><h2>${title}</h2><p>${text}</p></section>`).join('')}
@@ -68,7 +68,7 @@ export async function mount(signal){
       <h3>Après dégustation</h3>
       ${c.checks.map((text,k)=>`<label><input type="checkbox" ${w.checks[k]?'checked':''} ${w.done?'disabled':''}>${text}</label>`).join('')}
       <p class="fine" id="objective"></p><button id="finish" class="primary-button" disabled>${w.done?'Atelier terminé ✓':'Valider ma pratique'}</button>
-      <div role="status" id="result"></div></section><a href="#parcours" class="school-back">Retour au parcours</a>`);
+      <div role="status" id="result"></div></section><a href="apprendre/#parcours" class="school-back">Retour au parcours</a>`);
     const finish=host.querySelector('#finish'),result=host.querySelector('#result');
     function sync(){
       const remaining=c.checks.filter((_,k)=>!w.checks[k]).length;
@@ -77,7 +77,7 @@ export async function mount(signal){
       host.querySelector('.school-stats').outerHTML=summary();
       if(w.done){
         const n=next();
-        result.innerHTML=n<0?'<a class="study-guide" href="#parcours">Voir mes badges et mon bilan</a>':`<a class="study-guide" href="#atelier-${n+1}">Continuer · ${course[n].title} →</a>`;
+        result.innerHTML=n<0?'<a class="study-guide" href="apprendre/#parcours">Voir mes badges et mon bilan</a>':`<a class="study-guide" href="apprendre/#atelier-${n+1}">Continuer · ${course[n].title} →</a>`;
       }
     }
     host.querySelectorAll('[data-answer]').forEach(button=>button.onclick=()=>{
