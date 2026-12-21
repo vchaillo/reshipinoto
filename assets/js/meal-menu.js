@@ -1,3 +1,6 @@
+import {prepareSheet,dismissSheet} from './dialogs.js';
+import {icon} from './ink.js';
+import {shareText} from './notebook.js?v=discover3';
 import { pageActions } from './exports.js';
 export const courses=['Apéritif','Entrée','Plat','Accompagnement','Dessert'];
 export function courseFor(id, recipe, overrides) {
@@ -52,9 +55,20 @@ function drawMenu(canvas,title,date,groups){
   }
 }
 
-export function openMenu(period,date,groups){
+export function openMenu(period,date,groups,links=""){
   const dialog=el('meal-share'),canvas=el('menu-card'),message=el('menu-status');
   const input=el('menu-name'),actions=pageActions(dialog,message);
+  prepareSheet(dialog).classList.add('always-sheet');
+  dialog.querySelector('form').onsubmit=e=>{e.preventDefault();dismissSheet(dialog);};
+  const mode=value=>{
+    el('menu-image').hidden=value!=='image';el('menu-links').hidden=value!=='link';
+    dialog.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===value)));
+  };
+  dialog.querySelectorAll('[data-mode]').forEach(b=>{b.hidden=!links;b.onclick=()=>mode(b.dataset.mode);});
+  mode('image');
+  el('menu-link-copy').innerHTML=icon('copy');
+  el('menu-link-copy').onclick=async()=>{try{await navigator.clipboard.writeText(links);el('menu-link-copy').innerHTML=icon('done');}catch{message.textContent='Copie indisponible.';}};
+  el('menu-link-share').onclick=async()=>{try{await shareText(period,links);}catch{message.textContent='Partage indisponible.';}};
   let timer,revision=0;
   function release(){
     revision++;
@@ -81,3 +95,4 @@ export function openMenu(period,date,groups){
   const first=revision;
   document.fonts.ready.then(()=>{if(first===revision&&dialog.open)render();});
 }
+

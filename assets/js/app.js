@@ -149,7 +149,7 @@ async function start() {
     event.stopPropagation();
     scrollToCatalog(true);
   };
-  setupMealPicker(recipes,accepts,preferred,profile);
+  setupMealPicker(recipes,accepts,preferred,profile,signal);
   if(!book)carousel(seasonalRecipes(recipes.filter(r=>accepts(r.id,preferred) && !warning(r,profile)),new Date().getMonth()+1),signal);
   setupRandomRecipe(()=>getResults().map(item=>item.recipe).filter(recipe=>!recipe.incomplete&&!recipe.review&&!warning(recipe,profile)),signal);
   const byId = new Map(recipes.map((recipe) => [recipe.id, recipe]));

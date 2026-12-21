@@ -1,3 +1,4 @@
+import {prepareSheet,dismissSheet} from './dialogs.js';
 import {icon} from './ink.js?v=tiles1';
 import { minutes, duration } from './prep.js';
 import { setupPrinting } from './printing.js?v=flow1';
@@ -184,96 +185,88 @@ const share=get('season-share');
 share.className='filter';
 share.setAttribute('aria-label','Partager');
 share.innerHTML=icon('share')+'<span>Partager</span>';
-async function poster(month){
+async function posters(month){
   const groups=produce.map(group=>Object.keys(group).filter(n=>!month||group[n].includes(month)).sort((a,b)=>a.localeCompare(b,'fr')));
-  const canvas=document.createElement('canvas');
-  canvas.width=1200;
-  canvas.height=250+groups.reduce((sum,names)=>sum+116+(month?Math.ceil(names.length/5)*178:names.length*46),0);
-  const c=canvas.getContext('2d');
-  c.fillStyle='#fffbf3';c.fillRect(0,0,1200,canvas.height);
-  function label(value,x,y,size,color='#382f26',max=1090,serif=false){
-    c.fillStyle=color;c.font='600 '+size+'px '+(serif?'Georgia,serif':'system-ui');
-    c.fillText(value,x,y,max);
-  }
-  const clay='#ad432b',green='#436949';
-  label('RESHIPINOTO    /    FRANCE',55,62,24,clay);
-  label(month?months[month-1]+' · Fruits et légumes':'Calendrier des saisons',52,147,69,'#382f26',1090,true);
   const sheets=new Map();
-  if(month)await Promise.all([...new Set(groups.flat().map(n=>icons[n][0]))].map(async id=>{
+  await Promise.all([...new Set(groups.flat().map(n=>icons[n][0]))].map(async id=>{
     const img=new Image();img.src='assets/produce/'+id+'.webp';
-    try{await img.decode();sheets.set(id,img);}catch{/* Keep labels readable offline. */}
+    try{await img.decode();sheets.set(id,img);}catch{}
   }));
-  let top=166;
+  const pages=[];
   groups.forEach((names,k)=>{
-    const tone=k?green:clay;
-    label(k?'Légumes':'Fruits',55,top+71,46,tone,280,true);
-    if(!month)months.forEach((m,j)=>label(m.slice(0,3),355+j*67,top+68,22,tone,59));
-    top+=98;
+    const perPage=month?35:27;
+    for(let i=0;i<names.length;i+=perPage)pages.push({names:names.slice(i,i+perPage),k});
+  });
+  return Promise.all(pages.map(({names,k},page)=>{
+    const canvas=document.createElement('canvas');canvas.width=1200;canvas.height=1697;
+    const c=canvas.getContext('2d');c.fillStyle='#fffbf3';c.fillRect(0,0,1200,1697);
+    function label(value,x,y,size,color='#382f26',max=1090,serif=false){
+      c.fillStyle=color;c.font='600 '+size+'px '+(serif?'Georgia,serif':'system-ui');c.fillText(value,x,y,max);
+    }
+    const tone=k?'#436949':'#ad432b';
+    label('RESHIPINOTO    /    FRANCE',55,62,24,'#ad432b');
+    label(month?months[month-1]+' · Fruits et légumes':'Calendrier des saisons',52,147,65,'#382f26',1090,true);
+    label(k?'Légumes':'Fruits',55,222,46,tone,280,true);
+    if(!month)months.forEach((m,j)=>label(m.slice(0,3),355+j*67,220,22,tone,59));
+    function picture(name,x,y,size){
+      const [id,col,row]=icons[name],img=sheets.get(id);
+      if(img){const w=img.width/3,h=img.height/4;c.drawImage(img,col*w,row*h,w,h,x,y,size,size);}
+    }
     names.forEach((name,i)=>{
       if(month){
-        const x=55+(i%5)*220,y=top+Math.floor(i/5)*178;
-        const [id,col,row]=icons[name],img=sheets.get(id);
-        c.textAlign='center';
-        if(img){
-          const w=img.width/3,h=img.height/4;
-          c.drawImage(img,col*w,row*h,w,h,x+40,y,120,120);
-        }else label(name[0],x+100,y+88,66,tone);
-        label(name,x+100,y+151,25,'#382f26',206);
-        c.textAlign='left';
+        const x=55+i%5*220,y=252+Math.floor(i/5)*178;
+        picture(name,x+40,y,120);c.textAlign='center';label(name,x+100,y+151,25,'#382f26',206);c.textAlign='left';
       }else{
-        const y=top+i*46;
-        if(i%2===0){c.fillStyle='#f4eee3';c.fillRect(44,y,1112,46);}
-        label(name,55,y+32,24,'#382f26',284);
-        for(const m of calendar[name]){
-          c.fillStyle=tone;c.beginPath();c.arc(377+(m-1)*67,y+23,12,0,Math.PI*2);c.fill();
-        }
+        const y=248+i*48;
+        if(i%2===0){c.fillStyle='#f4eee3';c.fillRect(44,y,1112,48);}
+        picture(name,53,y+3,42);label(name,103,y+33,23,'#382f26',243);
+        for(const m of calendar[name]){c.fillStyle=tone;c.beginPath();c.arc(377+(m-1)*67,y+24,12,0,Math.PI*2);c.fill();}
       }
     });
-    top+=18+(month?Math.ceil(names.length/5)*178:names.length*46);
-  });
-  label('Fruits et légumes de saison   ·   Reshipinoto',55,top+50,23,green);
-  return new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
+    label('Fruits et légumes de saison · Reshipinoto',55,1645,22,'#436949');label((page+1)+' / '+pages.length,1080,1645,22,tone);
+    return new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(Error('Encoding failed')),'image/png'));
+  }));
 }
-share.onclick=async()=>{
-  const month=location.hash==='#annee'?0:Number(location.hash.slice(1))||current;
-  const title=month?'Fruits et légumes · '+months[month-1]:'Calendrier des saisons';
-  const dialog=document.createElement('dialog');
-  dialog.className='book-dialog season-export';
-  dialog.setAttribute('aria-label',title);
-  dialog.innerHTML=`<header><h2>${title}</h2><button aria-label="Fermer">${icon('close')}</button></header>
-    <p role="status">Création de l’image…</p><img hidden alt="${title}">
-    <footer><a class="filter" hidden>Télécharger</a><button class="book-cta" hidden>${icon('share')} Partager</button></footer>`;
+share.onclick=()=>{
+  const dialog=prepareSheet(document.createElement('dialog'));
+  dialog.classList.add('book-dialog','season-export','always-sheet');
+  dialog.setAttribute('aria-label','Partager le calendrier');
+  dialog.innerHTML='<header><h2>Partager le calendrier</h2><button aria-label="Fermer">'+icon('close')+'</button></header>'+
+    '<select aria-label="Période">'+months.map((m,i)=>'<option value="'+(i+1)+'">'+m+'</option>').join('')+'<option value="0">Toute l’année</option></select>'+
+    '<p role="status">Création de l’image…</p><img hidden alt="Aperçu A4"><div class="season-page-nav" hidden><button class="action-round" data-prev aria-label="Page précédente">'+icon('back')+'</button><span></span><button class="action-round" data-next aria-label="Page suivante">'+icon('next')+'</button></div>'+
+    '<footer><a class="primary-button" hidden>Télécharger</a><button class="action-round" aria-label="Partager" hidden>'+icon('share')+'</button></footer>';
   document.body.append(dialog);
-  let url;
+  const select=dialog.querySelector('select'),status=dialog.querySelector('p'),image=dialog.querySelector('img'),link=dialog.querySelector('footer a'),send=dialog.querySelector('footer button'),nav=dialog.querySelector('.season-page-nav');
+  select.value=String(location.hash==='#annee'?0:Number(location.hash.slice(1))||current);
+  let urls=[],files=[],page=0,version=0;
+  const clear=()=>{urls.forEach(url=>URL.revokeObjectURL(url));urls=[];files=[];};
   const close=()=>dialog.close();
   signal.addEventListener('abort',close,{once:true});
-  dialog.onclose=()=>{signal.removeEventListener('abort',close);if(url)URL.revokeObjectURL(url);dialog.remove();};
-  dialog.querySelector('header button').onclick=close;
-  dialog.onclick=e=>{if(e.target===dialog&&e.clientX!==undefined){
-    const b=dialog.getBoundingClientRect();
-    if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)close();
-  }};
-  dialog.showModal();
-  const status=dialog.querySelector('p');
-  try{
-    const blob=await poster(month);
-    if(!dialog.open)return;
-    const image=dialog.querySelector('img'),link=dialog.querySelector('a'),send=dialog.querySelector('footer button');
-    image.src=link.href=url=URL.createObjectURL(blob);
-    link.download='reshipinoto-'+(month?months[month-1].toLowerCase():'calendrier')+'.png';
-    image.hidden=link.hidden=false;status.textContent='';
-    const files=[new File([blob],link.download,{type:'image/png'})];
-    if(navigator.canShare?.({files})){
-      send.hidden=false;
-      send.onclick=async()=>{
-        try{await navigator.share({files,title});}
-        catch(error){if(error.name!=='AbortError')status.textContent='Télécharge l’image pour la partager.';}
-      };
-    }
-  }catch{status.textContent='Création impossible. Réessaie dans un instant.';}
+  dialog.onclose=()=>{version++;signal.removeEventListener('abort',close);clear();dialog.remove();};
+  dialog.querySelector('header button').onclick=()=>dismissSheet(dialog);
+  function show(){
+    image.src=link.href=urls[page];link.download=files[page].name;image.hidden=link.hidden=false;
+    nav.hidden=urls.length<2;nav.querySelector('span').textContent=(page+1)+' / '+urls.length;
+    nav.querySelector('[data-prev]').disabled=page===0;nav.querySelector('[data-next]').disabled=page===urls.length-1;
+    send.hidden=!navigator.canShare?.({files:[files[page]]});
+  }
+  nav.querySelector('[data-prev]').onclick=()=>{if(page>0){page--;show();}};
+  nav.querySelector('[data-next]').onclick=()=>{if(page<urls.length-1){page++;show();}};
+  send.onclick=async()=>{try{await navigator.share({files:[files[page]],title:'Fruits et légumes de saison'});}catch(e){if(e.name!=='AbortError')status.textContent='Télécharge l’image pour la partager.';}};
+  async function render(){
+    const token=++version,month=Number(select.value);
+    clear();image.hidden=link.hidden=send.hidden=nav.hidden=true;status.textContent='Création des pages…';
+    try{
+      const blobs=await posters(month);if(token!==version||!dialog.open)return;
+      files=blobs.map((blob,i)=>new File([blob],'reshipinoto-'+(month?months[month-1].toLowerCase():'calendrier')+'-'+(i+1)+'.png',{type:'image/png'}));
+      urls=blobs.map(blob=>URL.createObjectURL(blob));page=0;status.textContent='';show();
+    }catch{if(token===version)status.textContent='Création impossible. Réessaie.';}
+  }
+  select.onchange=render;dialog.showModal();render();
 };
 get('query').oninput=draw;
 window.addEventListener('hashchange',draw,{signal});
 draw();
 }
+
 

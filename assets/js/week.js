@@ -1,4 +1,4 @@
-import { setupMealPicker,mealCategories } from './meal-picker.js?v=aperitif1';
+import { setupMealPicker,mealCategories } from './meal-picker.js?v=mealflow1';
 import { prepareSheet,dismissSheet } from './dialogs.js';
 import { slotFor } from './recipe-calendar.js?v=reel1';
 import { icon } from './ink.js';
@@ -42,13 +42,13 @@ async function init() {
   const name = id => escape(titleOf(id));
   const pickerDialog=document.getElementById('view-home').content.querySelector('#meal-picker').cloneNode(true);
   el('main').after(pickerDialog);
-  const picker=setupMealPicker(recipes,accepts,preferred,profile);
-  for(const id of ['compose','serving-dialog']){
+  const picker=setupMealPicker(recipes,accepts,preferred,profile,signal);
+  for(const id of ['serving-dialog']){
     const sheet=prepareSheet(el(id));sheet.classList.add('always-sheet');
     const form=sheet.querySelector('form[method=dialog]');
     if(form)form.onsubmit=event=>{event.preventDefault();dismissSheet(sheet);};
   }
-  let assignments, draftCourses, orderSlot=null;
+  let assignments, orderSlot=null, orderCallback;
   const weekId=()=> 'week-'+format(start,{year:'numeric',month:'2-digit',day:'2-digit'}).split('/').reverse().join('-');
   function persistWeek(){
     try{savePlan(weekId(),{slots,assignments,people});}catch{storageError();}
@@ -104,7 +104,7 @@ async function init() {
   }
   function draw() {
     const end = shift(start,6);
-    el('dates').textContent = format(selected,{month:'long',year:'numeric'});
+    el('dates').textContent = format(selected,{month:'long',year:'numeric'}).replace(/^./,c=>c.toUpperCase());
     const w = week(slots);
     const budget = w.count ? price(slots) : '';
     el('week-budget').textContent = budget || 'Budget à estimer';
@@ -135,39 +135,6 @@ async function init() {
 
   }
 
-  function choice(id) {
-    return `<label><input type="checkbox" value="${encodeURIComponent(id)}" ${draft.has(id)?'checked':''}><span>${name(id)}${flag(id)}</span></label>`;
-  }
-  function choices() {
-    const query = clean(el('find').value);
-    const filtered = recipes.filter(r => clean(r.name+' '+r.category).includes(query)).sort((a,b) => Number(draft.has(b.id))-Number(draft.has(a.id)));
-    el('choices').innerHTML = filtered.map(r => `<div>${choice(r.id)}${prepTag(r)}${priceTag(r)}<small>${meal([r.id]).score}/3 · ${hint([r.id])}</small></div>`).join('') || 'Aucun résultat';
-  }
-  function preview() {
-    const ids = [...draft];
-    el('draft').innerHTML = `${ids.length ? '<div class="estimate">'+price([ids])+'</div>' : ''}<p>${ids.length ? meal(ids).score+'/3 · '+hint(ids) : 'Repas vide'}</p><div>${Object.keys(sides).filter(id=>!extras[id] || draft.has(id)).map(choice).join('')}</div>`;
-    if(ids.length){
-      const fields=ids.map(id=>{
-        const current=courseFor(id,lookup.get(id),draftCourses);
-        return `<label class="meal-field"><span>${name(id)}</span><select data-course="${encodeURIComponent(id)}" aria-label="Service pour ${name(id)}">${courses.map(c=>`<option ${current===c?'selected':''}>${c}</option>`).join('')}</select></label>`;
-      });
-      el('draft').innerHTML+=`<section class="meal-fields"><h3>Ordre du menu</h3>${fields.join('')}</section>`;
-    }
-    el('save').textContent = ids.length ? 'Enregistrer le repas' : 'Laisser le créneau vide';
-    el('manual-actions').hidden=!!pending||!ids.length||ids.length!==slots[active].length||ids.some(id=>!slots[active].includes(id));
-  }
-  function manual(index){
-    active=index;
-    draftCourses={...assignments[active]};
-    draft=new Set(slots[active]);
-    if(pending)draft.add(pending);
-    el('slot-title').textContent=labelOf(index);
-    el('find').value='';
-    preview();choices();el('choices').scrollTop=0;el('compose').showModal();
-  }
-  function shareSlot(i){openMenu(periods[i%2],dateOf(i),groupsAt(i).map(({title,ids})=>({title,names:ids.map(titleOf)})));}
-  el('manual-share').onclick=()=>dismissSheet(el('compose'),()=>shareSlot(active));
-  el('manual-cart').onclick=()=>dismissSheet(el('compose'),()=>order(active));
   el('days').onclick=e=>{
     const button=e.target.closest('[data-date],[data-slot],[data-share],[data-buy]');
     if(!button)return;
@@ -178,30 +145,21 @@ async function init() {
     }
     if(button.dataset.buy!==undefined)return order(Number(button.dataset.buy));
     const i=Number(button.dataset.slot);
-    if(pending||slots[i].some(id=>!mealCategories.includes(lookup.get(id)?.category))||new Set(slots[i].map(id=>lookup.get(id)?.category)).size!==slots[i].length)return manual(i);
-    picker.open({title:periods[i%2]+' · '+dayName(selected),month:selected.getMonth()+1,initial:slots[i],onManual:()=>manual(i),onShare:()=>shareSlot(i),onOrder:()=>order(i),
-      onSave:ids=>{slots[i]=ids;assignments[i]={};storeWeek();}});
+    if(pending){if(!slots[i].includes(pending))slots[i].push(pending);pending=null;history.replaceState(null,'',location.pathname);storeWeek();}
+    picker.open({title:periods[i%2]+' · '+dayName(selected),date:dateOf(i),month:selected.getMonth()+1,initial:slots[i],
+      cartStatus:()=>slots[i].length>0&&slots[i].every(id=>readCart().entries.some(e=>e.source===key()&&e.slot===i&&e.id===id)),
+      onOrder:callback=>order(i,callback),
+      onSave:ids=>{slots[i]=ids;assignments[i]=Object.fromEntries(Object.entries(assignments[i]||{}).filter(([id])=>ids.includes(id)));storeWeek();}});
   };
-  el('compose').onchange = ({target}) => {
-    if(target.dataset?.course){
-      draftCourses[decodeURIComponent(target.dataset.course)]=target.value;
-      return;
-    }
-    if (target.type !== 'checkbox') return;
-    const id = decodeURIComponent(target.value);
-    if (target.checked) draft.add(id); else draft.delete(id);
-    preview();
-  };
-  el('find').oninput = choices;
   function storeWeek() {
     persistWeek();
     draw();
   }
-  function order(index){
-    orderSlot=index;
+  function order(index,callback){
+    orderCallback=callback;orderSlot=index;
     const single=index!==null;
     el('order-title').textContent=single?labelOf(index):'Courses de la semaine';
-    el('party-label').textContent=single?'Nombre de personnes':'Personnes par repas';
+    el('serving-dialog').querySelector('#party-label').textContent=single?'Nombre de personnes':'Personnes par repas';
     const legacy=single && readCart().entries.some(e=>e.source===key() && e.slot==null);
     el('order-scope').textContent=!single?'Cet ajout remplace les courses de cette semaine.':
       legacy?'Un ancien panier contient déjà cette semaine sans détail par repas. Cet ajout peut faire doublon.':
@@ -221,17 +179,8 @@ async function init() {
     if(orderSlot===null)setPeople(size);
     const items=slots.flatMap((ids,i)=>orderSlot===null||orderSlot===i
       ?shoppingItems([ids],lookup,size).map(item=>({...item,slot:i,mealLabel:labelOf(i)})):[]);
-    if(addItems(items,key(),size,orderSlot)) navigate('panier/');
+    if(addItems(items,key(),size,orderSlot)){if(orderCallback)dismissSheet(el('serving-dialog'),orderCallback);else navigate('panier/');}
     else el('basket-error').textContent='Stockage du panier indisponible.';
-  };
-  el('save').onclick = () => {
-    slots[active] = [...draft];
-    assignments[active]=Object.fromEntries([...draft].filter(id=>courses.includes(draftCourses[id])).map(id=>[id,draftCourses[id]]));
-    if (pending) history.replaceState(null,'',location.pathname);
-    pending = null;
-    dismissSheet(el('compose'));
-    storeWeek();
-    el('days').querySelector('[data-slot="'+active+'"]').focus({preventScroll:true});
   };
   window.addEventListener('plan-update',event=>{if(event.detail===weekId())load();else draw();},{signal});
   // Keep the calendar anchored while the complete day panel slides in both directions.

@@ -936,3 +936,35 @@ html dialog#share.export-dialog .export-actions a span{display:none}
 /* Four fixed-height slots; short screens scroll the sheet rather than clipping the fourth service. */
 #meal-picker .meal-step:not([hidden]){flex:0 0 auto}
 #meal-picker #meal-courses{flex-shrink:0}
+
+/* Shared actions and sheet layout */
+.action-round{display:grid;place-items:center;flex:none;width:46px;height:46px;padding:0;border:0;border-radius:50%;background:var(--cream);color:var(--accent)}
+.action-round.added{background:#e2edda;color:#397349}
+#meal-picker .meal-result-top{justify-content:space-between;flex-wrap:nowrap}
+#meal-picker .meal-actions-row{gap:6px}
+#meal-picker .meal-actions-row .action-round{width:42px;height:42px}
+#meal-picker .meal-actions-row #meal-again{font-size:.87rem;gap:4px;padding-inline:8px}
+#meal-picker .meal-actions-row #meal-again svg{flex:none;width:18px}
+#meal-picker .meal-result-top #meal-back{display:grid;width:38px;height:38px;flex:none;padding:0}
+html dialog:is(#meal-share,.season-export,.meal-details).always-sheet[open]{position:fixed;inset:auto 0 0;margin:0 auto;width:min(100%,580px);max-width:100%;max-height:calc(100dvh - 36px);border:0;border-radius:28px 28px 0 0;padding:20px 20px calc(20px + env(safe-area-inset-bottom));box-sizing:border-box;overflow:auto;background:var(--paper)}
+html dialog:is(#meal-share,.season-export,.meal-details).always-sheet::backdrop{background:#27170f50;backdrop-filter:blur(4px)}
+.meal-details header{display:flex;justify-content:space-between;align-items:center}
+.share-mode{display:flex;gap:8px;margin:12px 0;align-items:center}
+.share-mode button:not(.action-round){flex:1}
+.share-mode [aria-pressed=true]{background:var(--accent);color:white}
+.login-actions{display:grid;gap:10px;margin:12px 0 24px}
+.login-actions button{display:flex;align-items:center;justify-content:center;gap:12px;min-height:50px;font-weight:600}
+@media(max-width:390px){#meal-picker .meal-actions-row .action-round{width:37px;height:37px}#meal-picker .meal-actions-row #meal-again{font-size:.8rem}#meal-picker .meal-actions-row #meal-again svg{display:none}}
+.cart-share-setting{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0}
+.cart-share-setting select{border:0;border-radius:12px;background:var(--cream);padding:10px;font:inherit;color:inherit}
+.native-toggle{appearance:none;display:inline-block;width:48px;height:28px;border-radius:30px;background:#aaa;position:relative;cursor:pointer;transition:background .2s}
+.native-toggle::after{content:'';position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:white;transition:transform .2s}
+.native-toggle:checked{background:#43834e}.native-toggle:checked::after{transform:translateX(20px)}
+.cart-reminders{display:flex;align-items:center;gap:8px;margin-top:12px}.cart-reminders a{flex:1}
+.cart-reminders .action-round{width:42px;height:42px}
+.public-cart-line{display:flex;gap:12px;align-items:center;min-height:48px;padding:8px 4px;cursor:pointer}
+.public-cart-line input{width:22px;height:22px;accent-color:var(--accent);flex:none}.public-cart-line input:checked+span{text-decoration:line-through;opacity:.5}
+.season-export select{width:100%;height:46px;border:0;border-radius:12px;padding:0 12px;font:inherit;background:var(--cream);color:inherit;margin:10px 0}
+.season-export img{display:block;width:auto;max-width:100%;max-height:58dvh;margin:0 auto;aspect-ratio:1200/1697;object-fit:contain}
+.season-page-nav{display:flex;align-items:center;justify-content:center;gap:14px;margin:10px 0}
+.season-export footer a{flex:1;display:grid;place-items:center}

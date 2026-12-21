@@ -1,3 +1,4 @@
+import {shoppingList} from './groceries.js';
 import {readCache,saveCache,clearMember,readOnly,markOffline} from './offline.js';
 import { firebaseConfig } from './firebase-config.js';
 import { chefFor } from './chefs.js?v=flow1';
@@ -135,12 +136,13 @@ export const ready=initialize().then(async()=>{
   }
   await restoreMember(auth?.currentUser);
 });
-export async function connect(){
+export async function connect(method="google"){
   if(cloud&&readOnly())throw Error('Connection required');
   if(cloud && !auth)throw Error("Unavailable");
   if(cloud){
-    const provider=new identity.GoogleAuthProvider();
-    provider.setCustomParameters({prompt:'select_account'});
+    const provider=method==="apple"?new identity.OAuthProvider("apple.com"):new identity.GoogleAuthProvider();
+    if(method==="apple"){provider.addScope("email");provider.addScope("name");}
+    else provider.setCustomParameters({prompt:"select_account"});
     await identity.signInWithPopup(auth,provider);
   }
   else localStorage.setItem(demoKey,'1');
@@ -505,6 +507,8 @@ let pendingCart=0;
 function applyOptions(options){
   if(options?.food)account.food=options.food;
   account.view=options?.view==='list'?'list':'grid';
+  account.cartShare=options?.cartShare||null;
+  watchCartShare(account.cartShare);
 }
 // The deployed rules allow a single non-week document. Keep settings separate
 // from its grocery fields, including when a different device empties the cart.
@@ -572,6 +576,9 @@ async function openPlanner(uid){
     });
   });
 }
+export function mealScheduled(ids){
+  return ids.length>0&&[...plans.entries()].some(([key,json])=>key.startsWith("week-")&&JSON.parse(json).slots?.some(slot=>ids.every(id=>slot.includes(id))));
+}
 export function readPlan(id){
   if(!cloud)return JSON.parse(localStorage.getItem('demo.'+id)||'null');
   if(!account.user)return null;
@@ -582,12 +589,86 @@ export function savePlan(id,value){
   const json=JSON.stringify(value);
   if(!cloud){localStorage.setItem('demo.'+id,json);return;}
   if(!account.user)throw Error('Sign in first');
+  const previous=plans.get(id);
   plans.set(id,json);
   if(!plannerRef){plannerWarning();return;}
   if(id==='basket'){
     pendingCart++;
-    updateBasket(JSON.parse(json)).finally(()=>pendingCart--).catch(plannerWarning);
+    const sync=applyingShare?Promise.resolve():syncCartChecks(JSON.parse(previous||'{}').checked||[],value.checked||[]);
+    Promise.allSettled([updateBasket(JSON.parse(json)),sync]).then(results=>{
+      pendingCart--;
+      if(results.some(result=>result.status==='rejected'))plannerWarning();
+      else if(!pendingCart&&sharedState)applySharedCart(sharedState);
+    });
   }else api.setDoc(api.doc(plannerRef,id),{json}).catch(plannerWarning);
+}
+
+// A share contains only a snapshot of grocery labels, never account information.
+let activeShare,shareStop,sharedState,applyingShare=false;
+function shareRef(token){return api.doc(db,'cartShares',token);}
+function validShare(token){return typeof token==='string'&&/^[a-f0-9-]{36}$/.test(token);}
+function watchCartShare(token){
+  if(!cloud||token===activeShare)return;
+  shareStop?.();activeShare=token;sharedState=null;
+  if(!validShare(token))return;
+  shareStop=api.onSnapshot(shareRef(token),snapshot=>{
+    if(snapshot.metadata.hasPendingWrites||snapshot.metadata.fromCache||!snapshot.exists())return;
+    const data=snapshot.data();sharedState=data;
+    applySharedCart(data);
+  },()=>{sharedState=null;});
+}
+function applySharedCart(data){
+  if(!data.editable||pendingCart)return;
+  const cart=readPlan('basket');
+  if(!cart?.entries)return;
+  const labels=new Set(shoppingList(cart.entries)), shared=new Set(data.lines);
+  const checked=[...new Set([...cart.checked.filter(line=>!shared.has(line)),...data.checked.filter(line=>labels.has(line))])];
+  if(checked.length===cart.checked.length&&checked.every(line=>cart.checked.includes(line)))return;
+  applyingShare=true;
+  try{savePlan('basket',{...cart,checked});window.dispatchEvent(new CustomEvent('plan-update',{detail:'basket'}));}finally{applyingShare=false;}
+}
+async function syncCartChecks(before,after){
+  if(!activeShare||!sharedState?.editable||sharedState.expiresAt.toMillis()<=Date.now())return;
+  const token=activeShare,labels=new Set(sharedState.lines);
+  const added=after.filter(line=>labels.has(line)&&!before.includes(line));
+  const removed=before.filter(line=>labels.has(line)&&!after.includes(line));
+  if(!added.length&&!removed.length)return;
+  await api.runTransaction(db,async transaction=>{
+    const ref=shareRef(token),snap=await transaction.get(ref);
+    if(!snap.exists()||!snap.data().editable)return;
+    const checked=[...new Set([...snap.data().checked.filter(line=>!removed.includes(line)),...added])];
+    transaction.update(ref,{checked});
+  });
+}
+export async function createCartShare(lines,checked,editable,days){
+  await ready;
+  if(!cloud||!account.user||!plannerRef||readOnly())throw Error('Connection required');
+  if(![1,7,30].includes(days)||!lines.length||lines.length>300)throw Error('Invalid list');
+  const token=crypto.randomUUID(),owner=api.doc(db,'cartShareOwners',token);
+  const basketRef=api.doc(plannerRef,'basket');
+  const task=writes.then(()=>api.runTransaction(db,async transaction=>{
+    const snapshot=await transaction.get(basketRef);
+    const previous=JSON.parse(snapshot.data()?.json||'{}');
+    const old=previous.settings?.cartShare;
+    const settings={...previous.settings,cartShare:token};
+    transaction.set(owner,{uid:account.user.uid});
+    transaction.set(shareRef(token),{lines:[...new Set(lines)],checked:checked.filter(line=>lines.includes(line)),editable,createdAt:api.serverTimestamp(),expiresAt:api.Timestamp.fromMillis(Date.now()+days*86400000)});
+    if(validShare(old)){transaction.delete(shareRef(old));transaction.delete(api.doc(db,'cartShareOwners',old));}
+    transaction.set(basketRef,{json:JSON.stringify({...previous,settings})});
+    return settings;
+  }));
+  writes=task.catch(()=>{});
+  applyOptions(await task);
+  return token;
+}
+export async function observePublicCart(token,receive,fail){
+  await ready;
+  if(!cloud||!db||!validShare(token)){fail();return ()=>{};}
+  return api.onSnapshot(shareRef(token),snapshot=>snapshot.exists()?receive(snapshot.data()):fail(),fail);
+}
+export async function togglePublicCart(token,line,checked){
+  if(!validShare(token))throw Error('Invalid list');
+  await api.updateDoc(shareRef(token),{checked:checked?api.arrayUnion(line):api.arrayRemove(line)});
 }
 
 // Append to the latest week, including changes made on another device.
@@ -596,8 +677,10 @@ export async function appendToWeek(id,index,recipeId){
   if(!account.user||!/^week-\d{4}-\d{2}-\d{2}$/.test(id)||!Number.isInteger(index)||index<0||index>=14)throw Error('Invalid planner slot');
   function merge(state){
     const slots=Array.from({length:14},(_,i)=>[...(state?.slots?.[i]||[])]);
-    const added=!slots[index].includes(recipeId);
-    if(added)slots[index].push(recipeId);
+    const ids=Array.isArray(recipeId)?recipeId:[recipeId];
+    const missing=ids.filter(id=>!slots[index].includes(id));
+    const added=missing.length>0;
+    slots[index].push(...missing);
     return {added,week:{people:2,assignments:Array.from({length:14},()=>({})),...state,slots}};
   }
   if(!cloud){

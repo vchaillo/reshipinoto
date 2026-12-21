@@ -17,7 +17,7 @@ function action(id,run){
     catch(error){
       get('account-status').textContent=({
         'auth/unauthorized-domain':'Ajoute vchaillo.github.io dans les domaines autorisés de Firebase.',
-        'auth/operation-not-allowed':'Active Google dans Firebase Authentication.',
+        'auth/operation-not-allowed':'Ce mode de connexion doit être activé dans Firebase Authentication.',
         'auth/popup-blocked':'Autorise les fenêtres de connexion pour ce site.',
         'auth/popup-closed-by-user':'Connexion annulée.'
       })[error.code]||'Action impossible. Vérifie ta connexion et réessaie. '+(error.code||'');
@@ -33,8 +33,10 @@ if(!user){
   if(!cloud){
     get('demo-note').hidden=false;
     get('login').textContent='Continuer sur cet appareil';
+    get('login-apple').hidden=true;
   }
-  action('login',connect);
+  action('login',()=>connect('google'));
+  action('login-apple',()=>connect('apple'));
   return;
 }
 get('member').hidden=false;

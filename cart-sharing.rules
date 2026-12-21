@@ -1,0 +1,35 @@
+    // Unlisted, expiring shopping-list links. The owner mapping is never public.
+    match /cartShareOwners/{token} {
+      allow get, delete: if request.auth != null && resource.data.uid == request.auth.uid;
+      allow create: if request.auth != null
+        && token.matches('[a-f0-9-]{36}')
+        && request.resource.data.keys().hasOnly(['uid'])
+        && request.resource.data.uid == request.auth.uid;
+    }
+    match /cartShares/{token} {
+      function shareOwner() {
+        return request.auth != null &&
+          get(/databases/$(database)/documents/cartShareOwners/$(token)).data.uid == request.auth.uid;
+      }
+      function active() { return resource.data.expiresAt > request.time; }
+      function validChecks(d) {
+        return d.checked is list && d.checked.size() <= 300
+          && d.checked.toSet().hasOnly(d.lines.toSet());
+      }
+      allow get: if active() || shareOwner();
+      allow create: if request.auth != null
+        && getAfter(/databases/$(database)/documents/cartShareOwners/$(token)).data.uid == request.auth.uid
+        && token.matches('[a-f0-9-]{36}')
+        && request.resource.data.keys().hasOnly(['lines','checked','editable','createdAt','expiresAt'])
+        && request.resource.data.lines is list && request.resource.data.lines.size() > 0
+        && request.resource.data.lines.size() <= 300
+        && request.resource.data.editable is bool
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.expiresAt > request.time
+        && request.resource.data.expiresAt <= request.time + duration.value(31,'d')
+        && validChecks(request.resource.data);
+      allow update: if active() && (resource.data.editable || shareOwner())
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['checked'])
+        && validChecks(request.resource.data);
+      allow delete: if shareOwner();
+    }
