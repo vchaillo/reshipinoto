@@ -9,7 +9,7 @@ export function installDock(header,link,account){
   sheet.innerHTML=`
     <div class="dock-caption">
       <h2 id="dock-title" aria-label="Reshipinoto"><span class="brand-icon" aria-hidden="true"></span>
-        <span><span lang="ja">${document.querySelector('.masthead .kana').outerHTML}</span><small>Reshipinoto</small></span></h2>
+        <span><span lang="ja">${document.querySelector('.masthead .kana').outerHTML}</span></span></h2>
       <button type="button" aria-label="Fermer" autofocus>
         ${icon('close')}
       </button>
@@ -20,6 +20,7 @@ export function installDock(header,link,account){
         <option value="fr">Français</option><option value="en">English</option>
         <option value="it">Italiano</option><option value="es">Español</option>
       </select></label>
+      <button data-report aria-label="Signaler un bug">${icon('bug')}</button>
       <button data-send aria-label="Partager l’application">${icon('share')}</button>
       ${account.user?'<button data-exit aria-label="Se déconnecter">'+icon('logout')+'</button>':'<a href="connexion/" aria-label="Connexion" title="Connexion">'+icon('login')+'</a>'}
     </div><output role="status"></output>`;
@@ -28,7 +29,7 @@ export function installDock(header,link,account){
   more.setAttribute('aria-controls',sheet.id);
   more.setAttribute('aria-haspopup','dialog');
   more.setAttribute('aria-expanded','false');
-  more.innerHTML=icon('more')+'<span>Explorer</span>';
+  more.innerHTML=icon('more')+'<span>Guides</span>';
   const items=sheet.querySelector('nav');
   const copy=path=>{
     const a=header.querySelector('[href="'+path+'"]').cloneNode(true);
@@ -81,6 +82,27 @@ export function installDock(header,link,account){
     if(event.target.closest('.dock-caption button,a'))sheet.close();
   };
   const status=sheet.querySelector('output');
+  sheet.querySelector('[data-report]').onclick=()=>{
+    const report=document.createElement('dialog');
+    report.className='book-dialog bug-report';
+    report.setAttribute('aria-labelledby','report-title');
+    report.innerHTML=`<header><h2 id="report-title">Signaler un bug</h2><button aria-label="Fermer">${icon('close')}</button></header>
+      <form><label>Que s’est-il passé ?<textarea required maxlength="1200" rows="5" placeholder="Indique la page et les étapes pour reproduire le problème."></textarea></label>
+      <p class="fine">Simulation uniquement. Aucun message ne sera envoyé.</p>
+      <button class="primary-button">Simuler l’envoi</button></form>`;
+    document.body.append(report);
+    report.querySelector('header button').onclick=()=>report.close();
+    report.querySelector('form').onsubmit=e=>{
+      e.preventDefault();
+      const field=report.querySelector('textarea');
+      if(!field.value.trim()){field.value='';field.reportValidity();return;}
+      status.textContent='Simulation terminée. Aucun signalement envoyé.';
+      report.close();
+    };
+    report.onclose=()=>report.remove();
+    status.textContent='';
+    report.showModal();
+  };
   const locale=sheet.querySelector('select');
   locale.value=localStorage.getItem('reshipinoto.language')||'fr';
   locale.onchange=()=>{

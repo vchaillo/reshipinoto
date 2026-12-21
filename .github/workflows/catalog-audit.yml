@@ -49,16 +49,16 @@ jobs:
                   assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'),width
               page.set_viewport_size({'width':390,'height':844})
               page.click('#app-dock button')
-              assert page.locator('#app-dock button').inner_text().strip()=='Explorer'
+              assert page.locator('#app-dock button').inner_text().strip()=='Guides'
               assert page.locator('#dock-title .kana').text_content()=='レシピノート'
               assert page.locator('#dock-sheet select option').count()==4
-              assert page.locator('#dock-sheet .theme-picker button').count()==3
+              assert page.locator('#dock-sheet .theme-picker button').count()==1
               page.keyboard.press('Escape')
               page.click('.carnet-links a')
               page.wait_for_selector('#season-filter[aria-pressed=true]',state='attached')
               page.wait_for_function('document.querySelector("#recettes").getBoundingClientRect().top<100')
               page.click('#browse-all')
-              print('Published Explorer and seasonal shortcut passed')
+              print('Published Guides and seasonal shortcut passed')
               page.click('#meal-idea')
               assert page.locator('#meal-picker').bounding_box()==dict(x=0,y=0,width=390,height=844)
               page.keyboard.press('Escape')

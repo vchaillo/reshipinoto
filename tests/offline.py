@@ -188,14 +188,21 @@ with TemporaryDirectory() as work, sync_playwright() as pw:
             assert links['y']>=carousel['y']+carousel['height']-1
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'),width
     page.set_viewport_size({'width':390,'height':844})
-    for code,label in [('en','Explore'),('it','Esplora'),('es','Explorar'),('fr','Explorer')]:
+    for code,label in [('en','Guides'),('it','Guide'),('es','Guías'),('fr','Guides')]:
         page.click('#app-dock button')
         with page.expect_navigation():
             page.select_option('#dock-sheet select',code)
         expect(page.locator('#app-dock button span')).to_have_text(label)
     page.click('#app-dock button')
     expect(page.locator('#dock-title .kana')).to_be_visible()
-    expect(page.locator('.dock-tools .theme-picker button')).to_have_count(3)
+    expect(page.locator('.dock-tools .theme-picker button')).to_have_count(1)
+    for mode in ['dark','light','system']:
+        page.click('.dock-tools .theme-picker button')
+        assert page.evaluate("localStorage.getItem('reshipinoto.theme')")==mode
+    page.click('[data-report]')
+    page.fill('.bug-report textarea','Essai')
+    page.click('.bug-report .primary-button')
+    expect(page.locator('#dock-sheet output')).to_contain_text('Aucun signalement envoyé')
     page.evaluate("Object.defineProperty(navigator,'share',{configurable:true,value:async data=>window.shared=data})")
     page.click('#dock-sheet [data-send]')
     assert page.evaluate('window.shared.url')==base

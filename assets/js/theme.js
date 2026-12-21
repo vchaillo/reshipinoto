@@ -10,7 +10,7 @@
     '<rect x="2" y="4" width="20" height="13" rx="3"/><path d="M12 17v3m-4 0h8"/>'
   ];
   const icon = i => '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+paths[i]+'</svg>';
-  let mode, picker, timer;
+  let mode, picker;
   function apply(value) {
     mode = modes.includes(value) ? value : 'system';
     const dark = mode === 'system' ? system.matches : mode === 'dark';
@@ -18,7 +18,10 @@
     document.querySelector('meta[name="theme-color"]').content = dark ? '#191715' : '#fcf7ef';
     const index = modes.indexOf(mode);
     if (!picker) return;
-    [...picker.children].forEach((button,i) => button.setAttribute('aria-pressed', i === index));
+    const button=picker.firstElementChild;
+    button.title='Apparence · '+labels[index];
+    button.setAttribute('aria-label',button.title);
+    button.innerHTML=icon(index);
   }
   function restore() {
     try { apply(localStorage.getItem(key)); } catch { apply(mode); }
@@ -33,22 +36,16 @@
     picker.className = 'theme-picker';
     picker.setAttribute('role','group');
     picker.setAttribute('aria-label','Apparence');
-    modes.forEach((value,i) => {
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.title = labels[i];
-      button.setAttribute('aria-label', labels[i]);
-      button.innerHTML = icon(i);
-      button.onclick = () => {
-        if (value === mode) return;
-        root.classList.add('theme-changing');
-        clearTimeout(timer);
-        timer = setTimeout(() => root.classList.remove('theme-changing'), 350);
-        apply(value);
-        try { localStorage.setItem(key,value); } catch { /* Session only */ }
-      };
-      picker.append(button);
-    });
+    const button=document.createElement('button');
+    button.type='button';
+    picker.append(button);
+    button.onclick=()=>{
+      const next={dark:'light',light:'system',system:'dark'}[mode];
+      apply(next);
+      if(!matchMedia('(prefers-reduced-motion: reduce)').matches)
+        button.firstElementChild.animate([{transform:'rotate(-65deg) scale(.5)',opacity:0},{transform:'rotate(8deg) scale(1.1)',opacity:1},{transform:'none'}],{duration:320,easing:'ease-out'});
+      try{localStorage.setItem(key,next);}catch{/* Session only */}
+    };
     const footer = document.querySelector('.footer-inner');
     const compact = matchMedia('(max-width: 1024px)');
     function placePicker() {
