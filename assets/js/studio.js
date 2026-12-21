@@ -1,22 +1,22 @@
 import {award} from './awards.js';
-import {recipeCreator} from './import-demo.js?v=booknext1';
+import {recipeCreator} from './import-demo.js?v=polish1';
 import {readOnly} from './offline.js';
 import {slideTabs,gallery,heading,editGroup,actions} from './collections.js?v=booknext1';
 import {saveGroup} from './account.js?v=flow1';
-import {controls} from './notebook.js?v=booknext1';
+import {controls} from './notebook.js?v=polish1';
 import { minutes, prepTag } from './prep.js';
 import { icon } from './ink.js?v=tiles1';
 import { recipeFilters } from './filters.js?v=rice1';
 import { account,profile,cloud,isDraft,listFavorite,saveOptions,catalog,writeRecipe,mine,proposals,propose,decide } from './account.js?v=flow1';
 import { ask } from './dialogs.js';
-import { createEditor } from './editor.js?v=editor4';
+import { createEditor } from './editor.js?v=polish1';
 import { escape,cover } from './recipe-view.js?v=rice1';
 
 const get=id=>document.getElementById(id);
-const labels={submitted:'Soumise',rejected:'Refusée',find:'À rechercher',try:'À tester',refine:'À peaufiner',incomplete:'Brouillon',review:'À vérifier',private:'Terminée',published:'Publiée sur le site'};
+const labels={submitted:'Soumise',rejected:'Refusée',find:'À rechercher',try:'À tester',refine:'À améliorer',incomplete:'Brouillon',private:'Terminée',published:'Publiée sur le site'};
 const fields={ingredients:['Ingrédients','check'],notes:['Préparation','step'],tips:['Notes','text'],cooking:['Cuisson','text']};
 function editable(r){
-  const values={prepMinutes:minutes(r),name:r.name,summary:r.summary,chef:r.chef,stage:r.status,category:r.category,url:r.source,
+  const values={prepMinutes:minutes(r),name:r.name,summary:r.summary,chef:r.chef,stage:r.status==='review'?'try':r.status,category:r.category,url:r.source,
     servings:r.yield?.unit==='personne'?r.yield.base:'',vegetarian:r.vegetarian,
     photo:r.noPhoto?'':r.photo||'assets/images/'+r.id+'.webp'};
   for(const [key,[section]] of Object.entries(fields)){
@@ -29,7 +29,7 @@ function merge(draft,r){
   const next=r?structuredClone(r):{id:'recipe-'+crypto.randomUUID(),addedAt:new Date().toISOString(),sections:{},yield:null,portions:''};
   Object.assign(next,{prepMinutes:Number(draft.prepMinutes)||null,name:draft.name,chef:draft.chef,source:draft.url,summary:draft.summary,photo:draft.photo,
     noPhoto:!draft.photo,category:draft.category,vegetarian:draft.vegetarian,status:draft.stage,
-    review:draft.stage==='review',incomplete:draft.stage==='incomplete'});
+    review:false,incomplete:draft.stage==='incomplete'});
   if(!r || r.category!==draft.category)next.categories=[draft.category];
   if(String(original.servings||'')!==draft.servings){
     const base=Number(draft.servings);
@@ -185,6 +185,7 @@ export async function studio(notebook,signal,navigate){
     for(const tab of tabs){
       if(tab.dataset.tab==='groups'){
         tab.hidden=!book;
+        tab.textContent='Collections · '+(book?.groups?.length||0);
         tab.setAttribute('aria-pressed',String(browsing));
         continue;
       }
@@ -214,7 +215,7 @@ export async function studio(notebook,signal,navigate){
       const url='carnet/?preview=1#recette/'+encodeURIComponent(r.id);
       return `<article><a class="record-link" href="${url}">
         <div class="record-photo">${cover(r,true)}</div>
-        <div><small>${draft(r)?'<span class="draft-tag">Brouillon</span>'+(['find','try','refine','review'].includes(r.status)?' · '+escape(labels[r.status]):''):!owned?'Sauvegardée':published?'Publiée sur le site':'Personnelle'}${!draft(r)&&privateCard(r)?' <span class="private-tag">Privée</span>':''}${label?' · '+label:''}</small><h3>${escape(r.name)}</h3>${list.dataset.view==='list'?prepTag(r):''}</div>
+        <div><small>${draft(r)?'<span class="draft-tag">Brouillon</span>'+(['find','try','refine','review'].includes(r.status)?' · '+escape(labels[r.status==='review'?'try':r.status]):''):!owned?'Sauvegardée':published?'Publiée sur le site':'Personnelle'}${!draft(r)&&privateCard(r)?' <span class="private-tag">Privée</span>':''}${label?' · '+label:''}</small><h3>${escape(r.name)}</h3>${list.dataset.view==='list'?prepTag(r):''}</div>
         </a><div data-id="${escape(r.id)}">
         <button class="more" data-op="more" aria-label="Actions pour ${escape(r.name)}" aria-haspopup="dialog">•••</button>
         <template>

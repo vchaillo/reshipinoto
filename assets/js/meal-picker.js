@@ -1,4 +1,4 @@
-import {shareText} from './notebook.js?v=booknext1';
+import {shareText} from './notebook.js?v=polish1';
 import {prepareSheet,dismissSheet} from './dialogs.js';
 import { minutes, duration } from './prep.js';
 import { icon } from './ink.js';

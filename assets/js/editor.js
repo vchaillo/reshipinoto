@@ -1,3 +1,4 @@
+import {icon} from './ink.js?v=tiles1';
 import {prepareSheet,dismissSheet} from './dialogs.js';
 import { suggestChefs } from './chefs.js';
 import { toRecipe, readIdeas } from './local-recipes.js?v=chef1';
@@ -191,7 +192,10 @@ function values() {
 function preview(show) {
   get('form-view').hidden=show;
   get('preview').hidden=!show;
-  get('toggle-view').textContent=show?'Modifier':'Aperçu';
+  const toggle=get('toggle-view');
+  const label=show?'Modifier':'Aperçu';
+  toggle.setAttribute('aria-label',label);toggle.title=label;toggle.setAttribute('aria-pressed',String(show));
+  toggle.innerHTML=show?'<svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 16L17 3l4 4L8 20l-5 1z M14 6l4 4"/></svg>':'<svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>';
   if(show) {
     const item=values();
     item.name ||= 'Sans titre';
@@ -204,6 +208,7 @@ function preview(show) {
 }
 get('toggle-view').onclick=()=>preview(get('preview').hidden);
 prepareSheet(get('editor'));
+get('cancel').innerHTML=icon('close');
 get('cancel').onclick=()=>dismissSheet(get('editor'));
 form.noValidate=true;
 function openEditor(item, options, commit) {

@@ -88,14 +88,17 @@ export async function controls(signal,rows){
       <label>Typographie<select name="font"><option value="serif">Classique</option><option value="sans">Moderne</option></select></label>
       <label class="book-option"><input name="shortcuts" type="checkbox"><span>Afficher les raccourcis<small>Au hasard, De saison, On mange quoi ? et Toutes les recettes</small></span></label>
       <button type="submit" class="book-cta">Enregistrer</button></form>`:
-      book.active?`<div class="book-public-status live"><i></i><strong>Ton carnet est en ligne</strong></div><p>Toute personne ayant le lien peut le consulter sans compte.</p>
-        <div class="book-url"><input aria-label="Lien du carnet" readonly>
+      `<div class="book-publish-control">
+        <div><strong>Publier le carnet</strong><small>Accessible à toute personne ayant le lien</small></div>
+        <button id="publish-book" class="publish-switch" role="switch" aria-label="Publier le carnet" aria-checked="${book.active?'true':'false'}"><span></span></button>
+      </div>
+      <a class="book-public-status visit-book" href="${url}" target="_blank" rel="noopener" hidden>
+        <i></i><span><strong>Ton carnet est en ligne</strong><small>Voir en tant que visiteur</small></span>${icon('next')}
+      </a>
+      <div class="book-public-status private-status"><i></i><strong>Ton carnet est privé</strong></div>
+      <div class="book-url" hidden><input aria-label="Lien du carnet" readonly>
         <button id="copy-book" title="Copier le lien" aria-label="Copier le lien">${icon('copy')}</button>
-        <button id="send-book" title="Partager le lien" aria-label="Partager le lien">${icon('share')}</button></div>
-        <a class="book-secondary visit-book" href="${url}" target="_blank" rel="noopener">Voir mon carnet en tant que visiteur ${icon('next')}</a>
-        <button id="publish-book" class="book-danger">Rendre privé</button>`:
-        `<div class="book-public-status"><i></i><strong>Ton carnet est privé</strong></div><p>Toute personne ayant le lien pourra lire tes recettes terminées et tes favoris, y compris les prochains ajouts. Les recettes privées, les brouillons et les notes personnelles resteront masqués.</p>
-        <button id="publish-book" class="book-cta">Publier le carnet</button>`)+
+        <button id="send-book" title="Partager le lien" aria-label="Partager le lien">${icon('share')}</button></div>`)+
       '<p role="status"></p>';
     const report=dialog.querySelector('[role=status]');
     const form=dialog.querySelector('form');
@@ -128,6 +131,14 @@ export async function controls(signal,rows){
         event.stopPropagation();close();
       }
     };
+    function renderShare(){
+      const active=!!book.active;
+      byId('publish-book').setAttribute('aria-checked',String(active));
+      const visit=dialog.querySelector('.visit-book');
+      visit.hidden=!active;visit.classList.toggle('live',active);
+      dialog.querySelector('.private-status').hidden=active;
+      dialog.querySelector('.book-url').hidden=!active;
+    }
     async function save(button,changes){
       if(busy)return;
       busy=true;button.disabled=true;
@@ -136,7 +147,7 @@ export async function controls(signal,rows){
         if(changes.active)award('publisher');
         if(signal.aborted)return;
         refresh();
-        dismissSheet(dialog,()=>{if('active' in changes&&!signal.aborted)open(false);});
+        if(config)dismissSheet(dialog);else renderShare();
       }catch{report.textContent='Enregistrement impossible. Vérifie ta connexion.';}
       finally{busy=false;button.disabled=false;}
     }
@@ -157,23 +168,18 @@ export async function controls(signal,rows){
       };
     }else{
       palette(dialog,book.color,book.font);
-      if(book.active){
-        const field=dialog.querySelector('input');
-        field.value=url;
-        field.onclick=()=>field.select();
-        const manual=()=>{report.textContent='Sélectionne le lien pour le copier.';field.select();};
-        byId('copy-book').onclick=async()=>{
-          try{await navigator.clipboard.writeText(url);report.textContent='Lien copié.';}catch{manual();}
-        };
-        byId('send-book').onclick=async()=>{
-          try{report.textContent=await shareText(book.title,book.title,url);}catch{manual();}
-        };
-      }
-      byId('publish-book').onclick=async event=>{
-        const button=event.currentTarget;
-        if(book.active&&!await ask('Le lien ne donnera plus accès au carnet. Tes recettes seront conservées.','Rendre privé'))return;
-        if(!signal.aborted)await save(button,{active:!book.active});
+      const field=dialog.querySelector('input');
+      field.value=url;
+      field.onclick=()=>field.select();
+      const manual=()=>{report.textContent='Sélectionne le lien pour le copier.';field.select();};
+      byId('copy-book').onclick=async()=>{
+        try{await navigator.clipboard.writeText(url);report.textContent='Lien copié.';}catch{manual();}
       };
+      byId('send-book').onclick=async()=>{
+        try{report.textContent=await shareText(book.title,book.title,url);}catch{manual();}
+      };
+      byId('publish-book').onclick=event=>{report.textContent='';save(event.currentTarget,{active:!book.active});};
+      renderShare();
     }
     if(!dialog.classList.contains('bottom-sheet'))prepareSheet(dialog);
     dialog.showModal();
