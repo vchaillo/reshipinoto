@@ -33,7 +33,7 @@ with TemporaryDirectory() as work, sync_playwright() as pw:
     export const getAuth=()=>auth, onAuthStateChanged=()=>{}, signOut=async()=>{localStorage.signedOut='1';auth.currentUser=null};
     """)
     (path/'firebase-firestore.js').write_text("""
-    export const getFirestore=()=>'',doc=(...p)=>p.filter(Boolean).join('/'),collection=doc,query=p=>p,where=()=>null;
+    export const getFirestore=()=>({}),doc=(...p)=>p.filter(v=>typeof v==='string'&&v).join('/'),collection=doc,query=p=>p,where=()=>null;
     const listeners=new Map();
     const notify=ref=>{for(const next of listeners.get(ref)||[])getDocsFromServer(ref).then(s=>next({...s,metadata:{fromCache:false}}));};
     export const onSnapshot=(ref,opts,next)=>{
