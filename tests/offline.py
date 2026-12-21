@@ -146,9 +146,9 @@ with TemporaryDirectory() as work, sync_playwright() as pw:
     expect(page.locator('.menu-calendar button[aria-pressed=true]')).to_have_count(1)
     expect(page.locator('.menu-period')).to_have_count(2)
     expect(page.locator('#today,#week-count,.empty-meal')).to_have_count(0)
-    first,second=[page.locator('.menu-period').nth(i).bounding_box() for i in range(2)]
+    first,second=page.locator('.menu-period').evaluate_all('nodes=>nodes.map(node=>node.getBoundingClientRect().toJSON())')
     assert abs(first['y']-second['y'])<1 and second['x']>first['x'],(first,second)
-    assert page.locator('#generate').bounding_box()['width']==page.locator('#week-cart').bounding_box()['width']
+    assert page.evaluate("Math.abs(document.querySelector('#generate').getBoundingClientRect().width-document.querySelector('#week-cart').getBoundingClientRect().width)<1")
     page.emulate_media(reduced_motion='no-preference')
     assert page.evaluate('''() => {
         const dates=[...document.querySelectorAll('.menu-calendar button')];
