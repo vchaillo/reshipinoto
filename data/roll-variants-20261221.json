@@ -1,0 +1,267 @@
+[
+  {
+    "id": "genoise",
+    "name": "Génoise",
+    "category": "Pâtes",
+    "categories": [
+      "Pâtes"
+    ],
+    "summary": "Un biscuit souple aux œufs séparés et au beurre fondu, idéal pour un gâteau roulé.",
+    "portions": "1 plaque",
+    "sections": {
+      "Ingrédients": [
+        {
+          "kind": "check",
+          "text": "4 beaux œufs"
+        },
+        {
+          "kind": "check",
+          "text": "125 g de sucre"
+        },
+        {
+          "kind": "check",
+          "text": "100 g de farine (ou mélange farine et fécule)"
+        },
+        {
+          "kind": "check",
+          "text": "30 g de beurre"
+        },
+        {
+          "kind": "check",
+          "text": "20 g de beurre pour le papier"
+        },
+        {
+          "kind": "check",
+          "text": "1/2 càc de levure chimique (facultatif)"
+        }
+      ],
+      "Préparation": [
+        {
+          "kind": "step",
+          "text": "Faire fondre doucement le beurre puis le laisser refroidir. Séparer les jaunes et les blancs."
+        },
+        {
+          "kind": "step",
+          "text": "Fouetter les jaunes avec le sucre jusqu’à ce que le mélange blanchisse et double de volume. Monter les blancs en neige ferme."
+        },
+        {
+          "kind": "step",
+          "text": "Mélanger un tiers de la farine aux jaunes sucrés, puis incorporer délicatement le beurre fondu refroidi, la levure et un tiers des blancs."
+        },
+        {
+          "kind": "step",
+          "text": "Incorporer alternativement le reste de farine et les blancs, en terminant par les blancs. La pâte doit garder de la tenue et rester aérée."
+        },
+        {
+          "kind": "step",
+          "text": "Garnir la plaque du four de papier cuisson beurré. Étaler la pâte à la spatule en laissant 2 à 3 cm libres sur le pourtour."
+        },
+        {
+          "kind": "step",
+          "text": "Enfourner 10 à 12 minutes dans un four préchauffé à 220 °C (la recette d’origine indique 220 à 240 °C). Le biscuit doit être blond doré et souple au toucher."
+        },
+        {
+          "kind": "step",
+          "text": "Pour un gâteau roulé, faire glisser le biscuit avec son papier hors de la plaque dès la sortie du four et le rouler encore chaud avec le papier. Laisser refroidir environ 2 heures."
+        }
+      ],
+      "Cuisson": [
+        {
+          "kind": "text",
+          "text": "10 à 12 min à 220 °C, surveiller la coloration. Repos pour un roulé : 2 h."
+        }
+      ],
+      "Notes": [
+        {
+          "kind": "text",
+          "text": "Recette familiale d’après le livre de cuisine de Maman."
+        },
+        {
+          "kind": "text",
+          "text": "Utiliser un fouet et une spatule pour incorporer les blancs sans les faire retomber."
+        }
+      ]
+    },
+    "image": true,
+    "photo": "assets/images/genoise.webp",
+    "noPhoto": false,
+    "source": "",
+    "incomplete": true,
+    "review": false,
+    "vegetarian": true,
+    "addedAt": "2026-12-21T15:55:00Z",
+    "status": "incomplete",
+    "prepMinutes": 20,
+    "chef": "Maman",
+    "privateInBook": false,
+    "inBook": false,
+    "yield": {
+      "base": 1,
+      "unit": "plaque",
+      "plural": "plaques",
+      "estimate": true
+    }
+  },
+  {
+    "id": "gateau-roule-de-maman",
+    "name": "Gâteau roulé de Maman aux fruits rouges",
+    "category": "Desserts",
+    "categories": [
+      "Desserts"
+    ],
+    "summary": "Le gâteau roulé familial, garni de confiture de fruits rouges et poudré de sucre glace.",
+    "portions": "8 parts",
+    "sections": {
+      "Ingrédients": [
+        {
+          "kind": "check",
+          "text": "1 [génoise](#recette/genoise) pour gâteau roulé"
+        },
+        {
+          "kind": "check",
+          "text": "200 g de confiture de fruits rouges (framboises, fraises ou mélange, selon le goût)"
+        },
+        {
+          "kind": "check",
+          "text": "Sucre glace, noix ou noisettes hachées (facultatif)"
+        }
+      ],
+      "Préparation": [
+        {
+          "kind": "step",
+          "text": "Préparer la [génoise](#recette/genoise) selon sa fiche. Dès la sortie du four, faire glisser le biscuit avec son papier cuisson et le rouler encore chaud avec le papier."
+        },
+        {
+          "kind": "step",
+          "text": "Laisser refroidir environ 2 heures. Dérouler délicatement le biscuit et retirer le papier."
+        },
+        {
+          "kind": "step",
+          "text": "Répartir la confiture en couche régulière sur le biscuit, en laissant une petite marge sur les bords. Rouler de nouveau délicatement sans trop serrer."
+        },
+        {
+          "kind": "step",
+          "text": "Saupoudrer de sucre glace ou décorer de noix ou de noisettes hachées. Découper en tranches."
+        }
+      ],
+      "Cuisson": [
+        {
+          "kind": "text",
+          "text": "Génoise : 10 à 12 min à 220–240 °C, selon le four. Repos : 2 h."
+        }
+      ],
+      "Notes": [
+        {
+          "kind": "text",
+          "text": "Recette familiale d’après le livre de cuisine de Maman. La quantité de confiture est indicative : adapter à l’épaisseur souhaitée."
+        }
+      ]
+    },
+    "image": true,
+    "photo": "assets/images/gateau-roule-de-maman.webp?v=2",
+    "noPhoto": false,
+    "source": "",
+    "incomplete": true,
+    "review": false,
+    "vegetarian": true,
+    "addedAt": "2026-12-21T15:55:00Z",
+    "status": "incomplete",
+    "prepMinutes": 20,
+    "chef": "Maman",
+    "privateInBook": false,
+    "inBook": false,
+    "yield": {
+      "base": 8,
+      "unit": "part",
+      "plural": "parts",
+      "estimate": true
+    }
+  },
+  {
+    "id": "gateau-roule-de-maman-chocolat",
+    "name": "Gâteau roulé de Maman au chocolat",
+    "category": "Desserts",
+    "categories": [
+      "Desserts"
+    ],
+    "summary": "La génoise familiale roulée autour d’un chocolat fondu au beurre, sans confiture ni crème.",
+    "portions": "8 parts",
+    "sections": {
+      "Ingrédients": [
+        {
+          "kind": "check",
+          "text": "1 [génoise](#recette/genoise) pour gâteau roulé"
+        },
+        {
+          "kind": "check",
+          "text": "1 tablette de chocolat pâtissier (200 g environ)"
+        },
+        {
+          "kind": "check",
+          "text": "50 g de beurre"
+        },
+        {
+          "kind": "check",
+          "text": "Sucre glace (facultatif)"
+        }
+      ],
+      "Préparation": [
+        {
+          "kind": "step",
+          "text": "Préparer la [génoise](#recette/genoise) selon sa fiche. Dès la sortie du four, faire glisser le biscuit avec son papier cuisson et le rouler encore chaud avec le papier."
+        },
+        {
+          "kind": "step",
+          "text": "Laisser refroidir environ 2 heures. Dérouler délicatement le biscuit et retirer le papier."
+        },
+        {
+          "kind": "step",
+          "text": "Casser le chocolat en morceaux. Le faire fondre doucement au bain-marie avec les 50 g de beurre, en remuant jusqu’à obtenir un mélange lisse et homogène."
+        },
+        {
+          "kind": "step",
+          "text": "Laisser tiédir légèrement : le chocolat doit rester souple et facile à étaler. Le répartir en couche régulière sur la génoise refroidie, à la spatule, en laissant une marge sur les bords."
+        },
+        {
+          "kind": "step",
+          "text": "Rouler de nouveau délicatement avant que le chocolat ne durcisse. Laisser prendre la garniture, puis saupoudrer éventuellement de sucre glace et découper en tranches."
+        }
+      ],
+      "Cuisson": [
+        {
+          "kind": "text",
+          "text": "Génoise : 10 à 12 min à 220–240 °C, selon le four. Faire fondre le chocolat à feu doux. Repos du biscuit : 2 h."
+        }
+      ],
+      "Notes": [
+        {
+          "kind": "text",
+          "text": "Garniture familiale : une tablette de chocolat et 50 g de beurre. Le poids de 200 g est indicatif, selon le format de la tablette."
+        },
+        {
+          "kind": "text",
+          "text": "La garniture doit rester souple lorsque le biscuit est roulé."
+        }
+      ]
+    },
+    "image": true,
+    "photo": "assets/images/gateau-roule-de-maman-chocolat.webp",
+    "noPhoto": false,
+    "source": "",
+    "incomplete": true,
+    "review": false,
+    "vegetarian": true,
+    "addedAt": "2026-12-21T17:00:00Z",
+    "status": "incomplete",
+    "prepMinutes": 25,
+    "chef": "Maman",
+    "privateInBook": false,
+    "inBook": false,
+    "yield": {
+      "base": 8,
+      "unit": "part",
+      "plural": "parts",
+      "estimate": true
+    }
+  }
+]
