@@ -30,7 +30,7 @@ const strokes = {
   'importer/':'M12 2q-1 7 0 13M7 11l5 5 5-6M3 15l1 6 16-1 1-6',
   'techniques/':'M5 14C0 13 1 5 7 6Q12-2 17 6C23 5 24 13 19 14V21H5ZM5 17H19M10 14L9 10M14 14L15 10',
   'dictionnaire/':'M12 6Q7 3 2 5l1 14q5-2 9 1 4-3 9-2l1-14q-6-1-10 2v14M5 9l4 1m-4 3 4 1m6-5 4-1m-4 5 3-1',
-  'nutrition/':'M3 9q9 1 18 0-1 10-9 10T3 9Zm5 12h8M6 9Q6 5 10 6q3-6 7 0 3 0 3 3M9 13l3 3 4-4',
+  'nutrition/':'M12 3C5 3 5 21 12 21S19 3 12 3ZM4 8C1 14 17 23 20 16S7 1 4 8ZM4 16C7 23 23 14 20 8S1 10 4 16ZM12 11a1 1 0 1 0 0 2 1 1 0 1 0 0-2',
   share:'M12 15q-.5-6 0-13M7 7l5-5 5 5M7 10l-4 1 1 10 16-1 .5-10H17',
   save:'M5 4q6-2 14-1l-.5 18-7-5-7 5Z',
   more:'M4 11a1.2 1.2 0 1 0 .1 0M12 10a1.3 1.3 0 1 0 .1 0M20 11a1.2 1.2 0 1 0 .1 0',
@@ -46,3 +46,4 @@ export function icon(name,filled=false){
   if(name==='saisons/')name='season';
   return `<svg width="23" height="23" viewBox="0 0 24 24" fill="${filled?'currentColor':'none'}" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${strokes[name]}"/></svg>`;
 }
+

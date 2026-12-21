@@ -1,3 +1,7 @@
+import { account,mealScheduled } from './account.js?v=flow1';
+import { readCart,addItems } from './cart.js?v=flow1';
+import { openCalendar } from './recipe-calendar.js';
+import { openMenu } from './meal-menu.js?v=export1';
 import {shareText} from './notebook.js?v=discover3';
 import {prepareSheet,dismissSheet} from './dialogs.js';
 import { minutes, duration, shortDescription } from './prep.js';
@@ -14,14 +18,14 @@ const sequence=['Apéritif',...coreSequence];
 const services=['un apéritif','une entrée','un plat','un dessert'];
 const defaultEnabled=[false,false,true,false];
 
-export function setupMealPicker(recipes,accepts,preferred,profile){
+export function setupMealPicker(recipes,accepts,preferred,profile,signal){
   const dialog=document.querySelector('#meal-picker');
   if(!dialog?.showModal)return;
   prepareSheet(dialog).classList.add('always-sheet');
   dialog.querySelector('form').onsubmit=event=>{event.preventDefault();dismissSheet(dialog);};
   const get=id=>dialog.querySelector('#meal-'+id);
   for(const item of dialog.querySelectorAll('[data-meal-icon]'))item.innerHTML=icon(item.dataset.mealIcon);
-  get('back').innerHTML=icon('back');
+  get('back').innerHTML=icon('sliders');
   const veg=get('veg'),season=get('season'),cheap=get('cheap');
   const courses=get('courses'),again=get('again'),feedback=get('feedback');
   dialog.querySelector('form button').innerHTML=icon('close');
@@ -42,22 +46,58 @@ export function setupMealPicker(recipes,accepts,preferred,profile){
   let groups,selection;
   const sum=items=>items.reduce((total,r)=>total+(r?minutes(r):0),0);
 
-  const isSaved=()=>!!context.initial?.length&&selection?.filter(Boolean).length===context.initial.length&&selection.filter(Boolean).every(r=>context.initial.includes(r.id));
+  const selected=()=>selection?.filter(Boolean)||[];
+  const ids=()=>selected().map(r=>r.id).concat(context.extraIds||[]);
+  const source=()=> 'meal-'+selected().map(r=>r.id).join('-');
+  const cartAdded=()=>context.cartStatus?.()??(selected().length>0&&selected().every(r=>readCart().entries.some(e=>e.source===source()&&e.id===r.id)));
+  function actionStatus(button,added,glyph,label){
+    const was=button.classList.contains('added');
+    button.innerHTML=icon(added?'done':glyph);
+    button.classList.toggle('added',added);
+    button.setAttribute('aria-label',added?label+' · déjà ajouté':label);
+    if(added&&!was&&motion())button.animate([{transform:'scale(.7)'},{transform:'scale(1.13)'},{transform:'none'}],{duration:320});
+  }
+  function status(){
+    actionStatus(get('cart'),cartAdded(),'panier/','Ajouter au panier');
+    actionStatus(get('calendar'),mealScheduled(ids()),'menu/','Ajouter au menu');
+  }
+  function commit(){
+    if(context.onSave&&!enabled.some((on,i)=>on&&!selection[i]))context.onSave(ids());
+    status();
+  }
   const send=get('send');
   send.innerHTML=icon('share');
-  send.onclick=async()=>{
-    if(context.onShare&&isSaved()){dismissSheet(dialog,context.onShare);return;}
-    const text=selection.map((recipe,i)=>recipe&&enabled[i] ?
-      sequence[i]+' · '+recipe.name+'\n'+new URL((context.onSave?'./':'')+'#recette/'+encodeURIComponent(recipe.id),context.onSave?document.baseURI:location.href).href:''
-    ).filter(Boolean).join('\n\n');
-    try{
-      const message=await shareText('On mange quoi ?',text);
-      if(message)get('total').textContent=message;
-    }catch{get('total').textContent='Partage indisponible sur ce navigateur.';}
+  get('details').innerHTML=icon('list');
+  send.onclick=()=>{
+    const groups=selection.flatMap((r,i)=>r?[{title:sequence[i],names:[r.name],ids:[r.id]}]:[]);
+    for(const id of context.extraIds||[]){const r=recipes.find(r=>r.id===id);if(r)groups.push({title:'Accompagnement',names:[r.name],ids:[id]});}
+    const text=groups.map(g=>g.title+' · '+g.names.join(', ')+'\n'+g.ids.map(id=>new URL('./#recette/'+encodeURIComponent(id),document.baseURI).href).join('\n')).join('\n\n');
+    if(!document.getElementById('meal-share'))dialog.after(document.getElementById('view-menu').content.querySelector('#meal-share').cloneNode(true));
+    openMenu(context.title||'On mange quoi ?',context.date||'',groups,text);
+  };
+  get('details').onclick=()=>{
+    const sheet=prepareSheet(document.createElement('dialog'));
+    sheet.className='bottom-sheet always-sheet meal-details';
+    sheet.innerHTML='<header><h2>Détails du repas</h2><button class="action-round" aria-label="Fermer">'+icon('close')+'</button></header><ul>'+selected().map(r=>'<li>'+escape(r.name)+' · '+duration(minutes(r))+'</li>').join('')+(context.extraIds||[]).map(id=>'<li>'+escape(recipes.find(r=>r.id===id)?.name||id)+'</li>').join('')+'</ul><p>'+escape(get('total').textContent)+'</p>';
+    sheet.querySelector('button').onclick=()=>dismissSheet(sheet);
+    sheet.onclose=()=>sheet.remove();
+    document.body.append(sheet);sheet.showModal();
+  };
+  get('cart').onclick=()=>{
+    if(!account.user){location.href='connexion/';return;}
+    if(cartAdded())return;
+    if(context.onOrder){context.onOrder(status);return;}
+    if(addItems(selected().map(recipe=>({recipe,count:recipe.yield?.base||1})),source()))status();
+  };
+  get('calendar').onclick=()=>{
+    if(!account.user){location.href='connexion/';return;}
+    openCalendar(get('calendar'),selected(),signal||new AbortController().signal,status);
   };
   function render(){
     send.disabled=!selection.some(Boolean);
-    get('cart').hidden=!(context.onOrder&&isSaved());
+    get('calendar').hidden=!!context.onSave;
+    for(const id of ['cart','calendar','details'])get(id).disabled=!selection.some(Boolean);
+    status();
     const total=sum(selection);
     const missing=sequence.filter((_,i)=>enabled[i]&&!selection[i]);
     get('total').textContent=!enabled.some(Boolean)?'Choisis au moins un service.':missing.length?'Augmente la durée ou retire un filtre.':'≈ '+duration(total)+' au total';
@@ -80,7 +120,7 @@ export function setupMealPicker(recipes,accepts,preferred,profile){
       </div>`;
     }).join('');
     again.disabled=!!missing.length||groups.every((group,i)=>!enabled[i]||choicesFor(i).length<2);
-    get('save').disabled=!!missing.length||!selection.some(Boolean);
+
     feedback.textContent=missing.length?'Aucun choix pour '+missing.join(', '):selection.filter(Boolean).map(r=>r.name).join(', ');
   }
 
@@ -136,7 +176,7 @@ export function setupMealPicker(recipes,accepts,preferred,profile){
     if(toggle){
       const i=Number(toggle.dataset.toggle);
       enabled[i]=!enabled[i];
-      propose();
+      propose();commit();
       const row=courses.children[i];
       reveal(row);
       courses.querySelector('[data-toggle="'+i+'"]').focus({preventScroll:true});
@@ -147,7 +187,7 @@ export function setupMealPicker(recipes,accepts,preferred,profile){
     const i=Number(button.dataset.change);
     const choices=choicesFor(i);
     selection[i]=choices[(choices.indexOf(selection[i])+1)%choices.length];
-    render();
+    render();commit();
     const replacement=courses.querySelector('[data-change="'+i+'"]');
     spin(replacement);
     reveal(courses.children[i].querySelector('a'));
@@ -170,9 +210,9 @@ export function setupMealPicker(recipes,accepts,preferred,profile){
   function open(options={}){
     context=options;
     get('heading').textContent=options.title||'On mange quoi ?';
-    get('save').hidden=!options.onSave;
-    get('manual').hidden=!options.onManual;
-    get('cart').hidden=true;
+    context.extraIds=[];
+    get('cart').hidden=false;
+    get('calendar').hidden=!!options.onSave;
     enabled.splice(0,enabled.length,...defaultEnabled);
     selection=undefined;
     if(options.initial?.length){
@@ -182,6 +222,7 @@ export function setupMealPicker(recipes,accepts,preferred,profile){
         const r=recipes.find(r=>r.id===id);
         const i=mealCategories.indexOf(r?.category);
         if(i>=0&&!selection[i])selection[i]=r;
+        else context.extraIds.push(id);
       });
       enabled.splice(0,enabled.length,...selection.map(Boolean));
       if(selection.some(Boolean)){render();showStep(true);}else showStep(false);
@@ -190,23 +231,15 @@ export function setupMealPicker(recipes,accepts,preferred,profile){
   }
   const trigger=document.querySelector('#meal-idea');
   if(trigger)trigger.onclick=()=>open();
-  get('save').onclick=()=>{
-    const ids=selection.filter((r,i)=>r&&enabled[i]).map(r=>r.id);
-    dismissSheet(dialog,()=>context.onSave?.(ids));
-  };
-  get('manual').onclick=()=>dismissSheet(dialog,()=>context.onManual?.());
-  get('cart').onclick=()=>dismissSheet(dialog,()=>context.onOrder?.());
-
   get('generate').onclick=()=>{
-    selection=undefined;
-    propose();
+    propose();commit();
     showStep(true);
     get('back').focus({preventScroll:true});
   };
   get('back').onclick=()=>{showStep(false);get('generate').focus({preventScroll:true});};
   again.onclick=()=>{
     spin(again);
-    propose(true);
+    propose(true);commit();
     if(motion())Array.from(courses.children).forEach((row,i)=>row.animate(
       [{opacity:0,transform:'translateY(9px)'},{opacity:1,transform:'none'}],
       {duration:300,delay:i*65,easing:'ease-out',fill:'backwards'}));
@@ -283,7 +316,7 @@ export function setupRandomRecipe(getChoices,signal){
     result.setAttribute('aria-busy','true');
     const height=result.clientHeight;
     const steps=frames.length-1;
-    const shrink=190,travel=2050,settle=310;
+    const shrink=120,travel=1220,settle=210;
     const smooth=t=>t*t*(3-2*t);
     let began;
     function tick(now){

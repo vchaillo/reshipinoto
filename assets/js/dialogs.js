@@ -46,14 +46,47 @@ export function dismissSheet(dialog,after){
     motion.cancel();complete();
   },()=>{closingSheets.delete(dialog);dialog.classList.remove('sheet-leaving');});
 }
+const preparedSheets=new WeakSet();
 export function prepareSheet(dialog){
+  if(preparedSheets.has(dialog))return dialog;
+  preparedSheets.add(dialog);
   dialog.classList.add('bottom-sheet');
   dialog.addEventListener('cancel',event=>{
     if(event.defaultPrevented||typeof dialog.oncancel==='function')return;
     event.preventDefault();
     dismissSheet(dialog);
   });
+  let drag;
+  dialog.addEventListener('touchstart',event=>{
+    const touch=event.touches[0];
+    if(event.touches.length!==1||dialog.scrollTop>0||touch.clientY-dialog.getBoundingClientRect().top>85||event.target.closest('button,input,select,a,textarea'))return;
+    drag={x:touch.clientX,y:touch.clientY,start:performance.now(),distance:0};
+  },{passive:true});
+  dialog.addEventListener('touchmove',event=>{
+    if(!drag||event.touches.length!==1)return;
+    const touch=event.touches[0],distance=touch.clientY-drag.y;
+    if(!drag.distance&&(distance<0||Math.abs(touch.clientX-drag.x)>Math.abs(distance))){drag=null;return;}
+    if(distance>5||drag.distance){
+      event.preventDefault();
+      drag.distance=Math.max(0,distance);
+      dialog.style.transform='translateY('+drag.distance+'px)';
+    }
+  },{passive:false});
+  function endDrag(event){
+    if(!drag)return;
+    const {distance,start}=drag;drag=null;
+    if(event.type==='touchend'&&(distance>95||(distance>35&&distance/(performance.now()-start)>.5))){
+      if(dialog.requestClose)dialog.requestClose();
+      else if(dialog.dispatchEvent(new Event('cancel',{cancelable:true})))dismissSheet(dialog);
+      if(closingSheets.has(dialog)||!dialog.open)return;
+    }
+    dialog.style.removeProperty('transform');
+    if(distance&&!matchMedia('(prefers-reduced-motion: reduce)').matches)dialog.animate([{transform:'translateY('+distance+'px)'},{transform:'none'}],{duration:200,easing:'ease-out'});
+  }
+  dialog.addEventListener('touchend',endDrag);
+  dialog.addEventListener('touchcancel',endDrag);
   dialog.addEventListener('close',()=>{
+    drag=null;dialog.style.removeProperty('transform');
     closingSheets.get(dialog)?.cancel();
     closingSheets.delete(dialog);
     dialog.classList.remove('sheet-leaving');
@@ -88,7 +121,7 @@ export function ask(message,action,sheet=false) {
 
 
 // Keep native-like gestures and lock the background only in the installed app.
-if (navigator.standalone || matchMedia('(display-mode: standalone)').matches) {
+if (typeof matchMedia!=='undefined' && (navigator.standalone || matchMedia('(display-mode: standalone)').matches)) {
   const viewport = document.querySelector('meta[name="viewport"]');
   if (viewport) viewport.content += ', maximum-scale=1, user-scalable=no';
 

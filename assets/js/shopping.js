@@ -1,3 +1,4 @@
+import {createCartShare} from './account.js?v=flow1';
 import { decorate, printOnly } from './exports.js';
 import { ask,prepareSheet,dismissSheet } from './dialogs.js';
 import { groceries } from './groceries.js';
@@ -237,7 +238,7 @@ function updateShare() {
   const purchased=new Set(cart.checked);
   const pending=lines.filter(line=>!purchased.has(line));
   const checked=lines.filter(line=>purchased.has(line));
-  shareText=[...pending.map(line=>'☐ '+line),...checked.map(line=>'☑ '+line)].join('\n');
+  shareText='';el('share-link-actions').hidden=true;
   // The Apple shortcut creates new unchecked reminders; never recreate bought items.
   el('reminders').hidden=!pending.length;
   el('run-reminders').hidden=!pending.length;
@@ -252,21 +253,25 @@ share.classList.add('always-sheet');
 decorate(share);
 el('run-reminders').innerHTML=icon('done')+'<span>Rappels Apple</span>';
 share.querySelector('form[method=dialog]').onsubmit=event=>{event.preventDefault();dismissSheet(share);};
-for(const button of share.querySelectorAll('.export-actions button'))button.querySelector('span')?.remove();
-el('print-list').onclick=()=>{
-  const paper=document.createElement('section');
-  const title=document.createElement('h1');
-  title.textContent='Liste de courses';
-  paper.append(title);
-  for(const line of shareText.split('\n'))paper.append(node('p',line));
-  printOnly(paper);
+el('copy').innerHTML=icon('copy');
+el('share-editable').onchange=()=>{el('share-explain').textContent=el('share-editable').checked?'Les articles cochés par les visiteurs se synchronisent avec ton panier.':'Les visiteurs peuvent cocher les articles sur leur appareil.';};
+for(const id of ['share-editable','share-days'])el(id).addEventListener('change',()=>{shareText='';el('share-link-actions').hidden=true;});
+el('share-create').onclick=async()=>{
+  const button=el('share-create');button.disabled=true;el('export-info').textContent='';
+  try{
+    const token=await createCartShare(lines,cart.checked,el('share-editable').checked,Number(el('share-days').value));
+    shareText=new URL('courses/?list='+token,document.baseURI).href;
+    el('share-link-actions').hidden=false;
+    el('native').disabled=!navigator.share;
+  }catch(error){el('export-info').textContent=error.code==='permission-denied'?'Le partage nécessite l’activation des règles Firebase.':'Impossible de créer le lien. Réessaie.';}
+  finally{button.disabled=false;}
 };
 el('export').onclick=()=>{
   updateShare();
   share.showModal();
 };
 el('native').onclick=async()=>{
-  try {await navigator.share({title:'Liste de courses',text:shareText});}
+  try {await navigator.share({title:'Liste de courses',url:shareText});}
   catch(error) {if(error.name!=='AbortError') el('export-info').textContent='Partage indisponible. Essaie de copier la liste.';}
 };
 async function copyList(){
@@ -283,7 +288,7 @@ async function copyList(){
     }
     clearTimeout(copyTimer);
     button.innerHTML=icon('done');button.classList.add('copied');
-    button.setAttribute('aria-label','Liste copiée');
+    button.setAttribute('aria-label','Lien copié');
     if(motionAllowed())button.animate([{transform:'scale(.84)'},{transform:'scale(1.12)'},{transform:'scale(1)'}],{duration:280,easing:'ease-out'});
     copyTimer=setTimeout(()=>{button.classList.remove('copied');button.innerHTML=icon('copy');button.setAttribute('aria-label','Copier');},2200);
   }catch{el('export-info').textContent='Impossible de copier la liste sur ce navigateur.';}

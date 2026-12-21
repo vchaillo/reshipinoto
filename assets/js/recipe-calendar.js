@@ -14,7 +14,8 @@ export function slotFor(date,period){
   return {week:'week-'+dayKey(dayIn(date,date.getDate()-day)),index:day*2+period};
 }
 
-export function openCalendar(trigger,recipe,signal){
+export function openCalendar(trigger,recipe,signal,onAdded){
+  const recipes=Array.isArray(recipe)?recipe:[recipe], recipeIds=recipes.map(r=>r.id);
   const dialog=document.createElement('dialog');
   dialog.id='recipe-calendar';
   prepareSheet(dialog).classList.add('always-sheet');
@@ -36,7 +37,7 @@ export function openCalendar(trigger,recipe,signal){
     <p class="calendar-status" role="status"></p>
     <button class="primary-button" data-confirm></button>`;
   const find=s=>dialog.querySelector(s);
-  find('.calendar-recipe').textContent=recipe.name;
+  find('.calendar-recipe').textContent=recipes.map(r=>r.name).join(" · ");
   const confirm=find('[data-confirm]'),status=find('.calendar-status');
   const today=new Date();
   let selected=today,month=dayIn(today,1),period=null,busy=false;
@@ -59,9 +60,9 @@ export function openCalendar(trigger,recipe,signal){
     dialog.querySelectorAll('[data-period]').forEach((button,i)=>{
       const ids=entries(selected,i);
       button.setAttribute('aria-pressed',String(period===i));
-      button.querySelector('small').textContent=ids.includes(recipe.id)?'Déjà ajouté':ids.length+' élément'+(ids.length>1?'s':'');
+      button.querySelector('small').textContent=recipeIds.every(id=>ids.includes(id))?'Déjà ajouté':ids.length+' élément'+(ids.length>1?'s':'');
     });
-    const duplicate=period!==null&&entries(selected,period).includes(recipe.id);
+    const duplicate=period!==null&&recipeIds.every(id=>entries(selected,period).includes(id));
     confirm.disabled=busy||duplicate||period===null;
     confirm.textContent=busy?'Ajout en cours…':duplicate?'Déjà au menu':period===null?'Choisis un repas':'Ajouter · '+format(selected,{day:'numeric',month:'short'})+' · '+meals[period].toLowerCase();
   }
@@ -89,14 +90,15 @@ export function openCalendar(trigger,recipe,signal){
       busy=true;
       draw();
       try{
-        await planner.appendToWeek(week,index,recipe.id);
-        if(trigger.isConnected){
+        await planner.appendToWeek(week,index,recipeIds);
+        if(trigger.isConnected&&!onAdded){
           trigger.querySelector('span').textContent=meals[period]+' du '+format(selected,{day:'numeric',month:'short',year:'numeric'});
           trigger.classList.add('scheduled');
           const link=trigger.nextElementSibling;
           link.href='menu/?date='+dayKey(selected);
           link.hidden=false;
         }
+        onAdded?.();
         dismissSheet(dialog);
         return;
       }catch{
