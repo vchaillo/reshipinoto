@@ -44,10 +44,10 @@
   <link rel="stylesheet" href="assets/css/book.css?v=offline1">
   <link rel="stylesheet" href="assets/css/exports.css?v=night1">
   <link rel="stylesheet" href="assets/css/planner.css?v=week2" data-pages="menu" media="not all">
-  <link rel="stylesheet" href="assets/css/experience.css?v=elapsed1">
-  <script type="importmap">{"imports":{"./assets/js/account.js?v=flow1":"./assets/js/account.js?v=polish1","./assets/js/dialogs.js":"./assets/js/dialogs.js?v=polish1","./assets/js/prep.js":"./assets/js/prep.js?v=elapsed1","./assets/js/recipe-calendar.js":"./assets/js/recipe-calendar.js?v=elapsed1","./assets/js/meal-picker.js":"./assets/js/meal-picker.js?v=elapsed1","./assets/js/meal-picker.js?v=discover3":"./assets/js/meal-picker.js?v=elapsed1","./assets/js/recipe-view.js":"./assets/js/recipe-view.js?v=elapsed1","./assets/js/recipe-view.js?v=rice1":"./assets/js/recipe-view.js?v=elapsed1","./assets/js/recipe-view.js?v=spa1":"./assets/js/recipe-view.js?v=elapsed1","./assets/js/recipe-view.js?v=ink1":"./assets/js/recipe-view.js?v=elapsed1","./assets/js/recipe-view.js?v=flow1":"./assets/js/recipe-view.js?v=elapsed1","./assets/js/recipe-view.js?v=author1":"./assets/js/recipe-view.js?v=elapsed1","./assets/js/studio.js":"./assets/js/studio.js?v=elapsed1","./assets/js/studio.js?v=discover3":"./assets/js/studio.js?v=elapsed1","./assets/js/studio.js?v=polish1":"./assets/js/studio.js?v=elapsed1"}}</script>
+  <link rel="stylesheet" href="assets/css/experience.css?v=reel1">
+  <script type="importmap">{"imports":{"./assets/js/account.js?v=flow1":"./assets/js/account.js?v=polish1","./assets/js/dialogs.js":"./assets/js/dialogs.js?v=polish1","./assets/js/prep.js":"./assets/js/prep.js?v=elapsed1","./assets/js/recipe-calendar.js":"./assets/js/recipe-calendar.js?v=reel1","./assets/js/meal-picker.js":"./assets/js/meal-picker.js?v=reel1","./assets/js/meal-picker.js?v=discover3":"./assets/js/meal-picker.js?v=reel1","./assets/js/recipe-view.js":"./assets/js/recipe-view.js?v=elapsed1","./assets/js/recipe-view.js?v=rice1":"./assets/js/recipe-view.js?v=elapsed1","./assets/js/recipe-view.js?v=spa1":"./assets/js/recipe-view.js?v=elapsed1","./assets/js/recipe-view.js?v=ink1":"./assets/js/recipe-view.js?v=elapsed1","./assets/js/recipe-view.js?v=flow1":"./assets/js/recipe-view.js?v=elapsed1","./assets/js/recipe-view.js?v=author1":"./assets/js/recipe-view.js?v=elapsed1","./assets/js/studio.js":"./assets/js/studio.js?v=elapsed1","./assets/js/studio.js?v=discover3":"./assets/js/studio.js?v=elapsed1","./assets/js/studio.js?v=polish1":"./assets/js/studio.js?v=elapsed1"}}</script>
   <link rel="modulepreload" href="assets/js/account.js?v=polish1">
-  <script type="module" src="assets/js/router.js?v=elapsed1"></script>
+  <script type="module" src="assets/js/router.js?v=reel1"></script>
 </head>
 <body>
   <div id="launch-screen" role="status" aria-label="Chargement de Reshipinoto">
@@ -241,7 +241,7 @@
       <p class="fine" id="meal-hint"></p>
       <div id="meal-courses"></div>
       <p role="status" id="meal-feedback"></p>
-      <div class="meal-actions-row"><button id="meal-back" type="button" class="filter" aria-label="Précédent"></button><button class="primary-button" id="meal-again">Un autre repas</button><button id="meal-send" class="filter" aria-label="Partager le repas" title="Partager le repas"></button></div><button id="meal-save" class="primary-button" hidden>Enregistrer le repas</button><button id="meal-manual" class="filter" hidden>Choisir manuellement</button>
+      <div class="meal-actions-row"><button id="meal-back" type="button" class="filter" aria-label="Précédent"></button><button class="primary-button" id="meal-again">Un autre repas</button><button id="meal-send" class="filter" aria-label="Partager le repas" title="Partager le repas"></button></div><button id="meal-save" class="primary-button" hidden>Enregistrer le repas</button><button id="meal-manual" class="filter" hidden>Choisir manuellement</button><button id="meal-cart" class="filter" hidden>Ajouter ce repas au panier</button>
     </section>
   </dialog>
   <dialog id="random-recipe" class="always-sheet" aria-labelledby="random-heading">
@@ -308,7 +308,6 @@
     <h1 class="page-title">Mon menu</h1>
     <div class="weekbar"><button id="previous" aria-label="Mois précédent"><svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button><strong id="dates"></strong><button id="next" aria-label="Mois suivant"><svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button></div>
     <div class="week-tools">
-      <button id="today">Aujourd’hui</button>
       <button id="generate" aria-label="Composer ma semaine" disabled>Composer la semaine</button>
       <button id="week-cart" aria-label="Ajouter la semaine au panier" disabled>Ajouter au panier</button>
     </div>
@@ -329,8 +328,7 @@
     </div>
     </div>
     <p id="pending-recipe"></p>
-    <div class="view-row">
-      <strong id="week-count" aria-live="polite"></strong>
+    <div class="view-row" hidden>
       <div class="week-mode" hidden role="group" aria-label="Affichage de la semaine">
         <label><input type="radio" name="week-mode" id="compact-view" checked>Compact</label>
         <label><input type="radio" name="week-mode" id="detail-view">Détails</label>
@@ -405,6 +403,7 @@
     <div id="draft"></div>
     <input id="find" type="search" placeholder="Rechercher une recette" aria-label="Rechercher une recette">
     <div id="choices"></div>
+    <div id="manual-actions" class="manual-actions" hidden><button type="button" class="filter" id="manual-share">Partager le repas</button><button type="button" class="filter" id="manual-cart">Ajouter au panier</button></div>
     <button class="primary-button" id="save">Enregistrer le repas</button>
   </dialog>
 </template>

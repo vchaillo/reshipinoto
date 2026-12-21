@@ -36,11 +36,13 @@ export function setupMealPicker(recipes,accepts,preferred,profile){
   let groups,selection;
   const sum=items=>items.reduce((total,r)=>total+(r?minutes(r):0),0);
 
+  const isSaved=()=>!!context.initial?.length&&selection?.filter(Boolean).length===context.initial.length&&selection.filter(Boolean).every(r=>context.initial.includes(r.id));
   const send=get('send');
   send.innerHTML=icon('share');
   send.onclick=async()=>{
+    if(context.onShare&&isSaved()){dismissSheet(dialog,context.onShare);return;}
     const text=selection.map((recipe,i)=>recipe&&enabled[i] ?
-      sequence[i]+' · '+recipe.name+'\n'+new URL('#recette/'+encodeURIComponent(recipe.id),location.href).href:''
+      sequence[i]+' · '+recipe.name+'\n'+new URL((context.onSave?'./':'')+'#recette/'+encodeURIComponent(recipe.id),context.onSave?document.baseURI:location.href).href:''
     ).filter(Boolean).join('\n\n');
     try{
       const message=await shareText('On mange quoi ?',text);
@@ -49,6 +51,7 @@ export function setupMealPicker(recipes,accepts,preferred,profile){
   };
   function render(){
     send.disabled=!selection.some(Boolean);
+    get('cart').hidden=!(context.onOrder&&isSaved());
     const total=sum(selection);
     const missing=sequence.filter((_,i)=>enabled[i]&&!selection[i]);
     get('total').textContent=!enabled.some(Boolean)?'Choisis au moins un service.':missing.length?'Augmente la durée ou retire un filtre.':'≈ '+duration(total)+' au total';
@@ -162,6 +165,7 @@ export function setupMealPicker(recipes,accepts,preferred,profile){
     get('heading').textContent=options.title||'On mange quoi ?';
     get('save').hidden=!options.onSave;
     get('manual').hidden=!options.onManual;
+    get('cart').hidden=true;
     enabled.splice(0,3,false,true,false);
     selection=undefined;
     if(options.initial?.length){
@@ -184,6 +188,7 @@ export function setupMealPicker(recipes,accepts,preferred,profile){
     dismissSheet(dialog,()=>context.onSave?.(ids));
   };
   get('manual').onclick=()=>dismissSheet(dialog,()=>context.onManual?.());
+  get('cart').onclick=()=>dismissSheet(dialog,()=>context.onOrder?.());
 
   get('generate').onclick=()=>{
     selection=undefined;
@@ -202,7 +207,7 @@ export function setupMealPicker(recipes,accepts,preferred,profile){
   return {open};
 }
 
-// Slide complete recipe cards horizontally, with a decelerating draw.
+// A single continuous reel moves complete recipe cards through a curved perspective.
 export function setupRandomRecipe(getChoices,signal){
   const dialog=prepareSheet(document.querySelector('#random-recipe'));
   const result=dialog.querySelector('#random-result'),again=dialog.querySelector('#random-again');
@@ -210,8 +215,13 @@ export function setupRandomRecipe(getChoices,signal){
   dialog.querySelector('#random-close').innerHTML=icon('close');
   dialog.querySelector('#random-close').onclick=()=>dismissSheet(dialog);
   again.innerHTML=icon('refresh')+'<span>Relancer</span>';
-  let previous,timer,generation=0;
-  function cancel(){clearTimeout(timer);generation++;}
+  let previous,animation,generation=0;
+  function cancel(){
+    cancelAnimationFrame(animation);
+    generation++;
+    result.removeAttribute('data-rolling');
+    result.removeAttribute('aria-busy');
+  }
   dialog.addEventListener('close',cancel);
   signal.addEventListener('abort',cancel,{once:true});
   function card(r){
@@ -224,39 +234,84 @@ export function setupRandomRecipe(getChoices,signal){
     return link;
   }
   function draw(){
+    const current=result.dataset.ready==='true'?result.querySelector('.random-card'):null;
     cancel();
     const pool=getChoices(),choices=pool.filter(r=>r.id!==previous);
     const candidates=choices.length?choices:pool;
     const picked=candidates[Math.floor(Math.random()*candidates.length)];
     if(!picked){result.textContent='Aucune recette disponible avec ces filtres.';again.disabled=true;return;}
     again.disabled=true;result.dataset.ready='false';
-    again.querySelector('svg')?.animate([{transform:'rotate(0)'},{transform:'rotate(360deg)'}],{duration:500,easing:'ease-in-out'});
+    const animate=motion()&&pool.length>1;
+    if(animate)again.querySelector('svg')?.animate([{transform:'rotate(0)'},{transform:'rotate(360deg)'}],{duration:500,easing:'ease-in-out'});
     const token=generation;
-    const delays=[85,90,100,115,140,175,230,300,400];
-    let last=previous;
-    const frames=delays.map((_,i)=>{
-      const options=pool.filter(r=>r.id!==last);
-      const item=i===delays.length-1?picked:options[Math.floor(Math.random()*options.length)]||picked;
-      last=item.id;return card(item);
-    });
+    const selected=card(picked);
     function finish(){
       if(token!==generation||!dialog.open)return;
-      previous=picked.id;result.dataset.ready='true';again.disabled=pool.length<2;
-      result.replaceChildren(frames.at(-1));
+      previous=picked.id;
+      selected.inert=false;
+      selected.removeAttribute('style');
+      result.replaceChildren(selected);
+      result.removeAttribute('data-rolling');
+      result.removeAttribute('aria-busy');
+      result.dataset.ready='true';
+      again.disabled=pool.length<2;
     }
-    if(!motion()||pool.length===1){finish();return;}
-    let i=0;
-    function tick(){
+    if(!animate){finish();return;}
+
+    const frames=[current||card(pool[Math.floor(Math.random()*pool.length)])];
+    let last=frames[0].getAttribute('href');
+    // Keep neighboring cards distinct and create the complete reel before it starts.
+    for(let i=0;i<8;i++){
+      const options=pool.filter(r=>!last.endsWith('/'+encodeURIComponent(r.id))&&(i!==7||r.id!==picked.id));
+      const recipe=options[Math.floor(Math.random()*options.length)]||pool.find(r=>r.id!==picked.id)||picked;
+      const next=card(recipe);
+      frames.push(next);
+      last=next.getAttribute('href');
+    }
+    frames.push(selected);
+    frames.forEach(node=>{node.inert=true;node.style.visibility='hidden';});
+    result.replaceChildren(...frames);
+    frames[0].style.visibility='visible';
+    result.dataset.rolling='true';
+    result.setAttribute('aria-busy','true');
+    const height=result.clientHeight;
+    const steps=frames.length-1;
+    const shrink=190,travel=2050,settle=310;
+    const smooth=t=>t*t*(3-2*t);
+    let began;
+    function tick(now){
       if(token!==generation||!dialog.open)return;
-      if(i===frames.length){finish();return;}
-      const old=result.querySelector('.random-card'),next=frames[i],ms=delays[i++];
-      result.replaceChildren(...(old?[old]:[]),next);
-      const timing={duration:ms,easing:i===frames.length?'cubic-bezier(.15,.7,.25,1)':'linear',fill:'forwards'};
-      old?.animate([{transform:'translateX(0)'},{transform:'translateX(-105%)'}],timing);
-      next.animate([{transform:'translateX(105%)'},{transform:'translateX(0)'}],timing);
-      timer=setTimeout(()=>{old?.remove();tick();},ms);
+      began??=now;
+      const elapsed=now-began;
+      let position,depth;
+      if(elapsed<shrink){
+        position=0;depth=smooth(elapsed/shrink);
+      }else if(elapsed<shrink+travel){
+        const t=(elapsed-shrink)/travel;
+        // A continuous velocity curve: accelerate quickly, then slow to a gentle stop.
+        position=steps*(1-Math.pow(1-t,3)*(1+3*t));
+        depth=1;
+      }else{
+        position=steps;
+        depth=1-smooth(Math.min(1,(elapsed-shrink-travel)/settle));
+      }
+      for(const [i,node] of frames.entries()){
+        const delta=i-position;
+        if(Math.abs(delta)>1.22){node.style.visibility='hidden';continue;}
+        node.style.visibility='visible';
+        const curve=Math.max(-1,Math.min(1,delta));
+        const spacing=height*(1-.18*depth)+8;
+        const scale=1-depth*(.10+.07*Math.abs(curve));
+        const y=delta*spacing;
+        const z=-depth*Math.abs(curve)*85;
+        node.style.transform=`translate3d(0,${y}px,${z}px) rotateX(${-curve*38*depth}deg) scale(${scale})`;
+        node.style.opacity=String(1-depth*.24*Math.abs(curve));
+        node.style.zIndex=String(10-Math.round(Math.abs(delta)*4));
+      }
+      if(elapsed>=shrink+travel+settle){finish();return;}
+      animation=requestAnimationFrame(tick);
     }
-    tick();
+    animation=requestAnimationFrame(tick);
   }
   document.querySelector('.surprise').onclick=()=>{dialog.showModal();draw();};
   again.onclick=draw;

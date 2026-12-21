@@ -145,6 +145,24 @@ with TemporaryDirectory() as work, sync_playwright() as pw:
     expect(page.locator('.menu-metrics')).to_be_hidden()
     expect(page.locator('.menu-calendar button[aria-pressed=true]')).to_have_count(1)
     expect(page.locator('.menu-period')).to_have_count(2)
+    expect(page.locator('#today,#week-count,.empty-meal')).to_have_count(0)
+    first,second=[page.locator('.menu-period').nth(i).bounding_box() for i in range(2)]
+    assert abs(first['y']-second['y'])<1 and second['x']>first['x'],(first,second)
+    assert page.locator('#generate').bounding_box()['width']==page.locator('#week-cart').bounding_box()['width']
+    page.emulate_media(reduced_motion='no-preference')
+    assert page.evaluate('''() => {
+        const dates=[...document.querySelectorAll('.menu-calendar button')];
+        const target=dates.find(b=>b.getAttribute('aria-pressed')==='false');
+        target.click();
+        const stage=document.querySelector('.day-stage');
+        const old=stage.querySelector('.departing'),next=stage.querySelector('.selected-day:not(.departing)');
+        return old?.inert && old.getAnimations().length>0 && next.getAnimations().length>0;
+    }''')
+    expect(page.locator('.day-stage .departing')).to_have_count(0)
+    page.locator('.menu-period').first.click()
+    expect(page.locator('#meal-picker')).to_be_visible()
+    page.keyboard.press('Escape')
+    expect(page.locator('#meal-picker')).to_be_hidden()
     for period in ['6','annee']:
         page.goto(base+'saisons/#'+period)
         page.click('#season-share')
@@ -344,8 +362,14 @@ with TemporaryDirectory() as work, sync_playwright() as pw:
     expect(page.locator('#random-recipe')).to_be_visible()
     expect(page.locator('#random-result[data-ready=true] a')).to_be_visible()
     previous=page.locator('#random-result[data-ready=true] a').get_attribute('href')
+    page.emulate_media(reduced_motion='no-preference')
+    stage=page.locator('#random-result').bounding_box()
     page.click('#random-again')
+    expect(page.locator('#random-result')).to_have_attribute('data-rolling','true')
+    page.wait_for_function("[...document.querySelectorAll('#random-result .random-card')].some(card=>card.style.visibility==='visible' && /rotateX/.test(card.style.transform) && !card.style.transform.includes('rotateX(0deg)'))")
+    assert page.locator('#random-result').bounding_box()['height']==stage['height']
     expect(page.locator('#random-result[data-ready=true] a')).to_be_visible()
+    assert page.locator('#random-result').bounding_box()['height']==stage['height']
     assert page.locator('#random-result[data-ready=true] a').get_attribute('href')!=previous
     page.keyboard.press('Escape')
     expect(page.locator('#random-recipe')).not_to_be_visible()

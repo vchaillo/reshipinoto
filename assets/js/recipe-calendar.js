@@ -59,7 +59,7 @@ export function openCalendar(trigger,recipe,signal){
     dialog.querySelectorAll('[data-period]').forEach((button,i)=>{
       const ids=entries(selected,i);
       button.setAttribute('aria-pressed',String(period===i));
-      button.querySelector('small').textContent=ids.includes(recipe.id)?'Déjà ajouté':ids.length?ids.length+' élément'+(ids.length>1?'s':''):'Libre';
+      button.querySelector('small').textContent=ids.includes(recipe.id)?'Déjà ajouté':ids.length+' élément'+(ids.length>1?'s':'');
     });
     const duplicate=period!==null&&entries(selected,period).includes(recipe.id);
     confirm.disabled=busy||duplicate||period===null;
