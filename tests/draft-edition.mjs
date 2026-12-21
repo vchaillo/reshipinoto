@@ -21,3 +21,10 @@ for(const t of targets.slice(0,5)){
   assert.equal(editionRecord(t,r,'owner'),null);
 }
 console.log('PASS drafts, reuse existing génoise, correct link, existing photo and status, no duplicate writes');
+const {editionPhoto}=await import('../assets/js/draft-edition.js');
+const photoTarget={...targets[0],row:{...targets[0].row,photo:'assets/images/ecorces-orange-confites.webp'}};
+assert.deepEqual(editionPhoto(photoTarget,{ownerId:'owner',photo:''},'owner'),{photo:photoTarget.row.photo,image:true,noPhoto:false});
+assert.equal(editionPhoto(photoTarget,{ownerId:'owner',photo:'custom.webp'},'owner'),null);
+assert.equal(editionPhoto(photoTarget,{ownerId:'other',photo:''},'owner'),null);
+assert.equal(editionPhoto(photoTarget,null,'owner'),null);
+console.log('PASS photo-only backfill preserves existing images, ownership and deletions');

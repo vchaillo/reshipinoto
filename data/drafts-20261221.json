@@ -66,9 +66,9 @@
         }
       ]
     },
-    "image": false,
-    "photo": "",
-    "noPhoto": true,
+    "image": true,
+    "photo": "assets/images/ecorces-orange-confites.webp",
+    "noPhoto": false,
     "source": "",
     "incomplete": true,
     "review": false,
@@ -157,9 +157,9 @@
         }
       ]
     },
-    "image": false,
-    "photo": "",
-    "noPhoto": true,
+    "image": true,
+    "photo": "assets/images/quartiers-mandarines-confits.webp",
+    "noPhoto": false,
     "source": "",
     "incomplete": true,
     "review": false,
@@ -276,9 +276,9 @@
         }
       ]
     },
-    "image": false,
-    "photo": "",
-    "noPhoto": true,
+    "image": true,
+    "photo": "assets/images/croquetas-jambon-fromage.webp",
+    "noPhoto": false,
     "source": "",
     "incomplete": true,
     "review": false,
@@ -391,9 +391,9 @@
         }
       ]
     },
-    "image": false,
-    "photo": "",
-    "noPhoto": true,
+    "image": true,
+    "photo": "assets/images/croquetas-fromage.webp",
+    "noPhoto": false,
     "source": "",
     "incomplete": true,
     "review": false,
@@ -498,9 +498,9 @@
         }
       ]
     },
-    "image": false,
-    "photo": "",
-    "noPhoto": true,
+    "image": true,
+    "photo": "assets/images/beignets-cheddar-jalapeno.webp",
+    "noPhoto": false,
     "source": "",
     "incomplete": true,
     "review": false,
@@ -601,9 +601,9 @@
         }
       ]
     },
-    "image": false,
-    "photo": "",
-    "noPhoto": true,
+    "image": true,
+    "photo": "assets/images/genoise.webp",
+    "noPhoto": false,
     "source": "",
     "incomplete": true,
     "review": false,

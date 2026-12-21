@@ -1,10 +1,17 @@
 // Restrict cache keys and eviction to this app on the shared GitHub Pages origin.
 const root=self.registration.scope;
 const prefix='reshipinoto:'+new URL(root).pathname+':';
-const version=prefix+'read-37';
+const version=prefix+'read-38';
 const url=path=>new URL(path,root).href;
 const sdk=['app','auth','firestore'].map(name=>'https://www.gstatic.com/firebasejs/11.10.0/firebase-'+name+'.js');
 const files=[
+  "assets/images/ecorces-orange-confites.webp",
+  "assets/images/quartiers-mandarines-confits.webp",
+  "assets/images/croquetas-jambon-fromage.webp",
+  "assets/images/croquetas-fromage.webp",
+  "assets/images/beignets-cheddar-jalapeno.webp",
+  "assets/images/genoise.webp",
+
   "courses/index.html","assets/js/public-cart.js",
   "admin/index.html","assets/js/admin.js",
   "apprendre/index.html","assets/js/school.js","assets/js/awards.js","data/course.js",

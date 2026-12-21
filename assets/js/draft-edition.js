@@ -26,3 +26,9 @@ export function editionRecord(target,current,uid){
   if(!current.chef)patch.chef=row.chef;
   return {...current,...patch};
 }
+
+export const photoEditionId='draft-photos-20261221';
+export function editionPhoto(target,current,uid){
+  if(!current||current.ownerId!==uid||current.photo||target.row.id==='gateau-roule-de-maman'||!target.row.photo)return null;
+  return {photo:target.row.photo,image:true,noPhoto:false};
+}
