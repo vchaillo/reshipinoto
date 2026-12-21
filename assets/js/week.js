@@ -1,4 +1,4 @@
-import { setupMealPicker,mealCategories } from './meal-picker.js?v=mealflow1';
+import { setupMealPicker,mealCategories } from './meal-picker.js?v=mealflow2';
 import { prepareSheet,dismissSheet } from './dialogs.js';
 import { slotFor } from './recipe-calendar.js?v=reel1';
 import { icon } from './ink.js';
@@ -147,7 +147,11 @@ async function init() {
     const i=Number(button.dataset.slot);
     if(pending){if(!slots[i].includes(pending))slots[i].push(pending);pending=null;history.replaceState(null,'',location.pathname);storeWeek();}
     picker.open({title:periods[i%2]+' · '+dayName(selected),date:dateOf(i),month:selected.getMonth()+1,initial:slots[i],
-      cartStatus:()=>slots[i].length>0&&slots[i].every(id=>readCart().entries.some(e=>e.source===key()&&e.slot===i&&e.id===id)),
+      cartStatus:()=>{
+        const expected=new Set(shoppingItems([slots[i]],lookup,people).map(item=>item.recipe.id));
+        const actual=new Set(readCart().entries.filter(e=>e.source===key()&&e.slot===i).map(e=>e.id));
+        return expected.size>0&&expected.size===actual.size&&[...expected].every(id=>actual.has(id));
+      },
       onOrder:callback=>order(i,callback),
       onSave:ids=>{slots[i]=ids;assignments[i]=Object.fromEntries(Object.entries(assignments[i]||{}).filter(([id])=>ids.includes(id)));storeWeek();}});
   };

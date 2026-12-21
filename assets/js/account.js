@@ -577,7 +577,12 @@ async function openPlanner(uid){
   });
 }
 export function mealScheduled(ids){
-  return ids.length>0&&[...plans.entries()].some(([key,json])=>key.startsWith("week-")&&JSON.parse(json).slots?.some(slot=>ids.every(id=>slot.includes(id))));
+  if(!ids.length)return false;
+  const contains=state=>state?.slots?.some(slot=>ids.every(id=>slot.includes(id)));
+  if(!cloud){
+    try{return Object.keys(localStorage).some(key=>key.startsWith('demo.week-')&&contains(JSON.parse(localStorage.getItem(key))));}catch{return false;}
+  }
+  return [...plans.entries()].some(([key,json])=>key.startsWith('week-')&&contains(JSON.parse(json)));
 }
 export function readPlan(id){
   if(!cloud)return JSON.parse(localStorage.getItem('demo.'+id)||'null');
@@ -604,12 +609,12 @@ export function savePlan(id,value){
 }
 
 // A share contains only a snapshot of grocery labels, never account information.
-let activeShare,shareStop,sharedState,applyingShare=false;
+let activeShare,shareStop,sharedState,lastAppliedChecks,applyingShare=false;
 function shareRef(token){return api.doc(db,'cartShares',token);}
 function validShare(token){return typeof token==='string'&&/^[a-f0-9-]{36}$/.test(token);}
 function watchCartShare(token){
   if(!cloud||token===activeShare)return;
-  shareStop?.();activeShare=token;sharedState=null;
+  shareStop?.();activeShare=token;sharedState=null;lastAppliedChecks=undefined;
   if(!validShare(token))return;
   shareStop=api.onSnapshot(shareRef(token),snapshot=>{
     if(snapshot.metadata.hasPendingWrites||snapshot.metadata.fromCache||!snapshot.exists())return;
@@ -619,8 +624,12 @@ function watchCartShare(token){
 }
 function applySharedCart(data){
   if(!data.editable||pendingCart)return;
+  // Do not reapply a stale snapshot after a local check or after expiry.
+  const signature=JSON.stringify([...data.checked].sort());
+  if(signature===lastAppliedChecks)return;
   const cart=readPlan('basket');
-  if(!cart?.entries)return;
+  if(!cart?.entries||!Array.isArray(cart.checked))return;
+  lastAppliedChecks=signature;
   const labels=new Set(shoppingList(cart.entries)), shared=new Set(data.lines);
   const checked=[...new Set([...cart.checked.filter(line=>!shared.has(line)),...data.checked.filter(line=>labels.has(line))])];
   if(checked.length===cart.checked.length&&checked.every(line=>cart.checked.includes(line)))return;
@@ -635,7 +644,7 @@ async function syncCartChecks(before,after){
   if(!added.length&&!removed.length)return;
   await api.runTransaction(db,async transaction=>{
     const ref=shareRef(token),snap=await transaction.get(ref);
-    if(!snap.exists()||!snap.data().editable)return;
+    if(!snap.exists()||!snap.data().editable||snap.data().expiresAt.toMillis()<=Date.now())return;
     const checked=[...new Set([...snap.data().checked.filter(line=>!removed.includes(line)),...added])];
     transaction.update(ref,{checked});
   });
@@ -664,7 +673,10 @@ export async function createCartShare(lines,checked,editable,days){
 export async function observePublicCart(token,receive,fail){
   await ready;
   if(!cloud||!db||!validShare(token)){fail();return ()=>{};}
-  return api.onSnapshot(shareRef(token),snapshot=>snapshot.exists()?receive(snapshot.data()):fail(),fail);
+  return api.onSnapshot(shareRef(token),{includeMetadataChanges:true},snapshot=>{
+    if(snapshot.metadata.fromCache)return;
+    if(snapshot.exists())receive(snapshot.data());else fail();
+  },fail);
 }
 export async function togglePublicCart(token,line,checked){
   if(!validShare(token))throw Error('Invalid list');

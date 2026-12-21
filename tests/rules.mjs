@@ -1,6 +1,6 @@
 import {readFileSync} from 'node:fs';
 import {initializeTestEnvironment,assertFails,assertSucceeds} from '@firebase/rules-unit-testing';
-import {serverTimestamp,writeBatch,collection,query,getDocs,where,getDoc,doc,setDoc,updateDoc,deleteDoc} from 'firebase/firestore';
+import {Timestamp,serverTimestamp,writeBatch,collection,query,getDocs,where,getDoc,doc,setDoc,updateDoc,deleteDoc} from 'firebase/firestore';
 const rules=readFileSync('firestore.rules','utf8').replace('REMPLACER_PAR_MON_UID','admin');
 const env=await initializeTestEnvironment({projectId:'demo-reshipinoto',firestore:{rules}});
 const [admin,writer,other]=['admin','writer','other'].map(uid=>env.authenticatedContext(uid).firestore());
@@ -23,6 +23,46 @@ try{
     if(db!==writer)await assertFails(setDoc(doc(planner(db,'writer'),'basket'),data));
   }
   console.log('Private planner access passed');
+  // Expiring shares expose only grocery labels; allow guest checks only on editable links.
+  const share=key=>db=>doc(db,'cartShares',key);
+  const ownerKey=key=>db=>doc(db,'cartShareOwners',key);
+  async function createShare(editable){
+    const key=crypto.randomUUID(),ref=share(key),ownerRef=ownerKey(key);
+    const value={lines:['Pain','Lait'],checked:[],editable,createdAt:serverTimestamp(),expiresAt:Timestamp.fromMillis(Date.now()+86400000)};
+    await assertFails(setDoc(ref(publicDb),value));
+    await assertFails(setDoc(ref(writer),value));
+    const batch=writeBatch(writer);
+    batch.set(ownerRef(writer),{uid:'writer'});
+    batch.set(ref(writer),value);
+    await assertSucceeds(batch.commit());
+    return {key,ref,ownerRef};
+  }
+  const editable=await createShare(true),readonly=await createShare(false);
+  for(const entry of [editable,readonly]){
+    await assertSucceeds(getDoc(entry.ref(publicDb)));
+    await assertFails(getDoc(entry.ownerRef(publicDb)));
+    await assertFails(getDoc(entry.ownerRef(other)));
+    await assertFails(getDocs(collection(publicDb,'cartShares')));
+    await assertFails(getDocs(collection(other,'cartShareOwners')));
+    await assertFails(updateDoc(entry.ref(publicDb),{lines:['Other']}));
+    await assertFails(updateDoc(entry.ref(publicDb),{editable:true,expiresAt:Timestamp.fromMillis(Date.now()+86400000)}));
+    await assertFails(updateDoc(entry.ref(publicDb),{checked:['Other']}));
+    await assertFails(deleteDoc(entry.ref(other)));
+  }
+  await assertSucceeds(updateDoc(editable.ref(publicDb),{checked:['Pain']}));
+  await assertSucceeds(updateDoc(editable.ref(other),{checked:[]}));
+  await assertFails(updateDoc(readonly.ref(publicDb),{checked:['Pain']}));
+  await assertFails(updateDoc(readonly.ref(other),{checked:['Pain']}));
+  await env.withSecurityRulesDisabled(async context=>{
+    await updateDoc(editable.ref(context.firestore()),{expiresAt:Timestamp.fromMillis(Date.now()-10000)});
+  });
+  await assertFails(getDoc(editable.ref(publicDb)));
+  await assertFails(updateDoc(editable.ref(publicDb),{checked:['Pain']}));
+  await assertSucceeds(getDoc(editable.ref(writer)));
+  const revoke=writeBatch(writer);
+  revoke.delete(editable.ref(writer));revoke.delete(editable.ownerRef(writer));
+  await assertSucceeds(revoke.commit());
+  console.log('Expiring cart sharing, guest checks and owner isolation passed');
   const own={...recipe,ownerId:'admin'};
   const profile={vegetarian:false,diet:'fish',allergies:'',intolerances:'',dislikes:'',saved:[]};
   await assertSucceeds(setDoc(doc(admin,'users','admin'),profile));

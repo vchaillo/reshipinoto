@@ -37,12 +37,19 @@ with TemporaryDirectory() as work, sync_playwright() as pw:
     const listeners=new Map();
     const notify=ref=>{for(const next of listeners.get(ref)||[])getDocsFromServer(ref).then(s=>next({...s,metadata:{fromCache:false}}));};
     export const onSnapshot=(ref,opts,next)=>{
+      if(typeof opts==='function')next=opts;
+      if(ref.startsWith('cartShares/')){
+        setTimeout(()=>getDocFromServer(ref).then(s=>next({...s,metadata:{fromCache:false,hasPendingWrites:false}})),1);
+        return ()=>{};
+      }
       if(!['activity','reports','submissions'].includes(ref)){setTimeout(()=>next({metadata:{},docs:[]}),1);return ()=>{};}
       if(!listeners.has(ref))listeners.set(ref,new Set());
       listeners.get(ref).add(next);notify(ref);
       return ()=>listeners.get(ref).delete(next);
     };
     export const serverTimestamp=()=>({toMillis:()=>Date.now(),toDate:()=>new Date()});
+    const stamp=ms=>({ms,toMillis:()=>ms,toDate:()=>new Date(ms)});
+    export const Timestamp={fromMillis:stamp};
     const activity={},reports={};
     export const setDoc=async(k,v)=>{activity[k]=v;if(k.startsWith('activity/'))notify('activity');};
     export const addDoc=async(k,v)=>{reports[k+'/test']=v;localStorage.report=v.message;notify('reports');};
@@ -59,12 +66,12 @@ with TemporaryDirectory() as work, sync_playwright() as pw:
       const result=await fn({
         get:getDocFromServer,
         set:(path,value)=>{store[path]=value;},
-        update:(path,value)=>Object.assign(store[path],value)
+        update:(path,value)=>Object.assign(store[path],value),delete:path=>delete store[path]
       });
       localStorage.fixture=JSON.stringify(store);
       return result;
     };
-    const snap=(id,value)=>({id,data:()=>value,exists:()=>!!value});
+    const snap=(id,value)=>({id,data:()=>value?.expiresAt?.ms?{...value,expiresAt:stamp(value.expiresAt.ms)}:value,exists:()=>!!value});
     const group={id:'g',name:'Collection privée',ids:['recipe-personal']};
     function count(key){const counts=window.fixtureReads??={};counts[key]=(counts[key]||0)+1;}
     export async function getDocFromServer(key){
@@ -72,7 +79,7 @@ with TemporaryDirectory() as work, sync_playwright() as pw:
       if(!navigator.onLine)throw Error('offline');
       if(owner&&key==='system/owner')return snap(key,{});
       if(key==='system/collections'&&localStorage.denyIndex)throw {code:'permission-denied'};
-      if(owner&&store[key])return snap(key,store[key]);
+      if((owner||key.startsWith('cartShares/')||key==='users/alice/planner/basket')&&store[key])return snap(key,store[key]);
       if(['system/forbidden','system/owner','system/collections'].includes(key))throw {code:'permission-denied'};
       return snap(key,({'system/catalog':{},'users/alice':{saved:[rows[0].id]},
         'users/alice/books/main':{token:'a'},'books/a':{title:'Carnet Alice',color:'sage',font:'serif',saved:[rows[0].id,{kind:'layout',groups:[group]}]}})[key]);
@@ -166,7 +173,13 @@ with TemporaryDirectory() as work, sync_playwright() as pw:
         page.goto(base+'saisons/#'+period)
         page.click('#season-share')
         page.wait_for_function("document.querySelector('.season-export img')?.naturalWidth===1200")
-        assert page.locator('.season-export a').get_attribute('download').endswith(('juin' if period=='6' else 'calendrier')+'.png')
+        assert page.locator('.season-export img').evaluate('img=>img.naturalHeight')==1697
+        assert ('juin' if period=='6' else 'calendrier') in page.locator('.season-export a').get_attribute('download')
+        expect(page.locator('.season-export select')).to_have_value('6' if period=='6' else '0')
+        if period=='annee':
+            first=page.locator('.season-export a').get_attribute('download')
+            page.click('.season-page-nav [data-next]')
+            assert page.locator('.season-export a').get_attribute('download')!=first
         page.keyboard.press('Escape')
     print('Owner edit, menu and seasonal PNGs passed')
     page.goto(base+'admin/')
@@ -437,12 +450,22 @@ with TemporaryDirectory() as work, sync_playwright() as pw:
     expect(page.locator('#cart-budget .cart-budget-main strong')).to_be_visible()
     page.evaluate("Object.defineProperty(navigator,'share',{configurable:true,value:async data=>window.sharedBasket=data});Object.defineProperty(navigator.clipboard,'writeText',{configurable:true,value:async text=>window.copiedBasket=text})")
     page.click('#export')
+    expect(page.locator('#share #copy')).to_be_hidden()
+    page.select_option('#share-days','7')
+    page.check('#share-editable')
+    page.click('#share-create')
     expect(page.locator('#share #copy')).to_be_visible()
     page.click('#native')
-    assert page.evaluate("window.sharedBasket.text.includes('☑ ') && window.sharedBasket.text.includes('☐ ')")
+    assert page.evaluate("window.sharedBasket.url.includes('/courses/?list=') && !window.sharedBasket.text")
+    assert page.evaluate("""() => {
+        const token=new URL(window.sharedBasket.url).searchParams.get('list');
+        const fixture=JSON.parse(localStorage.fixture);
+        const share=fixture['cartShares/'+token];
+        return share.editable && share.checked.length===1 && share.lines.length>share.checked.length && share.expiresAt.ms>Date.now()+6*86400000;
+    }""")
     page.click('#copy')
-    expect(page.locator('#copy')).to_have_class('copied')
-    assert page.evaluate("window.copiedBasket===window.sharedBasket.text")
+    assert page.locator('#copy').evaluate("el=>el.classList.contains('copied')")
+    assert page.evaluate("window.copiedBasket===window.sharedBasket.url")
     expect(page.locator('#share textarea,#share .pending-option')).to_have_count(0)
     page.wait_for_function("document.querySelector('#share').getAnimations().length===0")
     assert abs(page.locator('#share').bounding_box()['y']+page.locator('#share').bounding_box()['height']-845)<=1
