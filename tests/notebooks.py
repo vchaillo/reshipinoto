@@ -56,7 +56,7 @@ def check_notebooks(browser, root):
         }''')
         page.wait_for_selector('.tab-stage.sliding',state='detached')
         page.click('#create')
-        page.locator('.action-sheet[open]').get_by_role('button',name='Collection',exact=True).click()
+        page.locator('.action-sheet[open]').get_by_role('button',name='Une collection',exact=True).click()
         page.fill('.album-dialog input[required]','Noël')
         page.click('.album-dialog .book-cta')
         expect(page.locator('#my-albums strong')).to_have_text('Noël')
@@ -72,9 +72,12 @@ def check_notebooks(browser, root):
         page.mouse.click(4,4)
         page.locator('.pending-settings .book-cta').click()
         expect(page.locator('#main h1').first).to_have_text('Mon marché')
-        page.click('#book-share')
+        page.click('#book-visibility')
         page.click('#publish-book')
         expect(page.locator('#copy-book')).to_be_visible()
+        expect(page.locator('.book-public-status')).to_have_text('Ton carnet est en ligne')
+        expect(page.locator('.visit-book')).to_be_visible()
+        expect(page.locator('#publish-book')).to_have_text('Rendre privé')
         expect(page.locator('#send-book')).to_be_visible()
         page.keyboard.press('Escape')
         expect(page.locator('#book-state')).to_contain_text('En ligne')
@@ -94,7 +97,7 @@ def check_notebooks(browser, root):
         page.click('#reset-filters')
         expect(page.locator('#records article')).to_have_count(3)
         page.click('#create')
-        page.locator('.action-sheet[open]').get_by_role('button',name='Collection',exact=True).click()
+        page.locator('.action-sheet[open]').get_by_role('button',name='Une collection',exact=True).click()
         expect(page.locator('.album-picker input')).to_have_count(2)
         page.keyboard.press('Escape')
         page.goto(root+'carnet/?tab=drafts')
@@ -119,7 +122,7 @@ def check_notebooks(browser, root):
         page.goto(root+'carnet/?filled')
         page.click('[data-tab=groups]')
         page.click('#create')
-        page.locator('.action-sheet[open]').get_by_role('button',name='Collection',exact=True).click()
+        page.locator('.action-sheet[open]').get_by_role('button',name='Une collection',exact=True).click()
         page.fill('.album-dialog input[required]','Fêtes')
         page.fill('.album-dialog input[type=search]','tarte')
         page.check('.album-picker input')
@@ -137,7 +140,7 @@ def check_notebooks(browser, root):
         covers=page.locator('.record-photo').evaluate_all("els=>els.map(e=>e.getBoundingClientRect().top)")
         page.click('[data-tab=groups]')
         page.click('#create')
-        page.locator('.action-sheet[open]').get_by_role('button',name='Collection',exact=True).click()
+        page.locator('.action-sheet[open]').get_by_role('button',name='Une collection',exact=True).click()
         page.fill('.album-dialog input[required]','Italie')
         page.click('.album-dialog .book-cta')
         page.click('[data-tab=book]')
@@ -169,12 +172,12 @@ def check_notebooks(browser, root):
         expect(page.locator('.action-sheet[open] .album-count')).to_have_text('2')
         page.keyboard.press('Escape')
         page.click('#create')
-        page.locator('.action-sheet[open]').get_by_role('button',name='Recette',exact=True).click()
-        expect(page.locator('.creator [data-method]')).to_have_count(3)
-        page.click('[data-method=camera]')
-        expect(page.locator('[data-photo=gallery]')).to_be_visible()
-        expect(page.locator('[data-photo=camera]')).to_be_visible()
-        page.click('[data-method=camera]')
+        page.locator('.action-sheet[open]').get_by_role('button',name='Une recette',exact=True).click()
+        expect(page.locator('.creator [data-method]')).to_have_count(2)
+        expect(page.locator('.creator .source-row button:visible')).to_have_count(1)
+        with page.expect_file_chooser() as picker:
+            page.click('[data-method=file]')
+        assert picker.value.element.get_attribute('accept')=='image/*,.txt,.md,text/plain'
         assert page.locator('.creator .source-row').evaluate('e=>e.scrollWidth<=e.clientWidth')
         page.click('[data-method=manual]')
         page.fill('#name','Entremets test')
@@ -213,7 +216,7 @@ def check_notebooks(browser, root):
         sample='Tarte test\nPour 4 personnes\nIngrédients\nPâte :\n100 g de farine\nPréparation\nPétrir\nCuisson\n20 min'
         for method in ['url','text','file','camera']:
             page.click('#create')
-            page.locator('.action-sheet[open]').get_by_role('button',name='Recette',exact=True).click()
+            page.locator('.action-sheet[open]').get_by_role('button',name='Une recette',exact=True).click()
             if method=='url':
                 page.fill('.creator input[name=paste]','https://example.org/tarte')
             elif method=='text':
@@ -221,8 +224,8 @@ def check_notebooks(browser, root):
             elif method=='file':
                 page.set_input_files('.creator input[name=file]',{'name':'test.txt','mimeType':'text/plain','buffer':sample.encode()})
             else:
-                page.set_input_files('.creator input[name=camera]','assets/app-192.png')
-            page.click('.creator .book-cta')
+                page.set_input_files('.creator input[name=file]','assets/app-192.png')
+            if method=='url':page.press('.creator input[name=paste]','Enter')
             expect(page.locator('#mock')).to_be_visible()
             expect(page.locator('#stage')).to_have_value('review')
             if method in ['text','file']:

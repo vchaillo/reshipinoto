@@ -117,6 +117,17 @@ Les recettes|Recipes|Le ricette|Las recetas
 Les collections|Collections|Le raccolte|Las colecciones
 Collections|Collections|Raccolte|Colecciones
 Créer|Create|Crea|Crear
+Ajouter|Add|Aggiungi|Añadir
+＋ Ajouter|＋ Add|＋ Aggiungi|＋ Añadir
+Une recette|A recipe|Una ricetta|Una receta
+Une collection|A collection|Una raccolta|Una colección
+Rédiger manuellement|Write manually|Scrivi a mano|Redactar manualmente
+Privé|Private|Privato|Privado
+En ligne|Online|Online|En línea
+Rendre privé|Make private|Rendi privato|Hacer privado
+Ton carnet est en ligne|Your notebook is online|Il tuo ricettario è online|Tu recetario está en línea
+Ton carnet est privé|Your notebook is private|Il tuo ricettario è privato|Tu recetario es privado
+Voir mon carnet en tant que visiteur|View my public notebook|Visualizza il mio ricettario pubblico|Ver mi recetario público
 Recette|Recipe|Ricetta|Receta
 Collection|Collection|Raccolta|Colección
 Nouvelle recette|New recipe|Nuova ricetta|Nueva receta

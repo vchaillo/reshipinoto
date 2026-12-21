@@ -121,7 +121,7 @@ export function actions(trigger,title,items,kind=''){
     const button=document.createElement('button');
     button.type='button';
     button.textContent=label;
-    if(kind==='create-sheet')button.insertAdjacentHTML('afterbegin',icon(label==='Recette'?'carnet/':'grid'));
+    if(kind==='create-sheet')button.insertAdjacentHTML('afterbegin',icon(label==='Une recette'?'carnet/':'grid'));
     if(kind==='membership-sheet'&&label==='Nouvelle collection'){button.className='new-collection';button.insertAdjacentHTML('afterbegin',icon('grid'));}
     if(typeof checked==='number'&&checked>0){
       const badge=document.createElement('span');

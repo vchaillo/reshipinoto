@@ -3,7 +3,7 @@ import {escape} from './recipe-view.js?v=rice1';
 import {ask} from './dialogs.js';
 import {icon} from './ink.js';
 import {readOnly} from './offline.js';
-import {slideMotion} from './collections.js?v=offline1';
+import {slideMotion} from './collections.js?v=booknext1';
 
 export async function mount(signal){
   await ready;

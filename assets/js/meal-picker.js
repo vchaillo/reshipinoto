@@ -1,4 +1,5 @@
-import {shareText} from './notebook.js?v=library3';
+import {shareText} from './notebook.js?v=booknext1';
+import {prepareSheet,dismissSheet} from './dialogs.js';
 import { minutes, duration } from './prep.js';
 import { icon } from './ink.js';
 import { suggestMeal, sequence, alternatives } from './single-meal.js?v=prep1';
@@ -10,6 +11,8 @@ import { escape, cover } from './recipe-view.js?v=rice1';
 export function setupMealPicker(recipes,accepts,preferred,profile){
   const dialog=document.querySelector('#meal-picker');
   if(!dialog?.showModal)return;
+  prepareSheet(dialog).classList.add('always-sheet');
+  dialog.querySelector('form').onsubmit=event=>{event.preventDefault();dismissSheet(dialog);};
   const get=id=>dialog.querySelector('#meal-'+id);
   const veg=get('veg'),season=get('season'),cheap=get('cheap');
   const courses=get('courses'),again=get('again'),feedback=get('feedback');
@@ -141,3 +144,4 @@ export function setupMealPicker(recipes,accepts,preferred,profile){
     propose(true);
   };
 }
+

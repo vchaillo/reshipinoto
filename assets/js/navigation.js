@@ -79,7 +79,7 @@ feedback.className='filter';
 feedback.onclick=()=>document.querySelector('#dock-sheet [data-report]').click();
 window.installThemePicker?.();
 if(['en','es','it'].includes(localStorage.getItem('reshipinoto.language'))){
-  const {localize}=await import('./languages.js');
+  const {localize}=await import('./languages.js?v=booknext1');
   localize(localStorage.getItem('reshipinoto.language'));
 }
 

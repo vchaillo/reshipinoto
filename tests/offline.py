@@ -135,7 +135,9 @@ with TemporaryDirectory() as work, sync_playwright() as pw:
     page.click('.edit-direct')
     expect(page.locator('#name')).to_have_value('Okonomiyaki d’Osaka')
     page.wait_for_function("document.querySelector('#editor').getAnimations().length===0")
-    assert page.locator('#editor').bounding_box()==dict(x=0,y=0,width=390,height=844)
+    box=page.locator('#editor').bounding_box()
+    assert box['x']==0 and box['width']==390 and box['y']>=30 and abs(box['y']+box['height']-844)<1,box
+    assert page.locator('#editor').evaluate("e=>getComputedStyle(e,'::backdrop').backgroundColor!=='rgb(252, 247, 239)'")
     assert page.locator('#editor .editor-buttons .action').bounding_box()['height']>=44
     expect(page.locator('#veg-label')).to_contain_text('Recette végétarienne')
     page.click('#cancel')
@@ -324,8 +326,9 @@ with TemporaryDirectory() as work, sync_playwright() as pw:
     expect(page.locator('#season-filter')).to_have_attribute('aria-pressed','false')
     print('Dock and seasonal shortcut passed')
     page.click('#meal-idea')
-    assert page.locator('#meal-picker').bounding_box()==dict(x=0,y=0,width=390,height=844)
-    assert page.locator('#meal-picker').evaluate('el=>getComputedStyle(el).borderRadius')=='0px'
+    box=page.locator('#meal-picker').bounding_box()
+    assert box['x']==0 and box['width']==390 and box['y']>30 and abs(box['y']+box['height']-844)<1
+    assert page.locator('#meal-picker').evaluate('el=>getComputedStyle(el).borderTopLeftRadius')=='28px'
     page.keyboard.press('Escape')
     page.emulate_media(reduced_motion='no-preference')
     for target,sign in [('last',1),('first',-1)]:
@@ -340,7 +343,7 @@ with TemporaryDirectory() as work, sync_playwright() as pw:
     page.emulate_media(reduced_motion='reduce')
     page.click('.catalog-sections button:last-child')
     assert not page.locator('.tab-stage.sliding').count()
-    print('Fullscreen meal picker and bidirectional catalog motion passed')
+    print('Bottom sheet meal picker and bidirectional catalog motion passed')
     page.set_viewport_size({'width':1366,'height':845})
     page.emulate_media(reduced_motion='no-preference')
     expect(page.locator('#albums h2')).to_have_text('Les collections')
@@ -380,7 +383,11 @@ with TemporaryDirectory() as work, sync_playwright() as pw:
     expect(page.locator('#cart-budget .cart-budget-main strong')).to_be_visible()
     page.click('#export')
     expect(page.locator('#share .pending-option')).to_be_visible()
+    page.wait_for_function("document.querySelector('#share').getAnimations().length===0")
+    assert abs(page.locator('#share').bounding_box()['y']+page.locator('#share').bounding_box()['height']-845)<=1
+    assert page.locator('.cart-title h1').bounding_box()['x']<page.locator('#export').bounding_box()['x']<page.locator('#empty-cart').bounding_box()['x']
     page.keyboard.press('Escape')
+    expect(page.locator('#share')).not_to_be_visible()
     for width in [390,1280]:
         page.set_viewport_size({'width':width,'height':845})
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'),(width,page.evaluate('''() => [...document.querySelectorAll('body *')].filter(e=>e.getBoundingClientRect().right>innerWidth+1&&e.getClientRects().length).slice(0,12).map(e=>[e.id,e.className,e.getBoundingClientRect().right])'''))
@@ -484,6 +491,10 @@ with TemporaryDirectory() as work, sync_playwright() as pw:
         page.click('.album')
         page.locator('.record-link').click()
         expect(page.locator('#recipe h1')).to_have_text('Recette privée')
+        assert '/carnet/?preview=1#recette/' in page.url
+        expect(page.locator('#app-dock a[href="carnet/"]')).to_have_attribute('aria-current','page')
+        page.click('#recipe .back-link')
+        expect(page.locator('#records article')).to_have_count(2)
         for slug in ['nutrition','dictionnaire','saisons']:
             page.goto(base+slug+'/')
             expect(page.locator('main h1').first).to_be_visible()

@@ -48,12 +48,12 @@ export async function shareText(title,text,url){
   return url?'Lien copié.':'Repas copié.';
 }
 export async function controls(signal,rows){
-  const settings=byId('book-settings'),share=byId('book-share'),state=byId('book-state');
+  const settings=byId('book-settings'),state=byId('book-state');
   settings.innerHTML=icon('sliders');
-  share.innerHTML=icon('share');
   let book;
   try{book=await loadBook(rows);}
   catch{
+    state.hidden=false;
     state.textContent=cloud?'Paramètres indisponibles. Recharge le carnet pour réessayer.':'Le partage nécessite une connexion Google.';
     return null;
   }
@@ -69,10 +69,9 @@ export async function controls(signal,rows){
   const url=new URL('carnet/?book='+book.token,document.baseURI).href;
   function refresh(){
     styleBook(host,book);
-    host.querySelector(".page-title").after(state);
-    state.hidden=!book.active;
-    state.innerHTML=book.active?`<a href="${url}" target="_blank" rel="noopener" aria-label="En ligne · Voir mon carnet public"><i></i> En ligne ${icon("next")}</a>`:'';
-    share.classList.toggle('live',book.active);
+    state.hidden=false;
+    state.innerHTML=`<button id="book-visibility" class="book-visibility ${book.active?'live':''}" type="button" aria-haspopup="dialog" aria-label="${book.active?'En ligne':'Privé'} · Partager le carnet"><i></i>${book.active?'En ligne':'Privé'} ${icon('next')}</button>`;
+    state.querySelector('button').onclick=()=>open(false);
   }
   refresh();
   let busy=false;
@@ -89,12 +88,13 @@ export async function controls(signal,rows){
       <label>Typographie<select name="font"><option value="serif">Classique</option><option value="sans">Moderne</option></select></label>
       <label class="book-option"><input name="shortcuts" type="checkbox"><span>Afficher les raccourcis<small>Au hasard, De saison, On mange quoi ? et Toutes les recettes</small></span></label>
       <button type="submit" class="book-cta">Enregistrer</button></form>`:
-      book.active?`<p>Ton carnet est en ligne. Toute personne ayant le lien peut le consulter sans compte.</p>
+      book.active?`<div class="book-public-status live"><i></i><strong>Ton carnet est en ligne</strong></div><p>Toute personne ayant le lien peut le consulter sans compte.</p>
         <div class="book-url"><input aria-label="Lien du carnet" readonly>
         <button id="copy-book" title="Copier le lien" aria-label="Copier le lien">${icon('copy')}</button>
         <button id="send-book" title="Partager le lien" aria-label="Partager le lien">${icon('share')}</button></div>
-        <button id="publish-book" class="book-danger">Dépublier le carnet</button>`:
-        `<p>Publier ce carnet sur le Web ?</p><p>Toute personne ayant le lien pourra lire tes recettes terminées et tes favoris, y compris les prochains ajouts. Les recettes privées, les brouillons et les notes personnelles resteront masqués.</p>
+        <a class="book-secondary visit-book" href="${url}" target="_blank" rel="noopener">Voir mon carnet en tant que visiteur ${icon('next')}</a>
+        <button id="publish-book" class="book-danger">Rendre privé</button>`:
+        `<div class="book-public-status"><i></i><strong>Ton carnet est privé</strong></div><p>Toute personne ayant le lien pourra lire tes recettes terminées et tes favoris, y compris les prochains ajouts. Les recettes privées, les brouillons et les notes personnelles resteront masqués.</p>
         <button id="publish-book" class="book-cta">Publier le carnet</button>`)+
       '<p role="status"></p>';
     const report=dialog.querySelector('[role=status]');
@@ -136,7 +136,7 @@ export async function controls(signal,rows){
         if(changes.active)award('publisher');
         if(signal.aborted)return;
         refresh();
-        dismissSheet(dialog,()=>{if(changes.active&&!signal.aborted)open(false);});
+        dismissSheet(dialog,()=>{if('active' in changes&&!signal.aborted)open(false);});
       }catch{report.textContent='Enregistrement impossible. Vérifie ta connexion.';}
       finally{busy=false;button.disabled=false;}
     }
@@ -171,16 +171,15 @@ export async function controls(signal,rows){
       }
       byId('publish-book').onclick=async event=>{
         const button=event.currentTarget;
-        if(book.active&&!await ask('Le lien ne donnera plus accès au carnet. Tes recettes seront conservées.','Dépublier'))return;
+        if(book.active&&!await ask('Le lien ne donnera plus accès au carnet. Tes recettes seront conservées.','Rendre privé'))return;
         if(!signal.aborted)await save(button,{active:!book.active});
       };
     }
     if(!dialog.classList.contains('bottom-sheet'))prepareSheet(dialog);
     dialog.showModal();
   }
-  settings.disabled=share.disabled=false;
+  settings.disabled=false;
   settings.onclick=()=>open(true);
-  share.onclick=()=>open(false);
   return book;
 }
 

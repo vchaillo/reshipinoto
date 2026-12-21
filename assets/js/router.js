@@ -11,7 +11,7 @@ const modules=new Map();
 const load=name=>{
   const file=pages.get(name);
   if(!modules.has(file)){
-    const task=import('./'+file+'.js?v=cart1');
+    const task=import('./'+file+'.js?v=booknext1');
     modules.set(file,task);
     task.catch(()=>{if(modules.get(file)===task)modules.delete(file);});
   }
@@ -99,7 +99,8 @@ async function render(route, direction=0){
       outlet.innerHTML='<main class="shell book"><h1>Connexion nécessaire</h1><p>Cette rubrique nécessite Internet.</p><a class="filter" href="./">Mes recettes hors ligne</a></main>';
       return;
     }
-    const view=reading?'home':route.name;
+    const ownReader=route.name==='carnet'&&!reading&&new URLSearchParams(location.search).get('preview')==='1';
+    const view=reading||ownReader?'home':route.name;
     const {mount}=await load(view);
     if(signal.aborted)return;
     const template=document.getElementById('view-'+view);
@@ -112,7 +113,7 @@ async function render(route, direction=0){
     window.scrollTo({top:0,behavior:'instant'});
     const main=document.getElementById('main');
     main.tabIndex=-1;
-    await mount(signal,navigate,reading||null);
+    await mount(signal,navigate,reading||null,ownReader);
     if(signal.aborted)return;
     outlet.inert=false;
     if(!document.querySelector('dialog[open]'))main.focus({preventScroll:true});
@@ -163,7 +164,7 @@ async function boot(){
   const route=identify(new URL(location.href));
   history.replaceState(null,'',route.href);
   if(!document.getElementById('outlet')){
-    const response=await fetch(new URL('index.html?v=cart1',root));
+    const response=await fetch(new URL('index.html?v=booknext1',root));
     if(!response.ok)throw Error('Missing application shell');
     const shell=new DOMParser().parseFromString(await response.text(),'text/html');
     for(const node of shell.head.querySelectorAll('meta[name=description],link:not([rel=manifest]):not([rel=apple-touch-icon])')){
@@ -185,7 +186,7 @@ async function boot(){
   install(root);
   progress=document.getElementById('route-progress');
   outlet=document.getElementById('outlet');
-  import('./navigation.js?v=fast1').then(activeLinks).catch(console.error);
+  import('./navigation.js?v=booknext1').then(activeLinks).catch(console.error);
   document.addEventListener('click',event=>{
     if(event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
     const anchor=event.target.closest?.('a[href]');
