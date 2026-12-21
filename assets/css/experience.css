@@ -492,3 +492,35 @@ html:not([data-theme=dark]) #dock-title .brand-icon{background:#151412}
 #dock-sheet nav a[href="apprendre/"]{background:var(--sage,#e3eedb)}
 html[data-theme=dark] .school-hero{background:#382921;color:var(--ink)}
 html[data-theme=dark] #school .school-hero small{color:var(--accent)}
+
+#ops{margin-top:20px;overflow-wrap:anywhere}
+.ops-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.ops-tabs button{display:grid;justify-items:center;gap:4px;padding:14px 0;border-radius:20px;background:var(--cream);font-size:.84rem;color:var(--ink)}
+.ops-tabs b{font:650 1.8rem var(--serif)}
+.ops-tabs button[aria-pressed=true]{background:var(--solid,var(--accent));color:white}
+.ops-bar{display:flex;align-items:center;justify-content:space-between;margin:24px 0 8px}
+#ops-list article{padding:16px;border:1px solid var(--border);border-radius:18px;margin-block:10px;background:var(--surface,#fffaf4)}
+#ops-list small{color:var(--green);background:var(--sage);padding:4px 8px;border-radius:99px}
+#ops-list p,.install-app p,.nutri-extra p{margin:8px 0 14px;line-height:1.55;white-space:pre-line}
+#ops-list summary,.install-app summary,.nutri-extra summary{padding:12px 0;font-weight:600;cursor:pointer}
+#ops-list input{width:100%;font-size:16px}
+#ops-list li{margin:6px 0 6px 16px}
+#admin-link[hidden]{display:none}
+#admin-link,.guest-invite{display:flex;align-items:center;justify-content:center;min-height:48px}
+.guest-invite,.nutri-extra{padding:18px;background:var(--cream);border-radius:20px;margin-block:22px}
+.guest-invite,.nutri-extra a,.shortcut-add{font-weight:600;color:var(--accent)}
+.nutri-extra details{border-bottom:1px solid var(--border)}
+.nutri-extra>div{background:var(--paper);border-radius:16px;padding:16px;margin-block:12px}
+.nutri-extra button{margin:8px 0}
+.nutri-extra small{color:var(--accent);font-weight:650}
+#share #reminders{flex-wrap:wrap}
+.shortcut-add{font-size:.88rem;text-align:center;padding:8px 0}
+.book-intro{margin:12px 0;max-width:52ch;color:var(--muted);overflow-wrap:anywhere;white-space:pre-line}
+.public-catalog[data-cards=list] #recipe-grid{display:grid;grid-template-columns:1fr;gap:12px}
+.public-catalog[data-cards=list] #recipe-grid .recipe-card{display:grid;grid-template-columns:clamp(90px,24vw,145px) 1fr;align-items:center;gap:14px}
+.public-catalog[data-cards=list] #recipe-grid .card-summary{display:none}
+.public-catalog[data-corners=square] :is(.card-photo,.card-photo img,.recipe-card,.album img){border-radius:0}
+@media(prefers-reduced-motion:no-preference){
+ .nutri-extra details[open] p,.nutri-extra [role=status]:not(:empty),#ops-list article,.install-app[open] p{animation:soft-rise .26s ease-out}
+ .ops-tabs button{transition:background .22s,color .22s}
+}

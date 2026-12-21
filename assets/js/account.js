@@ -675,7 +675,9 @@ const layout=(accent,shortcuts)=>({kind:'layout',version:2,accent,shortcuts});
 const layoutOf=data=>data.saved.find(value=>value?.kind==='layout');
 function decodeBook(data){
   const options=layoutOf(data);
-  return {...data,color:typeof options?.accent==='string'?options.accent:data.color,
+  return {...data,intro:typeof options?.intro==='string'?options.intro.slice(0,160):'',
+    layoutMode:options?.layoutMode==='list'?'list':'grid',corners:options?.corners==='square'?'square':'round',
+    color:typeof options?.accent==='string'?options.accent:data.color,
     groups:Array.isArray(options?.groups)?options.groups.filter(g=>g&&typeof g.id==='string'&&typeof g.name==='string'&&Array.isArray(g.ids)).map(g=>({id:g.id,site:g.site===true,name:g.name.slice(0,60),ids:g.ids.filter(id=>typeof id==='string')})):[],
     shortcuts:options?.shortcuts===true,saved:data.saved.filter(id=>typeof id==='string')};
 }
@@ -694,7 +696,8 @@ export async function updateBook(settings){
   else await api.runTransaction(db,async tx=>{
     const current=(await tx.get(book.ref)).data();
     const saved=current.saved.filter(id=>typeof id==='string');
-    saved.push({...layoutOf(current),...layout(settings.color,settings.shortcuts),groups:decodeBook(current).groups});
+    saved.push({...layoutOf(current),...layout(settings.color,settings.shortcuts),
+      intro:settings.intro??'',layoutMode:settings.layoutMode??'grid',corners:settings.corners??'round',groups:decodeBook(current).groups});
     tx.update(book.ref,{title:settings.title,font:settings.font,saved});
   });
   Object.assign(book,settings);
@@ -792,4 +795,50 @@ export async function readBook(token){
     if(ids.has(recipe.id)&&!isDraft(recipe))recipes.set(recipe.id,recipe);
   }
   return {...book,recipes:[...recipes.values()]};
+}
+
+// Activity is deliberately separate from private preferences and planner data.
+async function directoryName(){
+  const {claims}=await auth.currentUser.getIdTokenResult();
+  return claims.name||'';
+}
+export function trackActivity(){
+  if(!account.user||!cloud||!api?.serverTimestamp)return;
+  let last=0,busy=false;
+  async function pulse(){
+    if(busy||signedOut||document.hidden||readOnly()||Date.now()-last<110000)return;
+    busy=true;
+    try{
+      const name=await directoryName();
+      await api.setDoc(api.doc(db,'activity',account.user.uid),{name,seen:api.serverTimestamp()});
+      last=Date.now();
+    }catch{ /* Presence must not block a session. */ }
+    finally{busy=false;}
+  }
+  pulse();
+  document.addEventListener('visibilitychange',pulse);
+  window.addEventListener('online',pulse);
+  setInterval(pulse,120000);
+}
+export async function sendReport(text){
+  if(!account.user||!cloud||readOnly()||signedOut)throw Error('Connection required');
+  const message=text.trim();
+  if(!message||message.length>1200)throw Error('Invalid report');
+  await api.addDoc(api.collection(db,'reports'),{
+    uid:account.user.uid,name:await directoryName(),message,
+    page:location.pathname.slice(0,100),created:api.serverTimestamp(),resolved:false
+  });
+}
+function checkAdmin(){
+  if(!cloud||!account.owner||!account.user||signedOut||readOnly())throw Error('Admin required');
+}
+export async function adminRows(group){
+  checkAdmin();
+  if(!['activity','reports'].includes(group))throw Error('Unknown group');
+  const snap=await api.getDocsFromServer(api.collection(db,group));
+  return snap.docs.map(d=>({...d.data(),id:d.id}));
+}
+export async function resolveReport(id,resolved){
+  checkAdmin();
+  await api.updateDoc(api.doc(db,'reports',id),{resolved});
 }

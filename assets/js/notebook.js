@@ -29,6 +29,15 @@ function palette(host,color,font){
 export function styleBook(host,book){
   palette(host,book.color,book.font);
   host.querySelector('h1').textContent=book.title;
+  if(host.classList.contains('public-catalog')){
+    host.dataset.cards=book.layoutMode||'grid';
+    host.dataset.corners=book.corners||'round';
+    if(book.intro){
+      const intro=document.createElement('p');
+      intro.className='book-intro';intro.textContent=book.intro;
+      host.querySelector('h1').after(intro);
+    }
+  }
 }
 export async function shareText(title,text,url){
   if(navigator.share){
@@ -49,6 +58,7 @@ export async function controls(signal,rows){
     return null;
   }
   if(signal.aborted)return null;
+  book.intro??='';book.layoutMode??='grid';book.corners??='round';
   if(book.active)award('publisher');
   const host=byId('main');
   if(readOnly()){styleBook(host,book);state.hidden=true;return book;}
@@ -70,6 +80,9 @@ export async function controls(signal,rows){
     dialog.innerHTML=`<header><h2 id="book-heading">${config?'Paramètres du carnet':'Partager le carnet'}</h2><button aria-label="Fermer">${icon('close')}</button></header>`+
       (config?`<form>
       <label>Titre du carnet<input required maxlength="60" name="title"></label>
+      <label>Présentation publique<input name="intro" maxlength="160" placeholder="Un mot pour tes lecteurs…"></label>
+      <label>Recettes<select name="layoutMode"><option value="grid">Galerie</option><option value="list">Liste compacte</option></select></label>
+      <label>Photos<select name="corners"><option value="round">Angles arrondis</option><option value="square">Angles droits</option></select></label>
       <fieldset><legend>Couleur · <span id="current-color"></span></legend>
       <div class="book-swatches">${Object.entries(colors).map(([key,[name,day,night]])=>`<label title="${name}" style="--day:${day};--night:${night}"><input type="radio" name="color" value="${key}" aria-label="${name}"><span></span></label>`).join('')}</div></fieldset>
       <label>Typographie<select name="font"><option value="serif">Classique</option><option value="sans">Moderne</option></select></label>
@@ -86,6 +99,7 @@ export async function controls(signal,rows){
     const report=dialog.querySelector('[role=status]');
     const form=dialog.querySelector('form');
     const values=()=>({title:form.elements.namedItem('title').value.trim(),color:form.elements.namedItem('color').value,
+      intro:form.elements.intro.value.trim(),layoutMode:form.elements.layoutMode.value,corners:form.elements.corners.value,
       font:form.elements.namedItem('font').value,shortcuts:form.elements.namedItem('shortcuts').checked});
     function close(){
       if(busy)return;
@@ -127,7 +141,7 @@ export async function controls(signal,rows){
       finally{busy=false;button.disabled=false;}
     }
     if(config){
-      for(const key of ['title','color','font'])form.elements.namedItem(key).value=book[key];
+      for(const key of ['title','color','font','intro','layoutMode','corners'])form.elements.namedItem(key).value=book[key];
       form.elements.namedItem('shortcuts').checked=book.shortcuts;
       form.oninput=()=>{
         const draft=values();
