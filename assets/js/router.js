@@ -11,7 +11,7 @@ const modules=new Map();
 const load=name=>{
   const file=pages.get(name);
   if(!modules.has(file)){
-    const task=import('./'+file+'.js?v=discover3');
+    const task=import('./'+file+'.js?v=elapsed1');
     modules.set(file,task);
     task.catch(()=>{if(modules.get(file)===task)modules.delete(file);});
   }
@@ -164,7 +164,7 @@ async function boot(){
   const route=identify(new URL(location.href));
   history.replaceState(null,'',route.href);
   if(!document.getElementById('outlet')){
-    const response=await fetch(new URL('index.html?v=discover3',root));
+    const response=await fetch(new URL('index.html?v=elapsed1',root));
     if(!response.ok)throw Error('Missing application shell');
     const shell=new DOMParser().parseFromString(await response.text(),'text/html');
     for(const node of shell.head.querySelectorAll('meta[name=description],link:not([rel=manifest]):not([rel=apple-touch-icon])')){
@@ -177,7 +177,7 @@ async function boot(){
   }
   document.addEventListener('error',event=>{
     const img=event.target;
-    if(!(img instanceof HTMLImageElement)||!img.matches('.card-photo img,.record-photo img,#recipe .recipe-header img,#meal-courses img,#season-carousel img,#month-cards img,.course img'))return;
+    if(!(img instanceof HTMLImageElement)||!img.matches('.card-photo img,.record-photo img,#recipe .recipe-header img,#meal-courses img,#season-carousel img,#month-cards img,.course img,.random-photo img,.planned-course img'))return;
     if(img.classList.contains('notebook-cover')||img.src.endsWith('/recipe-notebook.webp'))return;
     img.classList.add('notebook-cover');
     img.alt='';
@@ -186,7 +186,7 @@ async function boot(){
   install(root);
   progress=document.getElementById('route-progress');
   outlet=document.getElementById('outlet');
-  import('./navigation.js?v=discover3').then(activeLinks).catch(console.error);
+  import('./navigation.js?v=elapsed1').then(activeLinks).catch(console.error);
   document.addEventListener('click',event=>{
     if(event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
     const anchor=event.target.closest?.('a[href]');

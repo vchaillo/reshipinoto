@@ -284,9 +284,9 @@ const prep=await import('../assets/js/prep.js');
 const {alternatives}=await import('../assets/js/single-meal.js');
 for(const recipe of data){
   assert(prep.minutes(recipe)>0);
-  assert.equal(prep.minutes({...recipe,prepMinutes:37}),37);
+  assert.equal(prep.activeMinutes({...recipe,prepMinutes:37}),37);
 }
-assert.equal(prep.minutes(lookup.get('saumon-gravlax')),15);
+assert.equal(prep.minutes(lookup.get('saumon-gravlax')),1455);
 assert.equal(prep.duration(75),'1 h 15');
 assert(prep.fitsTime({prepMinutes:15},'15'));
 assert(!prep.fitsTime({prepMinutes:16},'15'));
@@ -334,3 +334,4 @@ const examples=['Bœuf Wellington','Œuf poché','Oeufs mimosa','Pasta alla carb
 const selections=featured(examples);
 assert.deepEqual(selections.find(group=>group.name==='Les œufs').ids,[1,2]);
 assert.deepEqual(selections.find(group=>group.name==='Les pâtes').ids,[3]);
+

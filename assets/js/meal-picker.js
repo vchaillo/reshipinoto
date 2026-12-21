@@ -1,6 +1,6 @@
 import {shareText} from './notebook.js?v=discover3';
 import {prepareSheet,dismissSheet} from './dialogs.js';
-import { minutes, duration } from './prep.js';
+import { minutes, duration, shortDescription } from './prep.js';
 import { icon } from './ink.js';
 import { suggestMeal, sequence, alternatives } from './single-meal.js?v=prep1';
 import { seasonalRecipes } from './catalog.js?v=season2';
@@ -15,7 +15,7 @@ export function setupMealPicker(recipes,accepts,preferred,profile){
   dialog.querySelector('form').onsubmit=event=>{event.preventDefault();dismissSheet(dialog);};
   const get=id=>dialog.querySelector('#meal-'+id);
   for(const item of dialog.querySelectorAll('[data-meal-icon]'))item.innerHTML=icon(item.dataset.mealIcon);
-  get('back').innerHTML=icon('back')+'<span>Précédent</span>';
+  get('back').innerHTML=icon('back');
   const veg=get('veg'),season=get('season'),cheap=get('cheap');
   const courses=get('courses'),again=get('again'),feedback=get('feedback');
   dialog.querySelector('form button').innerHTML=icon('close');
@@ -25,13 +25,19 @@ export function setupMealPicker(recipes,accepts,preferred,profile){
   const vegetarian=['vegetarian','vegan'].includes(preferred)||(preferred==='custom'&&profile.diet==='vegetarian');
   veg.checked=veg.disabled=vegetarian;
   const time=get('time');
+  const chips=[...dialog.querySelectorAll('[data-meal-time]')];
+  for(const chip of chips)chip.onclick=()=>{
+    time.value=chip.dataset.mealTime;
+    chips.forEach(b=>b.setAttribute('aria-pressed',String(b===chip)));
+  };
+  let context={};
   const choicesFor=i=>alternatives(groups[i],selection,i,Number(time.value));
   const enabled=[false,true,false];
   let groups,selection;
   const sum=items=>items.reduce((total,r)=>total+(r?minutes(r):0),0);
 
   const send=get('send');
-  send.innerHTML=icon('share')+'<span>Partager</span>';
+  send.innerHTML=icon('share');
   send.onclick=async()=>{
     const text=selection.map((recipe,i)=>recipe&&enabled[i] ?
       sequence[i]+' · '+recipe.name+'\n'+new URL('#recette/'+encodeURIComponent(recipe.id),location.href).href:''
@@ -45,7 +51,7 @@ export function setupMealPicker(recipes,accepts,preferred,profile){
     send.disabled=!selection.some(Boolean);
     const total=sum(selection);
     const missing=sequence.filter((_,i)=>enabled[i]&&!selection[i]);
-    get('total').textContent=!enabled.some(Boolean)?'Choisis au moins un service.':missing.length?'Augmente la durée ou retire un filtre.':'≈ '+duration(total)+' hors cuisson et repos';
+    get('total').textContent=!enabled.some(Boolean)?'Choisis au moins un service.':missing.length?'Augmente la durée ou retire un filtre.':'≈ '+duration(total)+' au total';
     courses.innerHTML=groups.map((group,i)=>{
       const label=sequence[i];
       const service=['une entrée','un plat','un dessert'][i];
@@ -55,7 +61,7 @@ export function setupMealPicker(recipes,accepts,preferred,profile){
       if(!r)return `<div class="course"><span class="no-choice">${label} · Aucun choix compatible</span>${remove}</div>`;
       const cost=prices.get(r.id);
       return `<div class="course">
-        <a href="${escape(location.pathname+location.search)}#recette/${encodeURIComponent(r.id)}">
+        <a href="${escape(context.onSave?"./":location.pathname+location.search)}#recette/${encodeURIComponent(r.id)}">
           ${cover(r)}
           <span><small>${label} · ${duration(minutes(r))}</small><strong>${escape(r.name)}</strong>
           ${cost?'<small>≈ '+euros(cost.amount)+' / '+escape(cost.unit)+'</small>':''}</span>
@@ -65,11 +71,12 @@ export function setupMealPicker(recipes,accepts,preferred,profile){
       </div>`;
     }).join('');
     again.disabled=!!missing.length||groups.every((group,i)=>!enabled[i]||choicesFor(i).length<2);
+    get('save').disabled=!!missing.length||!selection.some(Boolean);
     feedback.textContent=missing.length?'Aucun choix pour '+missing.join(', '):selection.filter(Boolean).map(r=>r.name).join(', ');
   }
 
   function propose(repeat=false){
-    const month=new Date().getMonth()+1;
+    const month=context.month||new Date().getMonth()+1;
     const pool=season.checked?seasonalRecipes(eligible,month,{includeUnpictured:true}).map(item=>item.recipe):eligible;
     const previous=selection||[];
     const limit=Number(time.value)||Infinity;
@@ -142,7 +149,7 @@ export function setupMealPicker(recipes,accepts,preferred,profile){
     dialog.dataset.step=result?'result':'questions';
     if(result){
       const criteria=[veg.checked?'Végétarien':'',season.checked?'De saison':'',cheap.checked?'Petit budget':'',time.value?time.selectedOptions[0].textContent:'Sans limite'].filter(Boolean);
-      get('criteria').textContent=criteria.join(' · ');
+      get('criteria').innerHTML=criteria.map(label=>'<span>'+escape(label)+'</span>').join('');
       reveal(get('result'));
       if(motion())Array.from(courses.children).forEach((row,i)=>row.animate(
         [{opacity:0,transform:'translateY(12px) scale(.96)'},{opacity:1,transform:'none'}],
@@ -150,10 +157,34 @@ export function setupMealPicker(recipes,accepts,preferred,profile){
     }else reveal(get('questions'));
     dialog.scrollTop=0;
   }
-  document.querySelector('#meal-idea').onclick=()=>{
-    showStep(false);
+  function open(options={}){
+    context=options;
+    get('heading').textContent=options.title||'On mange quoi ?';
+    get('save').hidden=!options.onSave;
+    get('manual').hidden=!options.onManual;
+    enabled.splice(0,3,false,true,false);
+    selection=undefined;
+    if(options.initial?.length){
+      selection=[null,null,null];
+      groups=['Entrées','Plats','Desserts'].map(type=>eligible.filter(r=>r.category===type));
+      options.initial.forEach(id=>{
+        const r=recipes.find(r=>r.id===id);
+        const i=['Entrées','Plats','Desserts'].indexOf(r?.category);
+        if(i>=0&&!selection[i])selection[i]=r;
+      });
+      enabled.splice(0,3,...selection.map(Boolean));
+      if(selection.some(Boolean)){render();showStep(true);}else showStep(false);
+    }else showStep(false);
     dialog.showModal();
+  }
+  const trigger=document.querySelector('#meal-idea');
+  if(trigger)trigger.onclick=()=>open();
+  get('save').onclick=()=>{
+    const ids=selection.filter((r,i)=>r&&enabled[i]).map(r=>r.id);
+    dismissSheet(dialog,()=>context.onSave?.(ids));
   };
+  get('manual').onclick=()=>dismissSheet(dialog,()=>context.onManual?.());
+
   get('generate').onclick=()=>{
     selection=undefined;
     propose();
@@ -168,13 +199,13 @@ export function setupMealPicker(recipes,accepts,preferred,profile){
       [{opacity:0,transform:'translateY(9px)'},{opacity:1,transform:'none'}],
       {duration:300,delay:i*65,easing:'ease-out',fill:'backwards'}));
   };
+  return {open};
 }
 
-// A short decelerating draw shows names only until the selected recipe is revealed.
+// Slide complete recipe cards horizontally, with a decelerating draw.
 export function setupRandomRecipe(getChoices,signal){
   const dialog=prepareSheet(document.querySelector('#random-recipe'));
-  const reel=dialog.querySelector('#random-reel'),result=dialog.querySelector('#random-result');
-  const again=dialog.querySelector('#random-again'),open=dialog.querySelector('#random-open');
+  const result=dialog.querySelector('#random-result'),again=dialog.querySelector('#random-again');
   const motion=()=>!matchMedia('(prefers-reduced-motion: reduce)').matches;
   dialog.querySelector('#random-close').innerHTML=icon('close');
   dialog.querySelector('#random-close').onclick=()=>dismissSheet(dialog);
@@ -183,41 +214,47 @@ export function setupRandomRecipe(getChoices,signal){
   function cancel(){clearTimeout(timer);generation++;}
   dialog.addEventListener('close',cancel);
   signal.addEventListener('abort',cancel,{once:true});
-  open.onclick=()=>dialog.close();
+  function card(r){
+    const link=document.createElement('a');
+    link.className='random-card';
+    link.href=location.pathname+location.search+'#recette/'+encodeURIComponent(r.id);
+    link.innerHTML=`<div class="random-photo">${cover(r)}</div><div class="card-copy"><span class="card-category">${escape(r.category)}</span><h3 class="card-title">${escape(r.name)}</h3><p>${escape(shortDescription(r))}</p><div class="card-metadata"><span>${duration(minutes(r))}</span>${budgetBadge(r)}</div></div>`;
+    link.querySelector('img')?.setAttribute('loading','eager');
+    link.onclick=()=>dialog.close();
+    return link;
+  }
   function draw(){
     cancel();
-    const pool=getChoices();
-    const choices=pool.filter(r=>r.id!==previous);
+    const pool=getChoices(),choices=pool.filter(r=>r.id!==previous);
     const candidates=choices.length?choices:pool;
     const picked=candidates[Math.floor(Math.random()*candidates.length)];
-    result.replaceChildren();open.hidden=true;
-    if(!picked){reel.hidden=true;result.textContent='Aucune recette disponible avec ces filtres.';again.disabled=true;return;}
-    again.disabled=true;
+    if(!picked){result.textContent='Aucune recette disponible avec ces filtres.';again.disabled=true;return;}
+    again.disabled=true;result.dataset.ready='false';
+    again.querySelector('svg')?.animate([{transform:'rotate(0)'},{transform:'rotate(360deg)'}],{duration:500,easing:'ease-in-out'});
     const token=generation;
+    const delays=[85,90,100,115,140,175,230,300,400];
+    let last=previous;
+    const frames=delays.map((_,i)=>{
+      const options=pool.filter(r=>r.id!==last);
+      const item=i===delays.length-1?picked:options[Math.floor(Math.random()*options.length)]||picked;
+      last=item.id;return card(item);
+    });
     function finish(){
       if(token!==generation||!dialog.open)return;
-      previous=picked.id;
-      reel.hidden=true;
-      result.innerHTML=`<div class="random-card"><div class="random-photo">${cover(picked)}</div>
-        <div class="card-copy"><span class="card-category">${escape(picked.category)}</span><h3 class="card-title">${escape(picked.name)}</h3>
-        ${picked.summary?'<p>'+escape(picked.summary)+'</p>':''}<div class="card-metadata"><span>${duration(minutes(picked))}</span>${budgetBadge(picked)}</div></div></div>`;
-      open.href=location.pathname+location.search+'#recette/'+encodeURIComponent(picked.id);
-      open.hidden=false;again.disabled=pool.length<2;
-      if(motion())result.animate([{opacity:0,transform:'translateY(10px) scale(.96)'},{opacity:1,transform:'none'}],{duration:380,easing:'cubic-bezier(.2,.8,.25,1)'});
+      previous=picked.id;result.dataset.ready='true';again.disabled=pool.length<2;
+      result.replaceChildren(frames.at(-1));
     }
     if(!motion()||pool.length===1){finish();return;}
-    reel.hidden=false;
-    const delays=[45,45,50,55,60,70,85,105,130,165,220,280,340];
-    let frame=0,last;
+    let i=0;
     function tick(){
       if(token!==generation||!dialog.open)return;
-      if(frame===delays.length){finish();return;}
-      const options=pool.filter(r=>r.id!==last);
-      const item=frame===delays.length-1?picked:options[Math.floor(Math.random()*options.length)]||picked;
-      last=item.id;
-      reel.textContent=item.name;
-      reel.animate([{transform:'translateY(-13px)',opacity:.35},{transform:'translateY(0)',opacity:1}],{duration:Math.min(delays[frame],180),easing:'ease-out'});
-      timer=setTimeout(tick,delays[frame++]);
+      if(i===frames.length){finish();return;}
+      const old=result.querySelector('.random-card'),next=frames[i],ms=delays[i++];
+      result.replaceChildren(...(old?[old]:[]),next);
+      const timing={duration:ms,easing:i===frames.length?'cubic-bezier(.15,.7,.25,1)':'linear',fill:'forwards'};
+      old?.animate([{transform:'translateX(0)'},{transform:'translateX(-105%)'}],timing);
+      next.animate([{transform:'translateX(105%)'},{transform:'translateX(0)'}],timing);
+      timer=setTimeout(()=>{old?.remove();tick();},ms);
     }
     tick();
   }

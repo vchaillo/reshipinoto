@@ -240,6 +240,7 @@ function updateShare() {
   shareText=[...pending.map(line=>'☐ '+line),...checked.map(line=>'☑ '+line)].join('\n');
   // The Apple shortcut creates new unchecked reminders; never recreate bought items.
   el('reminders').hidden=!pending.length;
+  el('run-reminders').hidden=!pending.length;
   el('reminder-count').textContent=pending.length+' rappel(s) pour les articles restant à acheter.';
   el('run-reminders').href='shortcuts://run-shortcut?name=Courses%20Reshipinoto&input=text&text='+encodeURIComponent(pending.join('\n'));
   el('export-info').textContent='';
@@ -249,6 +250,7 @@ function updateShare() {
 const share=prepareSheet(el('share'));
 share.classList.add('always-sheet');
 decorate(share);
+el('run-reminders').innerHTML=icon('done')+'<span>Rappels Apple</span>';
 share.querySelector('form[method=dialog]').onsubmit=event=>{event.preventDefault();dismissSheet(share);};
 for(const button of share.querySelectorAll('.export-actions button'))button.querySelector('span')?.remove();
 el('print-list').onclick=()=>{

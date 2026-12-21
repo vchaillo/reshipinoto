@@ -840,3 +840,73 @@ html #random-recipe[open]{position:fixed;inset:auto 0 0;margin:0 auto;width:min(
 #editor #stage-label{display:block}
 #editor #stage{width:100%;min-height:48px;height:48px;margin:0}
 .book-url #copy-book.copied{background:var(--green,#406244);color:white}
+
+/* Elapsed time, stable meal sheets and calendar-based planning. */
+#meal-picker .meal-time-label{font-size:.87rem;font-weight:600;color:var(--muted)}
+#meal-picker .meal-time-chips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+#meal-picker .meal-time-chips button{border:0;border-radius:20px;min-height:44px;padding:4px 3px;background:var(--cream);color:var(--ink);font-size:clamp(.72rem,2.7vw,.88rem);white-space:nowrap;transition:background .2s,color .2s}
+#meal-picker .meal-time-chips button[aria-pressed=true]{background:var(--solid,var(--accent));color:white}
+#meal-picker #meal-criteria{display:flex;flex-wrap:wrap;gap:6px;min-height:28px}
+#meal-picker #meal-criteria span{background:var(--cream);border-radius:20px;padding:5px 10px;color:var(--ink);font-size:.78rem}
+#meal-picker #meal-courses{grid-template-rows:repeat(3,86px);gap:8px}
+#meal-picker :is(.course,.add-course){height:86px;box-sizing:border-box;min-height:0;margin:0}
+#meal-picker .course a{min-width:0;overflow:hidden}
+#meal-picker .course a strong{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#meal-picker .meal-actions-row{display:flex;align-items:center;gap:9px}
+#meal-picker .meal-actions-row #meal-again{flex:1;min-width:0;min-height:48px;margin:0}
+#meal-picker .meal-actions-row :is(#meal-back,#meal-send){display:grid;place-items:center;flex:none;width:48px;height:48px;padding:0;border:0;border-radius:50%;background:var(--cream);color:var(--accent)}
+#meal-picker #meal-send svg,#meal-picker #meal-back svg{width:24px;height:24px}
+#meal-picker :is(#meal-save,#meal-manual){width:100%;margin:0;min-height:46px}
+#meal-picker[data-step=result] #meal-total{min-height:1.5em;margin:0}
+#random-result{position:relative;height:clamp(280px,49dvh,405px);overflow:hidden;isolation:isolate;border-radius:18px}
+#random-result .random-card{position:absolute;inset:0;display:flex;flex-direction:column;text-decoration:none;color:var(--ink);margin:0}
+#random-result .random-photo{height:auto;flex:1;min-height:110px}
+#random-result .card-copy{flex:none;min-height:130px;padding:12px 15px;display:flex;flex-direction:column;gap:4px}
+#random-result .card-title{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#random-result .random-card p{margin:0;-webkit-line-clamp:2}
+#random-result .card-metadata{margin-top:auto}
+#random-result[data-ready=false] a{pointer-events:none}
+#random-recipe #random-again{background:var(--solid,var(--accent));color:white;border:0;width:100%;min-height:48px}
+#random-recipe #random-again:disabled{opacity:1}
+html dialog:is(#recipe-calendar,#generator,#compose,#serving-dialog).always-sheet[open]{position:fixed;inset:auto 0 0;margin:0 auto;width:min(100%,580px);max-width:100%;max-height:calc(100dvh - 36px);border:0;border-radius:28px 28px 0 0;padding:20px 20px calc(20px + env(safe-area-inset-bottom));box-sizing:border-box;overflow:auto;background:var(--paper)}
+html dialog:is(#recipe-calendar,#generator,#compose,#serving-dialog).always-sheet::backdrop{background:#27170f50;backdrop-filter:blur(4px)}
+#main.planner :is(.menu-metrics,.week-mode,.week-columns)[hidden]{display:none!important}
+#main.planner .week-tools{display:grid;grid-template-columns:1fr 1.4fr;gap:8px;max-width:560px;margin:0 auto 10px}
+#main.planner .week-tools #week-cart{grid-column:1/-1;background:var(--solid,var(--accent));color:white;border:0;min-height:48px;flex-direction:row}
+#main.planner .week-tools #generate{background:var(--cream);color:var(--accent);border:0;flex-direction:row}
+#main.planner #days{display:block;max-width:none;overflow:visible}
+#main.planner .menu-calendar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;max-width:560px;margin:0 auto 20px;text-align:center;padding:12px;background:var(--surface,var(--paper));border-radius:20px}
+#main.planner .menu-calendar span{color:var(--muted);font-size:.8rem;padding:5px}
+#main.planner .menu-calendar button{position:relative;border:0;background:transparent;color:var(--ink);border-radius:16px;min-height:40px;padding:0;font:inherit}
+#main.planner .menu-calendar button[aria-current=date]{font-weight:750;color:var(--accent)}
+#main.planner .menu-calendar button[aria-pressed=true]{background:var(--solid,var(--accent));color:white}
+#main.planner .menu-calendar .planned:after{content:'';position:absolute;bottom:4px;left:calc(50% - 2px);width:4px;height:4px;border-radius:50%;background:currentColor}
+#main.planner .selected-day{display:block;margin:0;border:0;background:transparent}
+#main.planner .selected-day h2{font:650 1.2rem var(--serif);text-transform:capitalize;margin:0 0 12px}
+#main.planner .menu-periods{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#main.planner .menu-period{padding:14px;background:var(--surface,var(--paper));border-radius:20px;border:1px solid var(--border);min-width:0}
+#main.planner .menu-period-heading{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;border:0;background:transparent;color:var(--ink);padding:0;text-align:left}
+#main.planner .menu-period-heading strong{flex:1}
+#main.planner .menu-period-heading span{color:var(--accent);font-size:.85rem}
+#main.planner .empty-meal{display:block;width:100%;min-height:70px;margin:8px 0 0;border:0;border-radius:14px;background:var(--cream);color:var(--accent)}
+#main.planner .planned-course{padding:8px 0}
+#main.planner .planned-course small{display:block;color:var(--muted);margin-bottom:5px}
+#main.planner .planned-course a{display:flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none;font-weight:600}
+#main.planner .planned-course img{width:56px;height:56px;object-fit:cover;border-radius:12px}
+#main.planner .menu-period-actions{display:flex;justify-content:flex-end;gap:8px}
+#main.planner .menu-period-actions button{width:44px;height:44px;display:grid;place-items:center;border:0;border-radius:50%;background:var(--cream);color:var(--accent)}
+@media(max-width:600px){#main.planner .menu-periods{grid-template-columns:1fr}}
+html dialog#share.export-dialog .export-actions{display:flex;flex-flow:row nowrap;justify-content:space-evenly;align-items:center;gap:10px;border:0;background:transparent;padding:10px 0}
+html dialog#share.export-dialog .export-actions :is(a,button):not([hidden]){display:grid;place-items:center;width:54px;height:54px;min-width:54px;min-height:54px;max-width:54px;padding:0;margin:0;flex:none;border:0;border-radius:50%;background:var(--cream);color:var(--accent);text-decoration:none}
+html dialog#share.export-dialog .export-actions #native{color:white;background:var(--solid,var(--accent))}
+html dialog#share.export-dialog .export-actions #copy.copied{color:white;background:var(--green,#406244)}
+html dialog#share.export-dialog .export-actions :is(a,button) svg{width:25px;height:25px;padding:0;background:none;color:currentColor;border-radius:0}
+html dialog#share.export-dialog .export-actions a span{display:none}
+#share #reminders:not([hidden]){display:flex;justify-content:center;align-items:center;padding-top:8px;border:0;gap:8px}
+#share #reminder-help{display:grid;place-items:center}
+#share #reminders .shortcut-add{padding:4px}
+@media(max-width:1024px),(display-mode:standalone),(pointer:coarse){html dialog#share.export-dialog #print-list{display:none!important}}
+#main.shopping #sources{background:var(--cream);padding:10px 15px;border-radius:18px;margin:16px 0 24px}
+#main.shopping #sources summary{min-height:44px}
+#main.shopping #groceries{margin-top:12px}
+#main.shopping .cart-split{margin-bottom:18px}

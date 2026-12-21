@@ -1,6 +1,6 @@
 import {slideTabs,gallery,heading,featured} from './collections.js?v=booknext1';
 import { openCalendar } from './recipe-calendar.js';
-import { duration, minutes } from './prep.js';
+import { duration, minutes, shortDescription } from './prep.js';
 import { setupMealPicker, setupRandomRecipe } from './meal-picker.js?v=discover3';
 import { icon } from './ink.js?v=tiles1';
 import { cookingMode } from './cooking.js?v=meal1';
@@ -44,9 +44,9 @@ function card(recipe) {
       <span class="card-category">${escape(recipe.category)}</span>
       <h3 class="card-title">${escape(recipe.name)}</h3>
       ${byline(recipe)}${notice(recipe)}
-      ${recipe.summary ? `<p class="card-summary">${escape(recipe.summary)}</p>` : ''}
+      ${shortDescription(recipe) ? `<p class="card-summary">${escape(shortDescription(recipe))}</p>` : ''}
       ${recipe.incomplete ? '<span class="card-status">Fiche incomplète</span>' : recipe.review ? '<span class="card-status">À vérifier</span>' : ''}
-      <div class="card-metadata"><span title="Temps de préparation estimé, hors cuisson et repos">${duration(minutes(recipe))}</span>${budgetBadge(recipe)}</div>
+      <div class="card-metadata"><span title="Temps total estimé, cuisson et repos inclus">${duration(minutes(recipe))}</span>${budgetBadge(recipe)}</div>
     </div>
   </a>`;
 }

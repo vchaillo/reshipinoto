@@ -44,10 +44,10 @@
   <link rel="stylesheet" href="assets/css/book.css?v=offline1">
   <link rel="stylesheet" href="assets/css/exports.css?v=night1">
   <link rel="stylesheet" href="assets/css/planner.css?v=week2" data-pages="menu" media="not all">
-  <link rel="stylesheet" href="assets/css/experience.css?v=discover3">
-  <script type="importmap">{"imports":{"./assets/js/account.js?v=flow1":"./assets/js/account.js?v=polish1","./assets/js/dialogs.js":"./assets/js/dialogs.js?v=polish1"}}</script>
+  <link rel="stylesheet" href="assets/css/experience.css?v=elapsed1">
+  <script type="importmap">{"imports":{"./assets/js/account.js?v=flow1":"./assets/js/account.js?v=polish1","./assets/js/dialogs.js":"./assets/js/dialogs.js?v=polish1","./assets/js/prep.js":"./assets/js/prep.js?v=elapsed1","./assets/js/recipe-calendar.js":"./assets/js/recipe-calendar.js?v=elapsed1","./assets/js/meal-picker.js":"./assets/js/meal-picker.js?v=elapsed1","./assets/js/meal-picker.js?v=discover3":"./assets/js/meal-picker.js?v=elapsed1","./assets/js/recipe-view.js":"./assets/js/recipe-view.js?v=elapsed1","./assets/js/recipe-view.js?v=rice1":"./assets/js/recipe-view.js?v=elapsed1","./assets/js/recipe-view.js?v=spa1":"./assets/js/recipe-view.js?v=elapsed1","./assets/js/recipe-view.js?v=ink1":"./assets/js/recipe-view.js?v=elapsed1","./assets/js/recipe-view.js?v=flow1":"./assets/js/recipe-view.js?v=elapsed1","./assets/js/recipe-view.js?v=author1":"./assets/js/recipe-view.js?v=elapsed1","./assets/js/studio.js":"./assets/js/studio.js?v=elapsed1","./assets/js/studio.js?v=discover3":"./assets/js/studio.js?v=elapsed1","./assets/js/studio.js?v=polish1":"./assets/js/studio.js?v=elapsed1"}}</script>
   <link rel="modulepreload" href="assets/js/account.js?v=polish1">
-  <script type="module" src="assets/js/router.js?v=discover3"></script>
+  <script type="module" src="assets/js/router.js?v=elapsed1"></script>
 </head>
 <body>
   <div id="launch-screen" role="status" aria-label="Chargement de Reshipinoto">
@@ -192,7 +192,7 @@
                 <label>Budget<select class="filter" id="price-filter" aria-label="Budget par personne ou pièce">
               <option value="">Tous les budgets</option><option value="1">€ · Moins de 2 €</option><option value="2">€€ · 2 à moins de 4 €</option><option value="3">€€€ · 4 € et plus</option>
             </select></label>
-                <label>Préparation<select class="filter" id="prep-filter" aria-label="Temps de préparation">
+                <label>Temps total<select class="filter" id="prep-filter" aria-label="Temps de préparation">
               <option value="">Toutes durées</option><option value="15">15 min max.</option>
               <option value="30">30 min max.</option><option value="45">45 min max.</option>
               <option value="long">Plus de 45 min</option>
@@ -228,29 +228,26 @@
         <label><input type="checkbox" id="meal-season"><span class="meal-option-icon" data-meal-icon="season"></span><span>De saison</span><i></i></label>
         <label><input type="checkbox" id="meal-cheap"><span class="meal-option-icon" data-meal-icon="coin"></span><span>Petit budget</span><i></i></label>
       </div>
-      <label class="prep-limit">Temps de préparation
-        <select id="meal-time" class="filter">
-          <option value="">Sans limite</option><option value="15">15 min max.</option>
-          <option value="30">30 min max.</option><option value="45">45 min max.</option>
-          <option value="60">1 h max.</option><option value="90">1 h 30 max.</option>
-        </select>
-      </label>
+      <div class="meal-time-label">Temps total maximum</div>
+      <div class="meal-time-chips" role="group" aria-label="Temps total maximum">
+        <button data-meal-time="" aria-pressed="true">Sans limite</button><button data-meal-time="15" aria-pressed="false">15 min</button><button data-meal-time="30" aria-pressed="false">30 min</button><button data-meal-time="60" aria-pressed="false">1 h</button>
+      </div>
+      <select id="meal-time" hidden><option value="">Sans limite</option><option value="15">15 min max.</option><option value="30">30 min max.</option><option value="60">1 h max.</option></select>
       <button class="primary-button" id="meal-generate">Composer mon repas</button>
     </section>
     <section id="meal-result" class="meal-step" hidden>
-      <div class="meal-result-top"><button id="meal-back" type="button" class="filter">Précédent</button><div id="meal-criteria"></div></div>
-      <p class="prep-note" id="meal-total" role="status">Hors cuisson et repos</p>
+      <div class="meal-result-top"><div id="meal-criteria"></div></div>
+      <p class="prep-note" id="meal-total" role="status">Temps total</p>
       <p class="fine" id="meal-hint"></p>
       <div id="meal-courses"></div>
       <p role="status" id="meal-feedback"></p>
-      <div class="meal-actions-row"><button class="primary-button" id="meal-again">Un autre repas</button><button id="meal-send" class="filter" aria-label="Partager le repas" title="Partager le repas"></button></div>
+      <div class="meal-actions-row"><button id="meal-back" type="button" class="filter" aria-label="Précédent"></button><button class="primary-button" id="meal-again">Un autre repas</button><button id="meal-send" class="filter" aria-label="Partager le repas" title="Partager le repas"></button></div><button id="meal-save" class="primary-button" hidden>Enregistrer le repas</button><button id="meal-manual" class="filter" hidden>Choisir manuellement</button>
     </section>
   </dialog>
   <dialog id="random-recipe" class="always-sheet" aria-labelledby="random-heading">
     <header><h2 id="random-heading">Une recette au hasard</h2><button id="random-close" aria-label="Fermer"></button></header>
-    <div id="random-reel" aria-hidden="true" hidden></div>
     <div id="random-result" aria-live="polite"></div>
-    <div class="random-actions"><button id="random-again" class="filter">Relancer</button><a id="random-open" class="primary-button" hidden>Voir la recette</a></div>
+    <div class="random-actions"><button id="random-again" class="primary-button">Relancer</button></div>
   </dialog>
   <dialog id="definition" aria-labelledby="word-title">
     <form method="dialog"><button aria-label="Fermer" autofocus><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M5 6q7 5 14 13M6 19Q13 10 19 5"/></svg></button></form>
@@ -309,14 +306,14 @@
 <main id="main" class="shell book planner">
 
     <h1 class="page-title">Mon menu</h1>
-    <div class="weekbar"><button id="previous" aria-label="Semaine précédente"><svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button><strong id="dates"></strong><button id="next" aria-label="Semaine suivante"><svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button></div>
+    <div class="weekbar"><button id="previous" aria-label="Mois précédent"><svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button><strong id="dates"></strong><button id="next" aria-label="Mois suivant"><svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button></div>
     <div class="week-tools">
-      <button id="today">Cette semaine</button>
-      <button id="generate" aria-label="Composer ma semaine" disabled>Composer</button>
-      <button id="week-cart" aria-label="Ajouter la semaine au panier" disabled>Au panier</button>
+      <button id="today">Aujourd’hui</button>
+      <button id="generate" aria-label="Composer ma semaine" disabled>Composer la semaine</button>
+      <button id="week-cart" aria-label="Ajouter la semaine au panier" disabled>Ajouter au panier</button>
     </div>
     <p id="storage" class="fine"></p>
-    <div class="quick-facts menu-metrics">
+    <div class="quick-facts menu-metrics" hidden>
       <button id="budget-toggle" aria-expanded="false" aria-controls="budget-panel">Budget<strong id="total-price">—</strong></button>
       <button id="score-toggle" aria-expanded="false" aria-controls="score-panel">Nutrition<strong id="week-score">— / 3</strong></button>
     <div id="budget-panel" hidden>
@@ -334,12 +331,12 @@
     <p id="pending-recipe"></p>
     <div class="view-row">
       <strong id="week-count" aria-live="polite"></strong>
-      <div class="week-mode" role="group" aria-label="Affichage de la semaine">
+      <div class="week-mode" hidden role="group" aria-label="Affichage de la semaine">
         <label><input type="radio" name="week-mode" id="compact-view" checked>Compact</label>
         <label><input type="radio" name="week-mode" id="detail-view">Détails</label>
       </div>
     </div>
-    <div class="week-columns"><span>Jour</span><span>Déjeuner</span><span>Dîner</span></div>
+    <div class="week-columns" hidden><span>Jour</span><span>Déjeuner</span><span>Dîner</span></div>
     <div id="days">Chargement du carnet…</div>
   </main>
   
@@ -355,7 +352,7 @@
         <option value="60">1 h max.</option><option value="90">1 h 30 max.</option>
       </select>
     </label>
-    <p class="prep-note">Temps actif estimé, hors cuisson et repos.</p>
+    <p class="prep-note">Temps total estimé, cuisson et repos inclus.</p>
     <div id="single-courses"></div>
     <p id="single-info" role="status"></p>
     <p class="fine" id="single-note"></p>
@@ -373,7 +370,7 @@
         <option value="60">1 h max.</option><option value="90">1 h 30 max.</option>
       </select>
     </label>
-    <p class="prep-note">Temps actif estimé, hors cuisson et repos.</p>
+    <p class="prep-note">Temps total estimé, cuisson et repos inclus.</p>
     <label><input id="replace-week" type="checkbox"> Remplacer les repas déjà prévus sur ces créneaux</label>
     <p class="fine">Chaque proposition réunit les trois familles du carnet. Les exemples complètent les recettes disponibles.</p>
     <p id="proposal-count" role="status"></p><div id="proposal"></div>
@@ -439,10 +436,9 @@
       <div class="export-actions">
         <button id="native" data-glyph="share" aria-label="Partager" title="Partager">Partager</button>
         <button id="copy" data-glyph="copy" aria-label="Copier" title="Copier">Copier</button>
-        <button id="print-list" data-glyph="printer" aria-label="Imprimer" title="Imprimer">Imprimer</button>
+        <button id="print-list" data-glyph="printer" aria-label="Imprimer" title="Imprimer">Imprimer</button><a id="run-reminders" data-glyph="check" aria-label="Rappels Apple" title="Rappels Apple">Rappels Apple</a>
       </div>
       <div id="reminders">
-        <a class="filter" id="run-reminders">Rappels Apple</a>
         <button id="reminder-help" aria-label="Configurer Rappels Apple" aria-expanded="false" aria-controls="shortcut-help">?</button>
         <a class="shortcut-add" href="https://www.icloud.com/shortcuts/f0008e4fff8045d792056f3ad00fbeea" target="_blank" rel="noopener noreferrer">Installer le raccourci ↗</a>
       </div>
@@ -602,7 +598,7 @@
 <label class="privacy-field"><input type="checkbox" id="private-recipe"> Recette privée <small>Exclue du carnet public</small></label>
 <label class="chef-field">Chef<input id="chef" list="chef-names" maxlength="80" placeholder="Maman, Paul Bocuse…"></label>
 <textarea id="summary" class="hero-intro" rows="1" placeholder="Ajouter une description…" aria-label="Description"></textarea>
-<label class="prep-field">Préparation <input type="number" id="prepMinutes" min="1" max="1440" placeholder="Auto"> min · hors cuisson et repos</label>
+<label class="prep-field">Temps actif <input type="number" id="prepMinutes" min="1" max="1440" placeholder="Auto"> min · hors cuisson et repos</label>
 <label class="portions"><input id="servings" type="number" min="1" max="100" placeholder="—"> personnes</label>
 </div>
 <div class="picture"><img id="photo" hidden alt="Aperçu de la recette"><label>＋ Photo<input type="file" id="upload" accept="image/*"></label><button type="button" id="remove-photo" hidden>Retirer</button></div>

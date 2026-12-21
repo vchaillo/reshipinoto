@@ -1,3 +1,4 @@
+import { prepareSheet,dismissSheet } from './dialogs.js';
 import { icon } from './ink.js?v=date1';
 import * as planner from './account.js?v=flow1';
 
@@ -16,6 +17,7 @@ export function slotFor(date,period){
 export function openCalendar(trigger,recipe,signal){
   const dialog=document.createElement('dialog');
   dialog.id='recipe-calendar';
+  prepareSheet(dialog).classList.add('always-sheet');
   dialog.setAttribute('aria-labelledby','calendar-title');
   dialog.innerHTML=`
     <div class="calendar-heading"><h2 id="calendar-title">Ajouter au menu</h2>
@@ -68,7 +70,7 @@ export function openCalendar(trigger,recipe,signal){
     if(!button||busy)return;
     const data=button.dataset;
     status.textContent='';
-    if('close' in data)return dialog.close();
+    if('close' in data)return dismissSheet(dialog);
     if(data.shift){
       month=new Date(month.getFullYear(),month.getMonth()+Number(data.shift),1,12);
       selected=month;
@@ -95,7 +97,7 @@ export function openCalendar(trigger,recipe,signal){
           link.href='menu/?date='+dayKey(selected);
           link.hidden=false;
         }
-        dialog.close();
+        dismissSheet(dialog);
         return;
       }catch{
         status.textContent='Enregistrement impossible. Vérifie ta connexion et réessaie.';
@@ -108,7 +110,7 @@ export function openCalendar(trigger,recipe,signal){
   const close=()=>dialog.close();
   signal.addEventListener('abort',close,{once:true});
   window.addEventListener('plan-update',refresh);
-  dialog.oncancel=event=>{if(busy)event.preventDefault();};
+  dialog.oncancel=event=>{event.preventDefault();if(!busy)dismissSheet(dialog);};
   dialog.onclose=()=>{
     signal.removeEventListener('abort',close);
     window.removeEventListener('plan-update',refresh);
@@ -118,3 +120,4 @@ export function openCalendar(trigger,recipe,signal){
   draw();
   dialog.showModal();
 }
+

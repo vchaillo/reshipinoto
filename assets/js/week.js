@@ -1,3 +1,6 @@
+import { setupMealPicker } from './meal-picker.js?v=elapsed1';
+import { prepareSheet,dismissSheet } from './dialogs.js';
+import { slotFor } from './recipe-calendar.js?v=elapsed1';
 import { icon } from './ink.js';
 import { minutes, duration, mealMinutes, prepTag } from './prep.js';
 import { dietFilter,preferredDiet } from './diet.js?v=book2';
@@ -23,6 +26,7 @@ const periods = ['Déjeuner','Dîner'];
 
 const requestedDate=new URLSearchParams(location.search).get('date');
 const initialDate=/^\d{4}-\d{2}-\d{2}$/.test(requestedDate)?new Date(requestedDate+'T12:00:00'):new Date();
+let selected=Number.isNaN(initialDate.getTime())?new Date():initialDate;
 let start=monday(Number.isNaN(initialDate.getTime())?new Date():initialDate), slots, active, draft, pending;
 const key = () => 'reshipinoto.week.'+format(start,{year:'numeric',month:'2-digit',day:'2-digit'});
 const storageError = () => el('storage').textContent = 'Stockage indisponible. Les changements seront perdus en fermant cette page.';
@@ -33,12 +37,20 @@ async function init() {
   const preferred=preferredDiet(account,profile,el('veg-week'),el('single-veg'));
   el('veg-week').value=preferred;
   const lookup = new Map(recipes.map(r => [r.id,r]));
-  const prep=ids=>'Prépa ≈ '+duration(mealMinutes(ids,lookup));
-  const titleOf = id => lookup.get(id)?.name ?? sides[id][0];
+  const prep=ids=>'Temps total ≈ '+duration(mealMinutes(ids,lookup));
+  const titleOf = id => lookup.get(id)?.name ?? sides[id]?.[0] ?? id;
   const accepts=dietFilter(recipes,id=>extras[id]?.[1]||sideAmounts[id]||[],{...account.food,base:profile.diet});
   const conflict=id=>lookup.has(id)?warning(lookup.get(id),profile):conflicts(extras[id]?.[1]||sideAmounts[id]||[],profile);
   const flag=id=>conflict(id)?'<small class="food-warning">⚠ '+escape(conflict(id))+'</small>':'';
   const name = id => escape(titleOf(id));
+  const pickerDialog=document.getElementById('view-home').content.querySelector('#meal-picker').cloneNode(true);
+  el('main').after(pickerDialog);
+  const picker=setupMealPicker(recipes,accepts,preferred,profile);
+  for(const id of ['generator','compose','serving-dialog']){
+    const sheet=prepareSheet(el(id));sheet.classList.add('always-sheet');
+    const form=sheet.querySelector('form[method=dialog]');
+    if(form)form.onsubmit=event=>{event.preventDefault();dismissSheet(sheet);};
+  }
   let assignments, draftCourses, orderSlot=null;
   const weekId=()=> 'week-'+format(start,{year:'numeric',month:'2-digit',day:'2-digit'}).split('/').reverse().join('-');
   function persistWeek(){
@@ -98,7 +110,7 @@ async function init() {
   }
   function draw() {
     const end = shift(start,6);
-    el('dates').textContent = format(start,{day:'numeric',month:'short'})+' au '+format(end,{day:'numeric',month:'long',year:'numeric'});
+    el('dates').textContent = format(selected,{month:'long',year:'numeric'});
     const w = week(slots);
     const budget = w.count ? price(slots) : '';
     el('week-budget').textContent = budget || 'Budget à estimer';
@@ -111,26 +123,27 @@ async function init() {
     el('summary').innerHTML = `<div><strong>${average}</strong><br>Indice de la semaine · ${w.count}/14 repas</div>
       <div>${Object.entries(families).map(([k,label]) => `<div class="meter">${label}<progress value="${w.totals[k]}" max="${w.count||1}"></progress>${w.totals[k]}/${w.count||'–'}</div>`).join('')}</div>
       <div class="full">${pending ? 'Choisis un repas pour ajouter '+name(pending)+'.' : w.count ? `Repas avec légumes secs · ${w.legumes} &nbsp; / &nbsp; Poisson · ${w.fish} &nbsp; / &nbsp; Charcuterie · ${w.processed}` : 'Choisis un créneau pour composer ton premier repas.'}</div>`;
-    el('days').innerHTML = Array.from({length:7},(_,i) => {
-      const day = dayName(shift(start,i));
-      const date=shift(start,i);
-      const current=date.toDateString()===new Date().toDateString();
-      return `<section class="day${current?' current-day':''}"><h2><span>${day}</span><b>${day.slice(0,3)}<em>${date.getDate()}</em></b></h2>${periods.map((title,j) => {
-        const index = i*2+j, ids = slots[index];
-        const main=groupsAt(index).find(group=>group.title==='Plat')?.ids[0] || ids[0];
-        const compact=main ? name(main) : '+';
-        const extra=ids.length>1 ? '<sup>+'+(ids.length-1)+'</sup>' : '';
-        return `<div class="slot"><button data-slot="${index}" aria-label="${title} · ${day}" aria-description="${ids.map(name).join(', ').replaceAll('"','&quot;')}"><b class="short-meal"><span>${compact}</span>${extra}</b><b class="period">${title}</b><span>${ids.length ? meal(ids).score+'/3 · Modifier' : '＋ Ajouter'}</span></button>
-          <button data-single="${index}" aria-label="Composer · ${title} · ${day}">Composer</button>
-          ${groupsAt(index).map(({title,ids})=>`<div class="course"><h3>${title}</h3>${ids.map(id => lookup.has(id) ? `<a href="./#recette/${encodeURIComponent(id)}">${lookup.get(id).noPhoto?'':'<img loading="lazy" alt="" src="'+escape(lookup.get(id).photo||'assets/images/'+id+'.webp')+'">'}${name(id)}${flag(id)}</a>` : extras[id] ? `<details class="example"><summary>${name(id)} · Exemple</summary><p>${extras[id][1].join(', ')} par personne. ${extras[id][2]}</p></details>` : `<p>+ ${name(id)}</p>`).join('')}</div>`).join('')}
-          ${ids.length ? `<div class="estimate">${price([ids])} · ${prep(ids)}</div><small>${hint(ids)}</small>
-            <div class="meal-actions">
-              <button data-share="${index}" aria-label="Partager le repas · ${title} · ${day}">Partager ↗</button>
-              <button data-buy="${index}" aria-label="Ajouter au panier · ${title} · ${day}">＋ Panier</button>
-            </div>` : ''}</div>`;
-      }).join('')}</section>`;
+    const month=new Date(selected.getFullYear(),selected.getMonth(),1,12);
+    const count=new Date(selected.getFullYear(),selected.getMonth()+1,0).getDate();
+    const first=(month.getDay()+6)%7;
+    const dateKey=date=>[date.getFullYear(),String(date.getMonth()+1).padStart(2,'0'),String(date.getDate()).padStart(2,'0')].join('-');
+    const dateButtons=Array.from({length:count},(_,i)=>{
+      const date=shift(month,i);
+      const {week,index}=slotFor(date,0);
+      const state=week===weekId()?{slots}:readPlan(week);
+      const planned=state?.slots?.[index]?.length||state?.slots?.[index+1]?.length;
+      return `<button data-date="${i+1}" ${i===0?'style="grid-column:'+(first+1)+'"':''} aria-label="${dayName(date)}" aria-pressed="${dateKey(date)===dateKey(selected)}" ${date.toDateString()===new Date().toDateString()?'aria-current="date"':''} class="${planned?'planned':''}">${i+1}</button>`;
     }).join('');
+    const dayIndex=(selected.getDay()+6)%7;
+    el('days').innerHTML=`<div class="calendar-days menu-calendar" aria-label="Calendrier du menu">${['Lu','Ma','Me','Je','Ve','Sa','Di'].map(x=>'<span>'+x+'</span>').join('')}${dateButtons}</div>
+      <section class="selected-day"><h2>${format(selected,{weekday:'long',day:'numeric',month:'long'})}</h2><div class="menu-periods">${periods.map((title,j)=>{
+        const index=dayIndex*2+j,ids=slots[index];
+        return `<article class="menu-period"><button class="menu-period-heading" data-slot="${index}" aria-label="${title} · ${dayName(selected)}">${icon(j?'moon':'sun')}<strong>${title}</strong><span>${ids.length?'Modifier':'＋'}</span></button>
+        ${ids.length?groupsAt(index).map(({title,ids})=>`<div class="planned-course"><small>${title}</small>${ids.map(id=>lookup.has(id)?`<a href="./#recette/${encodeURIComponent(id)}">${lookup.get(id).noPhoto?'':'<img loading="lazy" alt="" src="'+escape(lookup.get(id).photo||'assets/images/'+id+'.webp')+'">'}<span>${name(id)}${flag(id)}</span></a>`:`<p>${name(id)}</p>`).join('')}</div>`).join(''):`<button class="empty-meal" data-slot="${index}">＋ Composer un repas</button>`}
+        ${ids.length?`<div class="menu-period-actions"><button data-share="${index}" aria-label="Partager le repas">${icon('share')}</button><button data-buy="${index}" aria-label="Ajouter ce repas au panier">${icon('panier/')}</button></div>`:''}</article>`;
+      }).join('')}</div></section>`;
   }
+
   function choice(id) {
     return `<label><input type="checkbox" value="${encodeURIComponent(id)}" ${draft.has(id)?'checked':''}><span>${name(id)}${flag(id)}</span></label>`;
   }
@@ -209,26 +222,28 @@ async function init() {
     el('single').close();
     storeWeek();
   };
-  el('days').onclick = e => {
-    const button = e.target.closest('[data-slot],[data-single],[data-share],[data-buy]');
-    if (!button) return;
-    if(button.dataset.single!==undefined)return single(Number(button.dataset.single));
+  function manual(index){
+    active=index;
+    draftCourses={...assignments[active]};
+    draft=new Set(slots[active]);
+    if(pending)draft.add(pending);
+    el('slot-title').textContent=labelOf(index);
+    el('find').value='';
+    preview();choices();el('choices').scrollTop=0;el('compose').showModal();
+  }
+  el('days').onclick=e=>{
+    const button=e.target.closest('[data-date],[data-slot],[data-share],[data-buy]');
+    if(!button)return;
+    if(button.dataset.date){selected=new Date(selected.getFullYear(),selected.getMonth(),Number(button.dataset.date),12);start=monday(selected);load();return;}
     if(button.dataset.share!==undefined){
       const i=Number(button.dataset.share);
-      openMenu(periods[i%2],dateOf(i),groupsAt(i).map(({title,ids})=>({title,names:ids.map(titleOf)})));
-      return;
+      openMenu(periods[i%2],dateOf(i),groupsAt(i).map(({title,ids})=>({title,names:ids.map(titleOf)})));return;
     }
     if(button.dataset.buy!==undefined)return order(Number(button.dataset.buy));
-    active = Number(button.dataset.slot);
-    draftCourses={...assignments[active]};
-    draft = new Set(slots[active]);
-    if (pending) draft.add(pending);
-    el('slot-title').textContent = button.getAttribute('aria-label');
-    el('find').value = '';
-    preview();
-    choices();
-    el('choices').scrollTop = 0;
-    el('compose').showModal();
+    const i=Number(button.dataset.slot);
+    if(pending||slots[i].some(id=>!lookup.has(id))||new Set(slots[i].map(id=>lookup.get(id)?.category)).size!==slots[i].length)return manual(i);
+    picker.open({title:periods[i%2]+' · '+dayName(selected),month:selected.getMonth()+1,initial:slots[i],onManual:()=>manual(i),
+      onSave:ids=>{slots[i]=ids;assignments[i]={};storeWeek();}});
   };
   el('compose').onchange = ({target}) => {
     if(target.dataset?.course){
@@ -273,7 +288,7 @@ async function init() {
   el('confirm-week').onclick=()=>{
     for(const i of suggestion.indices)assignments[i]={};
     slots=suggestion.next;
-    el('generator').close();
+    dismissSheet(el('generator'));
     storeWeek();
   };
   el('week-cart').onclick=()=>order(null);
@@ -309,19 +324,20 @@ async function init() {
     assignments[active]=Object.fromEntries([...draft].filter(id=>courses.includes(draftCourses[id])).map(id=>[id,draftCourses[id]]));
     if (pending) history.replaceState(null,'',location.pathname);
     pending = null;
-    el('compose').close();
+    dismissSheet(el('compose'));
     storeWeek();
     el('days').querySelector('[data-slot="'+active+'"]').focus({preventScroll:true});
   };
-  window.addEventListener('plan-update',event=>{if(event.detail===weekId())load();},{signal});
+  window.addEventListener('plan-update',event=>{if(event.detail===weekId())load();else draw();},{signal});
   // Animate only explicit week navigation, not background plan updates.
   let weekMotion = [];
   function changeWeek(target, arrow) {
-    const direction = Math.sign(target.getTime() - start.getTime());
+    const direction = Math.sign(target.getTime() - selected.getTime());
     if (!direction) return;
     weekMotion.forEach(animation => animation.cancel());
     weekMotion = [];
-    start = target;
+    selected = target;
+    start = monday(selected);
     load();
     if (!window.matchMedia?.('(prefers-reduced-motion: no-preference)')?.matches) return;
     const timing = {duration:320,easing:'cubic-bezier(.22,.75,.22,1)'};
@@ -338,15 +354,10 @@ async function init() {
     ],{duration:240,easing:'ease-out'}));
   }
   signal.addEventListener('abort',()=>weekMotion.forEach(animation=>animation.cancel()),{once:true});
-  el('previous').onclick = () => changeWeek(shift(start,-7),el('previous'));
-  el('next').onclick = () => changeWeek(shift(start,7),el('next'));
-  el('today').onclick = () => changeWeek(monday(new Date()));
+  el('previous').onclick = () => changeWeek(new Date(selected.getFullYear(),selected.getMonth()-1,1,12),el('previous'));
+  el('next').onclick = () => changeWeek(new Date(selected.getFullYear(),selected.getMonth()+1,1,12),el('next'));
+  el('today').onclick = () => changeWeek(new Date());
   load();
-  if(requestedDate&&Number.isFinite(initialDate.getTime())){
-    const day=el('days').children[(initialDate.getDay()+6)%7];
-    day?.classList.add('scheduled-day');
-    day?.scrollIntoView({block:'center'});
-  }
   el('generate').disabled=false;
 }
 await init().catch(() => { if(signal.aborted)return; el('days').textContent = 'Impossible de charger le carnet. Recharge la page.'; });

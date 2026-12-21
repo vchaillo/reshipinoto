@@ -1,5 +1,5 @@
 import {relatedTechniques} from './recipe-techniques.js';
-import { minutes, duration } from './prep.js';
+import { minutes, duration, timeBreakdown, shortDescription } from './prep.js';
 import { icon } from './ink.js?v=tiles1';
 import { allergens } from './allergens.js';
 import { nutrition, nutritionLabel } from './nutrition.js?v=tiles1';
@@ -87,9 +87,10 @@ function quickFacts(recipe,count){
   const cost=budget(recipe);
   const cooking=(recipe.sections.Cuisson||[]).map(line=>escape(line.text)).join(' ');
   const info=nutritionLabel(recipe);
+  const t=timeBreakdown(recipe);
   const items=[
-    ['time','clock','Préparation',duration(minutes(recipe)),
-      '<div class="time-row"><strong>Temps actif</strong><b>≈ '+duration(minutes(recipe))+'</b></div><p>Hors cuisson et repos.</p>'+(cooking?'<h3>Cuisson et repos</h3><p>'+cooking+'</p>':'')],
+    ['time','clock','Temps total',duration(t.total),
+      [['Temps actif',t.active],['Cuisson',t.cooking],['Repos',t.rest],['Temps total estimé',t.total]].map(([label,n])=>'<div class="time-row"><strong>'+label+'</strong><b>'+duration(n)+'</b></div>').join('')+'<p>Durées estimées, incluant la cuisson et les temps d’attente.</p>'+(cooking?'<h3>Cuisson et repos</h3><p>'+cooking+'</p>':'')],
     ['budget','coin','Budget',cost?euros(cost.amount)+' / '+escape(cost.unit):'—',breakdown(recipe,count,true)],
     ['nutrition','leaf','Nutrition',info.replace(' ajoutés',' sucre ajouté'),nutrition(recipe,false)||'Repères indisponibles.']
   ];
@@ -134,8 +135,8 @@ export function renderRecipe(recipe, {member=false, printing=false, showPrice=fa
           <h1 tabindex="-1">${escape(recipe.name)}</h1>
           ${author&&!printing?`<p class="recipe-author">Recette créée par <strong>${escape(author)}</strong></p>`:''}
           ${byline(recipe,!recipe.managed && !printing && !preview && !recipe.local)}
-          ${recipe.summary ? `<p class="hero-intro">${escape(recipe.summary)}</p>` : ''}
-          ${printing||recipe.local?`<p class="prep-detail">Préparation ≈ ${duration(minutes(recipe))} <small>hors cuisson et repos</small></p>` : ''}
+          ${shortDescription(recipe) ? `<p class="hero-intro">${escape(shortDescription(recipe))}</p>` : ''}
+          ${printing||recipe.local?`<p class="prep-detail">Temps total ≈ ${duration(minutes(recipe))} <small>cuisson et repos inclus</small></p>` : ''}
           ${printing ? portions : ''}${review}
           </div>
           <div class="recipe-info">
