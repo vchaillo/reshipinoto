@@ -1,3 +1,4 @@
+import {award} from './awards.js';
 import {recipeCreator} from './import-demo.js?v=compose1';
 import {readOnly} from './offline.js';
 import {slideTabs,gallery,heading,editGroup,actions} from './collections.js?v=offline1';
@@ -233,6 +234,7 @@ export async function studio(notebook,signal,navigate){
   }
   async function save(record,remove=false){
     await writeRecipe(record,remove);
+    if(!remove&&!isDraft(record)&&record.id.startsWith('recipe-'))award('author');
     if(signal.aborted)return;
     if(!notebook){
       navigate('carnet/?status='+encodeURIComponent(record.status));

@@ -1,3 +1,4 @@
+import {award} from './awards.js';
 import {readOnly} from './offline.js';
 import {loadBook,updateBook,cloud} from './account.js?v=flow1';
 import {icon} from './ink.js';
@@ -48,6 +49,7 @@ export async function controls(signal,rows){
     return null;
   }
   if(signal.aborted)return null;
+  if(book.active)award('publisher');
   const host=byId('main');
   if(readOnly()){styleBook(host,book);state.hidden=true;return book;}
   const dialog=document.createElement('dialog');
@@ -116,6 +118,7 @@ export async function controls(signal,rows){
       busy=true;button.disabled=true;
       try{
         await updateBook(changes);
+        if(changes.active)award('publisher');
         if(signal.aborted)return;
         refresh();
         dialog.close();

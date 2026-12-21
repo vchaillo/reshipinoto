@@ -1,3 +1,4 @@
+import {award,badges} from './awards.js';
 import {icon} from './ink.js';
 const symbols={
   leaf:'M4 20C2 4 14 8 21 3c0 11-2 17-13 16M3 22l12-12M10 15l4 .5',
@@ -37,6 +38,7 @@ if(!user){
   return;
 }
 get('member').hidden=false;
+badges(get('profile-badges'));
 if(!cloud)get('demo-active').hidden=false;
 action('logout',disconnect);
 if(user){
@@ -99,6 +101,8 @@ if(user){
     const rows=await catalog(true);
     const publicRows=account.owner?rows:await catalog();
     if(signal.aborted)return;
+    if(rows.some(r=>mine(r)&&!isDraft(r)&&r.id.startsWith('recipe-')))award('author');
+    badges(get('profile-badges'));
     const saved=publicRows.filter(r=>profile.saved.includes(r.id));
     get('saved-count').textContent=saved.length;
     get('created-count').textContent=rows.filter(r=>mine(r)&&!isDraft(r)).length;

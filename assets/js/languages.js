@@ -77,6 +77,7 @@ Soupe froide aux poivrons et chèvre|Chilled pepper and goat cheese soup|Zuppa f
 Crostinis au bœuf et aux olives|Beef and olive crostini|Crostini con manzo e olive|Crostini de ternera y aceitunas
 Entremets chocolat noir, clémentine et noisette|Dark chocolate, clementine and hazelnut entremets|Entremets al cioccolato fondente, clementina e nocciola|Entremet de chocolate negro, clementina y avellana
 Okonomiyaki d’Osaka|Osaka okonomiyaki|Okonomiyaki di Osaka|Okonomiyaki de Osaka
+École de cuisine|Cooking school|Scuola di cucina|Escuela de cocina
 Guides|Guides|Guide|Guías
 Signaler un bug|Report a bug|Segnala un problema|Informar de un error
 Recettes|Recipes|Ricette|Recetas
