@@ -33,10 +33,8 @@ if(!user){
   if(!cloud){
     get('demo-note').hidden=false;
     get('login').textContent='Continuer sur cet appareil';
-    get('login-apple').hidden=true;
   }
-  action('login',()=>connect('google'));
-  action('login-apple',()=>connect('apple'));
+  action('login',connect);
   return;
 }
 get('member').hidden=false;
