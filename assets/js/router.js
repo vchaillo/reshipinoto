@@ -2,7 +2,7 @@ import {install,readOnly} from './offline.js';
 const root=new URL('../../',import.meta.url);
 const pages=new Map(Object.entries({
   missing:'missing',home:'app',menu:'week',panier:'shopping',connexion:'profile',profil:'profile',carnet:'ideas',importer:'ideas',
-  monde:'world',techniques:'techniques',dictionnaire:'dictionary',saisons:'seasons',nutrition:'learn',nutriments:'learn',
+  apprendre:'school',monde:'world',techniques:'techniques',dictionnaire:'dictionary',saisons:'seasons',nutrition:'learn',nutriments:'learn',
   assiette:'learn',etiquettes:'learn'
 }));
 const aliases={index:'',semaine:'menu',idees:'importer'};
