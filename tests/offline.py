@@ -326,10 +326,12 @@ with TemporaryDirectory() as work, sync_playwright() as pw:
     expect(page.locator('#season-filter')).to_have_attribute('aria-pressed','false')
     print('Dock and seasonal shortcut passed')
     page.click('#meal-idea')
+    page.wait_for_function("document.querySelector('#meal-picker').getAnimations().length===0")
     box=page.locator('#meal-picker').bounding_box()
-    assert box['x']==0 and box['width']==390 and box['y']>30 and abs(box['y']+box['height']-844)<1
+    assert box['x']==0 and box['width']==390 and box['y']>30 and abs(box['y']+box['height']-844)<1,box
     assert page.locator('#meal-picker').evaluate('el=>getComputedStyle(el).borderTopLeftRadius')=='28px'
     page.keyboard.press('Escape')
+    expect(page.locator('#meal-picker')).not_to_be_visible()
     page.emulate_media(reduced_motion='no-preference')
     for target,sign in [('last',1),('first',-1)]:
         assert page.evaluate('''([target,sign])=>{

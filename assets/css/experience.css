@@ -662,7 +662,7 @@ html[data-theme=dark] #school .school-hero small{color:var(--accent)}
 .card-copy .card-metadata span:last-child:not(:first-child){color:var(--ink);white-space:nowrap}
 #main.ideas[data-paper] .page-title,#main.public-catalog #home-title{color:var(--ink)}
 #main.ideas .topline #book-state:not([hidden]){display:flex;align-items:center;justify-content:flex-end;margin-left:auto;order:3}
-#main.ideas .topline .book-actions{order:2}
+#main.ideas .topline .book-actions{order:2;grid-template-columns:auto 44px}
 #main.ideas .topline #book-state .book-visibility{display:flex;align-items:center;gap:6px;min-height:44px;padding:0 12px;border-radius:999px;background:var(--cream);color:var(--muted);font-size:.85rem;font-weight:650;white-space:nowrap}
 #main.ideas .topline #book-state .book-visibility.live{color:var(--green,#406244);background:#6598611a}
 #main.ideas .topline #book-state i,.book-public-status i{width:8px;height:8px;border-radius:50%;background:currentColor;box-shadow:none;margin:0;flex:none}
@@ -670,9 +670,9 @@ html[data-theme=dark] #school .school-hero small{color:var(--accent)}
 .book-public-status.live{color:var(--green,#406244);background:#6598611a}
 .book-dialog .visit-book{display:flex;justify-content:space-between;align-items:center;gap:8px;text-decoration:none}
 .creator .source-submit[hidden]{display:none!important}
-@media(max-width:680px){
+@media(max-width:850px){
   #main.ideas .topline #book-state:not([hidden]){order:1}
-  #main.ideas .topline .book-actions{order:2}
+  #main.ideas .topline .book-actions{order:2;grid-template-columns:minmax(0,1fr) 44px}
 }
 
 /* Compact, matching action buttons and bottom-aligned utility sheets. */
