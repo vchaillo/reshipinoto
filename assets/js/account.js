@@ -3,7 +3,7 @@ import {readCache,saveCache,clearMember,readOnly,markOffline} from './offline.js
 import { firebaseConfig } from './firebase-config.js?v=compat1';
 import { chefFor } from './chefs.js?v=compat1';
 import { localRecipes } from './local-recipes.js?v=compat1';
-import {draftEditionId,editionTargets,editionRecord} from './draft-edition.js?v=compat1';
+import {draftEditionId,editionTargets,editionRecord,photoEditionId,editionPhoto} from './draft-edition.js?v=compat1';
 
 export const cloud=Boolean(firebaseConfig && typeof window!=='undefined' && window.document);
 const demoKey='reshipinoto.demo';
@@ -454,7 +454,7 @@ async function importDraftEdition(own){
   const registry=collectionRef();
   const existing=await api.getDocFromServer(registry);
   if(imported(existing.data()?.groups||[],draftEditionId)){draftEditionDone=true;return false;}
-  const response=await fetch('data/drafts-20261221.json?v=1');
+  const response=await fetch('data/drafts-20261221.json?v=2');
   if(!response.ok)throw Error('Draft edition unavailable');
   const items=await response.json();
   const targets=editionTargets(items,own);
@@ -473,6 +473,38 @@ async function importDraftEdition(own){
     return true;
   });
   draftEditionDone=true;
+  if(changed){groupsResource.clear();publicCatalog.clear();}
+  return changed;
+}
+// Existing drafts may already have been imported before their pictures were ready.
+let photoEditionDone=false;
+async function importDraftPhotos(own){
+  if(photoEditionDone||!account.owner||!account.user||readOnly())return false;
+  const registry=collectionRef();
+  const existing=await api.getDocFromServer(registry);
+  const existingGroups=existing.data()?.groups||[];
+  if(imported(existingGroups,photoEditionId)){photoEditionDone=true;return false;}
+  if(!imported(existingGroups,draftEditionId))return false;
+  const response=await fetch('data/drafts-20261221.json?v=2');
+  if(!response.ok)throw Error('Draft photos unavailable');
+  const items=await response.json();
+  const targets=editionTargets(items,own).filter(target=>target.row.photo&&target.row.id!=='gateau-roule-de-maman'&&target.row.name!=='Gâteau roulé de Maman');
+  const uid=account.user.uid;
+  const changed=await api.runTransaction(db,async tx=>{
+    const marker=await tx.get(registry);
+    const groups=marker.data()?.groups||[];
+    if(imported(groups,photoEditionId))return false;
+    const refs=targets.map(target=>recipeRef(target.id));
+    const docs=await Promise.all(refs.map(ref=>tx.get(ref)));
+    let updated=false;
+    for(let i=0;i<targets.length;i++){
+      const patch=editionPhoto(targets[i],docs[i].exists()?docs[i].data():null,uid);
+      if(patch){tx.update(refs[i],patch);updated=true;}
+    }
+    tx.set(registry,{groups:[...groups,{imported:photoEditionId}]});
+    return updated;
+  });
+  photoEditionDone=true;
   if(changed){groupsResource.clear();publicCatalog.clear();}
   return changed;
 }
@@ -521,6 +553,8 @@ async function readCatalog(manage){
       .catch(error=>console.warn('Catalog import deferred',error.code));
     let own=await load(api.where('ownerId','==',account.user.uid));
     if(await importDraftEdition(own).catch(error=>{console.warn('Draft edition import deferred',error.code||error.message);return false;}))
+      own=await load(api.where('ownerId','==',account.user.uid));
+    if(await importDraftPhotos(own).catch(error=>{console.warn('Draft photo import deferred',error.code||error.message);return false;}))
       own=await load(api.where('ownerId','==',account.user.uid));
 
     const external=published.filter(r=>!mine(r)&&(!releases.includes(r.id)||r.ownerId));
