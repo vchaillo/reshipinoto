@@ -616,7 +616,7 @@ function watchCartShare(token){
   if(!cloud||token===activeShare)return;
   shareStop?.();activeShare=token;sharedState=null;lastAppliedChecks=undefined;
   if(!validShare(token))return;
-  shareStop=api.onSnapshot(shareRef(token),snapshot=>{
+  shareStop=api.onSnapshot(shareRef(token),{includeMetadataChanges:true},snapshot=>{
     if(snapshot.metadata.hasPendingWrites||snapshot.metadata.fromCache||!snapshot.exists())return;
     const data=snapshot.data();sharedState=data;
     applySharedCart(data);

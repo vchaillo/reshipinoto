@@ -8,6 +8,8 @@ def check_notebooks(browser, root):
     export const profile={saved:[],diet:'all',allergies:'',intolerances:'',dislikes:''};
     export const ready=Promise.resolve(), cloud=true;
     export function readPlan(){return null}
+    export function mealScheduled(){return false}
+    export async function createCartShare(){throw Error('Not available in notebook fixture')}
     export function savePlan(){}
     export async function saveOptions(){}
     export function saveProfile(){}

@@ -466,6 +466,15 @@ with TemporaryDirectory() as work, sync_playwright() as pw:
     page.click('#copy')
     assert page.locator('#copy').evaluate("el=>el.classList.contains('copied')")
     assert page.evaluate("window.copiedBasket===window.sharedBasket.url")
+    public_url=page.evaluate("window.sharedBasket.url")
+    page.evaluate("localStorage.signedOut='1'")
+    guest=ctx.new_page()
+    guest.goto(public_url)
+    expect(guest.locator('#public-status')).to_contain_text('synchronisées')
+    expect(guest.locator('#public-lines input:checked')).to_have_count(1)
+    assert guest.locator('#public-lines input').count()>1
+    guest.close()
+    page.evaluate("localStorage.removeItem('signedOut')")
     expect(page.locator('#share textarea,#share .pending-option')).to_have_count(0)
     page.wait_for_function("document.querySelector('#share').getAnimations().length===0")
     assert abs(page.locator('#share').bounding_box()['y']+page.locator('#share').bounding_box()['height']-845)<=1
