@@ -351,14 +351,6 @@ dialog button[aria-label="Fermer"] svg{width:22px;height:22px;display:block;marg
 #main .tab-stage.sliding>.departing[hidden] {
   display:flow-root!important;position:absolute;inset:0 0 auto;pointer-events:none;
 }
-@media(max-width:1024px),(display-mode:standalone){
-  html #meal-picker[open]{
-    position:fixed;inset:0;margin:0;width:100%;height:100vh;height:100dvh;
-    max-width:none;max-height:none;box-sizing:border-box;border:0;border-radius:0;box-shadow:none;
-    padding:calc(env(safe-area-inset-top) + 14px) max(16px,env(safe-area-inset-right)) calc(env(safe-area-inset-bottom) + 14px) max(16px,env(safe-area-inset-left));
-  }
-  #meal-picker::backdrop{background:var(--paper)}
-}
 
 #dock-title{display:flex;align-items:center;gap:10px;font:700 clamp(20px,6.6vw,27px)/1.2 var(--serif)}
 #dock-title small{display:block;color:var(--accent);font:600 .76rem/1.5 "DM Sans",sans-serif;letter-spacing:.06em}
@@ -378,11 +370,11 @@ dialog button[aria-label="Fermer"] svg{width:22px;height:22px;display:block;marg
 dialog.confirmation form button,dialog .book-cta,dialog .book-danger,dialog .primary-button,dialog .action,dialog footer .filter,#editor #cancel{border-radius:999px;min-height:44px}
 #editor .editor-buttons button{height:46px;min-height:46px;padding-block:0;border-radius:999px}
 @media(max-width:1024px),(display-mode:standalone){
-  html #editor[open]{position:fixed;inset:0;width:100%;max-width:none;height:100dvh;max-height:none;box-sizing:border-box;margin:0;border:0;border-radius:0;overflow:hidden}
+  html #editor[open]{position:fixed;inset:auto 0 0;width:100%;max-width:none;height:calc(100dvh - max(36px,env(safe-area-inset-top) + 12px));max-height:calc(100dvh - max(36px,env(safe-area-inset-top) + 12px));box-sizing:border-box;margin:0;border:0;border-radius:28px 28px 0 0;overflow:hidden}
   #editor[open] #draft{height:100%;max-height:100%;padding-inline:env(safe-area-inset-left) env(safe-area-inset-right)}
-  #editor[open] .editor-header{padding-top:calc(10px + env(safe-area-inset-top))}
+  #editor[open] .editor-header{padding-top:14px}
   #editor[open] .editor-actions{padding-bottom:calc(10px + env(safe-area-inset-bottom))}
-  #editor::backdrop{background:var(--paper)}
+  #editor::backdrop{background:#19110c66;backdrop-filter:blur(5px)}
 }
 dialog.export-dialog:is(#share,#binder,#meal-share) .export-actions :is(a,button,button:first-child){
   border:0;background:transparent;color:var(--ink);border-radius:22px;gap:5px
@@ -652,14 +644,66 @@ html[data-theme=dark] #school .school-hero small{color:var(--accent)}
 
 /* Compact source toolbar. Pasted multi-line recipes keep their original text in memory. */
 .creator[open]{width:min(560px,calc(100% - 28px))}
-.creator form .source-row{display:grid;grid-template-columns:minmax(0,1fr) repeat(3,44px);gap:5px;align-items:center}
+.creator form .source-row{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:7px;align-items:center}
 .creator .source-row input{min-width:0;width:100%;height:46px;padding:0 10px;border-radius:14px;background:var(--cream);font-size:16px}
 .creator .source-row :is(.source-icon,.source-submit){width:44px;height:46px;min-height:44px;display:grid;place-items:center;padding:0;border:0;border-radius:13px;background:var(--cream);color:var(--accent);margin:0}
 .creator .source-row .source-submit{background:var(--solid,var(--accent));color:white}
 .creator .source-row .source-submit[aria-busy=true]{opacity:.65}
 .creator .photo-options:not([hidden]){display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .creator .photo-options button{min-height:44px;padding:8px;border-radius:12px;background:var(--cream);color:var(--ink);font-weight:600}
-.creator .manual-create{width:100%;min-height:46px;padding:10px;border:1px solid var(--border);border-radius:999px;color:var(--accent);font-weight:650;background:transparent}
+.creator .manual-create{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;min-height:46px;padding:10px;border:1px solid var(--border);border-radius:999px;color:var(--accent);font-weight:650;background:transparent}
 .creator output:empty,.creator [role=alert]:empty{display:none}
-@media(max-width:355px){.creator form .source-row{grid-template-columns:minmax(0,1fr) repeat(3,42px);gap:4px}.creator .source-row :is(.source-icon,.source-submit){width:42px}}
+@media(max-width:355px){.creator form .source-row{grid-template-columns:minmax(0,1fr) 42px;gap:4px}.creator .source-row :is(.source-icon,.source-submit){width:42px}}
 #main .create-sheet>button:only-of-type{grid-column:1/-1}
+
+
+/* Minimal gallery metadata and one clear notebook visibility control. */
+.card-copy .card-metadata{display:flex;align-items:center;justify-content:space-between;gap:6px;color:var(--muted);font-size:.83rem;font-weight:600;line-height:1.35;font-variant-numeric:tabular-nums}
+.card-copy .card-metadata span:last-child:not(:first-child){color:var(--ink);white-space:nowrap}
+#main.ideas[data-paper] .page-title,#main.public-catalog #home-title{color:var(--ink)}
+#main.ideas .topline #book-state:not([hidden]){display:flex;align-items:center;justify-content:flex-end;margin-left:auto;order:3}
+#main.ideas .topline .book-actions{order:2}
+#main.ideas .topline #book-state .book-visibility{display:flex;align-items:center;gap:6px;min-height:44px;padding:0 12px;border-radius:999px;background:var(--cream);color:var(--muted);font-size:.85rem;font-weight:650;white-space:nowrap}
+#main.ideas .topline #book-state .book-visibility.live{color:var(--green,#406244);background:#6598611a}
+#main.ideas .topline #book-state i,.book-public-status i{width:8px;height:8px;border-radius:50%;background:currentColor;box-shadow:none;margin:0;flex:none}
+.book-public-status{display:flex;align-items:center;gap:10px;padding:13px;border-radius:16px;background:var(--cream);color:var(--muted)}
+.book-public-status.live{color:var(--green,#406244);background:#6598611a}
+.book-dialog .visit-book{display:flex;justify-content:space-between;align-items:center;gap:8px;text-decoration:none}
+.creator .source-submit[hidden]{display:none!important}
+@media(max-width:680px){
+  #main.ideas .topline #book-state:not([hidden]){order:1}
+  #main.ideas .topline .book-actions{order:2}
+}
+
+/* Compact, matching action buttons and bottom-aligned utility sheets. */
+#main .cart-title{gap:10px}
+#main .cart-title .cart-actions{display:flex;align-items:center;gap:8px;flex:none}
+#main .cart-title .cart-actions :is(#export,#empty-cart):not([hidden]){
+  display:grid;place-items:center;flex:none;width:44px;height:44px;min-height:44px;
+  padding:0;border:1px solid var(--border);border-radius:50%;
+  color:var(--ink);background:var(--surface,var(--paper));text-decoration:none
+}
+#main .cart-title .cart-actions svg{width:24px;height:24px}
+#main .cart-title .cart-actions :is(#export,#empty-cart):is(:hover,:focus-visible){color:var(--accent);border-color:var(--accent)}
+@media(max-width:680px){
+  #main .cart-title .cart-actions :is(#export,#empty-cart):not([hidden]){background:var(--cream);color:var(--accent)}
+}
+/* These two utility sheets use the same motion on mobile and desktop. */
+html #meal-picker.always-sheet[open],html #share.always-sheet[open]{
+  position:fixed;inset:auto 0 0;margin:0 auto;width:min(100%,560px);max-width:100%;
+  max-height:calc(100dvh - max(36px,env(safe-area-inset-top) + 12px));
+  border:0;border-radius:28px 28px 0 0;box-sizing:border-box;
+  padding:18px max(18px,env(safe-area-inset-right)) calc(20px + env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left));
+  background:var(--paper);overflow:auto;overscroll-behavior:contain
+}
+html #meal-picker.always-sheet[open]{height:min(610px,calc(100dvh - max(36px,env(safe-area-inset-top) + 12px)))}
+html :is(#meal-picker,#share).always-sheet::backdrop{background:#27170f50;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+@media(max-width:680px){
+  html #meal-picker.always-sheet[open],html #share.always-sheet[open]{width:100%}
+}
+@media(prefers-reduced-motion:no-preference){
+  html dialog.always-sheet[open]:not(.sheet-leaving){animation:sheet-up .28s cubic-bezier(.2,.8,.25,1)!important}
+  html dialog.always-sheet[open]::backdrop{animation:sheet-shade .28s ease both}
+  html dialog.always-sheet.sheet-leaving[open]{animation:none!important;pointer-events:none}
+  html dialog.always-sheet.sheet-leaving[open]::backdrop{animation:sheet-shade-out .28s ease both}
+}

@@ -1,5 +1,5 @@
 import {account,ready} from './account.js?v=flow1';
-import {studio} from './studio.js?v=compose1';
+import {studio} from './studio.js?v=booknext1';
 
 export async function mount(signal,navigate){
   await ready;
@@ -15,3 +15,4 @@ export async function mount(signal,navigate){
     document.getElementById('studio-status').textContent='Carnet indisponible. Recharge la page.';
   }finally{host.removeAttribute('aria-busy');}
 }
+

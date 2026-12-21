@@ -3,13 +3,6 @@ import {catalog} from './account.js?v=flow1';
 import {budget,euros} from './budget.js';
 import {prepareSheet,dismissSheet} from './dialogs.js';
 
-const methods=[
-  ['url','Coller un lien','Adresse d’une recette','M10 14l4-4M7 12l-2 2a4 4 0 005 6l4-4M17 12l2-2a4 4 0 00-5-6l-4 4'],
-  ['camera','Prendre une photo','Livre ou fiche manuscrite','M3 7h5l2-3h4l2 3h5v13H3z M16 13a4 4 0 11-8 0 4 4 0 018 0'],
-  ['file','Choisir un fichier','Image ou texte (.txt, .md)','M5 3h9l5 5v13H5z M14 3v6h5M8 13h8m-8 4h6'],
-  ['text','Coller du texte','Ingrédients et préparation','M4 5h16M4 10h12M4 15h16M4 20h8'],
-  ['manual','Créer manuellement','Commencer avec une fiche vierge','M4 16L17 3l4 4L8 20l-5 1z M14 6l4 4']
-];
 const normalize=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
 const headings={ingredients:'ingredients',preparation:'notes',etapes:'notes',instructions:'notes',cuisson:'cooking',notes:'tips',astuces:'tips'};
 export function parseRecipe(text){
@@ -55,23 +48,17 @@ export function recipeCreator(signal,edit){
     dialog.innerHTML=`<header><h2 id="creator-title">Nouvelle recette</h2><button aria-label="Fermer">${icon('close')}</button></header>
       <form>
         <div class="source-row">
-          <input type="text" name="paste" aria-label="Lien ou texte de la recette" placeholder="Lien ou texte…" maxlength="60000" autocomplete="off">
-          <button type="button" class="source-icon" data-method="camera" aria-label="Photo" title="Photo" aria-expanded="false">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${methods[1][3]}"/></svg></button>
-          <button type="button" class="source-icon" data-method="file" aria-label="Fichier" title="Fichier">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${methods[2][3]}"/></svg></button>
-          <button class="book-cta source-submit" aria-label="Préparer la fiche" title="Préparer la fiche" disabled>${icon('next')}</button>
+          <input type="text" name="paste" aria-label="Lien ou texte de la recette (valider avec Entrée)" placeholder="Lien ou texte…" maxlength="60000" autocomplete="off" enterkeyhint="go">
+          <button type="button" class="source-icon" data-method="file" aria-label="Ajouter une photo ou un fichier" title="Ajouter une photo ou un fichier"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+          <button type="submit" class="source-submit" hidden disabled>Préparer la fiche</button>
         </div>
-        <div class="photo-options" hidden><button type="button" data-photo="gallery">Choisir une photo</button><button type="button" data-photo="camera">Prendre une photo</button></div>
-        <input hidden type="file" name="gallery" accept="image/*">
-        <input hidden type="file" name="camera" accept="image/*" capture="environment">
         <input hidden type="file" name="file" accept="image/*,.txt,.md,text/plain">
         <img hidden alt="Aperçu de la source"><output></output><p role="alert"></p>
-        <button type="button" class="manual-create" data-method="manual">Créer manuellement</button>
+        <button type="button" class="manual-create" data-method="manual"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 16L17 3l4 4L8 20l-5 1z M14 6l4 4"/></svg> Rédiger manuellement</button>
       </form>`;
     document.body.append(dialog);
     const form=dialog.querySelector('form'),choices=dialog.querySelector('.source-row'),image=form.querySelector('img');
-    const error=form.querySelector('[role=alert]'),submit=form.querySelector('.book-cta');
+    const error=form.querySelector('[role=alert]'),submit=form.querySelector('.source-submit');
     let method,objectURL,pastedText;
     function cleanup(){
       if(objectURL)URL.revokeObjectURL(objectURL);
@@ -83,23 +70,13 @@ export function recipeCreator(signal,edit){
     dialog.onclose=()=>{cleanup();signal.removeEventListener('abort',close);dialog.remove();};
     dialog.querySelector('header button').onclick=()=>dismissSheet(dialog);
     const paste=form.elements.paste,filename=form.querySelector('output');
-    const photoOptions=form.querySelector('.photo-options');
-    const photoButton=form.querySelector('[data-method=camera]');
-    function photoMenu(show){
-      photoOptions.hidden=!show;
-      photoButton.setAttribute('aria-expanded',String(show));
-    }
     form.querySelector('[data-method=manual]').onclick=()=>dismissSheet(dialog,()=>{
       if(!signal.aborted)edit({name:title||'',ingredients:ingredient||''});
     });
-    photoButton.onclick=()=>photoMenu(photoOptions.hidden);
-    photoOptions.onclick=e=>{
-      const key=e.target.closest('button')?.dataset.photo;
-      if(!key)return;
-      photoMenu(false);
-      form.elements[key].click();
+    form.querySelector('[data-method=file]').onclick=()=>{
+      form.elements.file.value='';
+      form.elements.file.click();
     };
-    form.querySelector('[data-method=file]').onclick=()=>{photoMenu(false);form.elements.file.click();};
     function updateText(){
       cleanup();filename.textContent='';error.textContent='';
       const value=(pastedText??paste.value).trim();
@@ -107,25 +84,28 @@ export function recipeCreator(signal,edit){
       submit.disabled=!value;
     }
     paste.oninput=()=>{pastedText=undefined;updateText();};
+    paste.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();if(!submit.disabled)form.requestSubmit();}};
     // A one-line control must still retain the line breaks of a pasted recipe.
     paste.onpaste=e=>{
       const text=e.clipboardData?.getData('text/plain');
-      if(!text||!/[\r\n]/.test(text))return;
+      if(!text||!(/[\r\n]/.test(text)||/^https?:\/\/\S+$/i.test(text.trim())))return;
       e.preventDefault();
       if(text.length>60000){error.textContent='Le texte dépasse 60 000 caractères.';return;}
       pastedText=text;
       paste.value=text.replace(/\s+/g,' ').trim();
       updateText();
+      if(!submit.disabled)form.requestSubmit();
     };
     form.onchange=e=>{
       const file=e.target.files?.[0];
       if(!file)return;
-      method=e.target.name;photoMenu(false);paste.value='';pastedText=undefined;
+      method=e.target.name;paste.value='';pastedText=undefined;
       cleanup();filename.textContent=file.name;error.textContent='';submit.disabled=false;
       if(file.type.startsWith('image/')){
         image.src=objectURL=URL.createObjectURL(file);
         image.hidden=false;
       }
+      form.requestSubmit();
     };
     form.onsubmit=async e=>{
       e.preventDefault();
@@ -143,8 +123,7 @@ export function recipeCreator(signal,edit){
           let text=pastedText??paste.value;
           if(method!=='text'){
             const file=form.elements[method].files[0];
-            if(file.type.startsWith('image/')){
-              await image.decode();
+            if(file.type.startsWith('image/')||/\.(?:jpe?g|png|heic|heif|webp|gif)$/i.test(file.name)){
               item={name:title||'',ingredients:ingredient||'',notice:'Image sélectionnée · La reconnaissance automatique n’est pas encore disponible. Complète la fiche à partir de ta photo.'};
             }else if(method==='file'&&/\.(txt|md)$/i.test(file.name)&&file.size<=240000)text=await file.text();
             else throw Error('Format non valide');

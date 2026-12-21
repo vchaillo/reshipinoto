@@ -1,5 +1,5 @@
 import { decorate, printOnly } from './exports.js';
-import { ask } from './dialogs.js';
+import { ask,prepareSheet,dismissSheet } from './dialogs.js';
 import { groceries } from './groceries.js';
 import { icon } from './ink.js';
 import { euros } from './budget.js?v=prices1';
@@ -238,7 +238,10 @@ function updateShare() {
   el('native').disabled=!navigator.share;
   el('native').title=navigator.share?'Partager':'Partage indisponible sur ce navigateur';
 }
-decorate(el('share'));
+const share=prepareSheet(el('share'));
+share.classList.add('always-sheet');
+decorate(share);
+share.querySelector('form[method=dialog]').onsubmit=event=>{event.preventDefault();dismissSheet(share);};
 el('print-list').onclick=()=>{
   const paper=document.createElement('section');
   const title=document.createElement('h1');

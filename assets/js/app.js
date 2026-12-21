@@ -1,7 +1,7 @@
-import {slideTabs,gallery,heading,featured} from './collections.js?v=offline1';
+import {slideTabs,gallery,heading,featured} from './collections.js?v=booknext1';
 import { openCalendar } from './recipe-calendar.js';
-import { prepTag } from './prep.js';
-import { setupMealPicker } from './meal-picker.js?v=offline1';
+import { duration, minutes } from './prep.js';
+import { setupMealPicker } from './meal-picker.js?v=booknext1';
 import { icon } from './ink.js?v=tiles1';
 import { cookingMode } from './cooking.js?v=meal1';
 import { suggest } from './missing.js';
@@ -15,11 +15,11 @@ import { chefFor, setChef } from './chefs.js?v=flow1';
 import { catalog,account,ready,mine,profile,saveProfile,privateRecipe,readBook,siteGroups } from './account.js?v=flow1';
 import { warning } from './preferences.js';
 import { renderRecipe, section, cover, escape, byline } from './recipe-view.js?v=author1';
-import { priceTag, breakdown } from './budget.js?v=date1';
+import { budget, breakdown } from './budget.js?v=date1';
 import { setupPrinting } from "./printing.js?v=export1";
 import { dictionary } from './glossary.js?v=flow1';
 
-export async function mount(signal,navigate,token=null) {
+export async function mount(signal,navigate,token=null,ownReader=false) {
 function notice(recipe){
   const found=warning(recipe,profile);
   return found?'<span class="food-warning">⚠ '+escape(found)+'</span>':'';
@@ -27,6 +27,7 @@ function notice(recipe){
 
 
 const home = document.querySelector('#home');
+if(ownReader)home.hidden=true;
 const detail = document.querySelector('#recipe');
 const search = document.querySelector('#search');
 const grid = document.querySelector('#recipe-grid');
@@ -36,15 +37,16 @@ const empty = document.querySelector('#empty');
 const normalize = (value) => value.toLocaleLowerCase('fr')
   .replaceAll('œ', 'oe').normalize('NFD').replace(/\p{Diacritic}/gu, '');
 
+const compactPrice=new Intl.NumberFormat('fr-FR',{style:'currency',currency:'EUR',minimumFractionDigits:0,maximumFractionDigits:2});
 function card(recipe) {
+  const cost=budget(recipe);
   return `<a class="recipe-card" href="#recette/${escape(recipe.id)}">
     <div class="card-photo">${cover(recipe, true)}</div>
     <div class="card-copy">
       <span class="card-category">${escape(recipe.category)}</span>
       <h3 class="card-title">${escape(recipe.name)}</h3>
       ${byline(recipe)}${notice(recipe)}
-      ${prepTag(recipe)}
-      ${priceTag(recipe)}
+      <div class="card-metadata"><span title="Temps de préparation estimé, hors cuisson et repos">${duration(minutes(recipe))}</span>${cost?`<span title="Prix indicatif par ${escape(cost.unit)}" aria-label="Prix estimé : ${compactPrice.format(cost.amount)} par ${escape(cost.unit)}">${compactPrice.format(cost.amount)}</span>`:''}</div>
       ${recipe.summary ? `<p class="card-summary">${escape(recipe.summary)}</p>` : ''}
       ${recipe.incomplete ? '<span class="card-status">Fiche incomplète</span>' : recipe.review ? '<span class="card-status">À vérifier</span>' : ''}
     </div>
@@ -77,7 +79,7 @@ async function start() {
       return;
     }
     if(signal.aborted)return;
-    const {styleBook}=await import('./notebook.js?v=offline1');
+    const {styleBook}=await import('./notebook.js?v=booknext1');
     if(signal.aborted)return;
     const host=home.closest('main');
     host.classList.add('public-catalog');
@@ -267,13 +269,14 @@ async function start() {
       detail.hidden=false;
       document.title='Recette introuvable · Reshipinoto';
       detail.replaceChildren(document.getElementById('missing-content').content.cloneNode(true));
-      if(book)detail.innerHTML='<h1>Recette indisponible</h1><a class="back-link" href="carnet/?book='+token+'">Retour au carnet</a>';
+      if(book||ownReader)detail.innerHTML='<h1>Recette indisponible</h1><a class="back-link" href="carnet/'+(book?'?book='+token:'')+'">Retour au carnet</a>';
       else suggest(detail,recipes);
       window.scrollTo(0,0);
       return;
     }
     if (!activeRecipe) {
       parent = undefined;
+      if(ownReader){navigate('carnet/',true);return;}
       document.title = book?.title||'Reshipinoto';
       const target = location.hash === '#recettes' ? document.querySelector('#recettes') : null;
       if (target) target.scrollIntoView();
@@ -286,6 +289,7 @@ async function start() {
       <div class="recipe-actions">
         <strong class="sticky-recipe-name" aria-hidden="true">${escape(recipe.name)}</strong>
         ${parent ? `<a class="back-link" href="#recette/${escape(parent.id)}">${escape(parent.name)}</a>` : ''}
+        ${ownReader&&!parent?'<a class="back-link" href="carnet/">‹ Mon carnet</a>':''}
         ${book&&!parent?`<a class="back-link" href="carnet/?book=${token}">‹ Retour au carnet</a>`:''}
         ${!book&&account.user&&mine(recipe)&&!recipe.local?`<a class="filter edit-direct" aria-label="Modifier la recette" href="carnet/?edit=${encodeURIComponent(recipe.id)}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 16L17 3l4 4L8 20l-5 1z M14 6l4 4"/></svg></a>`:''}
         <button class="filter" id="share-one" aria-label="Partager">${icon("share")}<span>Partager</span></button>

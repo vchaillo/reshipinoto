@@ -33,7 +33,7 @@ export function dismissSheet(dialog,after){
     dialog.close();
     after?.();
   };
-  if(!matchMedia('(max-width: 1024px), (display-mode: standalone)').matches||
+  if((!dialog.classList.contains('always-sheet')&&!matchMedia('(max-width: 1024px), (display-mode: standalone)').matches)||
      matchMedia('(prefers-reduced-motion: reduce)').matches||!dialog.animate){
     complete();return;
   }

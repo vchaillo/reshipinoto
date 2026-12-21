@@ -650,7 +650,7 @@ export async function warmData(){
   const notebook=warmMember();
   const rows=await catalog();
   if(readOnly())return;
-  const {featured}=await import('./collections.js?v=offline1');
+  const {featured}=await import('./collections.js?v=booknext1');
   await Promise.all([siteGroups(featured(rows)),notebook]);
 }
 async function readBookState(rows){
@@ -692,7 +692,7 @@ async function readBookState(rows){
     for(const row of rows)if(mine(row)){row.inBook=included.has(row.id);migratedMembership.set(row.id,row.inBook);}
   }
   if(rows&&account.owner){
-    const {featured}=await import('./collections.js?v=review1');
+    const {featured}=await import('./collections.js?v=booknext1');
     const defaults=await siteGroups(featured(rows.filter(r=>r.status==='published')));
     data=await api.runTransaction(db,async tx=>{
       const current=(await tx.get(ref)).data();

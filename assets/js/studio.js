@@ -1,9 +1,9 @@
 import {award} from './awards.js';
-import {recipeCreator} from './import-demo.js?v=compose1';
+import {recipeCreator} from './import-demo.js?v=booknext1';
 import {readOnly} from './offline.js';
-import {slideTabs,gallery,heading,editGroup,actions} from './collections.js?v=offline1';
+import {slideTabs,gallery,heading,editGroup,actions} from './collections.js?v=booknext1';
 import {saveGroup} from './account.js?v=flow1';
-import {controls} from './notebook.js?v=offline1';
+import {controls} from './notebook.js?v=booknext1';
 import { minutes, prepTag } from './prep.js';
 import { icon } from './ink.js?v=tiles1';
 import { recipeFilters } from './filters.js?v=rice1';
@@ -211,7 +211,7 @@ export async function studio(notebook,signal,navigate){
       const editable=owned;
 
 
-      const url='./'+(published?'':'?preview=1')+'#recette/'+encodeURIComponent(r.id);
+      const url='carnet/?preview=1#recette/'+encodeURIComponent(r.id);
       return `<article><a class="record-link" href="${url}">
         <div class="record-photo">${cover(r,true)}</div>
         <div><small>${draft(r)?'<span class="draft-tag">Brouillon</span>'+(['find','try','refine','review'].includes(r.status)?' · '+escape(labels[r.status]):''):!owned?'Sauvegardée':published?'Publiée sur le site':'Personnelle'}${!draft(r)&&privateCard(r)?' <span class="private-tag">Privée</span>':''}${label?' · '+label:''}</small><h3>${escape(r.name)}</h3>${list.dataset.view==='list'?prepTag(r):''}</div>
@@ -376,9 +376,9 @@ export async function studio(notebook,signal,navigate){
   draw();
   const create=recipeCreator(signal,item=>edit(null,item));
   function choose(){
-    const items=[['Recette',()=>create()]];
-    if(book)items.push(['Collection',()=>editAlbum()]);
-    actions(get('create'),'Créer',items,'create-sheet');
+    const items=[['Une recette',()=>create()]];
+    if(book)items.push(['Une collection',()=>editAlbum()]);
+    actions(get('create'),'Ajouter',items,'create-sheet');
   }
   get('create').disabled=false;
   get('create').onclick=choose;
