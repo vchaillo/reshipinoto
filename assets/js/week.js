@@ -1,6 +1,6 @@
-import { setupMealPicker } from './meal-picker.js?v=elapsed1';
+import { setupMealPicker } from './meal-picker.js?v=reel1';
 import { prepareSheet,dismissSheet } from './dialogs.js';
-import { slotFor } from './recipe-calendar.js?v=elapsed1';
+import { slotFor } from './recipe-calendar.js?v=reel1';
 import { icon } from './ink.js';
 import { minutes, duration, mealMinutes, prepTag } from './prep.js';
 import { dietFilter,preferredDiet } from './diet.js?v=book2';
@@ -70,7 +70,7 @@ async function init() {
   for(const id of modes) el(id).onchange=()=>{
     try { localStorage.setItem('reshipinoto.weekView',id); } catch { /* Session only */ }
   };
-  for(const [id,glyph] of Object.entries({today:'menu/',generate:'dice','week-cart':'panier/'})){
+  for(const [id,glyph] of Object.entries({generate:'dice','week-cart':'panier/'})){
     el(id).insertAdjacentHTML?.('afterbegin',icon(glyph));
   }
   for(const key of ['score','budget']){
@@ -115,7 +115,6 @@ async function init() {
     const budget = w.count ? price(slots) : '';
     el('week-budget').textContent = budget || 'Budget à estimer';
     el('total-price').textContent = budget ? budget.split(' · ')[0]+(budget.includes('partiel')?' (partiel)':'') : '—';
-    el('week-count').textContent = w.count+' / 14 repas';
     el('pending-recipe').textContent = pending ? 'Choisis un repas pour ajouter '+titleOf(pending)+'.' : '';
     el('week-cart').disabled=!w.count;
     const average = w.count ? w.mean.toFixed(1).replace('.',',')+' / 3' : '— / 3';
@@ -136,12 +135,11 @@ async function init() {
     }).join('');
     const dayIndex=(selected.getDay()+6)%7;
     el('days').innerHTML=`<div class="calendar-days menu-calendar" aria-label="Calendrier du menu">${['Lu','Ma','Me','Je','Ve','Sa','Di'].map(x=>'<span>'+x+'</span>').join('')}${dateButtons}</div>
-      <section class="selected-day"><h2>${format(selected,{weekday:'long',day:'numeric',month:'long'})}</h2><div class="menu-periods">${periods.map((title,j)=>{
-        const index=dayIndex*2+j,ids=slots[index];
-        return `<article class="menu-period"><button class="menu-period-heading" data-slot="${index}" aria-label="${title} · ${dayName(selected)}">${icon(j?'moon':'sun')}<strong>${title}</strong><span>${ids.length?'Modifier':'＋'}</span></button>
-        ${ids.length?groupsAt(index).map(({title,ids})=>`<div class="planned-course"><small>${title}</small>${ids.map(id=>lookup.has(id)?`<a href="./#recette/${encodeURIComponent(id)}">${lookup.get(id).noPhoto?'':'<img loading="lazy" alt="" src="'+escape(lookup.get(id).photo||'assets/images/'+id+'.webp')+'">'}<span>${name(id)}${flag(id)}</span></a>`:`<p>${name(id)}</p>`).join('')}</div>`).join(''):`<button class="empty-meal" data-slot="${index}">＋ Composer un repas</button>`}
-        ${ids.length?`<div class="menu-period-actions"><button data-share="${index}" aria-label="Partager le repas">${icon('share')}</button><button data-buy="${index}" aria-label="Ajouter ce repas au panier">${icon('panier/')}</button></div>`:''}</article>`;
-      }).join('')}</div></section>`;
+      <div class="day-stage"><section class="selected-day"><h2>${format(selected,{weekday:'long',day:'numeric',month:'long'})}</h2><div class="calendar-periods menu-periods" role="group" aria-label="Choisir le repas">${periods.map((title,j)=>{
+        const index=dayIndex*2+j,count=slots[index].length;
+        return `<button type="button" class="menu-period" data-slot="${index}" aria-label="${title} · ${dayName(selected)} · ${count} élément${count>1?'s':''}">${icon(j?'moon':'sun')}<span>${title}</span><small>${count} élément${count>1?'s':''}</small></button>`;
+      }).join('')}</div></section></div>`;
+
   }
 
   function choice(id) {
@@ -163,6 +161,7 @@ async function init() {
       el('draft').innerHTML+=`<section class="meal-fields"><h3>Ordre du menu</h3>${fields.join('')}</section>`;
     }
     el('save').textContent = ids.length ? 'Enregistrer le repas' : 'Laisser le créneau vide';
+    el('manual-actions').hidden=!!pending||!ids.length||ids.length!==slots[active].length||ids.some(id=>!slots[active].includes(id));
   }
   let target,selection;
   function describe(){
@@ -231,18 +230,21 @@ async function init() {
     el('find').value='';
     preview();choices();el('choices').scrollTop=0;el('compose').showModal();
   }
+  function shareSlot(i){openMenu(periods[i%2],dateOf(i),groupsAt(i).map(({title,ids})=>({title,names:ids.map(titleOf)})));}
+  el('manual-share').onclick=()=>dismissSheet(el('compose'),()=>shareSlot(active));
+  el('manual-cart').onclick=()=>dismissSheet(el('compose'),()=>order(active));
   el('days').onclick=e=>{
     const button=e.target.closest('[data-date],[data-slot],[data-share],[data-buy]');
     if(!button)return;
-    if(button.dataset.date){selected=new Date(selected.getFullYear(),selected.getMonth(),Number(button.dataset.date),12);start=monday(selected);load();return;}
+    if(button.dataset.date){changeDay(new Date(selected.getFullYear(),selected.getMonth(),Number(button.dataset.date),12));return;}
     if(button.dataset.share!==undefined){
       const i=Number(button.dataset.share);
       openMenu(periods[i%2],dateOf(i),groupsAt(i).map(({title,ids})=>({title,names:ids.map(titleOf)})));return;
     }
     if(button.dataset.buy!==undefined)return order(Number(button.dataset.buy));
     const i=Number(button.dataset.slot);
-    if(pending||slots[i].some(id=>!lookup.has(id))||new Set(slots[i].map(id=>lookup.get(id)?.category)).size!==slots[i].length)return manual(i);
-    picker.open({title:periods[i%2]+' · '+dayName(selected),month:selected.getMonth()+1,initial:slots[i],onManual:()=>manual(i),
+    if(pending||slots[i].some(id=>!['Entrées','Plats','Desserts'].includes(lookup.get(id)?.category))||new Set(slots[i].map(id=>lookup.get(id)?.category)).size!==slots[i].length)return manual(i);
+    picker.open({title:periods[i%2]+' · '+dayName(selected),month:selected.getMonth()+1,initial:slots[i],onManual:()=>manual(i),onShare:()=>shareSlot(i),onOrder:()=>order(i),
       onSave:ids=>{slots[i]=ids;assignments[i]={};storeWeek();}});
   };
   el('compose').onchange = ({target}) => {
@@ -329,6 +331,32 @@ async function init() {
     el('days').querySelector('[data-slot="'+active+'"]').focus({preventScroll:true});
   };
   window.addEventListener('plan-update',event=>{if(event.detail===weekId())load();else draw();},{signal});
+  // Keep the calendar anchored while the complete day panel slides in both directions.
+  let dayMotion=[];
+  function changeDay(target){
+    const direction=Math.sign(target.getTime()-selected.getTime());
+    if(!direction||target.toDateString()===selected.toDateString())return;
+    dayMotion.forEach(animation=>animation.cancel());
+    dayMotion=[];
+    const old=el('days').querySelector('.selected-day:not(.departing)')?.cloneNode(true);
+    selected=target;
+    start=monday(selected);
+    load();
+    const chosen=el('days').querySelector('[data-date="'+selected.getDate()+'"]');
+    chosen?.focus({preventScroll:true});
+    const stage=el('days').querySelector('.day-stage');
+    const next=stage?.querySelector('.selected-day');
+    if(!old||!next||!matchMedia('(prefers-reduced-motion: no-preference)').matches)return;
+    old.classList.add('departing');
+    old.inert=true;
+    old.setAttribute('aria-hidden','true');
+    stage.prepend(old);
+    const timing={duration:330,easing:'cubic-bezier(.22,.75,.22,1)'};
+    const outgoing=old.animate([{transform:'translateX(0)'},{transform:'translateX('+(-direction*100)+'%)'}],timing);
+    const incoming=next.animate([{transform:'translateX('+(direction*100)+'%)'},{transform:'translateX(0)'}],timing);
+    dayMotion=[outgoing,incoming];
+    outgoing.finished.catch(()=>{}).finally(()=>old.remove());
+  }
   // Animate only explicit week navigation, not background plan updates.
   let weekMotion = [];
   function changeWeek(target, arrow) {
@@ -341,7 +369,7 @@ async function init() {
     load();
     if (!window.matchMedia?.('(prefers-reduced-motion: no-preference)')?.matches) return;
     const timing = {duration:320,easing:'cubic-bezier(.22,.75,.22,1)'};
-    for (const [id, distance] of [['dates',24],['days',28],['week-count',24],['total-price',16],['week-score',16],['budget-panel',16],['score-panel',16]]) {
+    for (const [id, distance] of [['dates',24],['days',28],['total-price',16],['week-score',16],['budget-panel',16],['score-panel',16]]) {
       const node = el(id);
       if (!node || node.hidden || !node.getClientRects().length || !node.animate) continue;
       weekMotion.push(node.animate([
@@ -353,10 +381,9 @@ async function init() {
       {transform:'scale(1)'},{transform:'scale(.88)'},{transform:'scale(1)'}
     ],{duration:240,easing:'ease-out'}));
   }
-  signal.addEventListener('abort',()=>weekMotion.forEach(animation=>animation.cancel()),{once:true});
+  signal.addEventListener('abort',()=>[...weekMotion,...dayMotion].forEach(animation=>animation.cancel()),{once:true});
   el('previous').onclick = () => changeWeek(new Date(selected.getFullYear(),selected.getMonth()-1,1,12),el('previous'));
   el('next').onclick = () => changeWeek(new Date(selected.getFullYear(),selected.getMonth()+1,1,12),el('next'));
-  el('today').onclick = () => changeWeek(new Date());
   load();
   el('generate').disabled=false;
 }
