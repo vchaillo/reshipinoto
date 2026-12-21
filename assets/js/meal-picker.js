@@ -2,11 +2,17 @@ import {shareText} from './notebook.js?v=discover3';
 import {prepareSheet,dismissSheet} from './dialogs.js';
 import { minutes, duration, shortDescription } from './prep.js';
 import { icon } from './ink.js';
-import { suggestMeal, sequence, alternatives } from './single-meal.js?v=prep1';
+import { suggestMeal, sequence as coreSequence, alternatives } from './single-meal.js?v=prep1';
 import { seasonalRecipes } from './catalog.js?v=season2';
 import { warning } from './preferences.js';
 import { budget, euros, budgetBadge } from './budget.js?v=discover3';
 import { escape, cover } from './recipe-view.js?v=rice1';
+
+// Keep the catalogue categories and the picker positions aligned with saved meals.
+export const mealCategories=['Apéritifs','Entrées','Plats','Desserts'];
+const sequence=['Apéritif',...coreSequence];
+const services=['un apéritif','une entrée','un plat','un dessert'];
+const defaultEnabled=[false,false,true,false];
 
 export function setupMealPicker(recipes,accepts,preferred,profile){
   const dialog=document.querySelector('#meal-picker');
@@ -32,7 +38,7 @@ export function setupMealPicker(recipes,accepts,preferred,profile){
   };
   let context={};
   const choicesFor=i=>alternatives(groups[i],selection,i,Number(time.value));
-  const enabled=[false,true,false];
+  const enabled=[...defaultEnabled];
   let groups,selection;
   const sum=items=>items.reduce((total,r)=>total+(r?minutes(r):0),0);
 
@@ -57,7 +63,7 @@ export function setupMealPicker(recipes,accepts,preferred,profile){
     get('total').textContent=!enabled.some(Boolean)?'Choisis au moins un service.':missing.length?'Augmente la durée ou retire un filtre.':'≈ '+duration(total)+' au total';
     courses.innerHTML=groups.map((group,i)=>{
       const label=sequence[i];
-      const service=['une entrée','un plat','un dessert'][i];
+      const service=services[i];
       if(!enabled[i])return `<button type="button" class="add-course" data-toggle="${i}"><span aria-hidden="true">＋</span> Ajouter ${service}</button>`;
       const remove=`<button type="button" data-toggle="${i}" aria-label="Retirer ${service}">${icon('close')}</button>`;
       const r=selection[i];
@@ -85,19 +91,20 @@ export function setupMealPicker(recipes,accepts,preferred,profile){
     const limit=Number(time.value)||Infinity;
     const allowed=id=>(!veg.checked||accepts(id,'vegetarian'))&&(!cheap.checked||prices.get(id)?.level===1);
     const available=pool.filter(r=>allowed(r.id));
-    groups=['Entrées','Plats','Desserts'].map(type=>available.filter(r=>r.category===type));
+    groups=mealCategories.map(type=>available.filter(r=>r.category===type));
     // Reserve enough time for each remaining course before choosing a main.
-    const order=[1,0,2].filter(i=>enabled[i]);
+    const order=[2,0,1,3].filter(i=>enabled[i]);
     const shortest=groups.map(group=>group.reduce((n,r)=>Math.min(n,minutes(r)),Infinity));
-    const feasible=order.reduce((n,i)=>n+shortest[i],0)<=limit;
-    const full=feasible&&enabled.every(Boolean)&&(repeat||!previous[1])?
-      suggestMeal(available,{month,used:new Set(),allowed:()=>true,limit,previous:previous.map(r=>r?.id)}):null;
-    selection=[null,null,null];
+    const required=order.reduce((n,i)=>n+shortest[i],0);
+    const feasible=Number.isFinite(required)&&required<=limit;
+    const full=feasible&&enabled.slice(1).every(Boolean)&&(repeat||!previous[2])?
+      suggestMeal(available,{month,used:new Set(),allowed:()=>true,limit:limit-(enabled[0]?shortest[0]:0),previous:previous.slice(1).map(r=>r?.id)}):null;
+    selection=mealCategories.map(()=>null);
     for(const [pos,i] of order.entries()){
       const reserve=feasible?order.slice(pos+1).reduce((n,j)=>n+shortest[j],0):0;
       const candidates=groups[i].filter(r=>sum(selection)+minutes(r)+reserve<=limit);
       if(!candidates.length)continue;
-      const preferred=candidates.find(r=>r.id===full?.ids?.[i]);
+      const preferred=candidates.find(r=>r.id===full?.ids?.[i-1]);
       const others=candidates.filter(r=>r.id!==previous[i]?.id);
       const pool=repeat&&others.length?others:candidates;
       selection[i]=(!repeat&&candidates.includes(previous[i])&&previous[i])||
@@ -166,17 +173,17 @@ export function setupMealPicker(recipes,accepts,preferred,profile){
     get('save').hidden=!options.onSave;
     get('manual').hidden=!options.onManual;
     get('cart').hidden=true;
-    enabled.splice(0,3,false,true,false);
+    enabled.splice(0,enabled.length,...defaultEnabled);
     selection=undefined;
     if(options.initial?.length){
-      selection=[null,null,null];
-      groups=['Entrées','Plats','Desserts'].map(type=>eligible.filter(r=>r.category===type));
+      selection=mealCategories.map(()=>null);
+      groups=mealCategories.map(type=>eligible.filter(r=>r.category===type));
       options.initial.forEach(id=>{
         const r=recipes.find(r=>r.id===id);
-        const i=['Entrées','Plats','Desserts'].indexOf(r?.category);
+        const i=mealCategories.indexOf(r?.category);
         if(i>=0&&!selection[i])selection[i]=r;
       });
-      enabled.splice(0,3,...selection.map(Boolean));
+      enabled.splice(0,enabled.length,...selection.map(Boolean));
       if(selection.some(Boolean)){render();showStep(true);}else showStep(false);
     }else showStep(false);
     dialog.showModal();
