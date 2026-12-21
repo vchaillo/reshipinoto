@@ -838,7 +838,24 @@ export async function adminRows(group){
   const snap=await api.getDocsFromServer(api.collection(db,group));
   return snap.docs.map(d=>({...d.data(),id:d.id}));
 }
+// Subscribe only to the same collections and queries allowed by the administrator rules.
+export function watchAdmin(group,receive,fail){
+  checkAdmin();
+  if(!['activity','reports','submissions'].includes(group))throw Error('Unknown group');
+  const collection=api.collection(db,group);
+  const source=group==='submissions'?api.query(collection,api.where('status','==','pending')):collection;
+  return api.onSnapshot(source,{includeMetadataChanges:true},snapshot=>{
+    try{
+      receive(snapshot.docs.map(doc=>{
+        if(group!=='submissions')return {...doc.data(),id:doc.id};
+        const {sourceId,status,version,recipe}=doc.data();
+        return {key:doc.id,sourceId,status,version,recipe:readRecipe({id:sourceId,data:()=>recipe})};
+      }),!snapshot.metadata.fromCache);
+    }catch(error){fail(error);}
+  },fail);
+}
 export async function resolveReport(id,resolved){
   checkAdmin();
   await api.updateDoc(api.doc(db,'reports',id),{resolved});
 }
+

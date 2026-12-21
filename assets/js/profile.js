@@ -32,7 +32,7 @@ get('account-status').textContent=account.denied?'Accès refusé pour ce compte.
 if(!user){
   if(!cloud){
     get('demo-note').hidden=false;
-    get('login').textContent='Essayer la démonstration';
+    get('login').textContent='Continuer sur cet appareil';
   }
   action('login',connect);
   return;
@@ -167,3 +167,4 @@ function preferenceField(key){
   };
 }
 }
+

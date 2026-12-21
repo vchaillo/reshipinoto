@@ -1,4 +1,4 @@
-import {account,ready,adminRows,resolveReport,proposals,decide,loadBook} from './account.js?v=flow1';
+import {account,ready,watchAdmin,resolveReport,decide,loadBook} from './account.js?v=flow1';
 import {escape} from './recipe-view.js?v=rice1';
 import {ask} from './dialogs.js';
 import {icon} from './ink.js';
@@ -12,67 +12,89 @@ export async function mount(signal){
     host.textContent='Accès réservé à l’administrateur en ligne.';
     return;
   }
-  const sources=[()=>adminRows('activity'),()=>adminRows('reports'),proposals];
+  const sources=['activity','reports','submissions'];
   const titles=['Comptes','Bugs','Recettes'];
   const keys=['profil/','bug','carnet/'];
   const date=t=>t?.toDate?.().toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short'})||'—';
-  let tab=0,data=[],busy=false;
-  host.innerHTML=`<div class="ops-tabs">${titles.map((t,i)=>`<button>${icon(keys[i])}<b>…</b>${t}</button>`).join('')}</div>
-    <div class="ops-bar"><h2></h2><button class="filter" aria-label="Actualiser">${icon('refresh')}</button></div>
-    <p role="status"></p><div id="ops-list"></div>`;
-  const tabs=[...host.querySelectorAll('.ops-tabs button')],list=host.querySelector('#ops-list');
-  const status=host.querySelector('[role=status]'),refresh=host.querySelector('.ops-bar button');
-  const active=item=>Date.now()-item.seen?.toMillis?.()<300000;
-  function draw(){
-    const rows=data[tab];
+  const millis=t=>t?.toMillis?.()||0;
+  const active=item=>Date.now()-millis(item.seen)<300000;
+  let tab=0,busy=false,search='',visibleRows=[];
+  const data=Array(3).fill(undefined),connected=Array(3).fill(false);
+  host.innerHTML=`<div class="ops-tabs" role="tablist" aria-label="Administration">${titles.map((t,i)=>`<button id="ops-tab-${i}" role="tab" aria-controls="ops-panel">${icon(keys[i])}<span>${t}</span><b>…</b></button>`).join('')}</div>
+    <section id="ops-panel" role="tabpanel"><div class="ops-bar"><h2></h2><span class="ops-live" hidden><i></i> En direct</span></div>
+    <p class="ops-status" role="status"></p><div class="ops-search" hidden><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg><input type="search" aria-label="Rechercher un compte" placeholder="Rechercher un compte"></div><div id="ops-list"></div></section>`;
+  const tabs=[...host.querySelectorAll('[role=tab]')],list=host.querySelector('#ops-list');
+  const panel=host.querySelector('#ops-panel'),status=host.querySelector('[role=status]');
+  const searchBox=host.querySelector('.ops-search'),input=searchBox.querySelector('input');
+  const live=host.querySelector('.ops-live');
+  function updateTabs(){
+    host.querySelector('.ops-tabs').style.setProperty('--selected',tab);
     tabs.forEach((b,i)=>{
-      b.setAttribute('aria-pressed',String(tab===i));
+      b.setAttribute('aria-selected',String(tab===i));
+      b.tabIndex=tab===i?0:-1;
       b.querySelector('b').textContent=data[i]?.filter(r=>i!==1||!r.resolved).length??'—';
     });
-    host.querySelector('h2').textContent=['Dernière activité','Signalements','À valider'][tab];
-    if(!rows){
-      list.innerHTML='<p>Lecture impossible. Vérifie la connexion et les règles Firestore.</p><a href="https://github.com/vchaillo/reshipinoto/blob/main/admin-access.rules" target="_blank" rel="noopener">Voir les règles complémentaires ↗</a>';
-      return;
-    }
-    if(!rows.length){list.textContent=['Aucun compte recensé.','Aucun signalement.','Aucune recette en attente.'][tab];return;}
+  }
+  function draw(){
+    const rows=data[tab];
+    updateTabs();
+    panel.setAttribute('aria-labelledby','ops-tab-'+tab);
+    host.querySelector('h2').textContent=['Utilisateurs','Signalements','Recettes à valider'][tab];
+    live.hidden=!Array.isArray(rows);
+    live.classList.toggle('disconnected',!connected[tab]);
+    live.lastChild.textContent=connected[tab]?' En direct':' Données en cache';
+    searchBox.hidden=tab!==0||!rows?.length;
+    if(rows===undefined){list.textContent='Chargement…';return;}
+    if(rows===null){list.textContent='Lecture indisponible. Vérifie ta connexion.';return;}
     if(tab===0){
-      const people=rows.slice().sort((a,b)=>b.seen.toMillis()-a.seen.toMillis());
-      list.innerHTML=`<p class="fine">${people.filter(active).length} actifs sur 5 min · Comptes vus depuis l’activation du suivi.</p>
-        <input type="search" aria-label="Rechercher un compte" placeholder="Rechercher un compte">
-        ${people.map(r=>`<article><strong>${escape(r.name||'Membre')} ${active(r)?'<small>Actif</small>':''}</strong><p>${date(r.seen)} · …${escape(r.id.slice(-6))}</p></article>`).join('')}`;
-      list.querySelector('input').oninput=e=>list.querySelectorAll('article').forEach(el=>el.hidden=!el.textContent.toLowerCase().includes(e.target.value.toLowerCase()));
+      const people=rows.slice().sort((a,b)=>millis(b.seen)-millis(a.seen));
+      const filtered=people.filter(r=>(r.name||'Membre').toLocaleLowerCase('fr').includes(search.toLocaleLowerCase('fr'))||r.id.toLowerCase().includes(search.toLowerCase()));
+      list.innerHTML=`<div class="ops-metrics"><div><strong>${people.length}</strong><span>Comptes recensés</span></div><div><strong>${people.filter(active).length}</strong><span>Actifs ces 5 dernières minutes</span></div></div>
+        <div class="ops-people">${filtered.map(r=>{
+          const name=r.name||'Membre';
+          const initials=name.trim().split(/\s+/).slice(0,2).map(s=>Array.from(s)[0]||'').join('').toUpperCase();
+          return `<article class="ops-person"><span class="ops-avatar">${escape(initials||'M')}</span><div class="ops-person-info"><strong>${escape(name)}</strong><span>Dernière activité · ${date(r.seen)}</span></div><span class="ops-presence ${active(r)?'online':''}"><i></i>${active(r)?'Actif':'Inactif'}</span></article>`;
+        }).join('')||'<p class="ops-empty">'+(people.length?'Aucun résultat.':'Aucun compte recensé.')+'</p>'}</div>`;
       return;
     }
-    if(tab===1)rows.sort((a,b)=>Number(a.resolved)-Number(b.resolved)||b.created.toMillis()-a.created.toMillis());
-    list.innerHTML=rows.map((r,i)=>{
-      if(tab===1)return `<article><strong>${escape(r.name||'Membre')} · ${r.resolved?'Résolu':'Ouvert'}</strong>
+    visibleRows=rows.slice();
+    if(tab===1)visibleRows.sort((a,b)=>Number(a.resolved)-Number(b.resolved)||millis(b.created)-millis(a.created));
+    const opened=new Set([...list.querySelectorAll('details[open]')].map(e=>e.dataset.key));
+    list.innerHTML=visibleRows.map((r,i)=>{
+      if(tab===1)return `<article class="ops-record"><header><strong>${escape(r.name||'Membre')}</strong><span class="ops-presence ${r.resolved?'online':''}">${r.resolved?'Résolu':'Ouvert'}</span></header>
         <p class="fine">${date(r.created)} · ${escape(r.page)}</p><p>${escape(r.message)}</p>
         <button class="filter" data-item="${i}">${r.resolved?'Rouvrir':'Marquer comme résolu'}</button></article>`;
       const recipe=r.recipe;
-      return `<article><strong>${escape(recipe.name)}</strong><p>${escape(recipe.creatorName||'Membre')} · ${escape(recipe.category)}</p>
-        <details><summary>Lire la fiche</summary><p>${escape(recipe.summary||'')}</p>
+      return `<article class="ops-record"><strong>${escape(recipe.name)}</strong><p class="fine">${escape(recipe.creatorName||'Membre')} · ${escape(recipe.category)}</p>
+        <details data-key="${escape(r.key)}" ${opened.has(r.key)?'open':''}><summary>Lire la fiche</summary><p>${escape(recipe.summary||'')}</p>
         ${Object.entries(recipe.sections).filter(([,v])=>v.length).map(([k,v])=>`<h3>${escape(k)}</h3><ul>${v.map(l=>'<li>'+escape(l.text)+'</li>').join('')}</ul>`).join('')}</details>
-        <button class="filter" data-item="${i}">Refuser</button> <button class="primary-button" data-accept data-item="${i}">Publier</button></article>`;
-    }).join('');
+        <div class="ops-actions"><button class="filter" data-item="${i}">Refuser</button><button class="primary-button" data-accept data-item="${i}">Publier</button></div></article>`;
+    }).join('')||`<p class="ops-empty">${tab===1?'Aucun signalement.':'Aucune recette en attente.'}</p>`;
   }
+  function select(i,focus=false){
+    if(busy||tab===i)return;
+    const direction=i>tab?1:-1;
+    tab=i;status.textContent='';draw();
+    if(focus)tabs[i].focus();
+    if(!matchMedia('(prefers-reduced-motion: reduce)').matches)panel.animate([{opacity:.3,transform:'translateX('+direction*12+'px)'},{opacity:1,transform:'none'}],{duration:240,easing:'ease-out'});
+  }
+  tabs.forEach((button,i)=>{
+    button.onclick=()=>select(i);
+    button.onkeydown=e=>{
+      const next={ArrowLeft:(i+2)%3,ArrowRight:(i+1)%3,Home:0,End:2}[e.key];
+      if(next!==undefined){e.preventDefault();select(next,true);}
+    };
+  });
+  input.oninput=()=>{search=input.value;draw();};
   function lock(value){
     busy=value;
-    for(const button of host.querySelectorAll('button'))button.disabled=value;
+    host.querySelectorAll('button').forEach(button=>button.disabled=value);
   }
-  async function reload(message=''){
-    lock(true);status.textContent='Actualisation…';
-    const results=await Promise.allSettled(sources.map(run=>run()));
-    if(signal.aborted)return;
-    data=results.map(r=>r.value);
-    status.textContent=message;
-    draw();lock(false);
-  }
-  tabs.forEach((button,i)=>button.onclick=()=>{tab=i;status.textContent='';draw();});
-  refresh.onclick=()=>reload();
   list.onclick=async e=>{
     const button=e.target.closest('[data-item]');
     if(!button||busy)return;
-    const row=data[tab][+button.dataset.item];
+    const row=visibleRows[+button.dataset.item];
+    if(!row)return;
     lock(true);
     try{
       if(tab===1)await resolveReport(row.id,!row.resolved);
@@ -81,11 +103,20 @@ export async function mount(signal){
         if(!await ask(action+' « '+row.recipe.name+' » ?',action)||signal.aborted)return;
         await decide(row,accept,await loadBook());
       }
-      if(!signal.aborted)await reload('Modification enregistrée.');
-    }catch{status.textContent='Action non confirmée. Actualise avant de réessayer.';}
-    finally{lock(false);}
+      if(!signal.aborted)status.textContent='Modification enregistrée.';
+    }catch{if(!signal.aborted)status.textContent='Action non confirmée. Réessaie dans un instant.';}
+    finally{if(!signal.aborted){draw();lock(false);}}
   };
-  await reload();
-  const timer=setInterval(()=>{if(!document.hidden&&!busy&&tab===0&&!list.querySelector('input')?.value&& !list.contains(document.activeElement))reload();},120000);
-  signal.addEventListener('abort',()=>clearInterval(timer),{once:true});
+  draw();
+  const stops=sources.map((source,i)=>watchAdmin(source,(rows,online)=>{
+    if(signal.aborted)return;
+    data[i]=rows;connected[i]=online;
+    if(!busy){if(i===tab)draw();else updateTabs();}
+  },()=>{
+    if(signal.aborted)return;
+    data[i]=null;connected[i]=false;
+    if(!busy){if(i===tab)draw();else updateTabs();}
+  }));
+  const timer=setInterval(()=>{if(tab===0&&!busy&&!document.hidden)draw();},30000);
+  signal.addEventListener('abort',()=>{stops.forEach(stop=>stop());clearInterval(timer);},{once:true});
 }
