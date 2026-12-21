@@ -79,7 +79,7 @@ jobs:
               page.click('.catalog-sections button:last-child')
               assert page.locator('#albums h2').text_content()=='Les collections'
               page.click('.catalog-sections button:first-child')
-              for asset in ['assets/js/dictionary.js','assets/js/languages.js','assets/js/theme.js','assets/js/ink.js','assets/css/book.css','assets/js/app.js','assets/js/week.js','assets/js/seasons.js','assets/css/dock.css','monde/index.html','assets/js/world.js','assets/js/account.js','assets/js/recipe-techniques.js','assets/js/ideas.js','assets/js/editor.js','assets/js/import-demo.js','assets/js/router.js','assets/js/navigation.js','assets/js/dock.js','assets/css/ideas.css','assets/js/filters.js','assets/js/cooking.js','assets/css/cooking.css','assets/js/studio.js','assets/js/notebook.js','assets/js/collections.js','assets/js/shopping.js','assets/js/recipe-view.js','assets/js/technique-art.js','assets/css/experience.css','data/techniques.js','sw.js']:
+              for asset in ['apprendre/index.html','assets/js/awards.js','assets/js/school.js','data/course.js','assets/js/profile.js','assets/js/dictionary.js','assets/js/languages.js','assets/js/theme.js','assets/js/ink.js','assets/css/book.css','assets/js/app.js','assets/js/week.js','assets/js/seasons.js','assets/css/dock.css','monde/index.html','assets/js/world.js','assets/js/account.js','assets/js/recipe-techniques.js','assets/js/ideas.js','assets/js/editor.js','assets/js/import-demo.js','assets/js/router.js','assets/js/navigation.js','assets/js/dock.js','assets/css/ideas.css','assets/js/filters.js','assets/js/cooking.js','assets/css/cooking.css','assets/js/studio.js','assets/js/notebook.js','assets/js/collections.js','assets/js/shopping.js','assets/js/recipe-view.js','assets/js/technique-art.js','assets/css/experience.css','data/techniques.js','sw.js']:
                   response=page.request.get(base+asset+'?audit='+str(time.time_ns()))
                   assert response.ok and response.text()==Path(asset).read_text(),asset
               print('Published collections, shopping and illustration assets passed')
@@ -143,5 +143,22 @@ jobs:
                   assert page.evaluate('document.documentElement.scrollHeight<=innerHeight+1'),width
                   assert page.locator('#login').evaluate('el=>el.getBoundingClientRect().bottom<document.getElementById("app-dock").getBoundingClientRect().top')
               print('Published compact login, heading sizes, mobile dictionary and season sharing passed')
+              page.goto(base+'apprendre/')
+              page.wait_for_selector('.school-list a')
+              assert page.locator('.school-list a').count()==13
+              page.click('.school-hero a')
+              page.wait_for_selector('[data-answer]')
+              assert '/apprendre/#atelier-1' in page.url
+              page.click('[data-answer="1"]')
+              for box in page.locator('.study input').all():
+                  box.check()
+              page.click('#finish')
+              page.reload()
+              page.wait_for_selector('#finish:disabled')
+              assert '100 XP' in page.locator('.school-stats').inner_text()
+              assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+              page.click('a[href^="techniques/#"]')
+              page.wait_for_selector('#tech-reader ol')
+              print('Published school, points and technique links passed')
               browser.close()
           PY
