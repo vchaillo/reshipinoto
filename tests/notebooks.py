@@ -208,8 +208,8 @@ def check_notebooks(browser, root):
             page.set_viewport_size({'width':size,'height':844})
             assert page.locator('#editor .sheet-inner').evaluate('e=>e.scrollWidth<=e.clientWidth'),size
             assert page.locator('#editor .editor-actions').evaluate('''e=>{
-                const boxes=[...e.querySelectorAll('button,select')].map(n=>n.getBoundingClientRect())
-                return e.scrollWidth<=e.clientWidth && boxes.every(b=>Math.abs(b.y-boxes[0].y)<4)
+                const select=e.querySelector('select').getBoundingClientRect(),save=e.querySelector('.action').getBoundingClientRect(),row=e.querySelector('.editor-buttons').getBoundingClientRect();
+                return e.scrollWidth<=e.clientWidth && select.bottom<=save.top && save.height>=44 && Math.abs(save.width-row.width)<1
             }'''),size
         page.click('#draft .action')
         expect(page.locator('#editor')).not_to_be_visible()
