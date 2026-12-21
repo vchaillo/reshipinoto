@@ -369,10 +369,12 @@ with TemporaryDirectory() as work, sync_playwright() as pw:
     }''')
     page.wait_for_function("!document.querySelector('#sources').open")
     first=page.locator('#groceries-pending label').first.inner_text()
-    assert page.evaluate('''() => {
-        document.querySelector('#groceries-pending input').click();
-        return [...document.querySelectorAll('#groceries label')].some(row=>row.getAnimations().length>0);
-    }''')
+    assert page.evaluate("""() => {
+        const input=document.querySelector('#groceries-pending input');
+        input.click();
+        return input.checked && input.closest('label').classList.contains('is-checked') && input.closest('#groceries-pending')!==null;
+    }""")
+    page.wait_for_function("[...document.querySelectorAll('#groceries label')].some(row=>row.getAnimations().length>0)")
     assert page.locator('#progress').evaluate('el=>el.value')==1
     expect(page.locator('#groceries-checked label')).to_have_count(1)
     assert page.locator('#groceries-checked label').inner_text()==first
@@ -383,8 +385,15 @@ with TemporaryDirectory() as work, sync_playwright() as pw:
     page.locator('#groceries-pending input').first.check()
     expect(page.locator('.cart-title #export svg')).to_have_count(1)
     expect(page.locator('#cart-budget .cart-budget-main strong')).to_be_visible()
+    page.evaluate("Object.defineProperty(navigator,'share',{configurable:true,value:async data=>window.sharedBasket=data});Object.defineProperty(navigator.clipboard,'writeText',{configurable:true,value:async text=>window.copiedBasket=text})")
     page.click('#export')
-    expect(page.locator('#share .pending-option')).to_be_visible()
+    expect(page.locator('#share #copy')).to_be_visible()
+    page.click('#native')
+    assert page.evaluate("window.sharedBasket.text.includes('☑ ') && window.sharedBasket.text.includes('☐ ')")
+    page.click('#copy')
+    expect(page.locator('#copy')).to_have_class('copied')
+    assert page.evaluate("window.copiedBasket===window.sharedBasket.text")
+    expect(page.locator('#share textarea,#share .pending-option')).to_have_count(0)
     page.wait_for_function("document.querySelector('#share').getAnimations().length===0")
     assert abs(page.locator('#share').bounding_box()['y']+page.locator('#share').bounding_box()['height']-845)<=1
     assert page.locator('.cart-title h1').bounding_box()['x']<page.locator('#export').bounding_box()['x']<page.locator('#empty-cart').bounding_box()['x']
@@ -394,6 +403,7 @@ with TemporaryDirectory() as work, sync_playwright() as pw:
         page.set_viewport_size({'width':width,'height':845})
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'),(width,page.evaluate('''() => [...document.querySelectorAll('body *')].filter(e=>e.getBoundingClientRect().right>innerWidth+1&&e.getClientRects().length).slice(0,12).map(e=>[e.id,e.className,e.getBoundingClientRect().right])'''))
     page.click('#empty-cart')
+    expect(page.locator('.confirmation')).to_have_class('confirmation bottom-sheet always-sheet')
     page.click('.confirmation button[value=ok]')
     expect(page.locator('#no-cart')).to_be_visible()
     print('Notebook actions, menu label and shopping interactions passed')

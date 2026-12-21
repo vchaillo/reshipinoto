@@ -185,7 +185,7 @@ async function originals(){
     return response.json();
   }).catch(error=>{originalTask=null;throw error;});
   return (await originalTask).map(r=>({...r,chef:chefFor(r.id),
-    status:r.incomplete?'incomplete':r.review?'review':'published'}));
+    status:r.incomplete?'incomplete':r.review?'try':'published'}));
 }
 function changes(){return JSON.parse(localStorage.getItem(changesKey)||'{}');}
 // Treat member recipes as untrusted input even after editorial review.
@@ -202,7 +202,8 @@ function attributed(row){
   return {...row,creatorName:author};
 }
 function readRecipe(snapshot){
-  const r=snapshot.data(),id=snapshot.id;
+  const source=snapshot.data(),id=snapshot.id;
+  const r=source.status==='review'?{...source,status:'try',review:false}:source;
   if(!/^[a-z0-9-]+$/.test(id))return null;
   if(!id.startsWith('recipe-'))return attributed({...r,id,managed:true});
   const text=v=>typeof v==='string'?v:'';
@@ -349,6 +350,17 @@ function mergeAdminRows(own,site){
   for(const row of site)if(!rows.has(row.id))rows.set(row.id,{...row,ownerId:account.user.uid,creatorName:row.creatorName||adminName});
   return [...rows.values()];
 }
+// Migrate legacy drafts only when their authenticated owner loads the notebook.
+async function migrateReviewStatus(docs){
+  const uid=account.user?.uid;
+  if(!uid)return;
+  await Promise.allSettled(docs.filter(doc=>doc.data().status==='review'&&doc.data().ownerId===uid).map(doc=>
+    api.runTransaction(db,async tx=>{
+      const ref=recipeRef(doc.id),current=await tx.get(ref);
+      if(current.data()?.status==='review'&&current.data()?.ownerId===uid)tx.update(ref,{status:'try',review:false});
+    })
+  ));
+}
 async function readCatalog(manage){
   await ready;
   if(cloud&&manage&&readOnly()){
@@ -359,10 +371,16 @@ async function readCatalog(manage){
   if(manage && !account.user)throw Error('Sign in first');
   if(cloud){
     const ref=api.collection(db,'recipes');
-    const load=async constraint=>(await api.getDocsFromServer(api.query(ref,constraint))).docs.map(readRecipe).filter(Boolean);
+    const load=async constraint=>{
+      const docs=(await api.getDocsFromServer(api.query(ref,constraint))).docs;
+      if(manage) await migrateReviewStatus(docs);
+      return docs.map(readRecipe).filter(Boolean);
+    };
     if(!manage)return publicEdition(await load(api.where('status','==','published')));
     if(!account.owner){
-      const privateRows=(await api.getDocsFromServer(api.collection(profileRef,'recipes'))).docs.map(readRecipe).filter(Boolean);
+      const docs=(await api.getDocsFromServer(api.collection(profileRef,'recipes'))).docs;
+      await migrateReviewStatus(docs);
+      const privateRows=docs.map(readRecipe).filter(Boolean);
       if(!profile.saved.length)return privateRows;
       const saved=new Set(profile.saved);
       return privateRows.concat((await catalog()).filter(r=>saved.has(r.id)));

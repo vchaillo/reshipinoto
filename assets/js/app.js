@@ -1,7 +1,7 @@
 import {slideTabs,gallery,heading,featured} from './collections.js?v=booknext1';
 import { openCalendar } from './recipe-calendar.js';
 import { duration, minutes } from './prep.js';
-import { setupMealPicker } from './meal-picker.js?v=booknext1';
+import { setupMealPicker } from './meal-picker.js?v=polish1';
 import { icon } from './ink.js?v=tiles1';
 import { cookingMode } from './cooking.js?v=meal1';
 import { suggest } from './missing.js';
@@ -79,7 +79,7 @@ async function start() {
       return;
     }
     if(signal.aborted)return;
-    const {styleBook}=await import('./notebook.js?v=booknext1');
+    const {styleBook}=await import('./notebook.js?v=polish1');
     if(signal.aborted)return;
     const host=home.closest('main');
     host.classList.add('public-catalog');

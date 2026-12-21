@@ -19,7 +19,7 @@ let lineNodes=new Map();
 const rowMoves=new Map();
 const motionAllowed=()=>matchMedia('(prefers-reduced-motion: no-preference)').matches;
 const sources=el('sources'),summary=el('source-count'),sourceBody=sources.querySelector('.cart-source-body');
-let expanded=sources.open,sourceMotion;
+let expanded=sources.open,sourceMotion,reorderTimer,copyTimer;
 // Animate the actual height in both directions. Keep details open until the
 // closing animation finishes so Safari and older browsers can animate it too.
 function finishSources(open){
@@ -60,6 +60,7 @@ function cancelRowMoves(){
 }
 signal.addEventListener('abort',()=>{
   sourceMotion?.cancel();
+  clearTimeout(reorderTimer);clearTimeout(copyTimer);
   cancelRowMoves();
 },{once:true});
 // A resize can change the number of grid columns mid-flight.
@@ -156,6 +157,7 @@ el('split').oninput = e => {
   drawBudget();
 };
 function draw() {
+  clearTimeout(reorderTimer);
   const empty=!cart.entries.length;
   el('contents').hidden=empty;
   el('empty-cart').hidden=empty;
@@ -213,7 +215,14 @@ function draw() {
     box.onchange=()=>{
       cart.checked=cart.checked.filter(x=>x!==text);
       if(box.checked)cart.checked.push(text);
-      if(save()){reorderLines(true);progress();}
+      if(save()){
+        label.classList.toggle('is-checked',box.checked);
+        progress();
+        clearTimeout(reorderTimer);
+        // Let the check and strikethrough finish before moving the rows.
+        if(motionAllowed())reorderTimer=setTimeout(()=>reorderLines(true),220);
+        else reorderLines();
+      }
     };
     const price=node('small',cost===null?'—':cost<.005?'< 0,01 €':'≈ '+euros(cost));
     price.title=cost===null?'Quantité ou tarif indisponible':'Coût estimé de la quantité indiquée';
@@ -223,18 +232,17 @@ function draw() {
   reorderLines();
   progress();
 }
-let rawText='';
+let shareText='';
 function updateShare() {
-  const list=lines.filter(text=>!el('pending').checked || !cart.checked.includes(text));
-  const rows=list.map(line=>({line,checked:cart.checked.includes(line)}));
-  const text=rows.map(({line,checked})=>(checked?'☑ ':'☐ ')+line).join('\n');
-  rawText=list.join('\n');
-  el('reminders').hidden=!list.length;
-  el('reminder-count').textContent=list.length+' rappel'+(list.length===1?'':'s')+' à créer. Chaque envoi ajoute de nouveaux rappels, même pour les articles déjà envoyés.';
-  el('run-reminders').href='shortcuts://run-shortcut?name=Courses%20Reshipinoto&input=text&text='+encodeURIComponent(rawText);
-  el('plain').value=text;
-  el('export-info').textContent=text?'':'Tout est coché. Décoche le filtre pour partager la liste complète.';
-  document.querySelector('.exports').hidden=!text;
+  const purchased=new Set(cart.checked);
+  const pending=lines.filter(line=>!purchased.has(line));
+  const checked=lines.filter(line=>purchased.has(line));
+  shareText=[...pending.map(line=>'☐ '+line),...checked.map(line=>'☑ '+line)].join('\n');
+  // The Apple shortcut creates new unchecked reminders; never recreate bought items.
+  el('reminders').hidden=!pending.length;
+  el('reminder-count').textContent=pending.length+' rappel(s) pour les articles restant à acheter.';
+  el('run-reminders').href='shortcuts://run-shortcut?name=Courses%20Reshipinoto&input=text&text='+encodeURIComponent(pending.join('\n'));
+  el('export-info').textContent='';
   el('native').disabled=!navigator.share;
   el('native').title=navigator.share?'Partager':'Partage indisponible sur ce navigateur';
 }
@@ -242,40 +250,43 @@ const share=prepareSheet(el('share'));
 share.classList.add('always-sheet');
 decorate(share);
 share.querySelector('form[method=dialog]').onsubmit=event=>{event.preventDefault();dismissSheet(share);};
+for(const button of share.querySelectorAll('.export-actions button'))button.querySelector('span')?.remove();
 el('print-list').onclick=()=>{
   const paper=document.createElement('section');
   const title=document.createElement('h1');
   title.textContent='Liste de courses';
   paper.append(title);
-  for(const line of el('plain').value.split('\n')){
-    const item=document.createElement('p');
-    item.textContent=line;
-    paper.append(item);
-  }
+  for(const line of shareText.split('\n'))paper.append(node('p',line));
   printOnly(paper);
 };
 el('export').onclick=()=>{
-  el('pending').checked=cart.checked.length<lines.length;
   updateShare();
-  el('share').showModal();
+  share.showModal();
 };
-el('pending').onchange=updateShare;
 el('native').onclick=async()=>{
-  try {await navigator.share({title:'Liste de courses',text:el('plain').value});}
+  try {await navigator.share({title:'Liste de courses',text:shareText});}
   catch(error) {if(error.name!=='AbortError') el('export-info').textContent='Partage indisponible. Essaie de copier la liste.';}
 };
-async function copyList(text){
+async function copyList(){
+  const button=el('copy');
   try {
-    await navigator.clipboard.writeText(text);
-    el('export-info').textContent='Liste copiée.';
-  } catch {
-    el('plain').value=text;
-    el('plain').select();
-    el('plain').onblur=()=>{el('plain').onblur=null;updateShare();};
-    el('export-info').textContent='Utilise « Copier » sur le texte sélectionné.';
-  }
-};
-el('copy').onclick=()=>copyList(el('plain').value);
+    try{await navigator.clipboard.writeText(shareText);}
+    catch{
+      const field=document.createElement('textarea');
+      field.value=shareText;field.style.cssText='position:fixed;opacity:0;pointer-events:none';
+      share.append(field);field.select();
+      let copied;
+      try{copied=document.execCommand('copy');}finally{field.remove();button.focus();}
+      if(!copied)throw Error('Clipboard unavailable');
+    }
+    clearTimeout(copyTimer);
+    button.innerHTML=icon('done');button.classList.add('copied');
+    button.setAttribute('aria-label','Liste copiée');
+    if(motionAllowed())button.animate([{transform:'scale(.84)'},{transform:'scale(1.12)'},{transform:'scale(1)'}],{duration:280,easing:'ease-out'});
+    copyTimer=setTimeout(()=>{button.classList.remove('copied');button.innerHTML=icon('copy');button.setAttribute('aria-label','Copier');},2200);
+  }catch{el('export-info').textContent='Impossible de copier la liste sur ce navigateur.';}
+}
+el('copy').onclick=copyList;
 function help(show){
   el('shortcut-help').hidden=!show;
   el('reminder-help').setAttribute('aria-expanded',String(show));
@@ -283,7 +294,7 @@ function help(show){
 el('reminder-help').onclick=()=>help(el('shortcut-help').hidden);
 el('share').onclose=()=>{if(!signal.aborted)help(false);};
 el('empty-cart').onclick=async()=>{
-  if(await ask('Vider le panier et sa liste de courses ?', 'Vider le panier')){
+  if(await ask('Vider le panier et sa liste de courses ?', 'Vider le panier',true)){
     cart={entries:[],checked:[]};save();draw();
   }
 };

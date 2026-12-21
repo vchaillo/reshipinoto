@@ -44,10 +44,10 @@
   <link rel="stylesheet" href="assets/css/book.css?v=offline1">
   <link rel="stylesheet" href="assets/css/exports.css?v=night1">
   <link rel="stylesheet" href="assets/css/planner.css?v=week2" data-pages="menu" media="not all">
-  <link rel="stylesheet" href="assets/css/experience.css?v=booknext2">
-  <script type="importmap">{"imports":{"./assets/js/account.js?v=flow1":"./assets/js/account.js?v=booknext1","./assets/js/dialogs.js":"./assets/js/dialogs.js?v=booknext1"}}</script>
-  <link rel="modulepreload" href="assets/js/account.js?v=booknext1">
-  <script type="module" src="assets/js/router.js?v=booknext1"></script>
+  <link rel="stylesheet" href="assets/css/experience.css?v=polish1">
+  <script type="importmap">{"imports":{"./assets/js/account.js?v=flow1":"./assets/js/account.js?v=polish1","./assets/js/dialogs.js":"./assets/js/dialogs.js?v=polish1"}}</script>
+  <link rel="modulepreload" href="assets/js/account.js?v=polish1">
+  <script type="module" src="assets/js/router.js?v=polish1"></script>
 </head>
 <body>
   <div id="launch-screen" role="status" aria-label="Chargement de Reshipinoto">
@@ -409,8 +409,9 @@
       <a class="primary-button" href="./#recettes">Les recettes</a> <a class="primary-button" href="menu/">Ma semaine</a>
     </section>
     <section id="contents" hidden>
+      <label class="split cart-split">Partager le budget entre <input id="split" type="number" min="1" max="100" placeholder="—"> personnes</label>
       <div class="cost-band" id="cart-budget" aria-live="polite"></div>
-      <details id="sources"><summary id="source-count"></summary><div class="cart-source-body"><div class="cart-source-inner"><label class="split">Partager le budget entre <input id="split" type="number" min="1" max="100" placeholder="—"> personnes</label><div id="portions"></div></div></div></details>
+      <details id="sources"><summary id="source-count"></summary><div class="cart-source-body"><div class="cart-source-inner"><div id="portions"></div></div></div></details>
       <div class="topline"><strong id="remaining" role="status"></strong></div>
       <div class="cart-meter"><progress id="progress" aria-label="Ingrédients cochés"></progress><i></i></div>
       <div id="groceries"><div class="cart-lines" id="groceries-pending"></div><div class="cart-lines" id="groceries-checked" hidden></div></div>
@@ -420,13 +421,11 @@
   <dialog class="plan-dialog export-dialog" id="share" aria-labelledby="share-title">
     <form method="dialog"><button class="filter">Fermer</button></form>
     <h2 id="share-title">Partager la liste</h2>
-    <label class="pending-option"><input id="pending" type="checkbox" checked> Reste à acheter uniquement</label>
-    <textarea id="plain" readonly rows="6" aria-label="Liste à partager"></textarea>
     <div class="exports">
       <div class="export-actions">
-        <button id="native" data-glyph="share">Partager</button>
-        <button id="copy" data-glyph="copy">Copier</button>
-        <button id="print-list" data-glyph="printer">Imprimer</button>
+        <button id="native" data-glyph="share" aria-label="Partager" title="Partager">Partager</button>
+        <button id="copy" data-glyph="copy" aria-label="Copier" title="Copier">Copier</button>
+        <button id="print-list" data-glyph="printer" aria-label="Imprimer" title="Imprimer">Imprimer</button>
       </div>
       <div id="reminders">
         <a class="filter" id="run-reminders">Rappels Apple</a>
@@ -577,7 +576,7 @@
 </section></div>
 </main>
 <dialog id="editor" aria-label="Fiche recette"><form id="draft">
-<div class="editor-header"><strong id="heading"></strong><button type="button" id="toggle-view">Aperçu</button></div>
+<div class="editor-header"><strong id="heading"></strong><div class="editor-header-actions"><button type="button" id="toggle-view" aria-label="Aperçu" title="Aperçu"></button><button type="button" id="cancel" aria-label="Fermer" title="Fermer"></button></div></div>
 <div class="sheet-inner">
 
 <div id="mock" hidden><p id="mock-info"></p><strong id="mock-stats"></strong></div>
@@ -601,7 +600,7 @@
 <section class="recipe-section"><h2>Cuisson</h2><div id="heat-rows"></div><button type="button" id="add-heat">＋ Cuisson</button></section>
 <section class="recipe-section"><h2>Notes</h2><textarea id="tips" rows="1" placeholder="Tes astuces…" aria-label="Notes"></textarea></section>
 <label class="source-field">Source<input id="url" type="url" pattern="https?://.+" placeholder="https://…"></label>
-</div></div></div></div><div class="editor-actions"><label id="stage-label"><select aria-label="Statut" id="stage"><option value="find">À chercher</option><option value="try">À tester</option><option value="refine">À peaufiner</option><option value="done">Au carnet local</option></select></label><div class="editor-buttons"><button type="button" id="cancel">Annuler</button><button class="action">Enregistrer</button></div></div></form></dialog>
+</div></div></div></div><div class="editor-actions"><label id="stage-label"><span>Statut</span><select class="filter" aria-label="Statut" id="stage"><option value="find">À chercher</option><option value="try">À tester</option><option value="refine">À améliorer</option><option value="done">Au carnet local</option></select></label><div class="editor-buttons"><button class="action">Enregistrer</button></div></div></form></dialog>
 
 <datalist id="chef-names"></datalist>
 </template>
