@@ -72,6 +72,7 @@ async function initialize(){
   restore(result.value.data());
   account.user=user;
   account.owner=!account.member;
+  trackActivity();
   await openPlanner(user.uid);
 
 }
@@ -851,8 +852,10 @@ async function directoryName(){
   const {claims}=await auth.currentUser.getIdTokenResult();
   return claims.name||'';
 }
+let activityStarted=false;
 export function trackActivity(){
-  if(!account.user||!cloud||!api?.serverTimestamp)return;
+  if(activityStarted||!account.user||!cloud||!api?.serverTimestamp)return;
+  activityStarted=true;
   let last=0,busy=false;
   async function pulse(){
     if(busy||signedOut||document.hidden||readOnly()||Date.now()-last<110000)return;

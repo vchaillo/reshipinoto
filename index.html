@@ -39,15 +39,15 @@
   <link rel="stylesheet" href="assets/css/navigation.css?v=author1">
   <link rel="stylesheet" href="assets/css/chefs.css?v=night1" data-pages="home connexion profil carnet saisons" media="not all">
   <link rel="stylesheet" href="assets/css/seasonal.css?v=seasonnav3" data-pages="home connexion profil saisons carnet" media="not all">
-  <link rel="stylesheet" href="assets/css/shopping.css?v=night1" data-pages="menu panier" media="not all">
+  <link rel="stylesheet" href="assets/css/shopping.css?v=cart1" data-pages="menu panier" media="not all">
   <link rel="stylesheet" href="assets/css/dock.css?v=seasonnav3">
   <link rel="stylesheet" href="assets/css/book.css?v=offline1">
   <link rel="stylesheet" href="assets/css/exports.css?v=night1">
   <link rel="stylesheet" href="assets/css/planner.css?v=week2" data-pages="menu" media="not all">
-  <link rel="stylesheet" href="assets/css/experience.css?v=sheets3">
-  <script type="importmap">{"imports":{"./assets/js/account.js?v=flow1":"./assets/js/account.js?v=fast1"}}</script>
-  <link rel="modulepreload" href="assets/js/account.js?v=fast1">
-  <script type="module" src="assets/js/router.js?v=fast1"></script>
+  <link rel="stylesheet" href="assets/css/experience.css?v=cart1">
+  <script type="importmap">{"imports":{"./assets/js/account.js?v=flow1":"./assets/js/account.js?v=cart1"}}</script>
+  <link rel="modulepreload" href="assets/js/account.js?v=cart1">
+  <script type="module" src="assets/js/router.js?v=cart1"></script>
 </head>
 <body>
   <div id="launch-screen" role="status" aria-label="Chargement de Reshipinoto">
@@ -401,7 +401,7 @@
 
 <template id="view-panier" data-title="Mon panier · Reshipinoto" data-description="Mon panier · Les carnets de Reshipinoto.">
 <main class="shell book shopping" id="main">
-    <div class="cart-title"><h1 class="page-title">Mon panier</h1>
+    <div class="cart-title"><button class="filter cart-share" id="export" hidden title="Partager la liste" aria-label="Partager la liste"></button><h1 class="page-title">Mon panier</h1>
     <button id="empty-cart" hidden title="Vider le panier" aria-label="Vider le panier"><svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M9 6V3h6v3M5 6l1 14q0 1 2 1h8q2 0 2-1l1-14M10 10v7m4-7v7"/></svg></button></div>
 
     <p id="issue" role="alert"></p>
@@ -410,10 +410,10 @@
     </section>
     <section id="contents" hidden>
       <div class="cost-band" id="cart-budget" aria-live="polite"></div>
-      <details id="sources"><summary id="source-count"></summary><label class="split">Partager le budget entre <input id="split" type="number" min="1" max="100" placeholder="—"> personnes</label><div id="portions"></div></details>
-      <div class="topline"><strong id="remaining" role="status"></strong><button class="action" id="export">Partager la liste ↗</button></div>
+      <details id="sources"><summary id="source-count"></summary><div class="cart-source-body"><div class="cart-source-inner"><label class="split">Partager le budget entre <input id="split" type="number" min="1" max="100" placeholder="—"> personnes</label><div id="portions"></div></div></div></details>
+      <div class="topline"><strong id="remaining" role="status"></strong></div>
       <div class="cart-meter"><progress id="progress" aria-label="Ingrédients cochés"></progress><i></i></div>
-      <div id="groceries"></div>
+      <div id="groceries"><div class="cart-lines" id="groceries-pending"></div><div class="cart-lines" id="groceries-checked" hidden></div></div>
       <p class="fine">Prix indicatifs pour les quantités utilisées. Un tiret indique une quantité ou un tarif inconnu. Le total reprend les budgets des recettes, assaisonnements compris. Cuillères et pincées sont converties approximativement. Pour une fourchette, le prix correspond à la quantité moyenne. Pour une alternative, il correspond au premier choix.</p>
     </section>
   </main>

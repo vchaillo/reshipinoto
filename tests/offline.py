@@ -166,9 +166,11 @@ with TemporaryDirectory() as work, sync_playwright() as pw:
     expect(page.locator('#ops-list')).to_contain_text('Alice')
     page.evaluate("async()=>{const {setDoc,serverTimestamp}=await import(new URL('firebase-firestore.js',document.baseURI).href);await setDoc('activity/bob',{name:'Bob',seen:serverTimestamp()});}")
     expect(page.locator('#ops-list')).to_contain_text('Bob')
-    page.fill('.ops-search input','Bob')
-    expect(page.locator('.ops-person')).to_have_count(1)
-    page.fill('.ops-search input','')
+    page.evaluate("async()=>{const {setDoc}=await import(new URL('firebase-firestore.js',document.baseURI).href);await setDoc('activity/old',{name:'Compte ancien',seen:{toMillis:()=>0,toDate:()=>new Date(0)}});}")
+    expect(page.locator('.ops-person')).to_have_count(3)
+    expect(page.locator('.ops-person').last).to_contain_text('Compte ancien')
+    expect(page.locator('.ops-person').last).to_contain_text('Inactif')
+    expect(page.locator('.ops-metrics,.ops-search')).to_have_count(0)
     assert page.evaluate('''() => {
         document.querySelectorAll('.ops-tabs button')[1].click();
         const stage=document.querySelector('.ops-stage');
@@ -178,6 +180,10 @@ with TemporaryDirectory() as work, sync_playwright() as pw:
     expect(page.locator('#ops-list')).to_contain_text('Essai admin')
     page.click('#ops-list button')
     expect(page.locator('#ops-list')).to_contain_text('Résolu')
+    expect(page.locator('.ops-status')).to_be_empty()
+    page.click('#ops-list button')
+    expect(page.locator('#ops-list')).to_contain_text('Ouvert')
+    expect(page.locator('.ops-status')).to_be_empty()
     print('Admin activity, reports and resolution passed')
     page.goto(base+'apprendre/')
     expect(page.locator('.school-list a')).to_have_count(13)
@@ -342,10 +348,34 @@ with TemporaryDirectory() as work, sync_playwright() as pw:
     expect(page.locator('#open-calendar')).to_contain_text('Ajouter au menu')
     page.click('#add-cart')
     page.click('.masthead .basket')
-    page.click('#source-count')
+    assert page.evaluate('''() => {
+        document.querySelector('#source-count').click();
+        const body=document.querySelector('.cart-source-body');
+        return body.getAnimations().some(a=>a.effect.getKeyframes().some(k=>k.height==='0px'));
+    }''')
+    page.wait_for_function("document.querySelector('.cart-source-body').getAnimations().length===0")
     expect(page.locator('#portions img').first).to_be_visible()
-    page.locator('#groceries label').first.click()
+    assert page.evaluate('''() => {
+        document.querySelector('#source-count').click();
+        const body=document.querySelector('.cart-source-body');
+        return document.querySelector('#sources').open && body.getAnimations().some(a=>a.effect.getKeyframes().at(-1).height==='0px');
+    }''')
+    page.wait_for_function("!document.querySelector('#sources').open")
+    first=page.locator('#groceries-pending label').first.inner_text()
+    assert page.evaluate('''() => {
+        document.querySelector('#groceries-pending input').click();
+        return [...document.querySelectorAll('#groceries label')].some(row=>row.getAnimations().length>0);
+    }''')
     assert page.locator('#progress').evaluate('el=>el.value')==1
+    expect(page.locator('#groceries-checked label')).to_have_count(1)
+    assert page.locator('#groceries-checked label').inner_text()==first
+    page.locator('#groceries-checked input').uncheck()
+    expect(page.locator('#groceries-checked')).to_be_hidden()
+    assert page.locator('#groceries-pending label').first.inner_text()==first
+    assert page.locator('#progress').evaluate('el=>el.value')==0
+    page.locator('#groceries-pending input').first.check()
+    expect(page.locator('.cart-title #export svg')).to_have_count(1)
+    expect(page.locator('#cart-budget .cart-budget-main strong')).to_be_visible()
     page.click('#export')
     expect(page.locator('#share .pending-option')).to_be_visible()
     page.keyboard.press('Escape')
