@@ -66,7 +66,9 @@ with TemporaryDirectory() as work, sync_playwright() as pw:
     };
     const snap=(id,value)=>({id,data:()=>value,exists:()=>!!value});
     const group={id:'g',name:'Collection privée',ids:['recipe-personal']};
+    function count(key){const counts=window.fixtureReads??={};counts[key]=(counts[key]||0)+1;}
     export async function getDocFromServer(key){
+      count('doc:'+key);
       if(!navigator.onLine)throw Error('offline');
       if(owner&&key==='system/owner')return snap(key,{});
       if(key==='system/collections'&&localStorage.denyIndex)throw {code:'permission-denied'};
@@ -76,6 +78,7 @@ with TemporaryDirectory() as work, sync_playwright() as pw:
         'users/alice/books/main':{token:'a'},'books/a':{title:'Carnet Alice',color:'sage',font:'serif',saved:[rows[0].id,{kind:'layout',groups:[group]}]}})[key]);
     }
     export async function getDocsFromServer(path){
+      count('query:'+path);
       if(!navigator.onLine)throw Error('offline');
       if(owner&&['activity','reports'].includes(path))return {docs:Object.entries(path==='reports'?reports:activity).map(([k,v])=>snap(k.split('/')[1],v))};
       if(owner)return {docs:path==='recipes'?Object.entries(store).filter(([k])=>k.startsWith('recipes/')).map(([k,v])=>snap(v.id,v)):[]};
@@ -251,6 +254,27 @@ with TemporaryDirectory() as work, sync_playwright() as pw:
     page.goto(base)
     page.wait_for_function("document.querySelectorAll('.recipe-card').length>0")
     page.wait_for_selector('#launch-screen', state='detached')
+    # A warmed SPA should reuse its catalog, notebook and planner even with
+    # slow asset or Firestore requests. Use request counts, not flaky wall time.
+    page.evaluate("async()=>{await (await import('./assets/js/account.js?v=flow1')).warmData();}")
+    page.wait_for_function("""document.querySelector('.masthead nav a[href="carnet/"]')""")
+    page.evaluate('''() => {
+        window.originalDocument=document;
+        window.routeLoads=0;
+        new MutationObserver(()=>{if(!document.querySelector('#route-progress').hidden)window.routeLoads++;})
+          .observe(document.querySelector('#route-progress'),{attributes:true,attributeFilter:['hidden']});
+    }''')
+    before=page.evaluate("JSON.stringify(window.fixtureReads)")
+    for href,selector in [('carnet/','#records h3'),('menu/','#days section'),('panier/','#cart-budget'),('./','.recipe-card'),('carnet/','#records h3'),('./','.recipe-card')]:
+        page.evaluate("(href)=>document.querySelector('.masthead nav a[href='+JSON.stringify(href)+'], .masthead a.brand[href='+JSON.stringify(href)+']')?.click()",href)
+        page.wait_for_function("!document.querySelector('#outlet').inert")
+        expect(page.locator(selector).first).to_be_attached()
+    after=page.evaluate("JSON.stringify(window.fixtureReads)")
+    import json
+    for key in ['query:recipes','query:users/alice/recipes','doc:users/alice/books/main','doc:books/a','doc:system/collections']:
+        assert json.loads(before).get(key)==json.loads(after).get(key),key
+    assert page.evaluate("window.originalDocument===document")
+    print("Warm navigation progress indicators:",page.evaluate("window.routeLoads"))
     expect(page.locator('.carnet-links .surprise')).to_have_text('Une recette au hasard')
     expect(page.locator('.carnet-links a')).to_have_text('Recettes de saison')
     for width in [360,390,768,900,1024,1366]:

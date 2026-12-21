@@ -7,7 +7,42 @@ const pages=new Map(Object.entries({
   assiette:'learn',etiquettes:'learn'
 }));
 const aliases={index:'',semaine:'menu',idees:'importer'};
-const load=name=>name==='techniques'?import('./techniques.js?v=osaka1'):name==='menu'?import('./week.js?v=mark2'):name==='home'?import('./app.js?v=motion1'):import('./'+pages.get(name)+'.js?v=sheets3');
+const modules=new Map();
+const load=name=>{
+  const file=pages.get(name);
+  if(!modules.has(file)){
+    const task=import('./'+file+'.js?v=fast1');
+    modules.set(file,task);
+    task.catch(()=>{if(modules.get(file)===task)modules.delete(file);});
+  }
+  return modules.get(file);
+};
+const accountModule=()=>import('./account.js?v=flow1');
+const idle=callback=>window.requestIdleCallback?requestIdleCallback(callback,{timeout:1000}):setTimeout(callback,80);
+const budget=()=>!navigator.connection?.saveData&&!['slow-2g','2g'].includes(navigator.connection?.effectiveType);
+let warming;
+function warm(){
+  if(warming)return warming;
+  const task=accountModule().then(async m=>{
+    await m.ready;
+    if(!budget())return;
+    // The primary routes share the same catalog and planner state.
+    await Promise.allSettled([
+      m.warmData?.(),
+      ...['home','profil',...(m.account.user?['carnet','menu','panier']:[])].map(load)
+    ]);
+  }).catch(()=>{});
+  warming=task;
+  task.finally(()=>{if(warming===task)warming=null;});
+  return task;
+}
+function warmGuides(){
+  if(!budget())return;
+  const guides=['apprendre','monde','techniques','dictionnaire','saisons','nutrition'];
+  // Yield between secondary modules rather than competing with the first view.
+  function next(){if(guides.length)load(guides.shift()).catch(()=>{}).finally(()=>idle(next));}
+  idle(next);
+}
 const base=document.querySelector('base');
 base.href=root.href;
 let current,controller,progress,outlet;
@@ -46,7 +81,9 @@ async function render(route, direction=0){
   const {signal}=next;
   current=route.key;
   for(const dialog of document.querySelectorAll('dialog[open]'))dialog.close();
-  progress.hidden=false;
+  progress.hidden=true;
+  const wait=setTimeout(()=>{if(!signal.aborted)progress.hidden=false;},240);
+  signal.addEventListener('abort',()=>clearTimeout(wait),{once:true});
   outlet.inert=true;
   activeLinks();
   try{
@@ -72,11 +109,14 @@ async function render(route, direction=0){
       style.media=style.dataset.pages.split(' ').includes(view)?'all':'not all';
     }
     outlet.replaceChildren(document.importNode(template.content,true));
-    outlet.inert=false;
     window.scrollTo({top:0,behavior:'instant'});
     const main=document.getElementById('main');
     main.tabIndex=-1;
-    main.focus({preventScroll:true});
+    await mount(signal,navigate,reading||null);
+    if(signal.aborted)return;
+    outlet.inert=false;
+    if(!document.querySelector('dialog[open]'))main.focus({preventScroll:true});
+    window.dispatchEvent(new Event('route-rendered'));
     // Animate the incoming view without delaying navigation or moving the fixed dock.
     if(!direction && !document.documentElement.classList.contains('launching') &&
        main.animate && matchMedia('(prefers-reduced-motion: no-preference)').matches){
@@ -84,9 +124,6 @@ async function render(route, direction=0){
         {duration:270,easing:'cubic-bezier(.2,.8,.2,1)'});
       signal.addEventListener('abort',()=>entrance.cancel(),{once:true});
     }
-    await mount(signal,navigate,reading||null);
-    window.dispatchEvent(new Event('route-rendered'));
-    if(signal.aborted)return;
     // Keep chapter arrows stationary while the new chapter slides into place.
     if(direction && window.matchMedia('(prefers-reduced-motion: no-preference)').matches){
       const targets=main.querySelectorAll('.chapter-title h2, .tabs, .lead p, article, .next');
@@ -100,7 +137,8 @@ async function render(route, direction=0){
   }catch(error){
     if(!signal.aborted)failure(error);
   }finally{
-    if(!signal.aborted){progress.hidden=true;outlet.inert=false;}
+    clearTimeout(wait);
+    if(!signal.aborted){progress.hidden=true;outlet.inert=false;idle(warm);}
   }
 }
 function navigate(href,replace=false,direction=0){
@@ -125,7 +163,7 @@ async function boot(){
   const route=identify(new URL(location.href));
   history.replaceState(null,'',route.href);
   if(!document.getElementById('outlet')){
-    const response=await fetch(new URL('index.html?v=motion1',root));
+    const response=await fetch(new URL('index.html?v=fast1',root));
     if(!response.ok)throw Error('Missing application shell');
     const shell=new DOMParser().parseFromString(await response.text(),'text/html');
     for(const node of shell.head.querySelectorAll('meta[name=description],link:not([rel=manifest]):not([rel=apple-touch-icon])')){
@@ -147,7 +185,7 @@ async function boot(){
   install(root);
   progress=document.getElementById('route-progress');
   outlet=document.getElementById('outlet');
-  import('./navigation.js?v=sheets3').then(activeLinks).catch(console.error);
+  import('./navigation.js?v=fast1').then(activeLinks).catch(console.error);
   document.addEventListener('click',event=>{
     if(event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
     const anchor=event.target.closest?.('a[href]');
@@ -169,15 +207,31 @@ async function boot(){
       chapter && anchor.matches('.chapter-forward,.next') ? 1 : 0;
     navigate(target.href,false,direction);
   });
-  document.addEventListener('pointerover',event=>{
+  for(const name of ['pointerover','focusin','pointerdown'])document.addEventListener(name,event=>{
     const route=internal(event);
-    if(route&&route.name!=='missing'&&route.key!==current)load(route.name).catch(()=>{});
-  });
+    if(route&&route.name!=='missing'&&route.key!==current){
+      load(route.name).catch(()=>{});
+      if(['home','carnet','menu','panier','profil'].includes(route.name))warm();
+    }
+  },{passive:true});
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)idle(warm);});
   window.addEventListener('popstate',()=>{
     const route=identify(new URL(location.href));
     if(route&&route.key!==current)render(route);
   });
-  await render(route);
+  if(document.documentElement.classList.contains('launching'))document.documentElement.classList.add('warming');
+  const start=performance.now();
+  const preparing=warm();
+  // On launch, allow a small head start but never delay the first useful view
+  // solely because a speculative request is slow.
+  const first=render(route);
+  await first;
+  if(document.documentElement.classList.contains('launching')){
+    await Promise.race([preparing,new Promise(resolve=>setTimeout(resolve,Math.max(0,2400-(performance.now()-start))))]);
+  }
+  document.documentElement.classList.remove('warming');
+  window.dispatchEvent(new Event('startup-ready'));
+  warmGuides();
 }
 boot().catch(failure);
 

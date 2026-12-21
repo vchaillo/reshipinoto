@@ -12,7 +12,7 @@ import { seasonalRecipes, ingredientLinks } from './catalog.js?v=season2';
 import { carousel } from './carousel.js?v=export1';
 import { addItems } from './cart.js?v=flow1';
 import { chefFor, setChef } from './chefs.js?v=flow1';
-import { catalog,account,mine,profile,saveProfile,privateRecipe,readBook,siteGroups } from './account.js?v=flow1';
+import { catalog,account,ready,mine,profile,saveProfile,privateRecipe,readBook,siteGroups } from './account.js?v=flow1';
 import { warning } from './preferences.js';
 import { renderRecipe, section, cover, escape, byline } from './recipe-view.js?v=author1';
 import { priceTag, breakdown } from './budget.js?v=date1';
@@ -90,6 +90,8 @@ async function start() {
     styleBook(host,book);
     empty.textContent='Aucune recette à afficher.';
   }
+  await ready;
+  if(signal.aborted)return;
   if(!account.user){
     const invite=document.createElement('a');
     invite.href='connexion/';invite.className='guest-invite';
@@ -377,6 +379,7 @@ await start().catch(() => {
   empty.hidden = false;
 });
 
+if(signal.aborted)return;
 const dialog = document.querySelector('#definition');
 detail.addEventListener('click', event => {
   const link = event.target.closest('a[data-word]');
@@ -426,3 +429,4 @@ function animateBasket(button){
   });
   target.animate([{transform:'scale(1)'},{transform:'scale(1.34) rotate(-8deg)'},{transform:'scale(1)'}],{delay:580,duration:390});
 }
+

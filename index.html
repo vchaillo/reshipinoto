@@ -45,8 +45,9 @@
   <link rel="stylesheet" href="assets/css/exports.css?v=night1">
   <link rel="stylesheet" href="assets/css/planner.css?v=week2" data-pages="menu" media="not all">
   <link rel="stylesheet" href="assets/css/experience.css?v=sheets3">
-  <script type="importmap">{"imports":{"./assets/js/account.js?v=flow1":"./assets/js/account.js?v=admin2"}}</script>
-  <script type="module" src="assets/js/router.js?v=sheets3"></script>
+  <script type="importmap">{"imports":{"./assets/js/account.js?v=flow1":"./assets/js/account.js?v=fast1"}}</script>
+  <link rel="modulepreload" href="assets/js/account.js?v=fast1">
+  <script type="module" src="assets/js/router.js?v=fast1"></script>
 </head>
 <body>
   <div id="launch-screen" role="status" aria-label="Chargement de Reshipinoto">
@@ -96,12 +97,13 @@
       const check = () => {
         const outlet = document.getElementById('outlet');
         const progress = document.getElementById('route-progress');
-        if (outlet?.firstElementChild && progress?.hidden && !outlet.inert) finish();
+        if (outlet?.firstElementChild && progress?.hidden && !outlet.inert && !root.classList.contains('warming')) finish();
       };
       const timeout = setTimeout(finish, 12000);
       observer = new MutationObserver(check);
       observer.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden','inert']});
       window.addEventListener('pageshow',check);
+      window.addEventListener('startup-ready',check);
     })();
   </script>
   <a class="skip" href="#main">Aller au contenu</a>

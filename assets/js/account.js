@@ -48,31 +48,28 @@ async function initialize(){
   if(readOnly())return restoreMember(user);
   marker=api.doc(db,'system/catalog');
   // Stay on the public snapshot until the atomic import has committed.
-  const snapshot=await Promise.race([
+  const markerTask=Promise.race([
     api.getDocFromServer(marker),
     new Promise((_,reject)=>setTimeout(()=>reject(Error('Firestore timeout')),5000))
   ]);
-  account.seeded=snapshot.exists();
-  if(!user)return;
+  if(!user){account.seeded=(await markerTask).exists();return;}
+  // Fetch independent account documents in parallel, but verify permissions before exposing member data.
+  const forbidden=api.getDocFromServer(api.doc(db,'system/forbidden')).then(()=>{throw Error('Open database');},error=>{if(error.code!=='permission-denied')throw error;});
+  const owner=api.getDocFromServer(api.doc(db,'system/owner')).then(()=>true,error=>{if(error.code!=='permission-denied')throw error;return false;});
+  const details=api.getDocFromServer(api.doc(db,'users',user.uid));
   profileRef=api.doc(db,'users',user.uid);
-  // A deliberately forbidden read must fail, even for the owner. Block test mode.
-  try{
-    await api.getDocFromServer(api.doc(db,'system/forbidden'));
-    throw Error('Open database');
-  }catch(error){if(error.code!=='permission-denied')throw error;}
-  try{
-    await api.getDocFromServer(api.doc(db,'system/owner'));
-  }catch(error){
-    if(error.code!=='permission-denied')throw error;
-    account.member=true;
-  }
-  try{ restore((await api.getDocFromServer(profileRef)).data()); }
-  catch(error){
-    if(error.code!=='permission-denied')throw error;
+  // The forbidden read must still fail; do not bypass the database safety check.
+  const [snapshot,permission,ownership,result]=await Promise.allSettled([markerTask,forbidden,owner,details]);
+  for(const entry of [snapshot,permission,ownership])if(entry.status==='rejected')throw entry.reason;
+  account.seeded=snapshot.value.exists();
+  account.member=!ownership.value;
+  if(result.status==='rejected'){
+    if(result.reason.code!=='permission-denied')throw result.reason;
     account.denied=true;
     await identity.signOut(auth);
     return;
   }
+  restore(result.value.data());
   account.user=user;
   account.owner=!account.member;
   await openPlanner(user.uid);
@@ -137,17 +134,6 @@ export const ready=initialize().then(async()=>{
   }
   await restoreMember(auth?.currentUser);
 });
-if(cloud)ready.then(async()=>{
-  if(account.error||readOnly())return;
-  try{
-    const rows=await catalog();
-    if(!readOnly()){
-      const {featured}=await import('./collections.js?v=offline1');
-      await siteGroups(featured(rows));
-      syncLater();
-    }
-  }catch{}
-});
 export async function connect(){
   if(cloud&&readOnly())throw Error('Connection required');
   if(cloud && !auth)throw Error("Unavailable");
@@ -188,12 +174,16 @@ export async function saveProfile(changes,food){
   }
   if(!cloud)localStorage.setItem(profileKey,JSON.stringify(next));
   Object.assign(profile,next);
+  if(changes.saved){managedRows.clear();warmMember();}
   syncLater();
 }
+let originalTask;
 async function originals(){
-  const response=await fetch('data/recipes.json');
-  if(!response.ok)throw Error('Catalogue unavailable');
-  return (await response.json()).map(r=>({...r,chef:chefFor(r.id),
+  originalTask??=fetch('data/recipes.json').then(response=>{
+    if(!response.ok)throw Error('Catalogue unavailable');
+    return response.json();
+  }).catch(error=>{originalTask=null;throw error;});
+  return (await originalTask).map(r=>({...r,chef:chefFor(r.id),
     status:r.incomplete?'incomplete':r.review?'review':'published'}));
 }
 function changes(){return JSON.parse(localStorage.getItem(changesKey)||'{}');}
@@ -234,24 +224,44 @@ function readRecipe(snapshot){
     yield:amount?{base:amount,unit,plural}:null});
 }
 export function mine(r){return !!account.user && (!cloud||r.ownerId===account.user.uid);}
-// Reuse the public query across views. Private entries stay in the account snapshot.
-let snapshot,expires=0;
+// Keep one in-flight request and one resolved value per resource. Clearing a
+// resource discards results from any requests that started before a write.
+function resource(ttl=120000){
+  let value,pending,time=0;
+  return {
+    clear(){value=undefined;pending=null;time=0;},
+    get(read,{stale=false}={}){
+      if(value!==undefined&&Date.now()-time<ttl)return Promise.resolve(value);
+      if(!pending){
+        const task=Promise.resolve().then(read);
+        pending=task;
+        task.then(result=>{
+          if(pending===task){value=result;time=Date.now();pending=null;}
+        },()=>{if(pending===task)pending=null;});
+      }
+      return stale&&value!==undefined?Promise.resolve(value):pending;
+    }
+  };
+}
+const publicCatalog=resource(),managedRows=resource(),groupsResource=resource();
+const migratedMembership=new Map();
 export async function catalog(manage=false){
-  if(manage||!cloud)return readCatalog(manage);
-  if(!snapshot||Date.now()>=expires){
-    expires=Date.now()+45000;
-    const pending=publicRows();
-    snapshot=pending;
-    pending.catch(()=>{if(snapshot===pending)snapshot=null;});
+  if(!cloud)return readCatalog(manage);
+  if(manage){
+    await ready;
+    if(signedOut||!account.user)throw Error('Sign in first');
+    if(readOnly())return readCatalog(true);
+    return (await managedRows.get(()=>readCatalog(true))).map(recipe=>({...recipe,
+      ...(migratedMembership.has(recipe.id)?{inBook:migratedMembership.get(recipe.id)}:{})}));
   }
-  return (await snapshot).map(recipe=>({...recipe}));
+  return (await publicCatalog.get(publicRows,{stale:!readOnly()})).map(recipe=>({...recipe}));
 }
 async function publicRows(){
   await ready;
   if(!readOnly()&&!account.error){
     try{
       const rows=await readCatalog(false);
-      await saveCache('catalog',{rows,time:Date.now()});
+      void saveCache('catalog',{rows,time:Date.now()});
       return rows;
     }catch(error){
       if(error.code==='permission-denied')throw error;
@@ -330,7 +340,7 @@ async function importEdition(items){
       if(error.code!=='permission-denied')throw error;
       await commit(item,true);
     }
-    snapshot=null;
+    publicCatalog.clear(); groupsResource.clear();
   }
 }
 function mergeAdminRows(own,site){
@@ -417,7 +427,7 @@ export async function writeRecipe(recipe,remove=false){
       if(reference)book.saved.push(record.id);
     }
   }else localStorage.setItem(changesKey,JSON.stringify({...changes(),[record.id]:remove?null:record}));
-  snapshot=null;
+  publicCatalog.clear(); managedRows.clear(); migratedMembership.delete(record.id); bookPreparedAt=0;
   recipe.creatorName=record.creatorName;
   recipe.ownerId=record.ownerId;
   recipe.inBook=record.inBook;
@@ -464,7 +474,7 @@ export async function decide(item,accept,book){
     tx.update(book.ref,{saved:api.arrayUnion(id)});
     return record;
   });
-  if(result){book.saved.push(id);snapshot=null;refreshCopies();}
+  if(result){book.saved.push(id);publicCatalog.clear();managedRows.clear();bookPreparedAt=0;refreshCopies();}
   return result;
 }
 
@@ -596,13 +606,53 @@ export function isDraft(r){
   const hasContent=key=>r.sections?.[key]?.some(line=>line.kind!=='group' && line.text?.trim());
   return !['private','published'].includes(r.status)||!hasContent('Ingrédients')||!hasContent('Préparation');
 }
-let bookState;
+let bookState,bookTask,bookPreparedAt=0,memberWarm;
 function refreshCopies(){
   if(!cloud)return;
   syncLater();
   if(account.owner)catalog().catch(()=>{});
+  warmMember();
 }
+// Prepare the notebook once, not on every visit. Keep the same mutable book
+// object for its settings and collection writes.
 export async function loadBook(rows){
+  if(readOnly())return readBookState(rows);
+  if(!account.user||!cloud||signedOut)throw Error('Cloud account required');
+  if(bookState&&(!rows||Date.now()-bookPreparedAt<120000)){
+    for(const row of rows||[])if(migratedMembership.has(row.id))row.inBook=migratedMembership.get(row.id);
+    return bookState;
+  }
+  if(bookTask){
+    await bookTask;
+    return loadBook(rows);
+  }
+  const task=readBookState(rows);
+  bookTask=task;
+  try{
+    const book=await task;
+    if(rows)bookPreparedAt=Date.now();
+    return book;
+  }finally{if(bookTask===task)bookTask=null;}
+}
+function warmMember(){
+  if(!cloud||readOnly()||signedOut||!account.user||!account.seeded)return Promise.resolve();
+  if(memberWarm)return memberWarm;
+  const task=catalog(true).then(rows=>loadBook(rows)).catch(()=>{});
+  memberWarm=task;
+  task.finally(()=>{if(memberWarm===task)memberWarm=null;});
+  return task;
+}
+// Called by the router after authentication; all views share these requests.
+export async function warmData(){
+  await ready;
+  if(account.error||signedOut)return;
+  const notebook=warmMember();
+  const rows=await catalog();
+  if(readOnly())return;
+  const {featured}=await import('./collections.js?v=offline1');
+  await Promise.all([siteGroups(featured(rows)),notebook]);
+}
+async function readBookState(rows){
   if(cloud&&readOnly())return (await memberCache()).book||{title:'Mon carnet',groups:[],saved:[],font:'serif',color:'clay'};
   if(!account.user||!cloud)throw Error('Cloud account required');
   const pointer=api.doc(profileRef,'books','main');
@@ -638,7 +688,7 @@ export async function loadBook(rows){
     data=(await api.getDocFromServer(ref)).data();
     const entries=await api.getDocsFromServer(api.collection(ref,'entries'));
     const included=new Set(entries.docs.map(d=>d.id));
-    for(const row of rows)if(mine(row))row.inBook=included.has(row.id);
+    for(const row of rows)if(mine(row)){row.inBook=included.has(row.id);migratedMembership.set(row.id,row.inBook);}
   }
   if(rows&&account.owner){
     const {featured}=await import('./collections.js?v=review1');
@@ -666,7 +716,10 @@ export async function loadBook(rows){
     catch(error){console.warn('Collection index pending',error.code);}
   }
   if(rows)syncLater({rows,book:decodeBook(data)});
-  return bookState={...decodeBook(data),ref,token};
+  const decoded={...decodeBook(data),ref,token};
+  if(bookState)Object.assign(bookState,decoded);
+  else bookState=decoded;
+  return bookState;
 }
 
 // The public index accepts recipe IDs and one versioned presentation record.
@@ -706,19 +759,14 @@ export async function updateBook(settings){
 export async function siteGroups(fallback){
   if(!cloud)return fallback;
   if(readOnly())return await readCache('groups')||fallback;
-  const groups=await remoteGroups(fallback);
-  await saveCache('groups',groups);
+  const remote=await groupsResource.get(async()=>{
+    try{return (await api.getDocFromServer(collectionRef())).data()?.groups||null;}
+    catch{return null;}
+  },{stale:true});
+  const visible=remote?.filter(g=>Array.isArray(g.ids));
+  const groups=!remote||(!visible.length&&remote.some(g=>g.imported)&&!remote.some(g=>g.curated))?fallback:visible;
+  void saveCache('groups',groups);
   return groups;
-}
-async function remoteGroups(fallback){
-  if(!cloud)return fallback;
-  try{
-    const groups=(await api.getDocFromServer(collectionRef())).data()?.groups;
-    if(!groups)return fallback;
-    const visible=groups.filter(g=>Array.isArray(g.ids));
-    return !visible.length&&groups.some(g=>g.imported)&&!groups.some(g=>g.curated)?fallback:visible;
-  }
-  catch{return fallback;}
 }
 // The notebook is authoritative. A missing permission on the optional
 // site index must never roll back a successful personal collection edit.
@@ -735,6 +783,7 @@ async function syncCollections(ref,rows){
     tx.set(registry,{groups:[...previous.filter(g=>g.imported),{curated:true},...visible]});
     tx.update(ref,{saved:current.saved.map(value=>value?.kind==='layout'?{...options,collectionsPending:false}:value)});
   });
+  groupsResource.clear();
   await siteGroups([]);
 }
 export async function saveGroup(book,group,remove,rows){
