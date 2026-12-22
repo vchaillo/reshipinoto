@@ -1,5 +1,8 @@
 // Slightly bowed strokes and an uneven baseline echo the notebook lettering.
 const strokes = {
+  sparkles:'M12 2l2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5L12 2M5 2v4M3 4h4M20 18v4M18 20h4',
+  image:'M3 4h18v16H3zM3 16l5-5 5 5 3-3 5 5M16 8h.1',
+  camera:'M3 6h5l2-3h4l2 3h5v15H3zM16 13a4 4 0 1 1-8 0 4 4 0 0 1 8 0',
   'admin/':'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
   'apprendre/':'M2 9l10-5 10 5-10 5L2 9Zm4 2v6q6 5 12 0v-6m4-2v8',
   'monde/':'M21 12a9 9 0 11-18 0 9 9 0 0118 0M3 12h18M12 3C6 9 7 16 12 21C17 16 18 9 12 3Z',

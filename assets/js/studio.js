@@ -1,5 +1,4 @@
 import {award} from './awards.js?v=compat1';
-import {recipeCreator} from './import-demo.js?v=compat1';
 import {readOnly} from './offline.js?v=compat1';
 import {slideTabs,gallery,heading,editGroup,actions} from './collections.js?v=compat1';
 import {saveGroup} from './account.js?v=compat1';
@@ -120,7 +119,7 @@ export async function studio(notebook,signal,navigate){
   };
   const albums=get('my-albums');
   let browsing=false,active=null;
-  const available=()=>rows.filter(r=>!draft(r)&&!privateCard(r));
+  const available=()=>rows.slice();
   function reveal(direction=1){
     if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
     const target=browsing&&!active?albums:get('studio');
@@ -139,8 +138,8 @@ export async function studio(notebook,signal,navigate){
     draw();
     reveal(group?1:-1);
   }
-  async function persistGroup(item,remove){
-    const synced=await saveGroup(book,item,remove,rows);
+  async function persistGroup(item,remove,membership){
+    const synced=await saveGroup(book,item,remove,rows,membership);
     if(!signal.aborted)feedback.textContent=synced===false?
       'Collection enregistrée dans le carnet. Synchronisation du site en attente.':'';
   }
@@ -149,7 +148,7 @@ export async function studio(notebook,signal,navigate){
       await persistGroup(item,remove);
       if(signal.aborted)return;
       if(initial)draw();else openGroup(remove?null:item);
-    },signal,admin,initial,mode);
+    },signal,book,initial,mode);
   }
   let writes=Promise.resolve();
   function memberships(trigger,r){
@@ -157,9 +156,7 @@ export async function studio(notebook,signal,navigate){
       const save=writes.then(async()=>{
         const group=book.groups.find(item=>item.id===id);
         if(!group||signal.aborted)throw Error('Collection unavailable');
-        const members=new Set(group.ids);
-        if(selected)members.add(r.id);else members.delete(r.id);
-        await persistGroup({...group,ids:[...members]},false);
+        await persistGroup(group,false,{id:r.id,selected});
         if(signal.aborted)return;
         if(active)active=book.groups.find(g=>g.id===active.id)||null;
         draw();
@@ -204,7 +201,7 @@ export async function studio(notebook,signal,navigate){
     const matchesStatus=r=>filter.value==='all'||(filter.value==='drafts'?draft(r):
       filter.value==='pending'?r.status!=='published':filter.value==='no-photo'?mine(r)&&hasMissingPhoto(r):r.status===filter.value);
     const visible=options.getResults().map(item=>item.recipe).filter(r=>
-      (!active||active.ids.includes(r.id)&&!draft(r)&&!privateCard(r)) && inScope(r,scope.value) && matchesStatus(r)
+      (!active||active.ids.includes(r.id)) && inScope(r,scope.value) && matchesStatus(r)
     );
     status.textContent=visible.length+' fiche'+(visible.length===1?'':'s');
     list.innerHTML=visible.map(r=>{
@@ -232,7 +229,7 @@ export async function studio(notebook,signal,navigate){
       <p>Sauvegarde tes coups de cœur du site ou écris ta première recette.</p>
       <div><a class="book-cta" href="./">Explorer les recettes</a>
       </div></div>`:
-      active&&!available().some(r=>active.ids.includes(r.id))?'<p class="fine">Collection vide. Utilise « Modifier » pour ajouter des recettes.</p>':'<p class="fine">Aucune recette ne correspond à ces filtres.</p>');
+      active&&!available().some(r=>active.ids.includes(r.id))?'<button class="empty-album-add" type="button" data-add-to-album><span aria-hidden="true">＋</span>Ajouter une recette</button>':'<p class="fine">Aucune recette ne correspond à ces filtres.</p>');
   }
   async function save(record,remove=false){
     await writeRecipe(record,remove);
@@ -246,7 +243,7 @@ export async function studio(notebook,signal,navigate){
     if(!remove && (mine(record)||record.status==='published'))rows.unshift(record);
     if(!remove){
       if(!inScope(record,scope.value))scope.value='all';
-      if(browsing&&(!active?.ids.includes(record.id)||draft(record)||privateCard(record))){
+      if(browsing&&(!active?.ids.includes(record.id))){
         browsing=false;active=null;scope.value='all';
       }
     }
@@ -305,6 +302,7 @@ export async function studio(notebook,signal,navigate){
   list.onclick=async event=>{
     const button=event.target.closest('button');
     if(!button)return;
+    if(button.hasAttribute('data-add-to-album'))return editAlbum(active);
     if(button.hasAttribute('data-new'))return choose();
     const r=rows.find(item=>item.id===button.parentElement.dataset.id);
     if(!r)return;
@@ -312,9 +310,9 @@ export async function studio(notebook,signal,navigate){
     if(button.dataset.op==='more'){
       const items=[...button.parentElement.querySelector('template').content.children].map(action=>
         [action.textContent,()=>perform(action,r)]);
-      if(book&&!draft(r)&&!privateCard(r)){
+      if(book){
         const count=(book.groups||[]).filter(group=>group.ids.includes(r.id)).length;
-        items.unshift(['Ajouter à une collection',()=>memberships(button,r),count]);
+        items.unshift(['Gérer les collections',()=>memberships(button,r),count]);
       }
       return actions(button,r.name,items);
     }
@@ -399,10 +397,10 @@ export async function studio(notebook,signal,navigate){
       options.refresh();draw();
     }catch(error){console.warn('Notebook refresh unavailable',error.code||error.message);}
   },{signal});
-  const create=recipeCreator(signal,item=>edit(null,item));
   function choose(){
-    const items=[['Une recette',()=>create()]];
+    const items=[];
     if(book)items.push(['Une collection',()=>editAlbum()]);
+    items.push(['Une recette',()=>edit()]);
     actions(get('create'),'Ajouter',items,'create-sheet');
   }
   get('create').disabled=false;
@@ -412,7 +410,7 @@ export async function studio(notebook,signal,navigate){
     if(target)edit(target);
     else feedback.textContent='Cette recette ne peut pas être modifiée avec ce compte.';
   }
-  if(params.has('new')&&!readOnly())create({title:params.get('title'),ingredient:params.get('ingredient')});
+  if(params.has('new')&&!readOnly())edit(null,{name:params.get('title')||'',ingredients:params.get('ingredient')||''});
   return item=>edit(null,item);
 }
 

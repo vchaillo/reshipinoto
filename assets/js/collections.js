@@ -46,7 +46,7 @@ export function heading(host,group,back,edit){
   };
 }
 
-export function editGroup(group,recipes,save,signal,admin=false,initial=null,mode=''){
+export function editGroup(group,recipes,save,signal,book=null,initial=null,mode=''){
   const dialog=document.createElement('dialog');
   dialog.className='book-dialog album-dialog';
   prepareSheet(dialog);
@@ -54,8 +54,7 @@ export function editGroup(group,recipes,save,signal,admin=false,initial=null,mod
   dialog.innerHTML=`<form><header><h2 id="album-title">${group?'Modifier la collection':'Nouvelle collection'}</h2>
     <button type="button" aria-label="Fermer">${icon('close')}</button></header>
     <input required maxlength="60" aria-label="Nom de la collection" placeholder="Nom de la collection" autofocus>
-    ${admin?'<label class="site-group"><input type="checkbox" name="site"> Afficher les recettes publiées de cette collection sur le site</label>':''}
-    <p class="fine">Si tu publies ton carnet, seuls le nom et les recettes publiques de cette collection seront visibles.</p>
+    <div class="collection-visibility"><span id="collection-visibility-label"></span><button type="button" class="publish-switch" role="switch" aria-label="Collection publique"><span></span></button></div>
     <input type="search" aria-label="Chercher une recette" placeholder="Chercher une recette…">
     <output></output><div class="album-picker"></div>
     <p role="alert"></p><footer>${group?'<button type="button" class="book-danger">Supprimer</button>':''}
@@ -64,12 +63,23 @@ export function editGroup(group,recipes,save,signal,admin=false,initial=null,mod
   const form=dialog.querySelector('form'),name=form.querySelector('input'),search=form.querySelector('[type=search]');
   const choices=form.querySelector('.album-picker'),selected=new Set(group?.ids||(initial?[initial.id]:[]));
   name.value=group?.name||'';
-  if(admin)form.elements.site.checked=group?!!group.site:true;
+  const toggle=form.querySelector('.publish-switch');
+  let publicCollection=!!group?.site;
+  const visibility=()=>{
+    toggle.disabled=!book?.active;
+    toggle.setAttribute('aria-checked',String(!!book?.active&&publicCollection));
+    form.querySelector('#collection-visibility-label').textContent=book?.active&&publicCollection?'Collection publique':'Collection privée';
+    toggle.title=book?.active?'':'Publie ton carnet pour rendre cette collection publique';
+  };
+  toggle.onclick=()=>{publicCollection=!publicCollection;visibility();};
+  const bookChanged=e=>{if(e.detail==='book')visibility();};
+  window.addEventListener('member-update',bookChanged,{signal});
+  visibility();
   const count=()=>form.querySelector('output').textContent=selected.size+' sélectionnée'+(selected.size===1?'':'s');
   const list=recipes.slice().sort((a,b)=>Number(selected.has(b.id))-Number(selected.has(a.id)));
   function draw(){
     choices.innerHTML=list.filter(r=>fold(r.name).includes(fold(search.value.trim()))).map(r=>
-      `<label><input type="checkbox" value="${escape(r.id)}" ${selected.has(r.id)?'checked':''}>${cover(r,true)}<span>${escape(r.name)}</span></label>`
+      `<label><input type="checkbox" value="${escape(r.id)}" ${selected.has(r.id)?'checked':''}>${cover(r,true)}<span>${escape(r.name)}${!['published','private'].includes(r.status)?'<small class="album-draft-label">Brouillon</small>':''}</span></label>`
     ).join('')||'<p class="fine">Aucune recette disponible.</p>';
     count();
   }
@@ -85,7 +95,7 @@ export function editGroup(group,recipes,save,signal,admin=false,initial=null,mod
     const buttons=form.querySelectorAll('button');
     buttons.forEach(b=>b.disabled=true);
     try{
-      await save({id:group?.id||crypto.randomUUID(),name:name.value.trim(),site:admin&&form.elements.site.checked,ids:[...selected]},remove);
+      await save({id:group?.id||crypto.randomUUID(),name:name.value.trim(),site:book?.active?publicCollection:!!group?.site,ids:[...selected]},remove);
       if(dialog.open)dismissSheet(dialog);else dialog.remove();
     }catch(reason){
       console.warn('Collection save failed',reason.code||reason.message);
@@ -93,13 +103,13 @@ export function editGroup(group,recipes,save,signal,admin=false,initial=null,mod
       error.textContent=reason.code==='permission-denied'?'Accès au carnet refusé. Vérifie le compte connecté.':
         'Enregistrement impossible. Vérifie ta connexion puis réessaie sans fermer cette fenêtre.';
     }
-    finally{buttons.forEach(b=>b.disabled=false);}
+    finally{buttons.forEach(b=>b.disabled=false);visibility();}
   }
   form.onsubmit=e=>{e.preventDefault();submit(false);};
   if(group)form.querySelector('.book-danger').onclick=()=>submit(true);
   const close=()=>dialog.close();
   signal.addEventListener('abort',close,{once:true});
-  dialog.onclose=()=>{signal.removeEventListener('abort',close);dialog.remove();};
+  dialog.onclose=()=>{signal.removeEventListener('abort',close);window.removeEventListener('member-update',bookChanged);dialog.remove();};
   draw();
   if(mode!=='delete')dialog.showModal();
   if(mode==='rename')name.select();

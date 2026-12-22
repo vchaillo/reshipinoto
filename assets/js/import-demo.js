@@ -39,106 +39,87 @@ async function example(url){
     stats:price?'Budget indicatif · '+euros(price.amount)+' / '+price.unit:''};
 }
 
-export function recipeCreator(signal,edit){
-  return ({title='',ingredient=''}={})=>{
+// Keep source import in the current editor; an image is a reference, never a dish photo.
+export function recipeCreator(signal,apply){
+  return ()=>{
     const dialog=document.createElement('dialog');
-    dialog.className='book-dialog creator';
+    dialog.className='book-dialog creator assistant-source';
     dialog.setAttribute('aria-labelledby','creator-title');
     prepareSheet(dialog);
-    dialog.innerHTML=`<header><h2 id="creator-title">Nouvelle recette</h2><button aria-label="Fermer">${icon('close')}</button></header>
+    dialog.innerHTML=`<header><h2 id="creator-title">Importer une recette</h2><button type="button" aria-label="Fermer">${icon('close')}</button></header>
       <form>
-        <div class="source-row">
-          <input type="text" name="paste" aria-label="Lien ou texte de la recette (valider avec Entrée)" placeholder="Lien ou texte…" maxlength="60000" autocomplete="off" enterkeyhint="go">
-          <button type="button" class="source-icon" data-method="file" aria-label="Ajouter une photo ou un fichier" title="Ajouter une photo ou un fichier"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
-          <button type="submit" class="source-submit" hidden disabled>Préparer la fiche</button>
+        <div class="assistant-choices">
+          <button type="button" data-file="gallery">${icon('image')} Galerie ou fichier</button>
+          <button type="button" data-file="camera">${icon('camera')} Prendre une photo</button>
         </div>
-        <input hidden type="file" name="file" accept="image/*,.txt,.md,text/plain">
-        <img hidden alt="Aperçu de la source"><output></output><p role="alert"></p>
-        <button type="button" class="manual-create" data-method="manual"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 16L17 3l4 4L8 20l-5 1z M14 6l4 4"/></svg> Rédiger manuellement</button>
+        <input hidden type="file" name="gallery" accept="image/*,.txt,.md,text/plain">
+        <input hidden type="file" name="camera" accept="image/*" capture="environment">
+        <label>Lien ou texte de la recette<textarea name="paste" rows="3" maxlength="60000" placeholder="Colle un lien ou le texte…"></textarea></label>
+        <p role="alert"></p>
+        <button type="submit" class="book-cta">Importer</button>
       </form>`;
     document.body.append(dialog);
-    const form=dialog.querySelector('form'),choices=dialog.querySelector('.source-row'),image=form.querySelector('img');
-    const error=form.querySelector('[role=alert]'),submit=form.querySelector('.source-submit');
-    let method,objectURL,pastedText;
-    function cleanup(){
-      if(objectURL)URL.revokeObjectURL(objectURL);
-      objectURL=null;
-      image.hidden=true;
-    }
+    const form=dialog.querySelector('form'),error=form.querySelector('[role=alert]');
+    let busy=false;
     const close=()=>dialog.close();
     signal.addEventListener('abort',close,{once:true});
-    dialog.onclose=()=>{cleanup();signal.removeEventListener('abort',close);dialog.remove();};
+    dialog.onclose=()=>{signal.removeEventListener('abort',close);dialog.remove();};
     dialog.querySelector('header button').onclick=()=>dismissSheet(dialog);
-    const paste=form.elements.paste,filename=form.querySelector('output');
-    form.querySelector('[data-method=manual]').onclick=()=>dismissSheet(dialog,()=>{
-      if(!signal.aborted)edit({name:title||'',ingredients:ingredient||''});
-    });
-    form.querySelector('[data-method=file]').onclick=()=>{
-      form.elements.file.value='';
-      form.elements.file.click();
-    };
-    function updateText(){
-      cleanup();filename.textContent='';error.textContent='';
-      const value=(pastedText??paste.value).trim();
-      method=/^https?:\/\/\S+$/i.test(value)?'url':'text';
-      submit.disabled=!value;
+    function done(item,file){
+      if(!dialog.open||signal.aborted)return;
+      dismissSheet(dialog,()=>{if(!signal.aborted)apply(item,file);});
     }
-    paste.oninput=()=>{pastedText=undefined;updateText();};
-    paste.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();if(!submit.disabled)form.requestSubmit();}};
-    // A one-line control must still retain the line breaks of a pasted recipe.
-    paste.onpaste=e=>{
-      const text=e.clipboardData?.getData('text/plain');
-      if(!text||!(/[\r\n]/.test(text)||/^https?:\/\/\S+$/i.test(text.trim())))return;
-      e.preventDefault();
-      if(text.length>60000){error.textContent='Le texte dépasse 60 000 caractères.';return;}
-      pastedText=text;
-      paste.value=text.replace(/\s+/g,' ').trim();
-      updateText();
-      if(!submit.disabled)form.requestSubmit();
-    };
-    form.onchange=e=>{
-      const file=e.target.files?.[0];
-      if(!file)return;
-      method=e.target.name;paste.value='';pastedText=undefined;
-      cleanup();filename.textContent=file.name;error.textContent='';submit.disabled=false;
-      if(file.type.startsWith('image/')){
-        image.src=objectURL=URL.createObjectURL(file);
-        image.hidden=false;
-      }
-      form.requestSubmit();
-    };
+    function setBusy(value){
+      busy=value;
+      form.querySelectorAll('button').forEach(button=>button.disabled=value);
+    }
+    async function importFile(file){
+      if(!file||busy)return;
+      error.textContent='';
+      setBusy(true);
+      try{
+        if(file.type.startsWith('image/')||/\.(?:jpe?g|png|heic|heif|webp|gif)$/i.test(file.name)){
+          // OCR is optional and local; keep the original as a reference if unavailable.
+          if(typeof globalThis.TextDetector==='function'){
+            let bitmap;
+            try{
+              bitmap=await createImageBitmap(file);
+              const lines=await new globalThis.TextDetector().detect(bitmap);
+              const text=lines.map(line=>line.rawValue).join('\n').trim();
+              if(text){done(parseRecipe(text),file);return;}
+            }catch{/* Fall back to the source reference. */}
+            finally{bitmap?.close();}
+          }
+          done({notice:'Photo source conservée. La reconnaissance automatique n’est pas disponible sur cet appareil.'},file);
+        }else if(/\.(txt|md)$/i.test(file.name)&&file.size<=240000){
+          const text=await file.text();
+          if(!text.trim()||text.length>60000||text.includes('\0'))throw Error('Invalid text');
+          done(parseRecipe(text));
+        }else throw Error('Invalid file');
+      }catch{error.textContent='Ce fichier ne peut pas être importé.';}
+      finally{setBusy(false);}
+    }
+    form.querySelectorAll('[data-file]').forEach(button=>button.onclick=()=>{
+      const field=form.elements[button.dataset.file];
+      field.value='';
+      field.click();
+    });
+    form.onchange=e=>{if(e.target.files?.[0])importFile(e.target.files[0]);};
     form.onsubmit=async e=>{
       e.preventDefault();
-      if(submit.disabled)return;
-      error.textContent='';
-      submit.disabled=true;submit.setAttribute('aria-busy','true');
-      choices.inert=true;paste.readOnly=true;
+      if(busy)return;
+      const text=form.elements.paste.value.trim();
+      if(!text){error.textContent='Colle un lien ou le texte de la recette.';return;}
+      setBusy(true);
       try{
-        let item;
-        if(method==='url'){
-          const url=new URL(paste.value.trim());
-          if(!['http:','https:'].includes(url.protocol)||url.username||url.password)throw Error('Lien non valide');
-          item=await example(url.href);
-        }else{
-          let text=pastedText??paste.value;
-          if(method!=='text'){
-            const file=form.elements[method].files[0];
-            if(file.type.startsWith('image/')||/\.(?:jpe?g|png|heic|heif|webp|gif)$/i.test(file.name)){
-              item={name:title||'',ingredients:ingredient||'',notice:'Image sélectionnée · La reconnaissance automatique n’est pas encore disponible. Complète la fiche à partir de ta photo.'};
-            }else if(method==='file'&&/\.(txt|md)$/i.test(file.name)&&file.size<=240000)text=await file.text();
-            else throw Error('Format non valide');
-          }
-          if(!item){
-            if(!text.trim()||text.length>60000||text.includes('\0'))throw Error('Texte non valide');
-            item=parseRecipe(text);
-          }
-        }
-        if(!dialog.open||signal.aborted)return;
-        dismissSheet(dialog,()=>{if(!signal.aborted)edit({...item,stage:'incomplete'});});
-      }catch{error.textContent='Source illisible. Vérifie le lien, l’image ou le texte (60 000 caractères maximum).';}
-      finally{submit.disabled=false;submit.removeAttribute('aria-busy');choices.inert=false;paste.readOnly=false;}
+        if(/^https?:\/\/\S+$/i.test(text)){
+          const url=new URL(text);
+          if(url.username||url.password)throw Error('Invalid link');
+          done(await example(url.href));
+        }else done(parseRecipe(text));
+      }catch{error.textContent='Source illisible. Vérifie le lien ou le texte.';}
+      finally{setBusy(false);}
     };
     dialog.showModal();
   };
 }
-

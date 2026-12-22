@@ -1,3 +1,4 @@
+import {recipeCreator} from './import-demo.js?v=compat1';
 import {icon} from './ink.js?v=compat1';
 import {prepareSheet,dismissSheet} from './dialogs.js?v=compat1';
 import { suggestChefs } from './chefs.js?v=compat1';
@@ -8,7 +9,7 @@ export function createEditor(signal) {
 const get=id=>document.getElementById(id);
 const form=get('draft');
 const inputs=['name','chef','url','prepMinutes','servings','category','stage','summary','tips'];
-let photo='', session=0, pending=false;
+let photo='', session=0, pending=false, sourceURL;
 function resize(area) {
   area.style.height='auto';
   area.style.height=area.scrollHeight+3+'px';
@@ -211,8 +212,42 @@ prepareSheet(get('editor'));
 get('cancel').innerHTML=icon('close');
 get('cancel').onclick=()=>dismissSheet(get('editor'));
 form.noValidate=true;
+function clearSource(){
+  if(sourceURL)URL.revokeObjectURL(sourceURL);
+  sourceURL=null;
+  get('source-reference').hidden=true;
+  get('source-reference-image').removeAttribute('src');
+}
+get('editor').addEventListener('close',clearSource,{signal});
+signal.addEventListener('abort',clearSource,{once:true});
+get('source-reference-remove').onclick=clearSource;
+function applySource(item,file){
+  if(!get('editor').open)return;
+  preview(false);
+  for(const id of inputs)if(id!=='stage'&&item[id]!==undefined&&item[id]!=='')get(id).value=item[id];
+  if(item.vegetarian!==undefined)get('recipe-veg').checked=!!item.vegetarian;
+  for(const [key,root,field,action,label] of [
+    ['ingredients','ingredient-rows','ingredients','add-ingredient','Quantité et ingrédient'],
+    ['notes','step-rows','notes','add-step','Décris cette étape…'],
+    ['cooking','heat-rows','cooking','add-heat','Durée, température…']
+  ])if(item[key])rows(root,field,action,label,item[key]);
+  if(file){
+    clearSource();
+    sourceURL=URL.createObjectURL(file);
+    get('source-reference-image').src=sourceURL;
+    get('source-reference').hidden=false;
+  }
+  get('mock').hidden=!item.notice;
+  get('mock-info').textContent=item.notice||'';
+  get('mock-stats').textContent=item.stats||'';
+  resizeAll();
+}
+const assistant=get('recipe-assistant');
+assistant.innerHTML=icon('sparkles');
+assistant.onclick=recipeCreator(signal,applySource);
 function openEditor(item, options, commit) {
   session++;
+  clearSource();
   get('veg-label').hidden=!options.managed;
   get('recipe-veg').checked=!!item.vegetarian;
   try { suggestChefs(readIdeas()); } catch { suggestChefs([]); }
@@ -231,6 +266,7 @@ function openEditor(item, options, commit) {
   rows('heat-rows','cooking','add-heat','Durée, température…',item.cooking);
   get('editor').showModal();
   preview(Boolean(options.id));
+  if(!options.editing&&!options.id)get('name').focus({preventScroll:true});
   const submit=form.querySelector('.action');
   function label(){ submit.textContent=options.demo && get('stage').value==='done'?'Ajouter au carnet':'Enregistrer'; }
   get('stage').onchange=label;
