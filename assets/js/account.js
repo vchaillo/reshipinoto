@@ -118,7 +118,8 @@ function startMemberLive(){
       if(next===signature)return;
       signature=next;
       if(kind==='catalog')publicCatalog.clear();
-      managedRows.clear();migratedMembership.clear();memberEvent(kind);refreshMemberCache();
+      managedRows.clear();migratedMembership.clear();bookPreparedAt=0;memberEvent(kind);refreshMemberCache();
+      if(bookState)warmMember();
     }));
   }
   const main=api.collection(db,'recipes');
@@ -140,7 +141,7 @@ function watchBook(ref,token,initial){
     const next=JSON.stringify(data);
     if(next===signature)return;
     signature=next;
-    const decoded={...decodeBook(data),ref,token};
+    const decoded={...decodeBook(data),...(privateGroups?{groups:privateGroups}:{}),ref,token};
     if(bookState)Object.assign(bookState,decoded);
     else bookState=decoded;
     memberEvent('book');refreshMemberCache();
@@ -167,6 +168,7 @@ async function syncMember(current){
   if(!current){
     const pointer=await api.getDocFromServer(api.doc(profileRef,'books','main'));
     book=pointer.exists()?decodeBook((await api.getDocFromServer(api.doc(db,'books',pointer.data().token))).data()):null;
+    if(book&&privateGroups)book.groups=privateGroups;
     // The catalog already holds all published recipes, including the admin's.
     const source=account.owner?api.query(api.collection(db,'recipes'),api.where('status','in',
       ['private','incomplete','review','find','try','refine','submitted'])):api.collection(profileRef,'recipes');
@@ -728,7 +730,13 @@ const plans=new Map();
 let plannerRef;
 let writes=Promise.resolve();
 let pendingCart=0;
+let privateGroups;
 function applyOptions(options){
+  if(Array.isArray(options?.collections)){
+    const before=JSON.stringify(privateGroups);
+    privateGroups=cleanGroups(options.collections);
+    if(bookState&&before!==JSON.stringify(privateGroups)){bookState.groups=privateGroups;memberEvent('book');}
+  }
   const previous=JSON.stringify([account.food,account.view]);
   if(options?.food)account.food=options.food;
   account.view=options?.view==='list'?'list':'grid';
@@ -1036,7 +1044,7 @@ async function readBookState(rows){
     const included=new Set(entries.docs.map(d=>d.id));
     for(const row of rows)if(mine(row)){row.inBook=included.has(row.id);migratedMembership.set(row.id,row.inBook);}
   }
-  if(rows&&account.owner){
+  if(rows&&account.owner&&!privateGroups){
     const {featured}=await import('./collections.js?v=compat1');
     const defaults=await siteGroups(featured(rows.filter(r=>r.status==='published')));
     data=await api.runTransaction(db,async tx=>{
@@ -1057,12 +1065,17 @@ async function readBookState(rows){
       return {...current,saved:next};
     });
   }
+  if(rows&&plannerRef){
+    const result=await storeCollections(ref,rows);
+    data=result.data;
+    privateGroups=result.groups;
+  }
   if(rows&&account.owner&&layoutOf(data)?.collectionsPending){
     try{await syncCollections(ref,rows);}
     catch(error){console.warn('Collection index pending',error.code);}
   }
-  if(rows)syncLater({rows,book:decodeBook(data)});
-  const decoded={...decodeBook(data),ref,token};
+  if(rows)syncLater({rows,book:{...decodeBook(data),...(privateGroups?{groups:privateGroups}:{})}});
+  const decoded={...decodeBook(data),...(privateGroups?{groups:privateGroups}:{}),ref,token};
   if(bookState)Object.assign(bookState,decoded);
   else bookState=decoded;
   watchBook(ref,token,data);
@@ -1073,13 +1086,61 @@ async function readBookState(rows){
 // Keep this compatible with previously published books and their access rules.
 const layout=(accent,shortcuts)=>({kind:'layout',version:2,accent,shortcuts});
 const layoutOf=data=>data.saved.find(value=>value?.kind==='layout');
+function cleanGroups(groups){
+  return Array.isArray(groups)?groups.filter(g=>g&&typeof g.id==='string'&&typeof g.name==='string'&&Array.isArray(g.ids))
+    .map(g=>({id:g.id,site:g.site===true,name:g.name.slice(0,60),ids:[...new Set(g.ids.filter(id=>typeof id==='string'))]})):[];
+}
+function publicCollectionProjection(groups,rows,book){
+  if(!book.active)return [];
+  const saved=new Set(book.saved.filter(id=>typeof id==='string'));
+  const visible=new Set(rows.filter(r=>!isDraft(r)&&
+    (r.status==='published'?saved.has(r.id):mine(r)&&r.inBook&&!r.privateInBook)).map(r=>r.id));
+  return groups.filter(g=>g.site).map(g=>({...g,ids:g.ids.filter(id=>visible.has(id))}));
+}
+// The private basket already has an owner-only rule; keep collection metadata
+// there alongside account preferences and atomically publish a filtered projection.
+async function storeCollections(ref,rows,change,active){
+  if(!plannerRef)throw Error('Private collections unavailable');
+  const basket=api.doc(plannerRef,'basket');
+  return api.runTransaction(db,async tx=>{
+    const current=(await tx.get(ref)).data();
+    const previous=JSON.parse((await tx.get(basket)).data()?.json||'{}');
+    const stored=previous.settings?.collections;
+    let groups=cleanGroups(Array.isArray(stored)?stored:layoutOf(current)?.groups);
+    if(change){
+      let {group,remove,membership}=change;
+      const existing=groups.find(g=>g.id===group.id);
+      if(membership){
+        if(!existing)throw Error('Collection unavailable');
+        const ids=new Set(existing.ids);
+        if(membership.selected)ids.add(membership.id);else ids.delete(membership.id);
+        group={...existing,ids:[...ids]};
+      }
+      groups=groups.filter(g=>g.id!==group.id);
+      if(!remove)groups.unshift({...group,site:current.active?group.site===true:existing?.site===true});
+      groups=cleanGroups(groups);
+    }
+    const next={...current,...(typeof active==='boolean'?{active}:{})};
+    const options=layoutOf(current)||layout(current.color,false);
+    const projection=publicCollectionProjection(groups,rows,next);
+    const changed=JSON.stringify(options.groups||[])!==JSON.stringify(projection)||!Array.isArray(stored)||typeof active==='boolean'||!!change;
+    if(changed){
+      next.saved=[...current.saved.filter(id=>typeof id==='string'),{...options,kind:'layout',groups:projection,
+        collectionsManaged:change?true:options.collectionsManaged===true,
+        collectionsPending:account.owner===true}];
+      tx.update(ref,{saved:next.saved,...(typeof active==='boolean'?{active}:{})});
+    }
+    if(!Array.isArray(stored)||change)tx.set(basket,{json:JSON.stringify({...previous,settings:{...previous.settings,collections:groups}})});
+    return {data:next,groups};
+  });
+}
 function decodeBook(data){
   const options=layoutOf(data);
   return {...data,intro:typeof options?.intro==='string'?options.intro.slice(0,160):'',
     font:['serif','sans','editorial','classic','humanist','mono'].includes(options?.typeface)?options.typeface:(data.font==='sans'?'sans':'serif'),
     layoutMode:'grid',corners:'round',
     color:typeof options?.accent==='string'?options.accent:data.color,
-    groups:Array.isArray(options?.groups)?options.groups.filter(g=>g&&typeof g.id==='string'&&typeof g.name==='string'&&Array.isArray(g.ids)).map(g=>({id:g.id,site:g.site===true,name:g.name.slice(0,60),ids:g.ids.filter(id=>typeof id==='string')})):[],
+    groups:cleanGroups(options?.groups),
     shortcuts:options?.shortcuts===true,saved:data.saved.filter(id=>typeof id==='string')};
 }
 function publicEntry(record){
@@ -1093,13 +1154,19 @@ export async function updateBook(settings){
   if(cloud&&readOnly())throw Error('Connection required');
   const book=bookState;
   if(!book)throw Error('No book');
-  if('active' in settings)await api.updateDoc(book.ref,{active:settings.active});
+  if('active' in settings){
+    const rows=await catalog(true);
+    const result=await storeCollections(book.ref,rows,null,settings.active);
+    privateGroups=result.groups;
+    book.groups=result.groups;
+    if(account.owner)try{await syncCollections(book.ref,rows);}catch(error){console.warn('Collection index pending',error.code);}
+  }
   else await api.runTransaction(db,async tx=>{
     const current=(await tx.get(book.ref)).data();
     const next={...decodeBook(current),...settings};
     const saved=current.saved.filter(id=>typeof id==='string');
     saved.push({...layoutOf(current),...layout(next.color,next.shortcuts),
-      intro:next.intro??'',layoutMode:'grid',corners:'round',typeface:next.font,groups:next.groups});
+      intro:next.intro??'',layoutMode:'grid',corners:'round',typeface:next.font,groups:decodeBook(current).groups});
     // The deployed rules restrict the legacy font field to serif/sans. Store the
     // richer typography in the existing layout record without broadening access.
     tx.update(book.ref,{title:next.title,font:['sans','humanist','mono'].includes(next.font)?'sans':'serif',saved});
@@ -1129,7 +1196,7 @@ async function syncCollections(ref,rows){
     const options=layoutOf(current);
     if(!options?.collectionsPending)return;
     const previous=(await tx.get(registry)).data()?.groups||[];
-    const visible=decodeBook(current).groups.filter(g=>g.site)
+    const visible=(current.active?decodeBook(current).groups:[]).filter(g=>g.site)
       .map(g=>({id:g.id,name:g.name,ids:g.ids.filter(id=>ids.has(id))})).filter(g=>g.ids.length);
     tx.set(registry,{groups:[...previous.filter(g=>g.imported),{curated:true},...visible]});
     tx.update(ref,{saved:current.saved.map(value=>value?.kind==='layout'?{...options,collectionsPending:false}:value)});
@@ -1137,17 +1204,11 @@ async function syncCollections(ref,rows){
   groupsResource.clear();
   await siteGroups([]);
 }
-export async function saveGroup(book,group,remove,rows){
+export async function saveGroup(book,group,remove,rows,membership){
   if(readOnly())throw Error('Connection required');
-  book.groups=await api.runTransaction(db,async tx=>{
-    const current=(await tx.get(book.ref)).data();
-    const groups=decodeBook(current).groups.filter(item=>item.id!==group.id);
-    if(!remove)groups.unshift(group);
-    const saved=current.saved.filter(id=>typeof id==='string');
-    saved.push({...layoutOf(current),kind:'layout',groups,collectionsManaged:true,collectionsPending:account.owner===true});
-    tx.update(book.ref,{saved});
-    return groups;
-  });
+  const result=await storeCollections(book.ref,rows,{group,remove,membership});
+  privateGroups=result.groups;
+  book.groups=result.groups;
   syncLater();
   if(account.owner){
     try{await syncCollections(book.ref,rows);}
@@ -1194,7 +1255,7 @@ export async function readBook(token){
   if(ids.size)for(const recipe of await catalog()){
     if(ids.has(recipe.id)&&!isDraft(recipe))recipes.set(recipe.id,recipe);
   }
-  return {...book,recipes:[...recipes.values()]};
+  return {...book,groups:book.groups.filter(g=>g.site).map(g=>({...g,ids:g.ids.filter(id=>recipes.has(id))})),recipes:[...recipes.values()]};
 }
 
 // Activity is deliberately separate from private preferences and planner data.

@@ -1036,3 +1036,21 @@ html dialog.season-export.always-sheet.bottom-sheet[open]:not(#editor){display:f
 .season-export footer :is(a,button){height:46px;min-height:46px;margin:0;align-self:center}
 .season-export footer a{flex:1;display:grid;place-items:center;padding:0 12px;border-radius:999px}
 .season-export footer button{flex:0 0 46px;width:46px}
+
+/* Recipe creation and collection controls. */
+#editor .editor-buttons{display:grid;grid-template-columns:48px minmax(0,1fr);gap:10px;align-items:center}
+#editor #recipe-assistant{display:grid;place-items:center;width:48px;height:48px;padding:0;border:1px solid var(--border);background:var(--cream);color:var(--accent)}
+#editor #recipe-assistant svg{width:24px;height:24px}
+#editor #source-reference:not([hidden]){margin:12px 0;padding:12px;border:1px solid var(--border);border-radius:16px}
+#editor #source-reference img{max-height:42dvh;width:100%;object-fit:contain;margin:8px 0}
+#editor #source-reference-remove{color:var(--accent);padding:8px}
+.assistant-source .assistant-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.assistant-source .assistant-choices button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:84px;background:var(--cream);color:var(--ink);border-radius:15px;padding:10px;font-weight:650}
+.assistant-source .assistant-choices svg{color:var(--accent)}
+.assistant-source form>label{display:grid;gap:6px;margin-top:8px}
+.album-dialog .collection-visibility{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;font-weight:650}
+.album-dialog .collection-visibility:has(button:disabled){opacity:.5}
+#records .empty-album-add{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-height:156px;width:100%;grid-column:1/-1;border:2px dashed var(--border);border-radius:20px;background:transparent;color:var(--accent);font-weight:650}
+#records .empty-album-add span{font-size:2rem;font-weight:400}
+#records .empty-album-add:hover{background:var(--cream);border-color:var(--accent)}
+.album-picker .album-draft-label{display:block;color:var(--muted);font-size:.77rem;margin-top:3px}

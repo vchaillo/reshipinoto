@@ -23,7 +23,7 @@ const auth={currentUser:{uid:'alice',displayName:'Alice',getIdTokenResult:async(
 const cache=new Map();
 const context={window:win,document:Object.assign(new EventTarget(),{hidden:false,getElementById:()=>null}),localStorage:{getItem:()=>null,removeItem(){},setItem(){}},navigator:{onLine:true},firebaseConfig:{},fake:{app:{initializeApp:()=>({})},auth:{getAuth:()=>auth,onAuthStateChanged(){}},firestore:api},readCache:async k=>cache.get(k),saveCache:async(k,v)=>cache.set(k,v),clearMember:async()=>{},readOnly:()=>false,markOffline:()=>{},shoppingList:()=>[],localRecipes:()=>[],chefFor:()=>'',console,crypto:globalThis.crypto,CustomEvent:CE,Event,setTimeout,clearTimeout,setInterval:()=>0,location:{pathname:'/'},fetch:async()=>({ok:true,json:async()=>[]}),structuredClone};
 vm.createContext(context);
-vm.runInContext(source+'\nglobalThis.testAPI={ready,account,profile,catalog,loadBook,updateBook,saveProfile,saveOptions,stopMemberLive};',context);
+vm.runInContext(source+'\nglobalThis.testAPI={ready,account,profile,catalog,loadBook,updateBook,saveProfile,saveOptions,saveGroup,storeCollections,stopMemberLive};',context);
 const tick=()=>new Promise(r=>setTimeout(r,25));
 (async()=>{
  const t=context.testAPI;
@@ -40,6 +40,27 @@ const tick=()=>new Promise(r=>setTimeout(r,25));
  db['users/alice'].saved=['other'];notify();await tick();assert.equal(t.profile.saved[0],'other');
  // Simulate a remote write that has not reached this device yet.
  db['users/alice'].saved.push('remote');await t.saveProfile({saved:['other','mine']});assert.deepEqual([...db['users/alice'].saved].sort(),['mine','other','remote']);
- console.log('PASS remote create/update/delete, book font/title, theme and view, atomic favorite merge');
+ // Legacy collection metadata is migrated out of the visitor-readable book.
+ const complete={...row,id:'recipe-ready',status:'private',inBook:true,sections:{Ingrédients:[{kind:'check',text:'1 egg'}],Préparation:[{kind:'step',text:'Cook'}]}};
+ const publicGroup={id:'g1',name:'Public',site:true,ids:[row.id,complete.id]};
+ const privateGroup={id:'g2',name:'Private secret',site:false,ids:[row.id]};
+ db['books/token'].active=true;
+ db['books/token'].saved=[{kind:'layout',groups:[publicGroup,privateGroup]}];
+ const basket=JSON.parse(db['users/alice/planner/basket'].json);
+ delete basket.settings.collections;
+ db['users/alice/planner/basket'].json=JSON.stringify(basket);
+ const migrate=await t.storeCollections('books/token',[row,complete]);
+ assert.equal(migrate.groups.length,2);
+ assert.equal(JSON.stringify(db['books/token']).includes('Private secret'),false);
+ assert.equal(JSON.stringify(db['books/token']).includes(row.id),false);
+ assert.equal(db['books/token'].saved[0].groups[0].ids[0],complete.id);
+ assert.equal(JSON.parse(db['users/alice/planner/basket'].json).settings.collections[0].ids.length,2);
+ await t.saveOptions({theme:'dark'});
+ assert.equal(JSON.parse(db['users/alice/planner/basket'].json).settings.collections.length,2);
+ await t.storeCollections('books/token',[row,complete],null,false);
+ assert.equal(db['books/token'].saved[0].groups.length,0);
+ await t.storeCollections('books/token',[row,complete],{group:{id:'g3',name:'New',site:true,ids:[row.id]},remove:false});
+ assert.equal(JSON.parse(db['users/alice/planner/basket'].json).settings.collections.find(g=>g.id==='g3').site,false);
+ console.log('PASS remote create/update/delete, book font/title, theme and view, atomic favorite merge, private collections and filtered publication');
  t.stopMemberLive();process.exit(0);
 })().catch(err=>{console.error(err);process.exit(1)});

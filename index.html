@@ -541,6 +541,7 @@
 
 <div id="mock" hidden><p id="mock-info"></p><strong id="mock-stats"></strong></div>
 <p id="error" role="alert"></p>
+<details id="source-reference" hidden open><summary>Photo de la recette source</summary><img id="source-reference-image" alt="Photo source de la recette"><button type="button" id="source-reference-remove">Retirer la photo source</button></details>
 <article id="preview" hidden></article>
 <div id="form-view">
 <header class="recipe-header"><div><select aria-label="Catégorie" id="category"><option>Autres</option><option>Apéritifs</option><option>Entrées</option><option>Plats</option><option>Desserts</option><option>Sauces</option><option>Condiments</option><option>Pâtes</option></select>
@@ -560,7 +561,7 @@
 <section class="recipe-section"><h2>Cuisson</h2><div id="heat-rows"></div><button type="button" id="add-heat">＋ Cuisson</button></section>
 <section class="recipe-section"><h2>Notes</h2><textarea id="tips" rows="1" placeholder="Tes astuces…" aria-label="Notes"></textarea></section>
 <label class="source-field">Source<input id="url" type="url" pattern="https?://.+" placeholder="https://…"></label>
-</div></div></div></div><div class="editor-actions"><label id="stage-label"><select class="filter" aria-label="Statut" id="stage"><option value="incomplete">Brouillon</option><option value="try">À tester</option><option value="refine">À améliorer</option></select></label><div class="editor-buttons"><button class="action">Enregistrer</button></div></div></form></dialog>
+</div></div></div></div><div class="editor-actions"><label id="stage-label"><select class="filter" aria-label="Statut" id="stage"><option value="incomplete">Brouillon</option><option value="try">À tester</option><option value="refine">À améliorer</option></select></label><div class="editor-buttons"><button type="button" id="recipe-assistant" aria-label="Importer avec l’assistant" title="Importer une recette"></button><button class="action">Enregistrer</button></div></div></form></dialog>
 
 <datalist id="chef-names"></datalist>
 </template>
