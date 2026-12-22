@@ -434,5 +434,100 @@
     "status": "published",
     "privateInBook": false,
     "inBook": true
+  },
+  {
+    "id": "sauce-madere-annie",
+    "name": "Sauce madère rapide",
+    "category": "Sauces",
+    "categories": [
+      "Sauces"
+    ],
+    "summary": "Une sauce brune et veloutée au madère, liée à la farine et au beurre, idéale pour accompagner les viandes grillées ou le jambon chaud.",
+    "portions": "4 personnes",
+    "yield": {
+      "base": 4,
+      "unit": "personne",
+      "plural": "personnes",
+      "estimate": false
+    },
+    "sections": {
+      "Ingrédients": [
+        {
+          "kind": "check",
+          "text": "30 g de beurre"
+        },
+        {
+          "kind": "check",
+          "text": "25 g de farine"
+        },
+        {
+          "kind": "check",
+          "text": "250 ml de bouillon de veau"
+        },
+        {
+          "kind": "check",
+          "text": "1 bouquet garni"
+        },
+        {
+          "kind": "check",
+          "text": "Sel et poivre"
+        },
+        {
+          "kind": "check",
+          "text": "30 ml de vin de madère"
+        }
+      ],
+      "Préparation": [
+        {
+          "kind": "step",
+          "text": "Fais fondre le beurre à feu doux dans une casserole. Incorpore la farine et remue jusqu’à ce que le roux prenne une teinte légèrement brune."
+        },
+        {
+          "kind": "step",
+          "text": "Ajoute le bouillon de veau et mélange soigneusement pour obtenir une texture lisse. Continue à remuer jusqu’à épaississement."
+        },
+        {
+          "kind": "step",
+          "text": "Assaisonne avec le sel et le poivre, ajoute le bouquet garni et laisse frémir doucement pendant 10 minutes."
+        },
+        {
+          "kind": "step",
+          "text": "Retire le bouquet garni. Juste avant de servir, incorpore le madère et chauffe encore quelques instants."
+        }
+      ],
+      "Cuisson": [
+        {
+          "kind": "text",
+          "text": "20 min de cuisson à feu doux."
+        }
+      ],
+      "Notes": [
+        {
+          "kind": "text",
+          "text": "Tu peux ajouter des champignons de Paris émincés en variante."
+        },
+        {
+          "kind": "text",
+          "text": "Sers chaud avec un tournedos, du rôti de bœuf, du poulet grillé ou du jambon. Goûte avant de saler, surtout si le bouillon est déjà assaisonné."
+        },
+        {
+          "kind": "text",
+          "text": "Recette adaptée de La Cuisine d’Annie."
+        }
+      ]
+    },
+    "source": "https://lacuisinedannie.20minutes.fr/recette-sauce-madere-1089.html",
+    "image": true,
+    "photo": "assets/images/sauce-madere-annie.webp",
+    "noPhoto": false,
+    "incomplete": false,
+    "review": false,
+    "vegetarian": false,
+    "addedAt": "2026-12-22T17:00:00Z",
+    "prepMinutes": 5,
+    "chef": "Annie",
+    "status": "published",
+    "privateInBook": false,
+    "inBook": true
   }
 ]

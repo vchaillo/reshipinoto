@@ -18,6 +18,7 @@ const highlights = {
   'mayonnaise': ['Œuf et huile végétale', 'Sauce à base d’huile · doser à la cuillère'],
   'sauce-burger': ['Oignon et aromates', 'Base de mayonnaise'],
   'sauce-yaourt-tahini': ['Yaourt et sésame', 'Tahini et huile · adapter la quantité servie'],
+  'sauce-madere-annie': ['', 'Bouillon de veau et beurre · goûter avant de saler'],
   'sauce-madere': ['Carotte et échalotes', 'Fond de veau salé et beurre'],
   'sauce-gravy': ['', 'Bouillon et beurre · goûter avant de saler'],
   'sauce-ranchero': ['Poivrons et tomates', 'Crème et bouillon'],
