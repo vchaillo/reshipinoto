@@ -380,7 +380,7 @@ async function publicRows(){
 }
 // Serve the published edition until an authenticated admin imports it once.
 // Keep a receipt even after deletion so an unpublished dessert cannot reappear.
-const releases=['entremets-chocolat-clementine','okonomiyaki'];
+const releases=['entremets-chocolat-clementine','okonomiyaki','sauce-madere-annie'];
 const imported=(groups,id)=>groups.some(g=>g.imported===id);
 const collectionRef=()=>api.doc(db,'system/collections');
 async function pendingEditions(rows,publicView=false){
@@ -396,7 +396,7 @@ async function pendingEditions(rows,publicView=false){
   }
   const pending=missing.filter(id=>!imported(groups,id));
   if(!pending.length)return [];
-  const response=await fetch('data/editions.json?v=osaka1');
+  const response=await fetch('data/editions.json?v=madeira1');
   if(!response.ok)throw Error('Release unavailable');
   return (await response.json()).filter(item=>pending.includes(item.id));
 }

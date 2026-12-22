@@ -176,6 +176,7 @@ export const bills = {
   "beef-wellington-noel": {"fillet":1200,"foie":150,"mushroom":200,"onion":80,"garlic":5,"chestnuts":100,"herbs":10,"butter":20,"oil":15,"puff":600,"egg":1,"madeiraSauce":250},
   "beef-wellington-classique": {"fillet":800,"mushroom":1000,"garlic":20,"herbs":2,"mustard":30,"curedHam":120,"olive":45,"pastry":1,"egg":1},
   "sauce-gravy": {"butter":58,"flour":32,"stock":710},
+  "sauce-madere-annie": {"butter":30,"flour":25,"stock":250,"madeira":30,"herbs":4,"misc":1},
   "sauce-madere": {"shallot":60,"carrot":100,"butter":30,"madeira":100,"stock":500,"herbs":4},
   "aioli": {"egg": 1.0, "garlic": 16.0, "olive": 200.0, "lemon": 30.0, "misc": 5.0},
   "blanquette-de-veau": {"veal": 1000.0, "onion": 120.0, "mushroom": 250.0, "butter": 65.0, "flour": 40.0, "oil": 15.0, "misc": 50.0},
@@ -242,3 +243,4 @@ export const bills = {
   "welsh-rarebit": {"cheddar": 200.0, "mustard": 8.0, "beer": 40.0, "egg": 1.0, "bread": 50.0, "ham": 45.0},
   "gratin-dauphinois": {"potato": 1000.0, "milk": 700.0, "cream": 300.0, "egg": 2.0, "garlic": 8.0, "comte": 250.0, "butter": 10.0, "misc": 10.0},
 };
+

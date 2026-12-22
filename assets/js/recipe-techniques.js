@@ -80,6 +80,7 @@ const curated={
   'quiche-lorraine':['foncer-une-pate-a-tarte'],
   'gougeres':['faire-une-pate-a-choux'],
   'aioli':['monter-une-mayonnaise'],
+  'sauce-madere-annie':['faire-un-roux-blanc-blond-ou-brun'],
   'sauce-madere':['monter-une-sauce-au-beurre'],
   'pate-a-pizza':['petrir-une-pate-a-pain'],
   'pate-brisee':['sabler-une-pate-brisee']
