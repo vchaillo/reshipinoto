@@ -54,12 +54,6 @@ export async function studio(notebook,signal,navigate){
   const scope=get('book-scope');
   const views=document.querySelectorAll('[data-view]');
   for(const button of views)button.innerHTML=icon(button.dataset.view);
-  if(notebook){
-    const label=get('view-home').content.querySelector('.search').cloneNode(true);
-    label.querySelector('input').remove();
-    search.replaceWith(label);
-    label.append(search);
-  }
   const params=new URLSearchParams(location.search);
   if(notebook&&['saved','created','hidden'].includes(params.get('scope')))scope.value=params.get('scope');
   const inScope=(r,key)=>key==='all'||(key==='hidden'?privateCard(r):key==='saved'?profile.saved.includes(r.id):mine(r));

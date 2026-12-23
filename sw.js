@@ -1,7 +1,7 @@
 // Restrict cache keys and eviction to this app on the shared GitHub Pages origin.
 const root=self.registration.scope;
 const prefix='reshipinoto:'+new URL(root).pathname+':';
-const version=prefix+'read-42';
+const version=prefix+'read-43';
 const url=path=>new URL(path,root).href;
 const sdk=['app','auth','firestore'].map(name=>'https://www.gstatic.com/firebasejs/11.10.0/firebase-'+name+'.js');
 const files=[
@@ -164,6 +164,8 @@ const files=[
   "assets/js/estimates.js",
   "assets/js/exports.js",
   "assets/js/filters.js",
+  "assets/js/search-control.js",
+  "assets/js/global-search.js",
   "assets/js/firebase-config.js",
   "assets/js/glossary.js",
   "assets/js/groceries.js",

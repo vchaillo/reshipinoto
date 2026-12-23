@@ -178,7 +178,7 @@ async function boot(){
   }
   document.addEventListener('error',event=>{
     const img=event.target;
-    if(!(img instanceof HTMLImageElement)||!img.matches('.card-photo img,.record-photo img,#recipe .recipe-header img,#meal-courses img,#season-carousel img,#month-cards img,.course img,.random-photo img,.planned-course img'))return;
+    if(!(img instanceof HTMLImageElement)||!img.matches('.card-photo img,.record-photo img,#recipe .recipe-header img,#meal-courses img,#season-carousel img,#month-cards img,.course img,.random-photo img,.planned-course img,.global-search-photo img'))return;
     if(img.classList.contains('notebook-cover')||/\/recipe-notebook\.webp(?:\?|$)/.test(img.src))return;
     img.classList.add('notebook-cover');
     img.alt='';
