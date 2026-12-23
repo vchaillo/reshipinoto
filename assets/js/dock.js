@@ -1,6 +1,6 @@
 import { icon } from './ink.js?v=compat1';
 import {prepareSheet,dismissSheet} from './dialogs.js?v=compat1';
-export function installDock(header,link,account){
+export function installDock(header,link,account,openSearch){
   const dock=document.createElement('nav');
   dock.id='app-dock';
   dock.setAttribute('aria-label','Navigation principale');
@@ -57,7 +57,15 @@ export function installDock(header,link,account){
     dock.append(link('saisons/','Saisons'),link('nutrition/','Nutrition'));
     items.append(link('apprendre/','Apprendre à cuisiner'),link('monde/','Cuisines du monde'),link('techniques/', 'Techniques culinaires'),link('dictionnaire/','Dictionnaire culinaire'));
   }
-  dock.append(more);
+  const search=document.createElement('button');
+  search.type='button';
+  search.className='dock-search';
+  search.setAttribute('aria-label','Rechercher une recette');
+  search.setAttribute('aria-haspopup','dialog');
+  search.setAttribute('aria-controls','global-search');
+  search.innerHTML=icon('search')+'<span>Chercher</span>';
+  search.onclick=openSearch;
+  dock.append(search,more);
   document.body.append(dock,sheet);
   const links=[...dock.children];
   dock.style.setProperty('--tabs',links.length);

@@ -1,5 +1,6 @@
 import { icon } from './ink.js?v=compat1';
 import './dialogs.js?v=compat1';
+import {installGlobalSearch} from './global-search.js?v=compat1';
 import { installDock } from './dock.js?v=compat1';
 import { readCart } from './basket-store.js?v=compat1';
 
@@ -52,7 +53,18 @@ for(const link of document.querySelectorAll('.masthead nav a')){
   if(svg)svg.outerHTML=icon(link.getAttribute('href')==='connexion/'?'profil/':link.getAttribute('href'));
 }
 
-installDock(nav,navLink,account);
+const openSearch=installGlobalSearch();
+const searchButton=document.createElement('button');
+searchButton.type='button';
+searchButton.className='global-search-trigger';
+searchButton.setAttribute('aria-label','Rechercher une recette');
+searchButton.setAttribute('aria-haspopup','dialog');
+searchButton.setAttribute('aria-controls','global-search');
+searchButton.title='Rechercher une recette (Ctrl ou ⌘ K)';
+searchButton.innerHTML=icon('search')+'<span>Rechercher</span>';
+searchButton.onclick=openSearch;
+nav.prepend(searchButton);
+installDock(nav,navLink,account,openSearch);
 const guides=document.createElement('div');
 guides.className='desktop-guides';
 guides.innerHTML=`<button type="button" class="guides-toggle" aria-label="Guides de cuisine" aria-expanded="false" aria-controls="desktop-guides-panel">${icon('more')}</button><div id="desktop-guides-panel" class="guides-panel" inert hidden></div>`;

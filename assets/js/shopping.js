@@ -20,7 +20,11 @@ let lineNodes=new Map();
 const rowMoves=new Map();
 const motionAllowed=()=>matchMedia('(prefers-reduced-motion: no-preference)').matches;
 const sources=el('sources'),summary=el('source-count'),sourceBody=sources.querySelector('.cart-source-body');
-let expanded=sources.open,sourceMotion,reorderTimer,copyTimer;
+let expanded=sources.open,sourceMotion,reorderTimer,copyTimer,clearing=false;
+const clearMotions=new Set();
+el('no-cart').querySelector('.cart-empty-icon').innerHTML=icon('panier/');
+el('no-cart').querySelector('.primary-button').insertAdjacentHTML('afterbegin',icon('./'));
+el('no-cart').querySelector('.cart-empty-secondary').insertAdjacentHTML('afterbegin',icon('menu/'));
 // Animate the actual height in both directions. Keep details open until the
 // closing animation finishes so Safari and older browsers can animate it too.
 function finishSources(open){
@@ -63,6 +67,8 @@ signal.addEventListener('abort',()=>{
   sourceMotion?.cancel();
   clearTimeout(reorderTimer);clearTimeout(copyTimer);
   cancelRowMoves();
+  clearMotions.forEach(animation=>animation.cancel());
+  clearMotions.clear();
 },{once:true});
 // A resize can change the number of grid columns mid-flight.
 window.addEventListener('resize',cancelRowMoves,{signal});
@@ -164,7 +170,14 @@ function draw() {
   el('empty-cart').hidden=empty;
   el('export').hidden=empty;
   el('no-cart').hidden=!empty;
-  if(empty){ el('cart-budget').replaceChildren(); return; }
+  if(empty){
+    el('cart-budget').replaceChildren();
+    el('portions').replaceChildren();
+    el('groceries-pending').replaceChildren();
+    el('groceries-checked').replaceChildren();
+    lines=[];lineNodes.clear();cancelRowMoves();
+    return;
+  }
   el('split').value = cart.split || '';
   el('split').placeholder = defaultSplit() || '—';
   drawBudget();
@@ -300,24 +313,65 @@ function help(show){
 }
 el('reminder-help').onclick=()=>help(el('shortcut-help').hidden);
 el('share').onclose=()=>{if(!signal.aborted)help(false);};
-el('empty-cart').onclick=async()=>{
-  if(await ask('Vider le panier et sa liste de courses ?', 'Vider le panier',true)){
-    const button=el('empty-cart');
-    button.disabled=true;
+// Save first, then animate the rendered shopping list out. Live updates
+// update the in-memory cart but never interrupt a deliberate clear transition.
+function animateClear(node,frames,options,hold=false){
+  if(!node?.animate||!motionAllowed())return Promise.resolve();
+  const animation=node.animate(frames,options);
+  clearMotions.add(animation);
+  return animation.finished.catch(()=>{}).finally(()=>{
+    if(!hold){clearMotions.delete(animation);animation.cancel();}
+  });
+}
+async function clearCart(){
+  if(clearing||!cart.entries.length)return;
+  clearing=true;
+  const button=el('empty-cart'),contents=el('contents'),empty=el('no-cart');
+  button.disabled=true;
+  try{
+    if(!await ask('Vider le panier et sa liste de courses ?', 'Vider le panier',true)||signal.aborted)return;
+    cancelRowMoves();
+    clearTimeout(reorderTimer);
     cart={entries:[],checked:[]};
-    if(save()&&motionAllowed()){
-      const glyph=button.querySelector('svg');
-      glyph.animate([{transform:'rotate(0)'},{transform:'rotate(-24deg) scale(1.15)'},{transform:'rotate(12deg)'},{transform:'none'}],{duration:380,easing:'ease-out'});
-      const rows=el('contents').animate([{opacity:1,transform:'none'},{opacity:0,transform:'translateY(12px) scale(.98)'}],{duration:340,easing:'ease-in',fill:'forwards'});
-      try{await rows.finished;}catch{}
-      rows.cancel();
+    if(!save())return;
+    contents.inert=true;
+    const rows=[...contents.querySelectorAll('#portions>div,#groceries label')].filter(row=>row.getClientRects().length);
+    if(motionAllowed()&&contents.animate){
+      const stagger=rows.slice(0,8).map((row,i)=>animateClear(row,
+        [{opacity:1,transform:'none'},{opacity:0,transform:'translateX(18px) scale(.97)'}],
+        {duration:230,delay:i*22,easing:'cubic-bezier(.4,0,.7,1)',fill:'forwards'},true));
+      const height=contents.getBoundingClientRect().height;
+      await Promise.all([...stagger,animateClear(contents,
+        [{opacity:1,maxHeight:height+'px',transform:'none'},{opacity:0,maxHeight:'0px',transform:'translateY(8px)'}],
+        {duration:420,easing:'cubic-bezier(.4,0,.2,1)',fill:'forwards'},true)]);
     }
+    if(signal.aborted)return;
+    cart=readCart();
+    draw();
+    clearMotions.forEach(animation=>animation.cancel());
+    clearMotions.clear();
+    if(!cart.entries.length){
+      empty.querySelector('h2').focus({preventScroll:true});
+      await animateClear(empty,[{opacity:0,transform:'translateY(12px) scale(.97)'},{opacity:1,transform:'none'}],
+        {duration:380,easing:'cubic-bezier(.2,.8,.2,1)'});
+    }
+  }finally{
+    clearing=false;
+    clearMotions.forEach(animation=>animation.cancel());
+    clearMotions.clear();
+    contents.inert=false;
     button.disabled=false;
-    if(!signal.aborted)draw();
+    if(!signal.aborted){cart=readCart();draw();}
   }
-};
-window.addEventListener('plan-update',event=>{if(event.detail==='basket'){cart=readCart();draw();}},{signal});
-for(const event of ['pageshow']) window.addEventListener(event,()=>{cart=readCart();draw();},{signal});
+}
+el('empty-cart').onclick=clearCart;
+function refreshCart(){
+  cart=readCart();
+  if(!clearing)draw();
+}
+window.addEventListener('plan-update',event=>{if(event.detail==='basket')refreshCart();},{signal});
+for(const event of ['pageshow'])window.addEventListener(event,refreshCart,{signal});
+
 draw();
 
 

@@ -5,30 +5,14 @@ import { seasonalRecipes } from './catalog.js?v=compat1';
 import { names } from './chefs.js?v=compat1';
 import { account,profile } from './account.js?v=compat1';
 import { escape } from './recipe-view.js?v=compat1';
+import {bindSearchClear} from './search-control.js?v=compat1';
 import { budget } from './budget.js?v=compat1';
 const normalize = (value) => value.toLocaleLowerCase('fr')
   .replaceAll('œ', 'oe').normalize('NFD').replace(/\p{Diacritic}/gu, '');
 
 export function recipeFilters(recipes,search,updateCatalog,{notebook=false}={}){
   const filters=document.querySelector('#filters');
-  const searchHost=search.closest('.search')||search.parentElement;
-  let clear=searchHost.querySelector('.clear-search');
-  if(!clear){
-    clear=document.createElement('button');
-    clear.className='clear-search';clear.type='button';
-    clear.setAttribute('aria-label','Effacer la recherche');clear.title='Effacer la recherche';
-    clear.innerHTML=icon('close');
-    searchHost.append(clear);
-  }
-  const paintSearch=()=>{clear.hidden=!search.value;};
-  if(search._paintClear)search.removeEventListener('input',search._paintClear);
-  search._paintClear=paintSearch;
-  search.addEventListener('input',paintSearch);
-  clear.onclick=event=>{
-    event.preventDefault();search.value='';
-    search.dispatchEvent(new Event('input',{bubbles:true}));search.focus();
-  };
-  paintSearch();
+  const paintSearch=bindSearchClear(search);
   const season=document.querySelector('#season-filter');
   let seasonal=false;
   season.innerHTML=icon('season');
