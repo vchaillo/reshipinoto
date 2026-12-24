@@ -1213,3 +1213,7 @@ html #share .cart-share-actions #reminder-help{flex:none;width:44px;height:44px}
   #home.app-home .hero-copy{align-self:stretch}
   #home.app-home #season-carousel,#home.app-home .carnet-links{grid-area:auto;align-self:stretch}
 }
+
+/* Creation dates use historical recipe timestamps, never the last edit date. */
+.recipe-author .recipe-created{font-variant-numeric:tabular-nums;white-space:nowrap}
+#records .record-created{font-size:.76rem;line-height:1.35;color:var(--muted);margin:0}
