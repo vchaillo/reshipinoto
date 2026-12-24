@@ -182,7 +182,7 @@ with TemporaryDirectory() as work, sync_playwright() as pw:
         page.goto(base+'saisons/#'+period)
         page.click('#season-share')
         page.wait_for_function("document.querySelector('.season-export img')?.naturalWidth===1200")
-        assert page.locator('.season-export a').get_attribute('download').endswith(('juin' if period=='6' else 'calendrier')+'.png')
+        assert page.locator('.season-export a').get_attribute('download').endswith(('juin' if period=='6' else 'calendrier')+'-1.png')
         page.keyboard.press('Escape')
     print('Owner edit, menu and seasonal PNGs passed')
     page.goto(base+'admin/')
