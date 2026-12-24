@@ -3,7 +3,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from threading import Thread
 from http.server import SimpleHTTPRequestHandler,ThreadingHTTPServer
-import shutil, os, json
+import shutil, os, json, re
 from playwright.sync_api import sync_playwright, expect
 root=Path(__file__).resolve().parents[1]
 recipes=json.loads((root/'data/recipes.json').read_text())
@@ -505,7 +505,7 @@ with TemporaryDirectory() as work, sync_playwright() as pw:
         return url.pathname.endsWith('/courses/') && share.editable && share.checked.length===1 && share.lines.length>share.checked.length;
     }""")
     page.click('#copy')
-    expect(page.locator('#copy')).to_have_class('copied')
+    expect(page.locator('#copy')).to_have_class(re.compile(r'\bcopied\b'))
     assert page.evaluate("window.copiedBasket===window.sharedBasket.url")
     expect(page.locator('#share textarea,#share .pending-option')).to_have_count(0)
     page.wait_for_function("document.querySelector('#share').getAnimations().length===0")

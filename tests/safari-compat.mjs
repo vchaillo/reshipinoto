@@ -11,10 +11,11 @@ globalThis.RegExp=NativeRegExp;
 const html=annotate('Émincer, blanchir, saisir et resaisir. Sucre roux et roux.',x=>x);
 assert.deepEqual([...html.matchAll(/data-word="([^"]+)"/g)].map(match=>match[1]),['emincer','blanchir','saisir','roux']);
 assert.ok(html.includes('resaisir'));
+const revised=new Set(['app.js','navigation.js','dock.js','languages.js','router.js']);
 for(const file of readdirSync('assets/js').filter(x=>x.endsWith('.js'))){
   const source=readFileSync('assets/js/'+file,'utf8');
   for(const match of source.matchAll(/['"](\.{1,2}\/[^'"]+\.js)(\?v=[\w.-]+)?['"]/g)){
-    assert.equal(match[2],'?v=compat1',file+': '+match[0]);
+    assert.equal(match[2],revised.has(match[1].split('/').pop())?'?v=home50':'?v=compat1',file+': '+match[0]);
   }
 }
 const pages=['index.html','404.html',...readdirSync('.', {withFileTypes:true}).filter(x=>x.isDirectory()).map(x=>x.name+'/index.html')];
@@ -23,7 +24,7 @@ for(const file of pages){
   try{html=readFileSync(file,'utf8');}catch{continue;}
   if(!html.includes('assets/js/router.js'))continue;
   assert.ok(!html.includes('type="importmap"'));
-  assert.ok(html.indexOf('startup.js?v=compat1')<html.indexOf('router.js?v=compat1'));
+  assert.ok(html.indexOf('startup.js?v=compat1')<html.indexOf('router.js?v=home50'));
 }
 assert.ok(readFileSync('sw.js','utf8').includes('"assets/js/startup.js"'));
 console.log('PASS Safari-compatible dictionary, canonical module URLs and independent startup fallback');
