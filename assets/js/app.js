@@ -58,18 +58,15 @@ async function start() {
   const hero=home.querySelector('.hero');
   const guides=home.querySelector('.home-guides');
   const catalogue=home.querySelector('#recettes');
-  const homeLink=home.querySelector('.catalog-home-link');
   function landingView(){
     if(!landing)return;
-    const browsing=location.hash==='#recettes';
-    hero.hidden=browsing;
-    guides.hidden=browsing;
-    catalogue.hidden=!browsing;
-    home.classList.toggle('catalog-open',browsing);
+    // The catalog is part of the home page; its hash is only a scroll target.
+    hero.hidden=false;
+    guides.hidden=false;
+    catalogue.hidden=false;
   }
   if(landing){
     home.classList.add('app-home');
-    homeLink.hidden=false;
     for(const link of guides.querySelectorAll('[data-home-icon]'))link.insertAdjacentHTML('afterbegin',icon(link.dataset.homeIcon));
     landingView();
   }
@@ -85,7 +82,7 @@ async function start() {
     document.querySelector('#recettes').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
   }
   if(browse?.insertAdjacentHTML){
-    for(const [i,name] of ['dice','season','hat','carnet/'].entries()){
+    for(const [i,name] of ['hat','dice','season','carnet/'].entries()){
       browse.parentElement.children[i].insertAdjacentHTML('afterbegin',icon(name));
     }
     browse.onclick=()=>scrollToCatalog(false);
@@ -110,6 +107,9 @@ async function start() {
     home.querySelector('#home-title').removeAttribute('lang');
     home.querySelector('#home-title').removeAttribute('aria-label');
     home.querySelector('.featured-meal').hidden=!book.shortcuts;
+    const shortcuts=home.querySelector('.carnet-links');
+    shortcuts.querySelector('.surprise span').textContent='Une recette au hasard';
+    shortcuts.prepend(shortcuts.querySelector('.surprise'),shortcuts.querySelector('a'));
     home.querySelector('.hero').classList.toggle('title-only',!book.shortcuts);
     styleBook(host,book);
     empty.textContent='Aucune recette à afficher.';
@@ -298,9 +298,9 @@ async function start() {
       if(ownReader){navigate('carnet/',true);return;}
       document.title = book?.title||'Reshipinoto';
       const target = location.hash === '#recettes' ? document.querySelector('#recettes') : null;
-      if (target) target.scrollIntoView();
+      if (wasOpen) window.scrollTo(0,homePosition);
+      else if (target) target.scrollIntoView();
       else if (landing) window.scrollTo(0,0);
-      else if (wasOpen) window.scrollTo(0, homePosition);
       return;
     }
     if (!wasOpen) homePosition = window.scrollY;

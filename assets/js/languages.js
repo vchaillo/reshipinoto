@@ -113,6 +113,7 @@ Système|System|Sistema|Sistema
 Apparence|Appearance|Aspetto|Apariencia
 Lien copié|Link copied|Link copiato|Enlace copiado
 Une recette au hasard|Random recipe|Ricetta a caso|Receta al azar
+Au hasard|Random|A caso|Al azar
 Recettes de saison|Seasonal recipes|Ricette di stagione|Recetas de temporada
 Toutes les recettes|All recipes|Tutte le ricette|Todas las recetas
 On mange quoi ?|What’s cooking?|Cosa mangiamo?|¿Qué comemos?

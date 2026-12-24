@@ -61,13 +61,17 @@ export function installDock(header,link,account,openSearch){
   const search=document.createElement('button');
   search.type='button';
   search.className='dock-search';
+  search.id='dock-search';
   search.setAttribute('aria-label','Rechercher une recette');
   search.setAttribute('aria-haspopup','dialog');
   search.setAttribute('aria-controls','global-search');
-  search.innerHTML=icon('search')+'<span>Chercher</span>';
+  search.innerHTML=icon('search');
   search.onclick=openSearch;
-  dock.append(search,more);
-  document.body.append(dock,sheet);
+  dock.append(more);
+  const dockbar=document.createElement('div');
+  dockbar.className='dockbar';
+  dockbar.append(dock,search);
+  document.body.append(dockbar,sheet);
   const links=[...dock.children];
   dock.style.setProperty('--tabs',links.length);
   function highlight(){
