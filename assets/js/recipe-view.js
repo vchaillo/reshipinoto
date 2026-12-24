@@ -152,7 +152,7 @@ export function renderRecipe(recipe, {member=false, printing=false, showPrice=fa
       </header>
       <div class="recipe-body">
         <aside class="ingredient-panel">${servingControls}
-          ${member && !printing && !preview && ingredients.some(i=>i.kind==='check') ? `<button id="add-cart" type="button" aria-live="polite">${icon('panier/')}<span>Ajouter au panier</span></button>` : ''}
+          ${member && !printing && !preview && ingredients.some(i=>i.kind==='check') ? `<button id="add-cart" type="button" aria-live="polite">${icon('panier/')}<span>Ajouter à la liste de courses</span></button>` : ''}
           <div ${printing ? '' : 'id="ingredients-list"'}>${block('Ingrédients', ingredients, checked, yieldData ? currentYield/yieldData.base : 1, ingredient) || '<p>Les ingrédients ne sont pas encore renseignés.</p>'}</div>
           <div class="allergen-note"><strong>Allergènes possibles</strong>
           <p>${risks.length?risks.map(escape).join(' · '):'Aucun repéré automatiquement'}</p>

@@ -13,8 +13,21 @@ function action(id,run){
   const button=get(id);
   button.onclick=async()=>{
     button.disabled=true;
+    const login=id==='login';
+    if(login){
+      get('guest').hidden=true;
+      get('login-heading').hidden=true;
+      get('account-status').hidden=true;
+      get('auth-progress').hidden=false;
+    }
     try{await run();}
     catch(error){
+      if(login){
+        get('guest').hidden=false;
+        get('login-heading').hidden=false;
+        get('account-status').hidden=false;
+        get('auth-progress').hidden=true;
+      }
       get('account-status').textContent=({
         'auth/unauthorized-domain':'Ajoute vchaillo.github.io dans les domaines autorisés de Firebase.',
         'auth/operation-not-allowed':'Ce mode de connexion doit être activé dans Firebase Authentication.',

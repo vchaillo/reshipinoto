@@ -66,7 +66,7 @@ export function setupMealPicker(recipes,accepts,preferred,profile,signal){
     if(added&&!was&&motion())button.animate([{transform:'scale(.7)'},{transform:'scale(1.13)'},{transform:'none'}],{duration:320});
   }
   function status(){
-    actionStatus(get('cart'),cartAdded(),'panier/','Ajouter au panier');
+    actionStatus(get('cart'),cartAdded(),'panier/','Ajouter à la liste de courses');
     actionStatus(get('calendar'),mealScheduled(ids()),'menu/','Ajouter au menu');
   }
   function commit(){

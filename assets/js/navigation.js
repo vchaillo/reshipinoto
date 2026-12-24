@@ -11,7 +11,7 @@ function refreshBasket(){
   const badge=basket.querySelector('b');
   badge.textContent=n>99?'99+':n||'';
   badge.classList.toggle('many',n>99);
-  basket.setAttribute('aria-label','Panier · '+n);
+  basket.setAttribute('aria-label','Ma liste de courses · '+n);
 }
 for(const event of ['cartchange','plan-update','pageshow'])window.addEventListener(event,refreshBasket);
 refreshBasket();

@@ -166,7 +166,7 @@ async function init() {
     el('serving-dialog').querySelector('#party-label').textContent=single?'Nombre de personnes':'Personnes par repas';
     const legacy=single && readCart().entries.some(e=>e.source===key() && e.slot==null);
     el('order-scope').textContent=!single?'Cet ajout remplace les courses de cette semaine.':
-      legacy?'Un ancien panier contient déjà cette semaine sans détail par repas. Cet ajout peut faire doublon.':
+      legacy?'Ta liste de courses contient déjà cette semaine sans détail par repas. Cet ajout peut faire doublon.':
       'Seules les courses de ce repas seront ajoutées ou remplacées.';
     el('basket-error').textContent='';
     el('people').value = people;
@@ -184,7 +184,7 @@ async function init() {
     const items=slots.flatMap((ids,i)=>orderSlot===null||orderSlot===i
       ?shoppingItems([ids],lookup,size).map(item=>({...item,slot:i,mealLabel:labelOf(i)})):[]);
     if(addItems(items,key(),size,orderSlot)){if(orderCallback)dismissSheet(el('serving-dialog'),orderCallback);else navigate('panier/');}
-    else el('basket-error').textContent='Stockage du panier indisponible.';
+    else el('basket-error').textContent='Stockage de la liste de courses indisponible.';
   };
   window.addEventListener('plan-update',event=>{if(event.detail===weekId())load();else draw();},{signal});
   // Keep the calendar anchored while the complete day panel slides in both directions.

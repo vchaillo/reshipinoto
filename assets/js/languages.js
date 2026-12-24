@@ -81,13 +81,16 @@ Apprendre à cuisiner|Learn to cook|Imparare a cucinare|Aprender a cocinar
 Plus|More|Altro|Más
 Signaler un bug|Report a bug|Segnala un problema|Informar de un error
 Recettes|Recipes|Ricette|Recetas
+Accueil|Home|Home|Inicio
+Explorer la cuisine|Explore cooking|Esplora la cucina|Explora la cocina
+← Accueil|← Home|← Home|← Inicio
 Carnet|Book|Ricettario|Recetario
-Panier|Basket|Spesa|Cesta
+Liste|List|Spesa|Lista
 Saisons|Seasons|Stagioni|Temporadas
 Profil|Profile|Profilo|Perfil
 Mon profil|My profile|Il mio profilo|Mi perfil
 Mon carnet|My cookbook|Il mio ricettario|Mi recetario
-Mon panier|Shopping list|Lista della spesa|Lista de la compra
+Ma liste de courses|Shopping list|Lista della spesa|Lista de la compra
 Cuisines du monde|World cuisines|Cucine del mondo|Cocinas del mundo
 Techniques culinaires|Cooking techniques|Tecniche di cucina|Técnicas de cocina
 Dictionnaire culinaire|Culinary dictionary|Dizionario culinario|Diccionario culinario
@@ -154,7 +157,7 @@ Préparation|Preparation|Preparazione|Preparación
 Cuisson|Cooking|Cottura|Cocción
 Ingrédients|Ingredients|Ingredienti|Ingredientes
 Ajouter au menu|Add to menu|Aggiungi al menu|Añadir al menú
-Ajouter au panier|Add to basket|Aggiungi alla spesa|Añadir a la cesta
+Ajouter à la liste de courses|Add to shopping list|Aggiungi alla spesa|Añadir a la lista de la compra
 Cuisiner|Cook|Cucina|Cocinar
 Par mois|By month|Per mese|Por mes
 Toute l’année|All year|Tutto l’anno|Todo el año
