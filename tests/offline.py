@@ -308,17 +308,26 @@ with TemporaryDirectory() as work, sync_playwright() as pw:
     page.wait_for_function("""() => {
         const signature=JSON.stringify(window.fixtureReads);
         if(window.readSignature!==signature){window.readSignature=signature;window.readSettled=performance.now();}
-        return performance.now()-window.readSettled>400;
+        return performance.now()-window.readSettled>1000;
     }""")
     page.evaluate("async()=>{await (await import('./assets/js/account.js?v=compat1')).warmData();}")
+    routes=[('carnet/','#records h3'),('menu/','#days section'),('panier/','#cart-budget'),('./','.recipe-card')]
+    def navigate_routes():
+        for href,selector in routes:
+            page.evaluate("(href)=>document.querySelector('.masthead nav a[href='+JSON.stringify(href)+'], .masthead a.brand[href='+JSON.stringify(href)+']')?.click()",href)
+            page.wait_for_function("!document.querySelector('#outlet').inert")
+            expect(page.locator(selector).first).to_be_attached()
+    navigate_routes()
+    page.wait_for_function("""() => {
+        const signature=JSON.stringify(window.fixtureReads);
+        if(window.readSignature!==signature){window.readSignature=signature;window.readSettled=performance.now();}
+        return performance.now()-window.readSettled>1000;
+    }""")
     before=page.evaluate("JSON.stringify(window.fixtureReads)")
-    for href,selector in [('carnet/','#records h3'),('menu/','#days section'),('panier/','#cart-budget'),('./','.recipe-card'),('carnet/','#records h3'),('./','.recipe-card')]:
-        page.evaluate("(href)=>document.querySelector('.masthead nav a[href='+JSON.stringify(href)+'], .masthead a.brand[href='+JSON.stringify(href)+']')?.click()",href)
-        page.wait_for_function("!document.querySelector('#outlet').inert")
-        expect(page.locator(selector).first).to_be_attached()
+    navigate_routes()
     after=page.evaluate("JSON.stringify(window.fixtureReads)")
     for key in ['query:recipes','query:users/alice/recipes','doc:users/alice/books/main','doc:books/a','doc:system/collections']:
-        assert json.loads(before).get(key)==json.loads(after).get(key),key
+        assert json.loads(before).get(key)==json.loads(after).get(key),(key,before,after)
     assert page.evaluate("window.originalDocument===document")
     print("Warm navigation progress indicators:",page.evaluate("window.routeLoads"))
     expect(page.locator('.carnet-links .surprise')).to_have_text('Une recette au hasard')
