@@ -333,18 +333,35 @@ with TemporaryDirectory() as work, sync_playwright() as pw:
         assert json.loads(before).get(key)==json.loads(after).get(key),(key,before,after)
     assert page.evaluate("window.originalDocument===document")
     print("Warm navigation progress indicators:",page.evaluate("window.routeLoads"))
-    expect(page.locator('.carnet-links .surprise')).to_have_text('Une recette au hasard')
+    expect(page.locator('.carnet-links .surprise')).to_have_text('Au hasard')
     expect(page.locator('.carnet-links a')).to_have_text('Recettes de saison')
+    expect(page.locator('#recettes')).to_be_visible()
+    expect(page.locator('#recipe-grid .recipe-card').first).to_be_visible()
+    expect(page.locator('.home-guides a')).to_have_count(6)
     for width in [360,390,768,900,1024,1366]:
         page.set_viewport_size({'width':width,'height':845})
         page.wait_for_function("document.documentElement.classList.contains('app-compact')===(innerWidth<=1024)")
         title,links,carousel=[page.locator(selector).bounding_box() for selector in ['#home-title','.carnet-links','#season-carousel']]
-        if width>1024:
+        if width>=700:
             assert links['x']+links['width']<=carousel['x'] and links['y']>=title['y']+title['height']-1
         else:
             assert links['y']>=carousel['y']+carousel['height']-1
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'),width
     page.set_viewport_size({'width':390,'height':844})
+    expect(page.locator('#dock-search')).to_be_visible()
+    dock,search=[page.locator(selector).bounding_box() for selector in ['#app-dock','#dock-search']]
+    assert search['x']>=dock['x']+dock['width']+4 and abs(search['width']-search['height'])<1,(dock,search)
+    page.click('#dock-search')
+    expect(page.locator('#global-search')).to_be_visible()
+    page.wait_for_function("document.querySelector('#global-search').getAnimations().length===0")
+    box=page.locator('#global-search').bounding_box()
+    assert box['x']==0 and box['width']==390 and 30<=box['y']<=60 and abs(box['y']+box['height']-844)<1,box
+    page.fill('#global-search input','okonomiyaki')
+    expect(page.locator('.global-search-result').first).to_contain_text('Okonomiyaki')
+    page.click('#global-search .clear-search')
+    expect(page.locator('#global-search input')).to_have_value('')
+    page.keyboard.press('Escape')
+    expect(page.locator('#global-search')).to_be_hidden()
     for code,label in [('en','More'),('it','Altro'),('es','Más'),('fr','Plus')]:
         page.click('#app-dock button[aria-controls=dock-sheet]')
         with page.expect_navigation():
@@ -372,11 +389,9 @@ with TemporaryDirectory() as work, sync_playwright() as pw:
     page.click('.carnet-links a')
     expect(page.locator('#season-filter')).to_have_attribute('aria-pressed','true')
     page.wait_for_function('document.querySelector("#recettes").getBoundingClientRect().top<100')
-    page.click('.catalog-home-link')
     page.click('#browse-all')
     expect(page.locator('#season-filter')).to_have_attribute('aria-pressed','false')
     print('Dock and seasonal shortcut passed')
-    page.click('.catalog-home-link')
     page.click('#meal-idea')
     page.wait_for_function("document.querySelector('#meal-picker').getAnimations().length===0")
     box=page.locator('#meal-picker').bounding_box()

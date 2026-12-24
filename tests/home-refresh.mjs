@@ -14,11 +14,12 @@ const show=hash=>{
   context.landingView();
   return [hero.hidden,guides.hidden,catalogue.hidden];
 };
-assert.deepEqual(show(''),[false,false,true]);
-assert.deepEqual(show('#recettes'),[true,true,false]);
-assert.deepEqual(show('#recette/abc'),[false,false,true]);
+assert.deepEqual(show(''),[false,false,false]);
+assert.deepEqual(show('#recettes'),[false,false,false]);
+assert.deepEqual(show('#recette/abc'),[false,false,false]);
 context.landing=false;
-assert.deepEqual(show('#recettes'),[false,false,true]);
+guides.hidden=true;
+assert.deepEqual(show('#recettes'),[false,true,false]);
 const account=read('assets/js/account.js');
 const connect=account.match(/export async function connect\(\)\{[\s\S]*?\n\}/)[0].replace('export ','');
 let popupCount=0,redirected='',marker='',fail=false;
@@ -38,4 +39,9 @@ assert.match(html,/class="cart-share-actions">[\s\S]*?id="share-create"[\s\S]*?i
 assert.match(html,/type="checkbox" role="switch" id="share-editable"/);
 for(const route of ['saisons/','techniques/','monde/','apprendre/','nutrition/','dictionnaire/'])assert.ok(html.includes('href="'+route+'" data-home-icon='));
 assert.match(read('assets/js/dock.js'),/dock\.append\(link\('\.\/','Accueil'\)\)/);
-console.log('PASS landing/catalog separation, public book isolation, popup completion and cancellation, share controls');
+const dock=read('assets/js/dock.js');
+assert.match(dock,/dock\.append\(more\)/);
+assert.match(dock,/dockbar\.append\(dock,search\)/);
+assert.doesNotMatch(dock,/dock\.append\(search/);
+assert.match(read('assets/css/experience.css'),/#global-search\.bottom-sheet\[open\][\s\S]*?height:calc\(var\(--search-viewport,100dvh\) - max\(36px/);
+console.log('PASS integrated home catalog, dedicated search, public book isolation, popup completion and cancellation, share controls');

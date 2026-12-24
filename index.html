@@ -41,11 +41,11 @@
   <link rel="stylesheet" href="assets/css/chefs.css?v=night1" data-pages="home connexion profil carnet saisons" media="not all">
   <link rel="stylesheet" href="assets/css/seasonal.css?v=seasonnav3" data-pages="home connexion profil saisons carnet" media="not all">
   <link rel="stylesheet" href="assets/css/shopping.css?v=cart1" data-pages="menu panier" media="not all">
-  <link rel="stylesheet" href="assets/css/dock.css?v=sync1-seasonnav3">
+  <link rel="stylesheet" href="assets/css/dock.css?v=home49">
   <link rel="stylesheet" href="assets/css/book.css?v=offline1">
   <link rel="stylesheet" href="assets/css/exports.css?v=night1">
   <link rel="stylesheet" href="assets/css/planner.css?v=week2" data-pages="menu" media="not all">
-  <link rel="stylesheet" href="assets/css/experience.css?v=sync1">
+  <link rel="stylesheet" href="assets/css/experience.css?v=home49">
   <link rel="modulepreload" href="assets/js/account.js?v=compat1">
   <script type="module" src="assets/js/router.js?v=compat1"></script>
 </head>
@@ -148,27 +148,26 @@
               <button id="slide-next" aria-label="Recette suivante"></button>
             </div>
           </div>
-          <div class="carnet-links">
-            <button class="surprise" type="button" aria-haspopup="dialog">Une recette au hasard</button>
-            <a href="#recettes">Recettes de saison</a>
-            <button type="button" id="meal-idea" aria-haspopup="dialog">On mange quoi ?</button>
-            <button type="button" id="browse-all">Toutes les recettes</button>
+          <div class="carnet-links" aria-label="Idées de repas">
+            <button type="button" id="meal-idea" aria-haspopup="dialog"><span>On mange quoi ?</span></button>
+            <button class="surprise" type="button" aria-haspopup="dialog"><span>Au hasard</span></button>
+            <a href="#recettes"><span>Recettes de saison</span></a>
+            <button type="button" id="browse-all"><span>Toutes les recettes</span></button>
           </div>
         </div>
-      </section>
-      <section class="home-guides shell" aria-labelledby="home-guides-title" hidden>
-        <h2 id="home-guides-title">Explorer la cuisine</h2>
-        <div class="home-guide-grid">
-          <a href="saisons/" data-home-icon="season"><span>Fruits et légumes de saison</span></a>
-          <a href="techniques/" data-home-icon="techniques/"><span>Techniques culinaires</span></a>
-          <a href="monde/" data-home-icon="monde/"><span>Cuisines du monde</span></a>
-          <a href="apprendre/" data-home-icon="apprendre/"><span>Apprendre à cuisiner</span></a>
-          <a href="nutrition/" data-home-icon="nutrition/"><span>Comprendre la nutrition</span></a>
-          <a href="dictionnaire/" data-home-icon="dictionnaire/"><span>Dictionnaire culinaire</span></a>
-        </div>
+        <nav class="home-guides" aria-label="Guides de cuisine" hidden>
+          <div class="home-guide-grid">
+            <a href="saisons/" data-home-icon="season"><span>Fruits et légumes de saison</span></a>
+            <a href="techniques/" data-home-icon="techniques/"><span>Techniques culinaires</span></a>
+            <a href="monde/" data-home-icon="monde/"><span>Cuisines du monde</span></a>
+            <a href="apprendre/" data-home-icon="apprendre/"><span>Apprendre à cuisiner</span></a>
+            <a href="nutrition/" data-home-icon="nutrition/"><span>Comprendre la nutrition</span></a>
+            <a href="dictionnaire/" data-home-icon="dictionnaire/"><span>Dictionnaire culinaire</span></a>
+          </div>
+        </nav>
       </section>
       <section class="catalog shell" id="recettes" aria-labelledby="catalog-title">
-        <a class="catalog-home-link" href="./" hidden>← Accueil</a><div class="segments catalog-sections" role="group" aria-label="Explorer" hidden><button aria-pressed="true">Recettes</button><button aria-pressed="false">Collections</button></div>
+        <div class="segments catalog-sections" role="group" aria-label="Explorer" hidden><button aria-pressed="true">Recettes</button><button aria-pressed="false">Collections</button></div>
         <div class="tab-stage"><div id="albums" hidden></div>
         <div id="catalog-recipes">
         <div class="catalog-heading">
