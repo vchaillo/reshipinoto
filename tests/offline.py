@@ -115,8 +115,8 @@ with TemporaryDirectory() as work, sync_playwright() as pw:
     }''')
     page.locator('#records article').filter(has_text='Okonomiyaki d’Osaka').locator('.more').click()
     expect(page.locator('.action-sheet')).to_contain_text('Modifier')
-    page.locator('.action-sheet[open] button').filter(has_text='Ajouter à une collection').click()
-    page.click('.action-sheet[open] > button:first-of-type')
+    page.locator('.action-sheet[open] button').filter(has_text='Gérer les collections').click()
+    page.get_by_role('button', name='Nouvelle collection', exact=True).click()
     expect(page.locator('.album-picker input[value="okonomiyaki"]')).to_be_checked()
     page.evaluate("localStorage.denyIndex='1'")
     page.fill('.album-dialog input[required]','Collection test')
@@ -139,7 +139,14 @@ with TemporaryDirectory() as work, sync_playwright() as pw:
     expect(page.locator('#records h3').filter(has_text='Okonomiyaki')).to_have_count(1)
     page.click('[data-tab=groups]')
     expect(page.locator('#my-albums')).to_contain_text('Collection test')
-    assert page.evaluate('''() => JSON.parse(localStorage.fixture)['system/collections'].groups.some(g=>g.name==='Collection test')''')
+    # Private collections are stored in the owner's planner and must never leak
+    # into the public index, even after the deferred index synchronization.
+    assert page.evaluate("""() => {
+        const db=JSON.parse(localStorage.fixture);
+        const privateGroups=JSON.parse(db['users/alice/planner/basket'].json).settings.collections;
+        return privateGroups.some(g=>g.name==='Collection test'&&g.ids.includes('okonomiyaki')) &&
+          !db['system/collections'].groups.some(g=>g.name==='Collection test');
+    }""")
     page.goto(base+'#recette/okonomiyaki')
     page.click('.edit-direct')
     expect(page.locator('#name')).to_have_value('Okonomiyaki d’Osaka')
