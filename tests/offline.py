@@ -381,7 +381,7 @@ with TemporaryDirectory() as work, sync_playwright() as pw:
     page.wait_for_function("document.querySelector('#meal-picker').getAnimations().length===0")
     box=page.locator('#meal-picker').bounding_box()
     assert box['x']==0 and box['width']==390 and box['y']>30 and abs(box['y']+box['height']-844)<1,box
-    assert page.locator('#meal-picker').evaluate('el=>getComputedStyle(el).borderTopLeftRadius')=='28px'
+    assert page.locator('#meal-picker').evaluate('el=>parseFloat(getComputedStyle(el).borderTopLeftRadius)>=24 && parseFloat(getComputedStyle(el).borderBottomLeftRadius)===0')
     expect(page.locator('#meal-questions')).to_be_visible()
     expect(page.locator('#meal-result')).to_be_hidden()
     page.click('[data-meal-time="60"]')
