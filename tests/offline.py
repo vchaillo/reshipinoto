@@ -421,6 +421,8 @@ with TemporaryDirectory() as work, sync_playwright() as pw:
     expect(page.locator('#random-recipe')).not_to_be_visible()
     page.emulate_media(reduced_motion='no-preference')
     page.click('#browse-all')
+    expect(page.locator('#recettes')).to_be_visible()
+    expect(page.locator('.catalog-sections button:first-child')).to_have_attribute('aria-pressed','true')
     for target,sign in [('last',1),('first',-1)]:
         assert page.evaluate('''([target,sign])=>{
           document.querySelector('.catalog-sections button:'+target+'-child').click();
