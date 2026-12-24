@@ -102,6 +102,7 @@ export function activeMinutes(recipe){
 
 // Catalog estimates reflect cooking and required waiting, including overnight rests.
 const elapsed = {
+"verrines-courgettes-tomates-confites-fromage-frais": [15,0],
 "coquilles-saint-jacques-gratinees": [20,0],
 "aioli": [
 0,

@@ -640,5 +640,101 @@
     "status": "published",
     "privateInBook": false,
     "inBook": true
+  },
+  {
+    "id": "verrines-courgettes-tomates-confites-fromage-frais",
+    "name": "Verrines courgettes, tomates confites et fromage frais",
+    "category": "Apéritifs",
+    "categories": [
+      "Apéritifs",
+      "Entrées"
+    ],
+    "summary": "Trois couches colorées : fromage frais à la ciboulette, purée de courgettes et tomates confites, surmontées d’une olive noire.",
+    "portions": "10 personnes",
+    "yield": {
+      "base": 10,
+      "unit": "personne",
+      "plural": "personnes",
+      "estimate": false
+    },
+    "sections": {
+      "Ingrédients": [
+        {
+          "kind": "check",
+          "text": "3 courgettes moyennes"
+        },
+        {
+          "kind": "check",
+          "text": "1 bocal de tomates confites"
+        },
+        {
+          "kind": "check",
+          "text": "1 boîte de fromage frais (type St Môret)"
+        },
+        {
+          "kind": "check",
+          "text": "Ciboulette fraîche"
+        },
+        {
+          "kind": "check",
+          "text": "Sel et poivre"
+        },
+        {
+          "kind": "check",
+          "text": "Olives noires (pour la décoration)"
+        }
+      ],
+      "Préparation": [
+        {
+          "kind": "step",
+          "text": "Taille les courgettes en dés. Fais-les cuire doucement environ 15 minutes, jusqu’à ce qu’elles soient tendres. Égoutte-les soigneusement, puis mixe-les en purée. Laisse refroidir."
+        },
+        {
+          "kind": "step",
+          "text": "Égoutte les tomates confites et détaille-les en petits dés. Tu peux conserver leur huile pour une vinaigrette."
+        },
+        {
+          "kind": "step",
+          "text": "Assouplis le fromage frais dans un bol avec la ciboulette ciselée et du poivre. Goûte et rectifie le sel si nécessaire."
+        },
+        {
+          "kind": "step",
+          "text": "À l’aide d’une poche à douille, répartis le fromage dans le fond des verrines. Recouvre de purée de courgettes, puis de dés de tomates confites."
+        },
+        {
+          "kind": "step",
+          "text": "Termine par une olive noire sur chaque verrine. Réserve au frais jusqu’au service."
+        }
+      ],
+      "Cuisson": [
+        {
+          "kind": "text",
+          "text": "Environ 15 min à feu doux pour les courgettes, jusqu’à ce qu’elles soient tendres."
+        }
+      ],
+      "Notes": [
+        {
+          "kind": "text",
+          "text": "Sers froid, à l’apéritif ou en entrée. Sans poche à douille, utilise un sac de congélation propre en coupant son coin."
+        },
+        {
+          "kind": "text",
+          "text": "Recette adaptée de 750g, publiée par Delerue. Le temps de cuisson indiqué dans les étapes (15 min) est retenu plutôt que les 10 min annoncées dans le récapitulatif. Le poids du bocal et de la boîte de fromage ne sont pas précisés dans la source."
+        }
+      ]
+    },
+    "source": "https://www.750g.com/verrines-courgettes-tomates-confites-et-fromage-frais-r17867.htm",
+    "image": true,
+    "photo": "assets/images/verrines-courgettes-tomates-confites-fromage-frais.webp",
+    "noPhoto": false,
+    "incomplete": false,
+    "review": false,
+    "vegetarian": true,
+    "addedAt": "2026-12-24T17:53:10Z",
+    "prepMinutes": 20,
+    "chef": "",
+    "status": "published",
+    "privateInBook": false,
+    "inBook": true
   }
 ]
