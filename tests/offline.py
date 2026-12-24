@@ -41,6 +41,7 @@ with TemporaryDirectory() as work, sync_playwright() as pw:
     const listeners=new Map();
     const notify=ref=>{for(const next of listeners.get(ref)||[])getDocsFromServer(ref).then(s=>next({...s,metadata:{fromCache:false}}));};
     export const onSnapshot=(ref,opts,next)=>{
+      if(ref.startsWith('cartShares/')){setTimeout(()=>next({...snap(ref,store[ref]),metadata:{}}),1);return ()=>{};}
       if(!['activity','reports','submissions'].includes(ref)){setTimeout(()=>next({metadata:{},docs:[]}),1);return ()=>{};}
       if(!listeners.has(ref))listeners.set(ref,new Set());
       listeners.get(ref).add(next);notify(ref);
@@ -78,10 +79,12 @@ with TemporaryDirectory() as work, sync_playwright() as pw:
       if(!navigator.onLine)throw Error('offline');
       if(owner&&key==='system/owner')return snap(key,{});
       if(key==='system/collections'&&localStorage.denyIndex)throw {code:'permission-denied'};
-      if(owner&&store[key])return snap(key,store[key]);
+      if(store[key])return snap(key,store[key]);
       if(['system/forbidden','system/owner','system/collections'].includes(key))throw {code:'permission-denied'};
-      return snap(key,({'system/catalog':{},'users/alice':{saved:[rows[0].id]},
-        'users/alice/books/main':{token:'a'},'books/a':{title:'Carnet Alice',color:'sage',font:'serif',saved:[rows[0].id,{kind:'layout',groups:[group]}]}})[key]);
+      const value=({'system/catalog':{},'users/alice':{saved:[rows[0].id]},
+        'users/alice/books/main':{token:'a'},'books/a':{title:'Carnet Alice',color:'sage',font:'serif',saved:[rows[0].id,{kind:'layout',groups:[group]}]}})[key];
+      if(value)store[key]=value;
+      return snap(key,value);
     }
     export async function getDocsFromServer(path){
       count('query:'+path);
