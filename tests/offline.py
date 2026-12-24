@@ -303,6 +303,14 @@ with TemporaryDirectory() as work, sync_playwright() as pw:
         new MutationObserver(()=>{if(!document.querySelector('#route-progress').hidden)window.routeLoads++;})
           .observe(document.querySelector('#route-progress'),{attributes:true,attributeFilter:['hidden']});
     }''')
+    # Initial realtime snapshots invalidate warmed resources once. Let that
+    # startup refresh finish before measuring subsequent route transitions.
+    page.wait_for_function("""() => {
+        const signature=JSON.stringify(window.fixtureReads);
+        if(window.readSignature!==signature){window.readSignature=signature;window.readSettled=performance.now();}
+        return performance.now()-window.readSettled>400;
+    }""")
+    page.evaluate("async()=>{await (await import('./assets/js/account.js?v=compat1')).warmData();}")
     before=page.evaluate("JSON.stringify(window.fixtureReads)")
     for href,selector in [('carnet/','#records h3'),('menu/','#days section'),('panier/','#cart-budget'),('./','.recipe-card'),('carnet/','#records h3'),('./','.recipe-card')]:
         page.evaluate("(href)=>document.querySelector('.masthead nav a[href='+JSON.stringify(href)+'], .masthead a.brand[href='+JSON.stringify(href)+']')?.click()",href)
@@ -456,7 +464,7 @@ with TemporaryDirectory() as work, sync_playwright() as pw:
     page.evaluate("Object.defineProperty(navigator,'share',{configurable:true,value:async data=>window.sharedBasket=data});Object.defineProperty(navigator.clipboard,'writeText',{configurable:true,value:async text=>window.copiedBasket=text})")
     page.click('#export')
     expect(page.locator('#share #copy')).to_be_hidden()
-    page.check('#share-editable')
+    page.click('.cart-edit-setting')
     page.click('#share-create')
     expect(page.locator('#share #copy')).to_be_visible()
     page.click('#native')

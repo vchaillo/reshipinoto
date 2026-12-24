@@ -8,8 +8,6 @@ def check_notebooks(browser, root):
     export const profile={saved:[],diet:'all',allergies:'',intolerances:'',dislikes:''};
     export const ready=Promise.resolve(), cloud=true;
     export function readPlan(){return null}
-    export function mealScheduled(){return false}
-    export async function createCartShare(){throw Error('Not available in notebook fixture')}
     export function savePlan(){}
     export async function saveOptions(){}
     export function saveProfile(){}
@@ -20,7 +18,16 @@ def check_notebooks(browser, root):
     export function propose(row,cancel){pending=!cancel}
     export function decide(item,accept){return accept?{...item.recipe,ownerId:'demo'}:null}
     export function writeRecipe(record){record.ownerId="demo"}
-    export async function saveGroup(book,item,remove){book.groups=[...(remove?[]:[item]),...(book.groups||[]).filter(g=>g.id!==item.id)]}
+    export async function saveGroup(book,item,remove,rows,membership){
+      if(membership){
+        const ids=new Set(item.ids);
+        if(membership.selected)ids.add(membership.id);else ids.delete(membership.id);
+        Object.assign(item,{ids:[...ids]});
+        return true;
+      }
+      book.groups=[...(remove?[]:[item]),...(book.groups||[]).filter(g=>g.id!==item.id)];
+      return true;
+    }
     export function listFavorite(){}
     export function mine(r){return r.ownerId==='demo'}
     const book={title:'Cuisine du marché',color:'sage',font:'serif',active:false,shortcuts:false,
@@ -106,7 +113,9 @@ def check_notebooks(browser, root):
         expect(page.locator('#records article')).to_have_count(3)
         page.click('#create')
         page.locator('.action-sheet[open]').get_by_role('button',name='Une collection',exact=True).click()
-        expect(page.locator('.album-picker input')).to_have_count(2)
+        expect(page.locator('.album-picker input')).to_have_count(3)
+        expect(page.locator('.album-picker input[value=draft-1]')).to_be_visible()
+        expect(page.locator('.collection-visibility [role=switch]')).to_be_disabled()
         page.keyboard.press('Escape')
         page.goto(root+'carnet/?tab=drafts')
         expect(page.locator('#workflow')).to_have_value('drafts')
@@ -157,7 +166,7 @@ def check_notebooks(browser, root):
         expect(recipe.locator('.prep-time')).to_be_visible()
         recipe.locator('.more').click()
         expect(page.locator('.action-sheet[open] .album-count')).to_have_text('1')
-        page.locator('.action-sheet[open] button').filter(has_text='Ajouter à une collection').click()
+        page.locator('.action-sheet[open] button').filter(has_text='Gérer les collections').click()
         choices=page.locator('.action-sheet[open] .collection-choice')
         expect(choices).to_have_text(['Italie','Desserts'])
         expect(choices.last).to_have_attribute('aria-pressed','true')
@@ -181,13 +190,16 @@ def check_notebooks(browser, root):
         page.keyboard.press('Escape')
         page.click('#create')
         page.locator('.action-sheet[open]').get_by_role('button',name='Une recette',exact=True).click()
-        expect(page.locator('.creator [data-method]')).to_have_count(2)
-        expect(page.locator('.creator .source-row button:visible')).to_have_count(1)
+        expect(page.locator('#editor')).to_be_visible()
+        expect(page.locator('#name')).to_be_focused()
+        expect(page.locator('#stage')).to_have_value('incomplete')
+        page.click('#recipe-assistant')
+        expect(page.locator('.creator [data-file]')).to_have_count(2)
         with page.expect_file_chooser() as picker:
-            page.click('[data-method=file]')
+            page.click('[data-file=gallery]')
         assert picker.value.element.get_attribute('accept')=='image/*,.txt,.md,text/plain'
-        assert page.locator('.creator .source-row').evaluate('e=>e.scrollWidth<=e.clientWidth')
-        page.click('[data-method=manual]')
+        page.keyboard.press('Escape')
+        expect(page.locator('.creator')).to_have_count(0)
         page.fill('#name','Entremets test')
         for host in ['ingredient-rows','step-rows','heat-rows']:
             section=page.locator('#'+host)
@@ -225,23 +237,24 @@ def check_notebooks(browser, root):
         for method in ['url','text','file','camera']:
             page.click('#create')
             page.locator('.action-sheet[open]').get_by_role('button',name='Une recette',exact=True).click()
-            if method=='url':
-                page.fill('.creator input[name=paste]','https://example.org/tarte')
-            elif method=='text':
-                page.locator('.creator input[name=paste]').evaluate('''(el,text)=>{const data=new DataTransfer();data.setData('text/plain',text);el.dispatchEvent(new ClipboardEvent('paste',{clipboardData:data,bubbles:true,cancelable:true}));}''',sample)
+            expect(page.locator('#editor')).to_be_visible()
+            page.click('#recipe-assistant')
+            if method in ['url','text']:
+                page.fill('.creator textarea[name=paste]','https://example.org/tarte' if method=='url' else sample)
+                page.click('.creator .book-cta')
             elif method=='file':
-                page.set_input_files('.creator input[name=file]',{'name':'test.txt','mimeType':'text/plain','buffer':sample.encode()})
+                page.set_input_files('.creator input[name=gallery]',{'name':'test.txt','mimeType':'text/plain','buffer':sample.encode()})
             else:
-                page.set_input_files('.creator input[name=file]','assets/app-192.png')
-            if method=='url':page.press('.creator input[name=paste]','Enter')
+                page.set_input_files('.creator input[name=camera]','assets/app-192.png')
+            expect(page.locator('.creator')).to_have_count(0)
             expect(page.locator('#mock')).to_be_visible()
-            expect(page.locator('#stage')).to_have_value('try')
+            expect(page.locator('#stage')).to_have_value('incomplete')
             if method in ['text','file']:
                 expect(page.locator('#servings')).to_have_value('4')
                 expect(page.locator('#ingredients')).to_have_value('100 g de farine')
             page.click('#cancel')
         page.goto(root+'importer/')
-        expect(page.locator('.creator')).to_be_visible()
+        expect(page.locator('#editor')).to_be_visible()
         assert 'carnet/?new=1' in page.url
         print('Recipe sources, section moves, preview and reopen passed',width)
         assert abs(covers[0]-covers[1])<1,covers
