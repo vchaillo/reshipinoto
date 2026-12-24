@@ -543,7 +543,7 @@ async function importRollVariants(own){
   if(changed){groupsResource.clear();publicCatalog.clear();}
   return changed;
 }
-// Only backfill the exact named drafts, never replace a custom image.
+// Backfill explicitly named owner recipes, never replacing an existing custom image.
 async function importMissingDraftPhotos(own){
   if(!account.owner||!account.user||readOnly())return false;
   const uid=account.user.uid;
@@ -620,7 +620,7 @@ async function readCatalog(manage){
       own=await load(api.where('ownerId','==',account.user.uid));
     if(await importRollVariants(own).catch(error=>{console.warn('Family roll variants deferred',error.code||error.message);return false;}))
       own=await load(api.where('ownerId','==',account.user.uid));
-    if(await importMissingDraftPhotos(own).catch(error=>{console.warn('Missing draft photos deferred',error.code||error.message);return false;}))
+    if(await importMissingDraftPhotos(own).catch(error=>{console.warn('Missing recipe photos deferred',error.code||error.message);return false;}))
       own=await load(api.where('ownerId','==',account.user.uid));
 
     const external=published.filter(r=>!mine(r)&&(!releases.includes(r.id)||r.ownerId));

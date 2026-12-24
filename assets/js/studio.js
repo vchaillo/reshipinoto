@@ -10,7 +10,7 @@ import { account,profile,cloud,isDraft,listFavorite,saveOptions,catalog,writeRec
 import { ask } from './dialogs.js?v=compat1';
 import { createEditor } from './editor.js?v=compat1';
 import { budgetBadge } from './budget.js?v=compat1';
-import { escape,cover } from './recipe-view.js?v=compat1';
+import { escape,cover,creationDate } from './recipe-view.js?v=compat1';
 import {hasMissingPhoto} from './missing-photos.js?v=compat1';
 
 const get=id=>document.getElementById(id);
@@ -203,12 +203,13 @@ export async function studio(notebook,signal,navigate){
       const decision=!admin&&owned?inbox.find(item=>item.sourceId===r.id)?.status:null;
       const label={pending:'En attente de validation',accepted:'Acceptée sur le site',rejected:'Proposition refusée'}[decision];
       const editable=owned;
+      const created=creationDate(r.addedAt);
 
 
       const url='carnet/?preview=1#recette/'+encodeURIComponent(r.id);
       return `<article><a class="record-link" href="${url}">
         <div class="record-photo card-photo">${cover(r,true)}</div>
-        <div class="record-copy card-copy"><span class="card-category">${escape(r.category||"Autres")}</span><small>${draft(r)?'<span class="draft-tag">Brouillon</span>'+(['try','refine','review'].includes(r.status)?' · '+escape(labels[r.status==='review'?'try':r.status]):''):!owned?'Sauvegardée':published?'Publiée sur le site':'Personnelle'}${!draft(r)&&privateCard(r)?' <span class="private-tag">Privée</span>':''}${label?' · '+label:''}</small><h3 class="card-title">${escape(r.name)}</h3>${list.dataset.view==="grid"&&shortDescription(r)?'<p class="card-summary">'+escape(shortDescription(r))+'</p>':''}<div class="card-metadata">${list.dataset.view==="list"?prepTag(r):'<span>'+duration(minutes(r))+'</span>'}${budgetBadge(r)}</div></div>
+        <div class="record-copy card-copy"><span class="card-category">${escape(r.category||"Autres")}</span><small>${draft(r)?'<span class="draft-tag">Brouillon</span>'+(['try','refine','review'].includes(r.status)?' · '+escape(labels[r.status==='review'?'try':r.status]):''):!owned?'Sauvegardée':published?'Publiée sur le site':'Personnelle'}${!draft(r)&&privateCard(r)?' <span class="private-tag">Privée</span>':''}${label?' · '+label:''}</small><h3 class="card-title">${escape(r.name)}</h3>${created?'<p class="record-created" title="Date de création">'+created+'</p>':''}${list.dataset.view==="grid"&&shortDescription(r)?'<p class="card-summary">'+escape(shortDescription(r))+'</p>':''}<div class="card-metadata">${list.dataset.view==="list"?prepTag(r):'<span>'+duration(minutes(r))+'</span>'}${budgetBadge(r)}</div></div>
         </a><div data-id="${escape(r.id)}">
         <button class="more" data-op="more" aria-label="Actions pour ${escape(r.name)}" aria-haspopup="dialog">•••</button>
         <template>

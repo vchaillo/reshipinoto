@@ -12,6 +12,15 @@ export const escape = (value) => String(value).replace(/[&<>"']/g, (char) => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
 })[char]);
 
+// Existing recipes carry their original creation timestamp in addedAt.
+export function creationDate(value){
+  if(typeof value!=='string'||!/^\d{4}-\d{2}-\d{2}(?:T|$)/.test(value))return '';
+  const date=new Date(value);
+  if(!Number.isFinite(date.getTime()))return '';
+  const label=new Intl.DateTimeFormat('fr-FR',{day:'numeric',month:'long',year:'numeric',timeZone:'Europe/Paris'}).format(date);
+  return '<time datetime="'+escape(value)+'">'+escape(label)+'</time>';
+}
+
 function linkAllowed(url) {
   return /^#recette\/[a-z\d-]+$/.test(url) || /^https?:\/\//i.test(url);
 }
@@ -122,6 +131,7 @@ export function renderRecipe(recipe, {member=false, printing=false, showPrice=fa
     const portions = portionLabel ? `<p class="portions">${escape(portionLabel)}</p>` : '';
     const guides=printing?[]:relatedTechniques(recipe);
     const author=recipe.creatorName||(!recipe.local&&recipe.status==='published'?'Valentin':'');
+    const created=printing?'':creationDate(recipe.addedAt);
     const risks=recipe.allergens??allergens(recipe);
     const ingredients = recipe.sections['Ingrédients'];
     const servingControls = printing ? '' : yieldData ? `<div class="portion-picker" role="group" aria-label="Adapter les quantités">
@@ -134,7 +144,7 @@ export function renderRecipe(recipe, {member=false, printing=false, showPrice=fa
         <div>
           <div class="recipe-intro"><p class="eyebrow">${escape(recipe.category)}</p>
           <h1 tabindex="-1">${escape(recipe.name)}</h1>
-          ${author&&!printing?`<p class="recipe-author">Recette créée par <strong>${escape(author)}</strong></p>`:''}
+          ${!printing&&(author||created)?`<p class="recipe-author">${author?'Recette créée par <strong>'+escape(author)+'</strong>':''}${created?'<span class="recipe-created">'+(author?' · ':'Créée le ')+created+'</span>':''}</p>`:''}
           ${byline(recipe,!recipe.managed && !printing && !preview && !recipe.local)}
           ${shortDescription(recipe) ? `<p class="hero-intro">${escape(shortDescription(recipe))}</p>` : ''}
           ${printing||recipe.local?`<p class="prep-detail">Temps total ≈ ${duration(minutes(recipe))} <small>cuisson et repos inclus</small></p>` : ''}
