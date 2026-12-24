@@ -529,5 +529,116 @@
     "status": "published",
     "privateInBook": false,
     "inBook": true
+  },
+  {
+    "id": "coquilles-saint-jacques-gratinees",
+    "name": "Coquilles Saint-Jacques gratinées",
+    "category": "Entrées",
+    "categories": [
+      "Entrées"
+    ],
+    "summary": "Des noix de Saint-Jacques et des champignons dans une sauce au vin blanc, gratinés sous une fine couche de chapelure dorée.",
+    "portions": "4 personnes",
+    "yield": {
+      "base": 4,
+      "unit": "personne",
+      "plural": "personnes",
+      "estimate": false
+    },
+    "sections": {
+      "Ingrédients": [
+        {
+          "kind": "check",
+          "text": "60 g de farine"
+        },
+        {
+          "kind": "check",
+          "text": "40 g de beurre"
+        },
+        {
+          "kind": "check",
+          "text": "1 échalote"
+        },
+        {
+          "kind": "check",
+          "text": "10 cl de vin blanc"
+        },
+        {
+          "kind": "check",
+          "text": "40 cl de bouillon de légumes"
+        },
+        {
+          "kind": "check",
+          "text": "10 g de crème épaisse"
+        },
+        {
+          "kind": "check",
+          "text": "250 g de champignons de Paris"
+        },
+        {
+          "kind": "check",
+          "text": "250 g de noix de Saint-Jacques"
+        },
+        {
+          "kind": "check",
+          "text": "20 g de chapelure"
+        },
+        {
+          "kind": "check",
+          "text": "1 filet d’huile"
+        },
+        {
+          "kind": "check",
+          "text": "Sel et poivre"
+        }
+      ],
+      "Préparation": [
+        {
+          "kind": "step",
+          "text": "Préchauffe le four à 200 °C. Nettoie les Saint-Jacques et garde-les au frais. Émince les champignons et hache l’échalote."
+        },
+        {
+          "kind": "step",
+          "text": "Fais revenir l’échalote dans 20 g de beurre. Ajoute les champignons et poursuis la cuisson jusqu’à évaporation de leur eau et légère coloration."
+        },
+        {
+          "kind": "step",
+          "text": "Dans une casserole, réalise un roux avec le beurre restant et la farine. Après une minute, déglace au vin blanc et fais réduire quelques instants. Verse progressivement le bouillon en fouettant, puis ajoute la crème, le sel et le poivre."
+        },
+        {
+          "kind": "step",
+          "text": "Réunis la poêlée de champignons et les Saint-Jacques crues avec la sauce. Répartis le mélange dans quatre coquilles ou ramequins huilés."
+        },
+        {
+          "kind": "step",
+          "text": "Couvre de chapelure, ajoute un peu d’huile et enfourne 10 à 15 minutes. Sers dès que le dessus est doré et les noix sont cuites."
+        }
+      ],
+      "Cuisson": [
+        {
+          "kind": "text",
+          "text": "20 min de cuisson au total, dont 10 à 15 min au four à 200 °C."
+        }
+      ],
+      "Notes": [
+        {
+          "kind": "text",
+          "text": "Recette adaptée de Cuisine Actuelle (Mathilde Joannès). La quantité de crème (10 g) est celle indiquée dans la recette source."
+        }
+      ]
+    },
+    "source": "https://www.cuisineactuelle.fr/recettes/coquilles-saint-jacques-gratinees-106358",
+    "image": true,
+    "photo": "assets/images/coquilles-saint-jacques-gratinees.webp",
+    "noPhoto": false,
+    "incomplete": false,
+    "review": false,
+    "vegetarian": false,
+    "addedAt": "2026-12-24T17:11:15Z",
+    "prepMinutes": 10,
+    "chef": "",
+    "status": "published",
+    "privateInBook": false,
+    "inBook": true
   }
 ]
