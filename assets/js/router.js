@@ -184,6 +184,19 @@ async function boot(){
     img.alt='';
     img.src='assets/images/recipe-notebook.webp?v=2';
   },true);
+  let authTransition=false;
+  try{authTransition=sessionStorage.getItem('reshipinoto.auth-transition')==='1';sessionStorage.removeItem('reshipinoto.auth-transition');}catch{}
+  if(authTransition){
+    const overlay=document.createElement('div');
+    overlay.className='auth-progress auth-transition';
+    overlay.setAttribute('role','status');
+    overlay.innerHTML='<span class="brand-icon" aria-hidden="true"></span><span class="auth-spinner" aria-hidden="true"></span><h2>Connexion en cours…</h2><p>Ton carnet se prépare.</p>';
+    document.body.append(overlay);
+    const finish=()=>overlay.remove();
+    window.addEventListener('route-rendered',finish,{once:true});
+    window.addEventListener('startup-ready',finish,{once:true});
+    setTimeout(finish,15000);
+  }
   install(root);
   progress=document.getElementById('route-progress');
   outlet=document.getElementById('outlet');

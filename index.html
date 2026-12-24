@@ -111,11 +111,11 @@
     <div class="shell masthead-inner">
       <a class="brand" href="./" aria-label="Reshipinoto, accueil"><span class="brand-icon" aria-hidden="true"></span> <span lang="ja"><span class="kana" aria-hidden="true"><span style="--i:0">レ</span><span style="--i:1">シ</span><span style="--i:2">ピ</span><span style="--i:3">ノ</span><span style="--i:4">ー</span><span style="--i:5">ト</span></span></span></a>
       <nav aria-label="Carnet"><a hidden href="menu/"><svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M3 16a9 9 0 0 1 18 0H3Zm-1 4h20M12 7V4m-1 0h2"/></svg><span>Menu</span></a></nav>
-      <a class="basket" hidden href="panier/" aria-label="Panier"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9h20l-3 11H5zM6 9l4-6m8 6-4-6M9 13v3m6-3v3"/></svg><b></b><span>Panier</span></a>
+      <a class="basket" hidden href="panier/" aria-label="Ma liste de courses"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9h20l-3 11H5zM6 9l4-6m8 6-4-6M9 13v3m6-3v3"/></svg><b></b><span>Liste</span></a>
     </div>
   </header>
 
-  <p class="shell" role="alert" id="planner-notice" hidden>Panier et menu en mémoire temporaire. Synchronisation indisponible. Vérifie ta connexion et réessaie.</p>
+  <p class="shell" role="alert" id="planner-notice" hidden>Liste de courses et menu en mémoire temporaire. Synchronisation indisponible. Vérifie ta connexion et réessaie.</p>
   <div id="route-progress" role="status" aria-label="Chargement" hidden></div>
   <div id="outlet"></div>
   <footer class="footer">
@@ -156,8 +156,19 @@
           </div>
         </div>
       </section>
+      <section class="home-guides shell" aria-labelledby="home-guides-title" hidden>
+        <h2 id="home-guides-title">Explorer la cuisine</h2>
+        <div class="home-guide-grid">
+          <a href="saisons/" data-home-icon="season"><span>Fruits et légumes de saison</span></a>
+          <a href="techniques/" data-home-icon="techniques/"><span>Techniques culinaires</span></a>
+          <a href="monde/" data-home-icon="monde/"><span>Cuisines du monde</span></a>
+          <a href="apprendre/" data-home-icon="apprendre/"><span>Apprendre à cuisiner</span></a>
+          <a href="nutrition/" data-home-icon="nutrition/"><span>Comprendre la nutrition</span></a>
+          <a href="dictionnaire/" data-home-icon="dictionnaire/"><span>Dictionnaire culinaire</span></a>
+        </div>
+      </section>
       <section class="catalog shell" id="recettes" aria-labelledby="catalog-title">
-        <div class="segments catalog-sections" role="group" aria-label="Explorer" hidden><button aria-pressed="true">Recettes</button><button aria-pressed="false">Collections</button></div>
+        <a class="catalog-home-link" href="./" hidden>← Accueil</a><div class="segments catalog-sections" role="group" aria-label="Explorer" hidden><button aria-pressed="true">Recettes</button><button aria-pressed="false">Collections</button></div>
         <div class="tab-stage"><div id="albums" hidden></div>
         <div id="catalog-recipes">
         <div class="catalog-heading">
@@ -241,7 +252,7 @@
       <p class="fine" id="meal-hint"></p>
       <div id="meal-courses"></div>
       <p role="status" id="meal-feedback"></p>
-      <div class="meal-actions-row"><button class="primary-button" id="meal-again">Un autre repas</button><button id="meal-cart" class="action-round" aria-label="Ajouter au panier"></button><button id="meal-calendar" class="action-round" aria-label="Ajouter au menu"></button><button id="meal-send" class="action-round" aria-label="Partager le repas"></button><button id="meal-details" class="action-round" aria-label="Détails du repas"></button></div>
+      <div class="meal-actions-row"><button class="primary-button" id="meal-again">Un autre repas</button><button id="meal-cart" class="action-round" aria-label="Ajouter à la liste de courses"></button><button id="meal-calendar" class="action-round" aria-label="Ajouter au menu"></button><button id="meal-send" class="action-round" aria-label="Partager le repas"></button><button id="meal-details" class="action-round" aria-label="Détails du repas"></button></div>
     </section>
   </dialog>
   <dialog id="random-recipe" class="always-sheet" aria-labelledby="random-heading">
@@ -335,18 +346,18 @@
   </main>
   
   <dialog class="plan-dialog" id="serving-dialog" aria-labelledby="order-title">
-    <form method="dialog"><button class="filter">Fermer</button></form>
+    <form method="dialog"><button aria-label="Fermer"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M5 6q7 5 14 13M6 19Q13 10 19 5"/></svg></button></form>
     <h2 id="order-title">Courses de la semaine</h2>
     <form id="week-order">
       <label><span id="party-label">Personnes par repas</span> <input type="number" id="people" min="1" max="100" required value="2"></label>
       <div class="estimate" id="order-budget"></div>
-      <p class="fine"><span id="order-scope">Cet ajout remplace les courses de cette semaine.</span> Les autres ajouts restent dans le panier. Les accompagnements sont estimés. Les recettes sans nombre de personnes gardent leur quantité de départ, sauf les galettes (deux par personne).</p>
+      <p class="fine"><span id="order-scope">Cet ajout remplace les courses de cette semaine.</span> Les autres ajouts restent dans la liste de courses. Les accompagnements sont estimés. Les recettes sans nombre de personnes gardent leur quantité de départ, sauf les galettes (deux par personne).</p>
       <p id="basket-error" role="alert"></p>
-      <button class="primary-button">Ajouter au panier</button>
+      <button class="primary-button">Ajouter à la liste de courses</button>
     </form>
   </dialog>
   <dialog id="meal-share" class="plan-dialog export-dialog" aria-labelledby="menu-heading">
-    <form method="dialog"><button class="filter">Fermer</button></form>
+    <form method="dialog"><button aria-label="Fermer"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M5 6q7 5 14 13M6 19Q13 10 19 5"/></svg></button></form>
     <h2 id="menu-heading">Partager le repas</h2>
     <div class="share-mode"><button class="filter" data-mode="image" aria-pressed="true">Image</button><button class="filter" data-mode="link" aria-pressed="false">Liens</button></div><div id="menu-image"><label class="menu-name">Nom du repas (facultatif)<input id="menu-name" maxlength="64" placeholder="Dîner de Noël" autocomplete="off"></label>
     <div class="preview-stage"><canvas id="menu-card" role="img" aria-label="Aperçu A4 du repas"></canvas></div>
@@ -360,16 +371,16 @@
 
 </template>
 
-<template id="view-panier" data-title="Mon panier · Reshipinoto" data-description="Mon panier · Les carnets de Reshipinoto.">
+<template id="view-panier" data-title="Ma liste de courses · Reshipinoto" data-description="Ma liste de courses · Les carnets de Reshipinoto.">
 <main class="shell book shopping" id="main">
-    <div class="cart-title"><h1 class="page-title">Mon panier</h1><div class="cart-actions"><button class="filter cart-share" id="export" hidden title="Partager la liste" aria-label="Partager la liste"></button>
+    <div class="cart-title"><h1 class="page-title">Ma liste de courses</h1><div class="cart-actions"><button class="filter cart-share" id="export" hidden title="Partager la liste" aria-label="Partager la liste"></button>
     </div></div>
-    <button id="empty-cart" hidden title="Vider le panier" aria-label="Vider le panier"><svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M9 6V3h6v3M5 6l1 14q0 1 2 1h8q2 0 2-1l1-14M10 10v7m4-7v7"/></svg><span>Vider le panier</span></button>
+    <button id="empty-cart" hidden title="Vider la liste de courses" aria-label="Vider la liste de courses"><svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M9 6V3h6v3M5 6l1 14q0 1 2 1h8q2 0 2-1l1-14M10 10v7m4-7v7"/></svg><span>Vider la liste de courses</span></button>
 
     <p id="issue" role="alert"></p>
     <section id="no-cart" class="cart-empty" hidden aria-labelledby="cart-empty-title">
       <div class="cart-empty-art" aria-hidden="true"><span class="cart-empty-orbit"></span><span class="cart-empty-icon"></span><span class="cart-empty-spark">✦</span></div>
-      <h2 id="cart-empty-title" tabindex="-1">Ton panier est vide</h2>
+      <h2 id="cart-empty-title" tabindex="-1">Ta liste de courses est vide</h2>
       <p>Ajoute des recettes ou prépare ta semaine pour retrouver tous tes ingrédients au même endroit.</p>
       <div class="cart-empty-actions"><a class="primary-button" href="./#recettes">Explorer les recettes</a><a class="cart-empty-secondary" href="menu/">Ma semaine</a></div>
     </section>
@@ -384,15 +395,14 @@
   </main>
   
   <dialog class="plan-dialog export-dialog" id="share" aria-labelledby="share-title">
-    <form method="dialog"><button class="filter">Fermer</button></form>
+    <form method="dialog"><button aria-label="Fermer"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M5 6q7 5 14 13M6 19Q13 10 19 5"/></svg></button></form>
     <h2 id="share-title">Partager la liste</h2>
     <div class="exports">
       <label class="cart-share-setting">Durée de validité <select id="share-days"><option value="1">24 heures</option><option value="7">1 semaine</option><option value="30">1 mois</option></select></label>
-      <label class="cart-share-setting">Autoriser les modifications <input type="checkbox" class="native-toggle" id="share-editable"></label>
+      <label class="cart-share-setting cart-edit-setting"><span>Autoriser les modifications</span><span class="share-switch"><input type="checkbox" role="switch" id="share-editable"><i aria-hidden="true"></i></span></label>
       <p class="fine" id="share-explain">Les visiteurs peuvent cocher les articles sur leur appareil.</p>
-      <button class="primary-button" id="share-create">Créer le lien</button>
+      <div class="cart-share-actions"><button class="primary-button" id="share-create">Créer le lien</button><div id="reminders" class="cart-reminders"><a id="run-reminders" class="filter">Rappels Apple</a><button class="action-round" id="reminder-help" aria-label="Configurer Rappels Apple" aria-expanded="false" aria-controls="shortcut-help">?</button></div></div>
       <div class="share-mode" id="share-link-actions" hidden><button class="primary-button" id="native">Partager le lien</button><button class="action-round" id="copy" aria-label="Copier le lien"></button></div>
-      <div id="reminders" class="cart-reminders"><a id="run-reminders" class="filter">Rappels Apple</a><button class="action-round" id="reminder-help" aria-label="Configurer Rappels Apple" aria-expanded="false" aria-controls="shortcut-help">?</button></div>
       <div id="shortcut-help" hidden>
       <p>Ajoute le raccourci une fois, puis reviens ici et touche « Rappels Apple ». Vérifie son nom et ses actions avant de confirmer.</p>
       <a class="filter" target="_blank" rel="noopener noreferrer" href="https://www.icloud.com/shortcuts/f0008e4fff8045d792056f3ad00fbeea">Ajouter Courses Reshipinoto ↗</a>
@@ -417,6 +427,7 @@
 <main id="main" class="shell account-page welcome">
   <h1 class="page-title" id="login-heading">Connexion</h1>
   <p id="account-status" role="status">Chargement…</p>
+  <div id="auth-progress" class="auth-progress" role="status" hidden><span class="brand-icon" aria-hidden="true"></span><span class="auth-spinner" aria-hidden="true"></span><h2>Connexion en cours…</h2><p>Finalise ta connexion dans la fenêtre Google.</p></div>
   <section id="guest">
     <div class="login-actions"><button id="login" class="filter"><svg viewBox="0 0 48 48" width="23" height="23" aria-hidden="true"><path fill="#4285F4" d="M43 24c0-1.4-.1-2.7-.4-4H24v8h10.7a9 9 0 0 1-4 5.9l6.5 5C41 35.4 43 30.2 43 24z"/><path fill="#34A853" d="M24 44c5.4 0 10-1.8 13.2-5l-6.5-5a12 12 0 0 1-17.8-6.3l-6.7 5.2A20 20 0 0 0 24 44z"/><path fill="#FBBC05" d="M12.9 27.7a12 12 0 0 1 0-7.4l-6.7-5.2a20 20 0 0 0 0 17.8z"/><path fill="#EA4335" d="M24 12c3 0 5.7 1 7.8 3l5.8-5.8A20 20 0 0 0 6.2 15.1l6.7 5.2A12 12 0 0 1 24 12z"/></svg>Se connecter avec Google</button></div>
     <div class="welcome-tools">

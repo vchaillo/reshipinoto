@@ -38,11 +38,12 @@ export function installDock(header,link,account,openSearch){
     a.removeAttribute('class');
     return a;
   };
-  dock.append(link('./','Recettes'));
+  dock.append(link('./','Accueil'));
   if(account.user){
     const book=copy('carnet/');
     book.querySelector('span').textContent='Carnet';
     const cart=copy('panier/');
+    cart.querySelector('span').textContent='Liste';
     function updateBadge(){
       const count=header.querySelector('.basket b');
       cart.querySelector('b').textContent=count.textContent;

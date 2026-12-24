@@ -54,10 +54,33 @@ function card(recipe) {
 
 async function start() {
   const browse=document.querySelector('#browse-all');
+  const landing=!token&&!ownReader;
+  const hero=home.querySelector('.hero');
+  const guides=home.querySelector('.home-guides');
+  const catalogue=home.querySelector('#recettes');
+  const homeLink=home.querySelector('.catalog-home-link');
+  function landingView(){
+    if(!landing)return;
+    const browsing=location.hash==='#recettes';
+    hero.hidden=browsing;
+    guides.hidden=browsing;
+    catalogue.hidden=!browsing;
+    home.classList.toggle('catalog-open',browsing);
+  }
+  if(landing){
+    home.classList.add('app-home');
+    homeLink.hidden=false;
+    for(const link of guides.querySelectorAll('[data-home-icon]'))link.insertAdjacentHTML('afterbegin',icon(link.dataset.homeIcon));
+    landingView();
+  }
   function scrollToCatalog(seasonal){
     const toggle=document.querySelector('#season-filter');
     if((toggle.getAttribute('aria-pressed')==='true')!==seasonal)toggle.click();
     document.querySelector('.catalog-sections button')?.click();
+    if(landing&&location.hash!=='#recettes'){
+      location.hash='recettes';
+      return;
+    }
     document.querySelector('#catalog-title').focus({preventScroll:true});
     document.querySelector('#recettes').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
   }
@@ -216,12 +239,12 @@ async function start() {
     const ok=addItems([{recipe:activeRecipe,count}]);
     button.disabled=true;
     button.classList.toggle('added',ok);
-    button.querySelector('span').textContent=ok?'Ajouté au panier':'Échec · Réessayer';
+    button.querySelector('span').textContent=ok?'Ajouté à la liste de courses':'Échec · Réessayer';
     if(ok)animateBasket(button);
     setTimeout(()=>{
       button.disabled=false;
       button.classList.remove('added');
-      button.querySelector('span').textContent='Ajouter au panier';
+      button.querySelector('span').textContent='Ajouter à la liste de courses';
     },1700);
   });
 
@@ -259,6 +282,7 @@ async function start() {
     keepAwake(Boolean(activeRecipe));
     home.hidden = Boolean(activeRecipe);
     detail.hidden = !activeRecipe;
+    landingView();
     if(!activeRecipe&&location.hash.startsWith(prefix)){
       home.hidden=true;
       detail.hidden=false;
@@ -275,6 +299,7 @@ async function start() {
       document.title = book?.title||'Reshipinoto';
       const target = location.hash === '#recettes' ? document.querySelector('#recettes') : null;
       if (target) target.scrollIntoView();
+      else if (landing) window.scrollTo(0,0);
       else if (wasOpen) window.scrollTo(0, homePosition);
       return;
     }

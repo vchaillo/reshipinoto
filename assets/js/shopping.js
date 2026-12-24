@@ -263,10 +263,10 @@ function updateShare() {
 const share=prepareSheet(el('share'));
 share.classList.add('always-sheet');
 decorate(share);
-el('run-reminders').innerHTML=icon('done')+'<span>Rappels Apple</span>';
+el('run-reminders').innerHTML='<span>Rappels Apple</span>';
 share.querySelector('form[method=dialog]').onsubmit=event=>{event.preventDefault();dismissSheet(share);};
 el('copy').innerHTML=icon('copy');
-el('share-editable').onchange=()=>{el('share-explain').textContent=el('share-editable').checked?'Les articles cochés par les visiteurs se synchronisent avec ton panier.':'Les visiteurs peuvent cocher les articles sur leur appareil.';};
+el('share-editable').onchange=()=>{el('share-explain').textContent=el('share-editable').checked?'Les articles cochés par les visiteurs se synchronisent avec ta liste de courses.':'Les visiteurs peuvent cocher les articles sur leur appareil.';};
 for(const id of ['share-editable','share-days'])el(id).addEventListener('change',()=>{shareText='';el('share-link-actions').hidden=true;});
 el('share-create').onclick=async()=>{
   const button=el('share-create'),days=el('share-days'),editable=el('share-editable');
@@ -329,7 +329,7 @@ async function clearCart(){
   const button=el('empty-cart'),contents=el('contents'),empty=el('no-cart');
   button.disabled=true;
   try{
-    if(!await ask('Vider le panier et sa liste de courses ?', 'Vider le panier',true)||signal.aborted)return;
+    if(!await ask('Vider ta liste de courses ?', 'Vider la liste de courses',true)||signal.aborted)return;
     cancelRowMoves();
     clearTimeout(reorderTimer);
     cart={entries:[],checked:[]};

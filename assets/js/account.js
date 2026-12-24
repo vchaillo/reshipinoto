@@ -13,6 +13,7 @@ const profileKey=demoKey+'.profile';
 export const account={user:null,owner:false,seeded:false,error:false};
 export const profile={diet:"all",vegetarian:false,allergies:'',intolerances:'',dislikes:'',saved:[]};
 let db,auth,identity,api,profileRef,marker;
+let connecting=false;
 function restore(data){
   if(!data)return;
   for(const field of Object.keys(profile)){
@@ -40,7 +41,7 @@ async function initialize(){
   await auth.authStateReady();
   const user=auth.currentUser;
   identity.onAuthStateChanged(auth,async next=>{
-    if(next?.uid!==user?.uid){
+    if(next?.uid!==user?.uid&&!connecting){
       signedOut=true;
       stopMemberLive();
       await clearMember();
@@ -219,13 +220,17 @@ ready.then(()=>{
 export async function connect(){
   if(cloud&&readOnly())throw Error('Connection required');
   if(cloud && !auth)throw Error("Unavailable");
-  if(cloud){
-    const provider=new identity.GoogleAuthProvider();
-    provider.setCustomParameters({prompt:"select_account"});
-    await identity.signInWithPopup(auth,provider);
-  }
-  else localStorage.setItem(demoKey,'1');
-  location.reload();
+  connecting=true;
+  try{
+    if(cloud){
+      const provider=new identity.GoogleAuthProvider();
+      provider.setCustomParameters({prompt:"select_account"});
+      await identity.signInWithPopup(auth,provider);
+    }else localStorage.setItem(demoKey,'1');
+    // Keep the transition visible until the authenticated profile is ready.
+    try{sessionStorage.setItem('reshipinoto.auth-transition','1');}catch{}
+    location.replace(new URL('profil/',document.baseURI).href);
+  }catch(error){connecting=false;throw error;}
 }
 export async function disconnect(){
   if(cloud){
