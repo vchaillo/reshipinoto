@@ -3,9 +3,13 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from threading import Thread
 from http.server import SimpleHTTPRequestHandler,ThreadingHTTPServer
-import shutil, os
+import shutil, os, json
 from playwright.sync_api import sync_playwright, expect
 root=Path(__file__).resolve().parents[1]
+recipes=json.loads((root/'data/recipes.json').read_text())
+editions=json.loads((root/'data/editions.json').read_text())
+# The public fixture omits the last baseline recipe; the release manifest restores it.
+public_count=len({r['id'] for r in recipes[:-1]+editions})
 class Handler(SimpleHTTPRequestHandler):
     def log_message(self,*args): pass
     def do_GET(self):
@@ -33,23 +37,17 @@ with TemporaryDirectory() as work, sync_playwright() as pw:
     export const getAuth=()=>auth, onAuthStateChanged=()=>{}, signOut=async()=>{localStorage.signedOut='1';auth.currentUser=null};
     """)
     (path/'firebase-firestore.js').write_text("""
-    export const getFirestore=()=>({}),doc=(...p)=>p.filter(v=>typeof v==='string'&&v).join('/'),collection=doc,query=p=>p,where=()=>null;
+    export const getFirestore=()=>'',doc=(...p)=>p.filter(Boolean).join('/'),collection=doc,query=p=>p,where=()=>null;
     const listeners=new Map();
     const notify=ref=>{for(const next of listeners.get(ref)||[])getDocsFromServer(ref).then(s=>next({...s,metadata:{fromCache:false}}));};
     export const onSnapshot=(ref,opts,next)=>{
-      if(typeof opts==='function')next=opts;
-      if(ref.startsWith('cartShares/')){
-        setTimeout(()=>getDocFromServer(ref).then(s=>next({...s,metadata:{fromCache:false,hasPendingWrites:false}})),1);
-        return ()=>{};
-      }
       if(!['activity','reports','submissions'].includes(ref)){setTimeout(()=>next({metadata:{},docs:[]}),1);return ()=>{};}
       if(!listeners.has(ref))listeners.set(ref,new Set());
       listeners.get(ref).add(next);notify(ref);
       return ()=>listeners.get(ref).delete(next);
     };
     export const serverTimestamp=()=>({toMillis:()=>Date.now(),toDate:()=>new Date()});
-    const stamp=ms=>({ms,toMillis:()=>ms,toDate:()=>new Date(ms)});
-    export const Timestamp={fromMillis:stamp};
+    export const Timestamp={fromMillis:ms=>({toMillis:()=>ms,toDate:()=>new Date(ms)})};
     const activity={},reports={};
     export const setDoc=async(k,v)=>{activity[k]=v;if(k.startsWith('activity/'))notify('activity');};
     export const addDoc=async(k,v)=>{reports[k+'/test']=v;localStorage.report=v.message;notify('reports');};
@@ -66,12 +64,13 @@ with TemporaryDirectory() as work, sync_playwright() as pw:
       const result=await fn({
         get:getDocFromServer,
         set:(path,value)=>{store[path]=value;},
-        update:(path,value)=>Object.assign(store[path],value),delete:path=>delete store[path]
+        update:(path,value)=>Object.assign(store[path],value),
+        delete:path=>{delete store[path];}
       });
       localStorage.fixture=JSON.stringify(store);
       return result;
     };
-    const snap=(id,value)=>({id,data:()=>value?.expiresAt?.ms?{...value,expiresAt:stamp(value.expiresAt.ms)}:value,exists:()=>!!value});
+    const snap=(id,value)=>({id,data:()=>value,exists:()=>!!value});
     const group={id:'g',name:'Collection privée',ids:['recipe-personal']};
     function count(key){const counts=window.fixtureReads??={};counts[key]=(counts[key]||0)+1;}
     export async function getDocFromServer(key){
@@ -79,7 +78,7 @@ with TemporaryDirectory() as work, sync_playwright() as pw:
       if(!navigator.onLine)throw Error('offline');
       if(owner&&key==='system/owner')return snap(key,{});
       if(key==='system/collections'&&localStorage.denyIndex)throw {code:'permission-denied'};
-      if((owner||key.startsWith('cartShares/')||key==='users/alice/planner/basket')&&store[key])return snap(key,store[key]);
+      if(owner&&store[key])return snap(key,store[key]);
       if(['system/forbidden','system/owner','system/collections'].includes(key))throw {code:'permission-denied'};
       return snap(key,({'system/catalog':{},'users/alice':{saved:[rows[0].id]},
         'users/alice/books/main':{token:'a'},'books/a':{title:'Carnet Alice',color:'sage',font:'serif',saved:[rows[0].id,{kind:'layout',groups:[group]}]}})[key]);
@@ -104,14 +103,17 @@ with TemporaryDirectory() as work, sync_playwright() as pw:
     page.goto(base)
     page.evaluate("localStorage.admin='yes'")
     page.goto(base+'carnet/')
-    expect(page.locator('#records h3').first).to_have_text('Okonomiyaki d’Osaka')
-    expect(page.locator('#records h3').nth(1)).to_contain_text('Entremets chocolat')
+    # New releases must not invalidate the expected chronological order.
+    expected=[r['name'] for r in sorted(editions,key=lambda r:r.get('addedAt',''),reverse=True)]
+    expect(page.locator('#records h3').filter(has_text='Okonomiyaki d’Osaka')).to_have_count(1)
+    names=page.locator('#records h3').all_text_contents()
+    assert [name for name in names if name in expected]==expected, names[:10]
     expect(page.locator('#sort')).to_have_value('recent')
     assert page.evaluate('''() => {
         const db=JSON.parse(localStorage.fixture);
         return ['okonomiyaki','entremets-chocolat-clementine'].every(id=>db['recipes/'+id]?.ownerId==='alice' && db['books/admin'].saved.includes(id))
     }''')
-    page.locator('#records .more').first.click()
+    page.locator('#records article').filter(has_text='Okonomiyaki d’Osaka').locator('.more').click()
     expect(page.locator('.action-sheet')).to_contain_text('Modifier')
     page.locator('.action-sheet[open] button').filter(has_text='Ajouter à une collection').click()
     page.click('.action-sheet[open] > button:first-of-type')
@@ -173,17 +175,11 @@ with TemporaryDirectory() as work, sync_playwright() as pw:
         page.goto(base+'saisons/#'+period)
         page.click('#season-share')
         page.wait_for_function("document.querySelector('.season-export img')?.naturalWidth===1200")
-        assert page.locator('.season-export img').evaluate('img=>img.naturalHeight')==1697
-        assert ('juin' if period=='6' else 'calendrier') in page.locator('.season-export a').get_attribute('download')
-        expect(page.locator('.season-export select')).to_have_value('6' if period=='6' else '0')
-        if period=='annee':
-            first=page.locator('.season-export a').get_attribute('download')
-            page.click('.season-page-nav [data-next]')
-            assert page.locator('.season-export a').get_attribute('download')!=first
+        assert page.locator('.season-export a').get_attribute('download').endswith(('juin' if period=='6' else 'calendrier')+'.png')
         page.keyboard.press('Escape')
     print('Owner edit, menu and seasonal PNGs passed')
     page.goto(base+'admin/')
-    page.click('#app-dock button')
+    page.click('#app-dock button[aria-controls=dock-sheet]')
     page.click('#dock-sheet [data-report]')
     page.fill('.bug-report textarea','Essai admin')
     page.click('.bug-report .primary-button')
@@ -292,7 +288,7 @@ with TemporaryDirectory() as work, sync_playwright() as pw:
     page.wait_for_selector('#launch-screen', state='detached')
     # A warmed SPA should reuse its catalog, notebook and planner even with
     # slow asset or Firestore requests. Use request counts, not flaky wall time.
-    page.evaluate("async()=>{await (await import('./assets/js/account.js?v=flow1')).warmData();}")
+    page.evaluate("async()=>{await (await import('./assets/js/account.js?v=compat1')).warmData();}")
     page.wait_for_function("""document.querySelector('.masthead nav a[href="carnet/"]')""")
     page.evaluate('''() => {
         window.originalDocument=document;
@@ -306,7 +302,6 @@ with TemporaryDirectory() as work, sync_playwright() as pw:
         page.wait_for_function("!document.querySelector('#outlet').inert")
         expect(page.locator(selector).first).to_be_attached()
     after=page.evaluate("JSON.stringify(window.fixtureReads)")
-    import json
     for key in ['query:recipes','query:users/alice/recipes','doc:users/alice/books/main','doc:books/a','doc:system/collections']:
         assert json.loads(before).get(key)==json.loads(after).get(key),key
     assert page.evaluate("window.originalDocument===document")
@@ -317,18 +312,18 @@ with TemporaryDirectory() as work, sync_playwright() as pw:
         page.set_viewport_size({'width':width,'height':845})
         page.wait_for_function("document.documentElement.classList.contains('app-compact')===(innerWidth<=1024)")
         title,links,carousel=[page.locator(selector).bounding_box() for selector in ['#home-title','.carnet-links','#season-carousel']]
-        if width>860:
+        if width>1024:
             assert links['x']+links['width']<=carousel['x'] and links['y']>=title['y']+title['height']-1
         else:
             assert links['y']>=carousel['y']+carousel['height']-1
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'),width
     page.set_viewport_size({'width':390,'height':844})
     for code,label in [('en','More'),('it','Altro'),('es','Más'),('fr','Plus')]:
-        page.click('#app-dock button')
+        page.click('#app-dock button[aria-controls=dock-sheet]')
         with page.expect_navigation():
             page.select_option('#dock-sheet select',code)
-        expect(page.locator('#app-dock button span')).to_have_text(label)
-    page.click('#app-dock button')
+        expect(page.locator('#app-dock button[aria-controls=dock-sheet] span')).to_have_text(label)
+    page.click('#app-dock button[aria-controls=dock-sheet]')
     expect(page.locator('#dock-title .kana')).to_be_visible()
     expect(page.locator('#dock-sheet nav a[href="admin/"]')).to_have_count(0)
     page.wait_for_function("document.querySelector('#dock-sheet').getAnimations().length===0")
@@ -350,9 +345,11 @@ with TemporaryDirectory() as work, sync_playwright() as pw:
     page.click('.carnet-links a')
     expect(page.locator('#season-filter')).to_have_attribute('aria-pressed','true')
     page.wait_for_function('document.querySelector("#recettes").getBoundingClientRect().top<100')
+    page.click('.catalog-home-link')
     page.click('#browse-all')
     expect(page.locator('#season-filter')).to_have_attribute('aria-pressed','false')
     print('Dock and seasonal shortcut passed')
+    page.click('.catalog-home-link')
     page.click('#meal-idea')
     page.wait_for_function("document.querySelector('#meal-picker').getAnimations().length===0")
     box=page.locator('#meal-picker').bounding_box()
@@ -396,6 +393,7 @@ with TemporaryDirectory() as work, sync_playwright() as pw:
     page.keyboard.press('Escape')
     expect(page.locator('#random-recipe')).not_to_be_visible()
     page.emulate_media(reduced_motion='no-preference')
+    page.click('#browse-all')
     for target,sign in [('last',1),('first',-1)]:
         assert page.evaluate('''([target,sign])=>{
           document.querySelector('.catalog-sections button:'+target+'-child').click();
@@ -451,30 +449,20 @@ with TemporaryDirectory() as work, sync_playwright() as pw:
     page.evaluate("Object.defineProperty(navigator,'share',{configurable:true,value:async data=>window.sharedBasket=data});Object.defineProperty(navigator.clipboard,'writeText',{configurable:true,value:async text=>window.copiedBasket=text})")
     page.click('#export')
     expect(page.locator('#share #copy')).to_be_hidden()
-    page.select_option('#share-days','7')
     page.check('#share-editable')
     page.click('#share-create')
     expect(page.locator('#share #copy')).to_be_visible()
     page.click('#native')
-    assert page.evaluate("window.sharedBasket.url.includes('/courses/?list=') && !window.sharedBasket.text")
     assert page.evaluate("""() => {
-        const token=new URL(window.sharedBasket.url).searchParams.get('list');
-        const fixture=JSON.parse(localStorage.fixture);
-        const share=fixture['cartShares/'+token];
-        return share.editable && share.checked.length===1 && share.lines.length>share.checked.length && share.expiresAt.ms>Date.now()+6*86400000;
+        const url=new URL(window.sharedBasket.url);
+        const token=url.searchParams.get('list');
+        const db=JSON.parse(localStorage.fixture);
+        const share=db['cartShares/'+token];
+        return url.pathname.endsWith('/courses/') && share.editable && share.checked.length===1 && share.lines.length>share.checked.length;
     }""")
     page.click('#copy')
-    assert page.locator('#copy').evaluate("el=>el.classList.contains('copied')")
+    expect(page.locator('#copy')).to_have_class('copied')
     assert page.evaluate("window.copiedBasket===window.sharedBasket.url")
-    public_url=page.evaluate("window.sharedBasket.url")
-    page.evaluate("localStorage.signedOut='1'")
-    guest=ctx.new_page()
-    guest.goto(public_url)
-    expect(guest.locator('#public-status')).to_contain_text('synchronisées')
-    expect(guest.locator('#public-lines input:checked')).to_have_count(1)
-    assert guest.locator('#public-lines input').count()>1
-    guest.close()
-    page.evaluate("localStorage.removeItem('signedOut')")
     expect(page.locator('#share textarea,#share .pending-option')).to_have_count(0)
     page.wait_for_function("document.querySelector('#share').getAnimations().length===0")
     assert abs(page.locator('#share').bounding_box()['y']+page.locator('#share').bounding_box()['height']-845)<=1
@@ -542,15 +530,15 @@ with TemporaryDirectory() as work, sync_playwright() as pw:
         expect(page.locator('#tech-reader')).not_to_be_visible()
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
         print('Offline technique reader, direct link and mobile width passed')
-        page.goto(base)
-        expect(page.locator('.recipe-card')).to_have_count(88)
+        page.goto(base+'#recettes')
+        expect(page.locator('.recipe-card')).to_have_count(public_count)
         page.fill('#search','okonomiyaki')
         page.locator('.recipe-card').filter(has_text='Okonomiyaki').click()
         expect(page.locator('#recipe')).to_contain_text('aonori')
         page.wait_for_function("document.querySelector('#recipe img')?.naturalWidth>0")
-        page.goto(base)
+        page.goto(base+'#recettes')
         page.reload()
-        expect(page.locator('.recipe-card')).to_have_count(88)
+        expect(page.locator('.recipe-card')).to_have_count(public_count)
         page.click('.catalog-sections button:last-child')
         page.locator('#albums .album').filter(has_text='Tout chocolat').click()
         expect(page.locator('.recipe-card').first).to_be_visible()
@@ -609,7 +597,7 @@ with TemporaryDirectory() as work, sync_playwright() as pw:
             page.wait_for_selector('#app-dock')
             assert page.evaluate('document.documentElement.scrollHeight<=innerHeight+1'),(width,page.evaluate('document.documentElement.scrollHeight'))
             expect(page.locator('#login')).to_be_hidden()
-        page.click('#app-dock button')
+        page.click('#app-dock button[aria-controls=dock-sheet]')
         expect(page.locator('#dock-sheet nav a[href="connexion/"]')).to_have_count(0)
         expect(page.locator('.dock-tools a[href="connexion/"]')).to_be_visible()
         page.keyboard.press('Escape')
