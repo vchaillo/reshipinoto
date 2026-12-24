@@ -1,7 +1,7 @@
 import { icon } from './ink.js?v=compat1';
 import './dialogs.js?v=compat1';
 import {installGlobalSearch} from './global-search.js?v=compat1';
-import { installDock } from './dock.js?v=compat1';
+import { installDock } from './dock.js?v=home50';
 import { readCart } from './basket-store.js?v=compat1';
 
 const header=document.querySelector('.masthead-inner');
@@ -91,7 +91,7 @@ feedback.className='filter';
 feedback.onclick=()=>document.querySelector('#dock-sheet [data-report]').click();
 window.installThemePicker?.();
 if(['en','es','it'].includes(localStorage.getItem('reshipinoto.language'))){
-  const {localize}=await import('./languages.js?v=compat1');
+  const {localize}=await import('./languages.js?v=home50');
   localize(localStorage.getItem('reshipinoto.language'));
 }
 

@@ -82,8 +82,8 @@ async function start() {
     document.querySelector('#recettes').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
   }
   if(browse?.insertAdjacentHTML){
-    for(const [i,name] of ['hat','dice','season','carnet/'].entries()){
-      browse.parentElement.children[i].insertAdjacentHTML('afterbegin',icon(name));
+    for(const [selector,name] of [['#meal-idea','hat'],['.surprise','dice'],['a','season'],['#browse-all','carnet/']]){
+      browse.parentElement.querySelector(selector)?.insertAdjacentHTML('afterbegin',icon(name));
     }
     browse.onclick=()=>scrollToCatalog(false);
   }
@@ -108,7 +108,8 @@ async function start() {
     home.querySelector('#home-title').removeAttribute('aria-label');
     home.querySelector('.featured-meal').hidden=!book.shortcuts;
     const shortcuts=home.querySelector('.carnet-links');
-    shortcuts.querySelector('.surprise span').textContent='Une recette au hasard';
+    const surpriseLabel=shortcuts.querySelector('.surprise span');
+    if(surpriseLabel)surpriseLabel.textContent='Une recette au hasard';
     shortcuts.prepend(shortcuts.querySelector('.surprise'),shortcuts.querySelector('a'));
     home.querySelector('.hero').classList.toggle('title-only',!book.shortcuts);
     styleBook(host,book);
