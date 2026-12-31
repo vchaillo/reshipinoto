@@ -1,6 +1,8 @@
 import { annotate } from './glossary.js?v=compat1';
 import { escape } from './recipe-view.js?v=compat1';
 import { icon } from './ink.js?v=compat1';
+const ingredientIcon='<svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="5" height="5" rx="1.2"/><rect x="3" y="10" width="5" height="5" rx="1.2"/><rect x="3" y="17" width="5" height="5" rx="1.2"/><path d="M12 5.5h8M12 12.5h8M12 19.5h8"/></svg>';
+const interactive='a, button, input, select, textarea, label, [role="button"], [contenteditable]';
 const plain=text=>text.replace(/\[([^\]]+)\]\([^)]+\)/g,'$1').trim();
 
 export function cookingSteps(recipe){
@@ -58,13 +60,13 @@ export function cookingMode(detail,signal){
           <div class="cook-top">
             <button id="cook-close" aria-label="Quitter le mode cuisine" autofocus>${icon('close')}</button>
             <strong></strong>
-            <button id="cook-list" aria-label="Ingrédients" aria-expanded="false" aria-controls="cook-items">${icon('list')}</button>
+            <button id="cook-list" aria-label="Ingrédients" aria-expanded="false" aria-controls="cook-items">${ingredientIcon}<span>Ingrédients</span></button>
           </div>
           <div class="cook-track"><span></span></div>
           <div id="cook-stage" aria-live="polite" aria-atomic="true" tabindex="0">
-            <div class="cook-copy"><div id="cook-count"></div><p id="cook-group"></p><p id="cook-text"></p></div>
+            <div class="cook-copy"><div id="cook-count"></div><p id="cook-group"></p><p id="cook-text"></p><p id="cook-hint">Touchez pour avancer</p></div>
           </div>
-          <div id="cook-items" hidden><div id="cook-yield"></div></div>
+          <div id="cook-items" hidden aria-label="Liste des ingrédients"><h2>Ingrédients</h2><div id="cook-yield"></div></div>
           <div class="cook-actions">
             <button id="cook-prev" aria-label="Étape précédente">${icon('back')}</button>
             <button id="cook-next"></button>
@@ -90,41 +92,71 @@ export function cookingMode(detail,signal){
         };
       }
       const reduced=matchMedia('(prefers-reduced-motion: reduce)');
-      let motion,drag;
-      function animate(node,dx,dy=0){
+      let motion,panelMotion,drag,suppressTap=false,listOpen=false;
+      const actions=find('.cook-actions'),returnButton=find('#cook-return');
+      const easing='cubic-bezier(.22,.78,.22,1)';
+      function play(node,frames,options){
+        if(!reduced.matches&&typeof node.animate==='function')return node.animate(frames,options);
+      }
+      function animateStep(direction){
         motion?.cancel();
-        if(!reduced.matches)motion=node.animate([
-          {transform:'translate('+dx+'px,'+dy+'px)',opacity:.15},
+        motion=play(find('.cook-copy'),[
+          {transform:'translateX('+direction*48+'px) scale(.98)',opacity:0},
+          {transform:'translateX('+direction*5+'px) scale(1)',opacity:1,offset:.72},
           {transform:'none',opacity:1}
-        ],{duration:270,easing:'cubic-bezier(.2,.72,.24,1)'});
+        ],{duration:380,easing});
       }
       function showList(open){
+        if(open===listOpen||dialog.classList.contains('finished'))return;
         drag=null;
+        listOpen=open;
+        panelMotion?.cancel();
         list.setAttribute('aria-expanded',String(open));
-        items.hidden=find('#cook-return').hidden=!open;
-        stage.hidden=find('.cook-actions').hidden=open;
-        if(!open)list.focus({preventScroll:true});
-        animate(open?items:stage,0,open?35:-20);
+        stage.inert=open;
+        if(open)stage.setAttribute('aria-hidden','true');
+        else stage.removeAttribute('aria-hidden');
+        stage.classList.toggle('ingredients-open',open);
+        actions.hidden=open;
+        returnButton.hidden=!open;
+        if(open){
+          items.hidden=false;
+          items.scrollTop=0;
+          panelMotion=play(items,[
+            {transform:'translateY(100%)',opacity:.65},
+            {transform:'none',opacity:1}
+          ],{duration:340,easing});
+        }else{
+          list.focus({preventScroll:true});
+          panelMotion=play(items,[
+            {transform:'none',opacity:1},
+            {transform:'translateY(100%)',opacity:.65}
+          ],{duration:260,easing:'cubic-bezier(.55,.05,.8,.45)'});
+          const hide=()=>{if(!listOpen)items.hidden=true;};
+          if(panelMotion)panelMotion.onfinish=hide;
+          else hide();
+        }
       }
       function draw(direction){
         const {group,text}=steps[index];
         find('#cook-count').textContent='Étape '+(index+1)+' sur '+steps.length;
         find('#cook-group').textContent=group;
         find('#cook-text').innerHTML=annotate(text,escape);
+        find('#cook-hint').hidden=index!==0||steps.length===1;
         find('.cook-track span').style.transform='scaleX('+((index+1)/steps.length)+')';
         stage.scrollTop=0;
         prev.disabled=index===0;
         next.innerHTML=index===steps.length-1?'Terminer '+icon('done'):'Suivante '+icon('next');
-        if(direction)animate(find('.cook-copy'),direction*70);
+        if(direction)animateStep(direction);
       }
       function move(direction){
-        if(dialog.classList.contains('finished')||index+direction<0||index+direction>=steps.length)return;
+        if(listOpen||dialog.classList.contains('finished')||index+direction<0||index+direction>=steps.length)return;
         index+=direction;
         progress.set(recipe.id,index);
         draw(direction);
       }
       prev.onclick=()=>move(-1);
-      next.onclick=()=>{
+      function advance(){
+        if(listOpen||dialog.classList.contains('finished'))return;
         if(index<steps.length-1)return move(1);
         progress.delete(recipe.id);
         index=0;
@@ -132,11 +164,17 @@ export function cookingMode(detail,signal){
         motion?.cancel();
         dialog.classList.add('finished');
         list.hidden=prev.hidden=true;
+        stage.classList.remove('tap-ready');
         stage.scrollTop=0;
         stage.innerHTML=`
           <div class="cook-finale">
             <svg aria-hidden="true" viewBox="0 0 180 145" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="90" cy="73" r="68" fill="currentColor" opacity=".075" stroke="none"/>
+              <circle class="dish-halo" cx="90" cy="73" r="68" fill="currentColor" opacity=".075" stroke="none"/>
+              <circle class="dish-ring" cx="90" cy="73" r="65" stroke-width="1.3" opacity=".22" pathLength="1"/>
+              <g class="dish-sparks" stroke-width="2.3">
+                <path d="M26 30v10M21 35h10M146 24v12M140 30h12M157 85v8M153 89h8"/>
+                <circle cx="22" cy="91" r="2" fill="currentColor" stroke="none"/><circle cx="137" cy="114" r="2" fill="currentColor" stroke="none"/>
+              </g>
               <g class="dish">
                 <path d="M32 67Q90 76 148 67Q138 111 106 114H74Q42 111 32 67Z" fill="var(--paper)"/>
                 <path d="M74 114L70 122H110L106 114M32 67Q90 58 148 67"/>
@@ -149,33 +187,48 @@ export function cookingMode(detail,signal){
           </div>`;
         next.textContent='Retour à la recette';
         next.onclick=()=>dialog.close();
-      };
-      list.onclick=()=>showList(items.hidden);
+      }
+      next.onclick=advance;
+      list.onclick=()=>showList(!listOpen);
       find('#cook-return').onclick=()=>showList(false);
       find('#cook-close').onclick=()=>dialog.close();
       dialog.oncancel=event=>{
-        if(!items.hidden){event.preventDefault();showList(false);}
+        if(listOpen){event.preventDefault();showList(false);}
       };
       dialog.onkeydown=event=>{
-        if(!items.hidden||event.altKey||event.metaKey||event.ctrlKey)return;
+        if(listOpen||event.altKey||event.metaKey||event.ctrlKey)return;
         if(['ArrowRight','ArrowLeft'].includes(event.key)){
           event.preventDefault();
           move(event.key==='ArrowRight'?1:-1);
         }
       };
+      stage.classList.add('tap-ready');
       stage.onpointerdown=event=>{
-        if(event.target.closest('a')||!event.isPrimary||event.button!==0){drag=null;return;}
-        stage.setPointerCapture(event.pointerId);
-        drag={x:event.clientX,y:event.clientY};
+        suppressTap=false;
+        if(listOpen||dialog.classList.contains('finished')||event.target.closest(interactive)||!event.isPrimary||event.button!==0){drag=null;return;}
+        drag={id:event.pointerId,x:event.clientX,y:event.clientY,moved:false};
+        // Keep the gesture on the stage even when a swipe ends beyond its edge.
+        stage.setPointerCapture?.(event.pointerId);
       };
-      stage.onpointercancel=()=>{drag=null;};
+      stage.onpointermove=event=>{
+        if(!drag||drag.id!==event.pointerId)return;
+        if(Math.hypot(event.clientX-drag.x,event.clientY-drag.y)>10)drag.moved=true;
+      };
+      stage.onpointercancel=()=>{drag=null;suppressTap=true;};
       stage.onpointerup=event=>{
-        if(!drag||!event.isPrimary)return;
+        if(!drag||drag.id!==event.pointerId||!event.isPrimary)return;
         const x=event.clientX-drag.x,y=event.clientY-drag.y;
+        suppressTap=drag.moved||Math.hypot(x,y)>10;
         drag=null;
         if(Math.abs(x)>Math.max(46,Math.abs(y)*1.5))move(x<0?1:-1);
       };
+      stage.onclick=event=>{
+        if(suppressTap||listOpen||event.target.closest(interactive))return;
+        advance();
+      };
       dialog.onclose=()=>{
+        motion?.cancel();
+        panelMotion?.cancel();
         if(active===dialog)active=null;
         dialog.remove();
         label();
