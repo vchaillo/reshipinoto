@@ -83,6 +83,10 @@ export function cookingMode(detail,signal){
       if(!list.hidden){
         find('#cook-yield').textContent=detail.querySelector('#yield-output, .portions')?.textContent||'';
         const copy=source.firstElementChild.cloneNode(true);
+        // The panel has its own heading; keep named ingredient groups but avoid repeating it.
+        for(const heading of copy.querySelectorAll('h2,h3')){
+          if(heading.textContent.trim()==='Ingrédients')heading.remove();
+        }
         for(const link of copy.querySelectorAll('a:not([data-word]),button'))link.replaceWith(link.textContent);
         items.append(copy);
         items.onchange=event=>{
@@ -120,16 +124,20 @@ export function cookingMode(detail,signal){
         returnButton.hidden=!open;
         if(open){
           items.hidden=false;
+          items.removeAttribute('aria-hidden');
+          items.inert=false;
           items.scrollTop=0;
           panelMotion=play(items,[
-            {transform:'translateY(100%)',opacity:.65},
+            {transform:'translateY(100%)',opacity:1},
             {transform:'none',opacity:1}
           ],{duration:340,easing});
         }else{
           list.focus({preventScroll:true});
+          items.setAttribute('aria-hidden','true');
+          items.inert=true;
           panelMotion=play(items,[
             {transform:'none',opacity:1},
-            {transform:'translateY(100%)',opacity:.65}
+            {transform:'translateY(100%)',opacity:1}
           ],{duration:260,easing:'cubic-bezier(.55,.05,.8,.45)'});
           const hide=()=>{if(!listOpen)items.hidden=true;};
           if(panelMotion)panelMotion.onfinish=hide;

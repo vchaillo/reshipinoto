@@ -15,7 +15,7 @@ fixture = """<!doctype html><html lang="fr"><head><meta name="viewport" content=
 import {cookingMode} from '/assets/js/cooking.js';
 const detail=document.querySelector('#detail');
 const recipe={id:'fixture',name:'Gâteau de test',sections:{'Préparation':[
-{kind:'item',text:'Mélanger la farine et le sucre.'},
+{kind:'item',text:'Verser la farine et le sucre dans le bol.'},
 {kind:'item',text:'Émincer les fruits.'},
 {kind:'item',text:'Ajouter les fruits.'},
 {kind:'item',text:'Servir.'}
@@ -48,7 +48,7 @@ try:
         page.click('#cook-start')
         count = page.locator('#cook-count')
         expect(count).to_have_text('Étape 1 sur 4')
-        page.locator('#cook-text').tap()
+        page.locator('#cook-hint').tap()
         expect(count).to_have_text('Étape 2 sur 4')
         page.locator('#cook-text a').first.tap()
         expect(count).to_have_text('Étape 2 sur 4')
