@@ -736,5 +736,124 @@
     "status": "published",
     "privateInBook": false,
     "inBook": true
+  },
+  {
+    "id": "pates-au-gorgonzola",
+    "name": "Pâtes au gorgonzola",
+    "category": "Plats",
+    "categories": [
+      "Plats"
+    ],
+    "summary": "Des penne nappées d’une sauce crémeuse au gorgonzola, relevées de basilic frais et de pistaches croquantes.",
+    "portions": "4 personnes",
+    "yield": {
+      "base": 4,
+      "unit": "personne",
+      "plural": "personnes",
+      "estimate": false
+    },
+    "sections": {
+      "Ingrédients": [
+        {
+          "kind": "check",
+          "text": "800 g de pâtes de blé (penne)"
+        },
+        {
+          "kind": "check",
+          "text": "200 g de gorgonzola"
+        },
+        {
+          "kind": "check",
+          "text": "30 cl de crème fraîche"
+        },
+        {
+          "kind": "check",
+          "text": "20 g de beurre"
+        },
+        {
+          "kind": "check",
+          "text": "1 bouquet de basilic"
+        },
+        {
+          "kind": "check",
+          "text": "1 c. à soupe de pistaches non salées"
+        },
+        {
+          "kind": "check",
+          "text": "Sel et poivre"
+        },
+        {
+          "kind": "check",
+          "text": "Huile d’olive (facultatif, pour frire le basilic)"
+        }
+      ],
+      "Préparation": [
+        {
+          "kind": "step",
+          "text": "Fais chauffer une grande casserole d’eau salée et cuis les penne al dente selon les indications du paquet."
+        },
+        {
+          "kind": "step",
+          "text": "Détaille le gorgonzola en dés et rince le basilic. Hache grossièrement les pistaches."
+        },
+        {
+          "kind": "step",
+          "text": "Dans une poêle à feu doux, fais fondre le beurre. Incorpore progressivement le fromage et la crème en mélangeant."
+        },
+        {
+          "kind": "step",
+          "text": "Ajoute le basilic frais et assaisonne. Pour une finition croustillante, tu peux plutôt faire frire les feuilles dans un peu d’huile d’olive, puis les déposer sur du papier absorbant."
+        },
+        {
+          "kind": "step",
+          "text": "Poursuis la cuisson de la sauce sur feu doux jusqu’à obtenir une texture bien lisse et homogène."
+        },
+        {
+          "kind": "step",
+          "text": "Égoutte les pâtes, verse-les dans la poêle et enrobe-les de sauce au gorgonzola."
+        },
+        {
+          "kind": "step",
+          "text": "Répartis les penne dans les assiettes, parsème-les de pistaches et, si tu as choisi cette variante, ajoute le basilic frit. Sers sans attendre."
+        }
+      ],
+      "Cuisson": [
+        {
+          "kind": "text",
+          "text": "30 min de cuisson selon la source. Cuis les pâtes al dente et laisse fondre le fromage à feu doux."
+        }
+      ],
+      "Notes": [
+        {
+          "kind": "text",
+          "text": "La source indique 800 g de penne pour 4 personnes. Cette quantité généreuse est conservée sur la fiche."
+        },
+        {
+          "kind": "text",
+          "text": "Pour une sauce plus fluide, ajoute un peu d’eau de cuisson des pâtes. Goûte avant de saler, le gorgonzola étant déjà salé."
+        },
+        {
+          "kind": "text",
+          "text": "Le gorgonzola traditionnel contient de la présure animale : pour une version végétarienne, choisis un fromage bleu à présure microbienne."
+        },
+        {
+          "kind": "text",
+          "text": "Recette adaptée de Qui veut du fromage ?, qui indique 15 min de préparation, 30 min de cuisson et un budget €€."
+        }
+      ]
+    },
+    "source": "https://www.quiveutdufromage.com/r-pates-au-gorgonzola",
+    "image": true,
+    "photo": "assets/images/pates-au-gorgonzola.webp",
+    "noPhoto": false,
+    "incomplete": false,
+    "review": false,
+    "vegetarian": false,
+    "addedAt": "2027-01-02T12:09:00Z",
+    "prepMinutes": 15,
+    "chef": "",
+    "status": "published",
+    "privateInBook": false,
+    "inBook": true
   }
 ]

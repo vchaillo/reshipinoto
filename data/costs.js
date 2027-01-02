@@ -1,4 +1,5 @@
 export const references = {
+  "gorgonzola": ["Gorgonzola", "g", 18],
   "porkBelly": ["Poitrine de porc fraîche", "g", 14],
   "scallion": ["Cébette", "piece", 0.3],
   "dashi": ["Dashi préparé", "ml", 2],
@@ -150,6 +151,7 @@ export const references = {
   "misc": ["Autres ingrédients et assaisonnements", "cent", 0.01],
 };
 export const bills = {
+  "pates-au-gorgonzola": {"pasta":800,"gorgonzola":200,"cream":300,"butter":20,"herbs":20,"pistachio":10,"misc":5},
   "okonomiyaki": {"cabbage":250,"scallion":2,"flour":80,"dashi":90,"egg":2,"pickledGinger":15,"porkBelly":100,"oil":10,"okonomi":60,"mayo":30,"aonori":1,"bonito":5},
   "entremets-chocolat-clementine": {"egg":2,"butter":60,"sugar":90,"flour":20,"chocolate":280,"cream":450,"milk":170,"gelatin":4,"hazelnuts":75,"praline":65,"misc":570},
   "gaspacho-de-pasteque": {"watermelon":300,"olive":30,"slicedBacon":75,"bread":100,"ricotta":50,"misc":1},
