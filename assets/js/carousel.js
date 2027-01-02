@@ -1,4 +1,4 @@
-import { escape } from './recipe-view.js?v=compat1';
+import { escape } from './recipe-view.js?v=gorg53';
 
 let lastFeatured;
 export function carousel(items,signal) {

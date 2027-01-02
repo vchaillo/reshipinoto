@@ -1,6 +1,6 @@
 import {icon} from './ink.js?v=compat1';
-import {catalog} from './account.js?v=compat1';
-import {budget,euros} from './budget.js?v=compat1';
+import {catalog} from './account.js?v=gorg53';
+import {budget,euros} from './budget.js?v=gorg53';
 import {prepareSheet,dismissSheet} from './dialogs.js?v=compat1';
 
 const normalize=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();

@@ -1,9 +1,9 @@
-import {recipeCreator} from './import-demo.js?v=compat1';
+import {recipeCreator} from './import-demo.js?v=gorg53';
 import {icon} from './ink.js?v=compat1';
 import {prepareSheet,dismissSheet} from './dialogs.js?v=compat1';
 import { suggestChefs } from './chefs.js?v=compat1';
 import { toRecipe, readIdeas } from './local-recipes.js?v=compat1';
-import { renderRecipe } from './recipe-view.js?v=compat1';
+import { renderRecipe } from './recipe-view.js?v=gorg53';
 
 export function createEditor(signal) {
 const get=id=>document.getElementById(id);

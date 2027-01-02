@@ -1,4 +1,4 @@
-import { meal, sides } from './balance.js?v=compat1';
+import { meal, sides } from './balance.js?v=gorg53';
 
 // Examples are editable meal components, kept separate from published recipes.
 export const extras = {

@@ -1,4 +1,4 @@
-import { groups } from '../../data/groups.js?v=compat1';
+import { groups } from '../../data/groups.js?v=gorg53';
 
 export const families = {produce:'Fruits et légumes',protein:'Protéines',starch:'Féculents'};
 export const sides = {

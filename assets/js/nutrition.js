@@ -1,5 +1,5 @@
-import { families, meal } from './balance.js?v=compat1';
-import { bills } from '../../data/costs.js?v=compat1';
+import { families, meal } from './balance.js?v=gorg53';
+import { bills } from '../../data/costs.js?v=gorg53';
 
 // Ingredient quantities are recipe inputs, never measured nutrient totals.
 const highlights = {
