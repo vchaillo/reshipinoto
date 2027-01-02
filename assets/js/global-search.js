@@ -1,6 +1,6 @@
-import {catalog} from './account.js?v=compat1';
+import {catalog} from './account.js?v=gorg53';
 import {icon} from './ink.js?v=compat1';
-import {cover,escape} from './recipe-view.js?v=compat1';
+import {cover,escape} from './recipe-view.js?v=gorg53';
 import {prepareSheet,dismissSheet} from './dialogs.js?v=compat1';
 import {bindSearchClear,searchIndex,searchMatches} from './search-control.js?v=compat1';
 

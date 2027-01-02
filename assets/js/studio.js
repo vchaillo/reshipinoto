@@ -1,16 +1,16 @@
-import {award} from './awards.js?v=compat1';
-import {readOnly} from './offline.js?v=compat1';
-import {slideTabs,gallery,heading,editGroup,actions} from './collections.js?v=compat1';
-import {saveGroup} from './account.js?v=compat1';
-import {controls} from './notebook.js?v=compat1';
+import {award} from './awards.js?v=gorg53';
+import {readOnly} from './offline.js?v=gorg53';
+import {slideTabs,gallery,heading,editGroup,actions} from './collections.js?v=gorg53';
+import {saveGroup} from './account.js?v=gorg53';
+import {controls} from './notebook.js?v=gorg53';
 import { minutes, prepTag, duration, activeMinutes, shortDescription } from './prep.js?v=compat1';
 import { icon } from './ink.js?v=compat1';
-import { recipeFilters } from './filters.js?v=compat1';
-import { account,profile,cloud,isDraft,listFavorite,saveOptions,catalog,writeRecipe,mine,proposals,propose,decide,privateRecipe } from './account.js?v=compat1';
+import { recipeFilters } from './filters.js?v=gorg53';
+import { account,profile,cloud,isDraft,listFavorite,saveOptions,catalog,writeRecipe,mine,proposals,propose,decide,privateRecipe } from './account.js?v=gorg53';
 import { ask } from './dialogs.js?v=compat1';
-import { createEditor } from './editor.js?v=compat1';
-import { budgetBadge } from './budget.js?v=compat1';
-import { escape,cover,creationDate } from './recipe-view.js?v=compat1';
+import { createEditor } from './editor.js?v=gorg53';
+import { budgetBadge } from './budget.js?v=gorg53';
+import { escape,cover,creationDate } from './recipe-view.js?v=gorg53';
 import {hasMissingPhoto} from './missing-photos.js?v=compat1';
 
 const get=id=>document.getElementById(id);

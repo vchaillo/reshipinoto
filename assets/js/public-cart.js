@@ -1,4 +1,4 @@
-import {observePublicCart,togglePublicCart} from './account.js?v=compat1';
+import {observePublicCart,togglePublicCart} from './account.js?v=gorg53';
 export async function mount(signal){
   const token=new URLSearchParams(location.search).get('list');
   const status=document.getElementById('public-status'),list=document.getElementById('public-lines');

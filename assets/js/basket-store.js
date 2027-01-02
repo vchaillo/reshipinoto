@@ -1,4 +1,4 @@
-import {readPlan,savePlan} from './account.js?v=compat1';
+import {readPlan,savePlan} from './account.js?v=gorg53';
 export function readCart(){
   try{
     const saved=readPlan('basket');

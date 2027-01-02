@@ -2,8 +2,8 @@ import {course} from '../../data/course.js?v=compat1';
 import {lessons} from '../../data/techniques.js?v=compat1';
 import {plate} from './technique-art.js?v=compat1';
 import {slug} from './recipe-techniques.js?v=compat1';
-import {ready,account} from './account.js?v=compat1';
-import {progress,save,count,badges} from './awards.js?v=compat1';
+import {ready,account} from './account.js?v=gorg53';
+import {progress,save,count,badges} from './awards.js?v=gorg53';
 import {icon} from './ink.js?v=compat1';
 
 export async function mount(signal){

@@ -2,7 +2,7 @@ import {prepareSheet,dismissSheet} from './dialogs.js?v=compat1';
 import {icon} from './ink.js?v=compat1';
 import { minutes, duration } from './prep.js?v=compat1';
 import { setupPrinting } from './printing.js?v=compat1';
-import { renderRecipe,escape } from './recipe-view.js?v=compat1';
+import { renderRecipe,escape } from './recipe-view.js?v=gorg53';
 import { attachAllergens } from './allergens.js?v=compat1';
 import { ingredientLinks } from './catalog.js?v=compat1';
 import { produce, icons } from '../../data/produce.js?v=compat1';
@@ -22,7 +22,7 @@ const button = name => `<button data-food="${name}">${art(name)}<span>${name}</s
 const norm = s => s.toLowerCase().normalize('NFD').replace(/\p{Diacritic}/gu,'');
 const calendar = Object.assign({},...produce);
 let admin=false;
-const recipes = import('./account.js?v=compat1').then(async m=>{await m.ready;admin=m.account.owner;return m.catalog();}).then(rows=>{
+const recipes = import('./account.js?v=gorg53').then(async m=>{await m.ready;admin=m.account.owner;return m.catalog();}).then(rows=>{
   attachAllergens(rows,ingredientLinks(rows,escape));
   return rows;
 }).catch(()=>null);

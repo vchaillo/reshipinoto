@@ -1,5 +1,5 @@
-import { budget, euros } from './budget.js?v=compat1';
-import { shoppingItems } from './plan.js?v=compat1';
+import { budget, euros } from './budget.js?v=gorg53';
+import { shoppingItems } from './plan.js?v=gorg53';
 
 export function estimate(items) {
   let total = 0, missing = 0;

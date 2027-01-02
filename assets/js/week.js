@@ -1,17 +1,17 @@
-import { setupMealPicker,mealCategories } from './meal-picker.js?v=compat1';
+import { setupMealPicker,mealCategories } from './meal-picker.js?v=gorg53';
 import { prepareSheet,dismissSheet } from './dialogs.js?v=compat1';
-import { slotFor } from './recipe-calendar.js?v=compat1';
+import { slotFor } from './recipe-calendar.js?v=gorg53';
 import { icon } from './ink.js?v=compat1';
 import { prepTag } from './prep.js?v=compat1';
 import { dietFilter,preferredDiet } from './diet.js?v=compat1';
-import { catalog,profile,account,readPlan,savePlan } from './account.js?v=compat1';
+import { catalog,profile,account,readPlan,savePlan } from './account.js?v=gorg53';
 import { conflicts,warning } from './preferences.js?v=compat1';
-import { courses, courseFor, sections, openMenu } from './meal-menu.js?v=compat1';
-import { planPrice } from './estimates.js?v=compat1';
-import { extras, shoppingItems, sideAmounts } from './plan.js?v=compat1';
-import { addItems, readCart } from './cart.js?v=compat1';
-import { families, sides, meal, week, hint } from './balance.js?v=compat1';
-import { priceTag } from './budget.js?v=compat1';
+import { courses, courseFor, sections, openMenu } from './meal-menu.js?v=gorg53';
+import { planPrice } from './estimates.js?v=gorg53';
+import { extras, shoppingItems, sideAmounts } from './plan.js?v=gorg53';
+import { addItems, readCart } from './cart.js?v=gorg53';
+import { families, sides, meal, week, hint } from './balance.js?v=gorg53';
+import { priceTag } from './budget.js?v=gorg53';
 
 export async function mount(signal,navigate) {
 const el = id => document.getElementById(id);

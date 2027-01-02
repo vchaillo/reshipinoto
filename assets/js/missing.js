@@ -1,5 +1,5 @@
-import {catalog} from './account.js?v=compat1';
-import {cover,escape} from './recipe-view.js?v=compat1';
+import {catalog} from './account.js?v=gorg53';
+import {cover,escape} from './recipe-view.js?v=gorg53';
 
 export function suggest(container,recipes){
   const cards=container.querySelector('.lost-recipes');

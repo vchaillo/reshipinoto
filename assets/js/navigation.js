@@ -1,8 +1,8 @@
 import { icon } from './ink.js?v=compat1';
 import './dialogs.js?v=compat1';
-import {installGlobalSearch} from './global-search.js?v=compat1';
-import { installDock } from './dock.js?v=home50';
-import { readCart } from './basket-store.js?v=compat1';
+import {installGlobalSearch} from './global-search.js?v=gorg53';
+import { installDock } from './dock.js?v=gorg53';
+import { readCart } from './basket-store.js?v=gorg53';
 
 const header=document.querySelector('.masthead-inner');
 const basket=header.querySelector('.basket');
@@ -18,7 +18,7 @@ refreshBasket();
 header.querySelector('nav').append(basket);
 header.classList.add('app-header');
 
-import {account,ready} from './account.js?v=compat1';
+import {account,ready} from './account.js?v=gorg53';
 const nav=header.querySelector('nav');
 function navLink(file,title,iconOnly=false){
   const a=document.createElement('a');
@@ -84,7 +84,7 @@ guides.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();se
 guidePanel.addEventListener('click',e=>{if(e.target.closest('a'))setGuides(false);});
 window.addEventListener('routechange',()=>setGuides(false));
 matchMedia('(max-width: 1024px)').addEventListener('change',()=>setGuides(false));
-if(account.user)import('./account.js?v=compat1').then(m=>m.trackActivity?.());
+if(account.user)import('./account.js?v=gorg53').then(m=>m.trackActivity?.());
 document.querySelector('.footer-inner').append(document.getElementById('dock-sheet').querySelector('[data-report]').cloneNode(true));
 const feedback=document.querySelector('.footer-inner [data-report]');
 feedback.className='filter';

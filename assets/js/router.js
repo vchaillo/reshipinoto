@@ -1,5 +1,5 @@
 window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();window.installOffer=event;});
-import {install,readOnly} from './offline.js?v=compat1';
+import {install,readOnly} from './offline.js?v=gorg53';
 const root=new URL('../../',import.meta.url);
 const pages=new Map(Object.entries({
   missing:'missing',home:'app',menu:'week',panier:'shopping',courses:'public-cart',connexion:'profile',profil:'profile',carnet:'ideas',importer:'ideas',
@@ -11,13 +11,13 @@ const modules=new Map();
 const load=name=>{
   const file=pages.get(name);
   if(!modules.has(file)){
-    const task=import('./'+file+'.js?v='+(file==='app'?'cook52':'compat1'));
+    const task=import('./'+file+'.js?v='+(["missing","app","week","shopping","public-cart","profile","ideas","admin","school","world","seasons"].includes(file)?'gorg53':'compat1'));
     modules.set(file,task);
     task.catch(()=>{if(modules.get(file)===task)modules.delete(file);});
   }
   return modules.get(file);
 };
-const accountModule=()=>import('./account.js?v=compat1');
+const accountModule=()=>import('./account.js?v=gorg53');
 const idle=callback=>window.requestIdleCallback?requestIdleCallback(callback,{timeout:1000}):setTimeout(callback,80);
 const budget=()=>!navigator.connection?.saveData&&!['slow-2g','2g'].includes(navigator.connection?.effectiveType);
 let warming;
@@ -90,7 +90,7 @@ async function render(route, direction=0){
   try{
     const reading=route.name==='carnet' && new URLSearchParams(location.search).get('book');
     if(!reading && ['connexion','profil','menu','panier','importer','carnet'].includes(route.name)){
-      const {account,ready}=await import('./account.js?v=compat1');
+      const {account,ready}=await import('./account.js?v=gorg53');
       await ready;
       if(signal.aborted)return;
       if(!account.user&&route.name!=='connexion')return navigate('connexion/',true);
@@ -165,7 +165,7 @@ async function boot(){
   const route=identify(new URL(location.href));
   history.replaceState(null,'',route.href);
   if(!document.getElementById('outlet')){
-    const response=await fetch(new URL('index.html?v=cook52',root));
+    const response=await fetch(new URL('index.html?v=gorg53',root));
     if(!response.ok)throw Error('Missing application shell');
     const shell=new DOMParser().parseFromString(await response.text(),'text/html');
     for(const node of shell.head.querySelectorAll('meta[name=description],link:not([rel=manifest]):not([rel=apple-touch-icon])')){
@@ -200,7 +200,7 @@ async function boot(){
   install(root);
   progress=document.getElementById('route-progress');
   outlet=document.getElementById('outlet');
-  import('./navigation.js?v=home50').then(activeLinks).catch(console.error);
+  import('./navigation.js?v=gorg53').then(activeLinks).catch(console.error);
   document.addEventListener('click',event=>{
     if(event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
     const anchor=event.target.closest?.('a[href]');
