@@ -1,9 +1,9 @@
-import {recipeCreator} from './import-demo.js?v=gorg53';
+import {recipeCreator} from './import-demo.js?v=variants55';
 import {icon} from './ink.js?v=compat1';
 import {prepareSheet,dismissSheet} from './dialogs.js?v=compat1';
 import { suggestChefs } from './chefs.js?v=compat1';
 import { toRecipe, readIdeas } from './local-recipes.js?v=compat1';
-import { renderRecipe } from './recipe-view.js?v=gorg53';
+import { renderRecipe } from './recipe-view.js?v=variants55';
 
 export function createEditor(signal) {
 const get=id=>document.getElementById(id);
@@ -187,7 +187,7 @@ get('upload').onchange=async e=>{
 };
 function values() {
   const read=id=>Array.from(get(id).querySelectorAll('textarea'),area=>area.value.trim()?(area.closest('.compose-heading')?'## ':'')+area.value.trim():'').filter(Boolean).join('\n');
-  return {...Object.fromEntries(inputs.map(id=>[id,get(id).value.trim()])),photo,
+  return {...Object.fromEntries(inputs.map(id=>[id,get(id).value.trim()])),photo,variantOf:get('variant-base')?.value||'',
     ingredients:read('ingredient-rows'),notes:read('step-rows'),cooking:read('heat-rows')};
 }
 function preview(show) {
@@ -254,6 +254,16 @@ function openEditor(item, options, commit) {
   pending=false;
   for(const id of inputs) get(id).value=item[id] || '';
   get('category').value ||= 'Autres';
+  const base=get('variant-base'),baseField=get('variant-field');
+  if(base&&baseField){
+    baseField.hidden=!options.managed;
+    const selected=item.variantOf||'';
+    base.replaceChildren(new Option('Aucune · recette autonome',''),...(options.bases||[]).map(row=>new Option(row.name,row.id)));
+    if(selected&&![...base.options].some(option=>option.value===selected))base.append(new Option('Recette de base indisponible',selected));
+    base.value=selected;
+    base.disabled=!!options.isBase;
+    get('variant-help').hidden=!options.isBase;
+  }
   get('stage').value=item.stage || 'incomplete';
   get('heading').textContent=options.editing?'Modifier la recette':'Nouvelle recette';
   get('mock').hidden=!options.notice;

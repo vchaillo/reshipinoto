@@ -1,6 +1,6 @@
-import {award} from './awards.js?v=gorg53';
-import {readOnly} from './offline.js?v=gorg53';
-import {loadBook,updateBook,cloud} from './account.js?v=gorg53';
+import {award} from './awards.js?v=variants55';
+import {readOnly} from './offline.js?v=variants55';
+import {loadBook,updateBook,cloud} from './account.js?v=variants55';
 import {icon} from './ink.js?v=compat1';
 import {ask,prepareSheet,dismissSheet} from './dialogs.js?v=compat1';
 

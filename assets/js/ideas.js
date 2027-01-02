@@ -1,5 +1,5 @@
-import {account,ready} from './account.js?v=gorg53';
-import {studio} from './studio.js?v=gorg53';
+import {account,ready} from './account.js?v=variants55';
+import {studio} from './studio.js?v=variants55';
 
 export async function mount(signal,navigate){
   await ready;

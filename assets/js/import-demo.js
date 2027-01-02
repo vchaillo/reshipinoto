@@ -1,5 +1,5 @@
 import {icon} from './ink.js?v=compat1';
-import {catalog} from './account.js?v=gorg53';
+import {catalog} from './account.js?v=variants55';
 import {budget,euros} from './budget.js?v=gorg53';
 import {prepareSheet,dismissSheet} from './dialogs.js?v=compat1';
 

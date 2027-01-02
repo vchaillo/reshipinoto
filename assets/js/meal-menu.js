@@ -1,6 +1,6 @@
 import {prepareSheet,dismissSheet} from './dialogs.js?v=compat1';
 import {icon} from './ink.js?v=compat1';
-import {shareText} from './notebook.js?v=gorg53';
+import {shareText} from './notebook.js?v=variants55';
 import { pageActions } from './exports.js?v=compat1';
 export const courses=['Apéritif','Entrée','Plat','Accompagnement','Dessert'];
 export function courseFor(id, recipe, overrides) {

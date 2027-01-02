@@ -1,23 +1,24 @@
-import {slideTabs,gallery,heading,featured} from './collections.js?v=gorg53';
-import { openCalendar } from './recipe-calendar.js?v=gorg53';
+import {slideTabs,gallery,heading,featured} from './collections.js?v=variants55';
+import { openCalendar } from './recipe-calendar.js?v=variants55';
 import { duration, minutes, shortDescription } from './prep.js?v=compat1';
-import { setupMealPicker, setupRandomRecipe } from './meal-picker.js?v=gorg53';
+import { setupMealPicker, setupRandomRecipe } from './meal-picker.js?v=variants55';
 import { icon } from './ink.js?v=compat1';
-import { cookingMode } from './cooking.js?v=gorg53';
-import { suggest } from './missing.js?v=gorg53';
+import { cookingMode } from './cooking.js?v=variants55';
+import { suggest } from './missing.js?v=variants55';
 import { recipeScreen } from './screen.js?v=compat1';
-import { recipeFilters } from './filters.js?v=gorg53';
+import { recipeFilters } from './filters.js?v=variants55';
 import { attachAllergens } from './allergens.js?v=compat1';
 import { seasonalRecipes, ingredientLinks } from './catalog.js?v=compat1';
-import { carousel } from './carousel.js?v=gorg53';
-import { addItems } from './cart.js?v=gorg53';
+import { carousel } from './carousel.js?v=variants55';
+import { addItems } from './cart.js?v=variants55';
 import { chefFor, setChef } from './chefs.js?v=compat1';
-import { catalog,account,ready,mine,profile,saveProfile,privateRecipe,readBook,siteGroups } from './account.js?v=gorg53';
+import { catalog,account,ready,mine,profile,saveProfile,privateRecipe,readBook,siteGroups } from './account.js?v=variants55';
 import { warning } from './preferences.js?v=compat1';
-import { renderRecipe, section, cover, escape, byline } from './recipe-view.js?v=gorg53';
+import { renderRecipe, section, cover, escape, byline } from './recipe-view.js?v=variants55';
 import { budget, breakdown, budgetBadge } from './budget.js?v=gorg53';
 import { setupPrinting } from "./printing.js?v=compat1";
 import { dictionary } from './glossary.js?v=compat1';
+import {mergeVariantRows,recipeFamily} from './variants.js?v=variants55';
 import {prepareSheet,dismissSheet} from './dialogs.js?v=compat1';
 
 export async function mount(signal,navigate,token=null,ownReader=false) {
@@ -38,12 +39,14 @@ const empty = document.querySelector('#empty');
 const normalize = (value) => value.toLocaleLowerCase('fr')
   .replaceAll('œ', 'oe').normalize('NFD').replace(/\p{Diacritic}/gu, '');
 
-function card(recipe) {
+function card(recipe,family=null) {
+  const relation=family?(family.base.id===recipe.id?family.variants.length+' variante'+(family.variants.length===1?'':'s'):'Variante de '+family.base.name):'';
   return `<a class="recipe-card" href="#recette/${escape(recipe.id)}">
     <div class="card-photo">${cover(recipe, true)}</div>
     <div class="card-copy">
       <span class="card-category">${escape(recipe.category)}</span>
       <h3 class="card-title">${escape(recipe.name)}</h3>
+      ${relation?'<span class="variant-card-label">'+escape(relation)+'</span>':''}
       ${byline(recipe)}${notice(recipe)}
       ${shortDescription(recipe) ? `<p class="card-summary">${escape(shortDescription(recipe))}</p>` : ''}
       ${recipe.incomplete ? '<span class="card-status">Fiche incomplète</span>' : recipe.review ? '<span class="card-status">À vérifier</span>' : ''}
@@ -98,7 +101,7 @@ async function start() {
       return;
     }
     if(signal.aborted)return;
-    const {styleBook}=await import('./notebook.js?v=gorg53');
+    const {styleBook}=await import('./notebook.js?v=variants55');
     if(signal.aborted)return;
     const host=home.closest('main');
     host.classList.add('public-catalog');
@@ -125,11 +128,13 @@ async function start() {
   }
   const recipes=book?book.recipes:await catalog();
   if(signal.aborted)return;
+  let personalRows=ownReader?await catalog(true).catch(()=>[]):[];
+  if(signal.aborted)return;
   let preview;
   if(location.search==='?preview=1' && location.hash.startsWith('#recette/')){
     const id=location.hash.slice(9);
     if(!recipes.some(r=>r.id===id)){
-      const item=await privateRecipe(id).catch(()=>null);
+      const item=personalRows.find(r=>r.id===id)||await privateRecipe(id).catch(()=>null);
       if(signal.aborted)return;
       if(item)preview=item;
     }
@@ -177,20 +182,21 @@ async function start() {
   setupMealPicker(recipes,accepts,preferred,profile,signal);
   if(!book)carousel(seasonalRecipes(recipes.filter(r=>accepts(r.id,preferred) && !warning(r,profile)),new Date().getMonth()+1),signal);
   setupRandomRecipe(()=>getResults().map(item=>item.recipe).filter(recipe=>!recipe.incomplete&&!recipe.review&&!warning(recipe,profile)),signal);
-  const byId = new Map(recipes.map((recipe) => [recipe.id, recipe]));
-  if(preview)byId.set(preview.id,preview);
+  const familyRows=()=>mergeVariantRows(recipes,personalRows,preview?[preview]:[]);
+  const byId = new Map(familyRows().map(recipe=>[recipe.id,recipe]));
+  const isPrivate=recipe=>ownReader&&!recipes.some(r=>r.id===recipe.id);
   const checks = new Map();
   const selectedYield = new Map();
   let activeRecipe;
   let homePosition = 0;
-  const recipeView = (recipe, printing=false) => renderRecipe(recipe, {member:!!account.user&&!book,printing, checks, selectedYield, ingredient: printing ? escape : text => linkIngredient(text, recipe.id)});
+  const recipeView = (recipe, printing=false) => renderRecipe(recipe, {family:printing?null:recipeFamily(recipe,familyRows()),member:!!account.user&&!book,printing, checks, selectedYield, ingredient: printing ? escape : text => linkIngredient(text, recipe.id)});
   const printRecipes = setupPrinting({signal,selectedYield,searchable, normalize, escape, render: (recipe, options) => renderRecipe(recipe,{printing:true,selectedYield,...options}), current: () => activeRecipe, results: getResults});
 
 
   function updateCatalog() {
     const results = getResults();
     document.querySelector('.surprise').disabled = !results.some(({recipe}) => !recipe.incomplete && !recipe.review && !warning(recipe,profile));
-    grid.innerHTML = results.map(({recipe}) => card(recipe)).join('');
+    grid.innerHTML = results.map(({recipe}) => card(recipe,recipeFamily(recipe,recipes))).join('');
     if(book)for(const link of grid.querySelectorAll('a.recipe-card')){
       link.href=location.pathname+location.search+link.hash;
     }
@@ -314,13 +320,13 @@ async function start() {
         ${book&&!parent?`<a class="back-link" href="carnet/?book=${token}">‹ Retour au carnet</a>`:''}
         ${!book&&account.user&&mine(recipe)&&!recipe.local?`<a class="filter edit-direct" aria-label="Modifier la recette" href="carnet/?edit=${encodeURIComponent(recipe.id)}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 16L17 3l4 4L8 20l-5 1z M14 6l4 4"/></svg></a>`:''}
         <button class="filter" id="share-one" aria-label="Partager">${icon("share")}<span>Partager</span></button>
-        ${!book && account.user && recipe!==preview && !recipe.local?'<button class="filter" id="bookmark"></button>':''}
+        ${!book && account.user && !isPrivate(recipe) && !recipe.local?'<button class="filter" id="bookmark"></button>':''}
       </div>
-      ${recipe===preview?'<p class="eyebrow">Aperçu privé · <a href="carnet/">Mon carnet ↗</a></p>':''}
+      ${isPrivate(recipe)?'<p class="eyebrow">Aperçu privé · <a href="carnet/">Mon carnet ↗</a></p>':''}
       ${notice(recipe)}${recipeView(recipe)}
       ${!account.user?'<a class="guest-invite" href="connexion/">Connecte-toi pour sauvegarder cette recette et préparer tes menus →</a>':''}
       `;
-    if(!book && account.user && recipe!==preview && !recipe.local){
+    if(!book && account.user && !isPrivate(recipe) && !recipe.local){
       const button=detail.querySelector('#bookmark');
       const saved=()=>profile.saved.includes(recipe.id);
       function label(){
@@ -401,21 +407,23 @@ async function start() {
     try{
       const latest=await catalog();
       let nextPreview=preview;
+      const nextPersonal=ownReader?await catalog(true).catch(()=>personalRows):[];
       if(ownReader&&location.hash.startsWith('#recette/')){
         const id=location.hash.slice(9);
-        nextPreview=latest.find(r=>r.id===id)||await privateRecipe(id).catch(()=>null);
+        nextPreview=latest.some(r=>r.id===id)?null:nextPersonal.find(r=>r.id===id)||await privateRecipe(id).catch(()=>null);
       }
       if(signal.aborted||revision!==liveRevision)return;
       const previous=activeRecipe;
+      const previousFamily=previous&&JSON.stringify(recipeFamily(previous,familyRows()));
       recipes.splice(0,recipes.length,...latest);
+      personalRows=nextPersonal;
       preview=nextPreview;
       linkIngredient=ingredientLinks(recipes,escape);
       attachAllergens(preview?[...recipes,preview]:recipes,linkIngredient);
-      byId.clear();for(const recipe of recipes)byId.set(recipe.id,recipe);
-      if(preview)byId.set(preview.id,preview);
+      byId.clear();for(const recipe of familyRows())byId.set(recipe.id,recipe);
       refresh();updateCatalog();
       const current=previous&&byId.get(previous.id);
-      if(previous&&(!current||JSON.stringify(previous)!==JSON.stringify(current)||event.detail==='profile')){
+      if(previous&&(!current||JSON.stringify(previous)!==JSON.stringify(current)||previousFamily!==JSON.stringify(recipeFamily(current,familyRows()))||event.detail==='profile')){
         const position=window.scrollY;
         // Don't close an open cooking session or a dialog just to redraw a recipe.
         const redraw=()=>{if(!signal.aborted&&location.hash==='#recette/'+previous.id){route();window.scrollTo(0,position);}};

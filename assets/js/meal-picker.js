@@ -1,8 +1,8 @@
-import { account,mealScheduled } from './account.js?v=gorg53';
-import { readCart,addItems } from './cart.js?v=gorg53';
-import { openCalendar } from './recipe-calendar.js?v=gorg53';
-import { openMenu } from './meal-menu.js?v=gorg53';
-import {shareText} from './notebook.js?v=gorg53';
+import { account,mealScheduled } from './account.js?v=variants55';
+import { readCart,addItems } from './cart.js?v=variants55';
+import { openCalendar } from './recipe-calendar.js?v=variants55';
+import { openMenu } from './meal-menu.js?v=variants55';
+import {shareText} from './notebook.js?v=variants55';
 import {prepareSheet,dismissSheet} from './dialogs.js?v=compat1';
 import { minutes, duration, shortDescription } from './prep.js?v=compat1';
 import { icon } from './ink.js?v=compat1';
@@ -11,7 +11,7 @@ import { seasonalRecipes } from './catalog.js?v=compat1';
 import { warning } from './preferences.js?v=compat1';
 import {preferredDiet} from './diet.js?v=compat1';
 import { budget, euros, budgetBadge } from './budget.js?v=gorg53';
-import { escape, cover } from './recipe-view.js?v=gorg53';
+import { escape, cover } from './recipe-view.js?v=variants55';
 
 // Keep the catalogue categories and the picker positions aligned with saved meals.
 export const mealCategories=['Apéritifs','Entrées','Plats','Desserts'];

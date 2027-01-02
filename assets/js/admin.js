@@ -1,9 +1,9 @@
-import {account,ready,watchAdmin,resolveReport,decide,loadBook} from './account.js?v=gorg53';
-import {escape} from './recipe-view.js?v=gorg53';
+import {account,ready,watchAdmin,resolveReport,decide,loadBook} from './account.js?v=variants55';
+import {escape} from './recipe-view.js?v=variants55';
 import {ask} from './dialogs.js?v=compat1';
 import {icon} from './ink.js?v=compat1';
-import {readOnly} from './offline.js?v=gorg53';
-import {slideMotion} from './collections.js?v=gorg53';
+import {readOnly} from './offline.js?v=variants55';
+import {slideMotion} from './collections.js?v=variants55';
 
 export async function mount(signal){
   await ready;

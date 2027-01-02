@@ -1,5 +1,5 @@
 import { annotate } from './glossary.js?v=compat1';
-import { escape } from './recipe-view.js?v=gorg53';
+import { escape } from './recipe-view.js?v=variants55';
 import { icon } from './ink.js?v=compat1';
 const ingredientIcon='<svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="5" height="5" rx="1.2"/><rect x="3" y="10" width="5" height="5" rx="1.2"/><rect x="3" y="17" width="5" height="5" rx="1.2"/><path d="M12 5.5h8M12 12.5h8M12 19.5h8"/></svg>';
 const interactive='a, button, input, select, textarea, label, [role="button"], [contenteditable]';
