@@ -122,7 +122,7 @@ export function installDock(header,link,account,openSearch){
       const submit=report.querySelector('form button');
       submit.disabled=true;
       try{
-        const {sendReport}=await import('./account.js?v=gorg53');
+        const {sendReport}=await import('./account.js?v=variants55');
         await sendReport(field.value);
         status.textContent='Signalement envoyé.';
         report.querySelector('form').innerHTML='<p role="status">Signalement envoyé. Merci !</p>';
@@ -157,7 +157,7 @@ export function installDock(header,link,account,openSearch){
   const exit=sheet.querySelector('[data-exit]');
   if(exit)exit.onclick=async()=>{
     exit.disabled=true;
-    try{await (await import('./account.js?v=gorg53')).disconnect();}
+    try{await (await import('./account.js?v=variants55')).disconnect();}
     catch{status.textContent='Déconnexion impossible';exit.disabled=false;}
   };
   sheet.onclose=()=>{

@@ -1,5 +1,5 @@
 import {icon} from './ink.js?v=compat1';
-import {account} from './account.js?v=gorg53';
+import {account} from './account.js?v=variants55';
 import {course} from '../../data/course.js?v=compat1';
 
 const key=()=> 'reshipinoto.school.v1.'+(account.user?.uid||'guest');

@@ -1,5 +1,5 @@
 import {shoppingList} from './groceries.js?v=gorg53';
-import {readCache,saveCache,clearMember,readOnly,markOffline} from './offline.js?v=gorg53';
+import {readCache,saveCache,clearMember,readOnly,markOffline} from './offline.js?v=variants55';
 import { firebaseConfig } from './firebase-config.js?v=compat1';
 import { chefFor } from './chefs.js?v=compat1';
 import { localRecipes } from './local-recipes.js?v=compat1';
@@ -329,6 +329,7 @@ function readRecipe(snapshot){
   const photo=/^(assets\/images\/[a-z0-9-]+\.webp(?:\?v=\d+)?|data:image\/jpeg;base64,[A-Za-z0-9+/=]+)$/.test(text(r.photo))?r.photo:'';
   return attributed({id,creatorName:r.creatorName,privateInBook:r.privateInBook===true,inBook:r.inBook===true,prepMinutes:Number(r.prepMinutes)||null,ownerId:text(r.ownerId),managed:true,status:text(r.status),name:text(r.name),chef:text(r.chef),
     category:text(r.category),categories:[text(r.category)],summary:text(r.summary),photo,noPhoto:!photo,
+    variantOf:/^[a-z0-9-]{1,160}$/.test(text(r.variantOf))&&r.variantOf!==id?r.variantOf:'',
     source:/^https?:\/\//i.test(text(r.source))?r.source:'',addedAt:text(r.addedAt),sections,
     vegetarian:r.vegetarian===true,incomplete:r.status==='incomplete',review:r.status==='review',
     portions:amount?amount+' '+(amount===1?unit:plural):text(r.portions),
@@ -1008,7 +1009,7 @@ export async function warmData(){
   const notebook=warmMember();
   const rows=await catalog();
   if(readOnly())return;
-  const {featured}=await import('./collections.js?v=gorg53');
+  const {featured}=await import('./collections.js?v=variants55');
   await Promise.all([siteGroups(featured(rows)),notebook]);
 }
 async function readBookState(rows){
@@ -1050,7 +1051,7 @@ async function readBookState(rows){
     for(const row of rows)if(mine(row)){row.inBook=included.has(row.id);migratedMembership.set(row.id,row.inBook);}
   }
   if(rows&&account.owner&&!privateGroups){
-    const {featured}=await import('./collections.js?v=gorg53');
+    const {featured}=await import('./collections.js?v=variants55');
     const defaults=await siteGroups(featured(rows.filter(r=>r.status==='published')));
     data=await api.runTransaction(db,async tx=>{
       const current=(await tx.get(ref)).data();

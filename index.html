@@ -30,7 +30,7 @@
     @media(prefers-reduced-motion:reduce) { #launch-screen .launch-dots i { animation:none; } }
   </style>
   <script>document.documentElement.classList.add('launching');</script>
-  <link rel="stylesheet" href="assets/css/styles.css?v=mark2">
+  <link rel="stylesheet" href="assets/css/styles.css?v=variants55">
   <link rel="stylesheet" href="assets/css/notebook.css?v=mark2">
   <link rel="stylesheet" href="assets/css/print.css?v=night1" data-pages="home connexion profil saisons" media="not all">
   <link rel="stylesheet" href="assets/css/menu.css?v=night1" data-pages="home menu panier connexion profil" media="not all">
@@ -46,8 +46,8 @@
   <link rel="stylesheet" href="assets/css/exports.css?v=night1">
   <link rel="stylesheet" href="assets/css/planner.css?v=week2" data-pages="menu" media="not all">
   <link rel="stylesheet" href="assets/css/experience.css?v=home50">
-  <link rel="modulepreload" href="assets/js/account.js?v=gorg53">
-  <script type="module" src="assets/js/router.js?v=gorg53"></script>
+  <link rel="modulepreload" href="assets/js/account.js?v=variants55">
+  <script type="module" src="assets/js/router.js?v=variants55"></script>
 </head>
 <body>
   <div id="launch-screen" role="status" aria-label="Chargement de Reshipinoto">
@@ -561,6 +561,7 @@
 <header class="recipe-header"><div><select aria-label="Catégorie" id="category"><option>Autres</option><option>Apéritifs</option><option>Entrées</option><option>Plats</option><option>Desserts</option><option>Sauces</option><option>Condiments</option><option>Pâtes</option></select>
 <h1><textarea id="name" rows="1" required maxlength="160" placeholder="Nom de la recette" aria-label="Nom de la recette"></textarea></h1>
 <label class="privacy-field"><input type="checkbox" id="private-recipe"> Recette privée <small>Exclue du carnet public</small></label>
+<label class="variant-field" id="variant-field" hidden>Recette de base<select id="variant-base"><option value="">Aucune · recette autonome</option></select><small id="variant-help" hidden>Cette recette a déjà des variantes.</small></label>
 <label class="chef-field">Chef<input id="chef" list="chef-names" maxlength="80" placeholder="Maman, Paul Bocuse…"></label>
 <textarea id="summary" class="hero-intro" rows="1" placeholder="Ajouter une description…" aria-label="Description"></textarea>
 <label class="prep-field">Temps actif <input type="number" id="prepMinutes" min="1" max="1440" placeholder="Auto"> min · hors cuisson et repos</label>

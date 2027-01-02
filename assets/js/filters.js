@@ -3,8 +3,8 @@ import { icon } from './ink.js?v=compat1';
 import { dietFilter,preferredDiet } from './diet.js?v=compat1';
 import { seasonalRecipes } from './catalog.js?v=compat1';
 import { names } from './chefs.js?v=compat1';
-import { account,profile } from './account.js?v=gorg53';
-import { escape } from './recipe-view.js?v=gorg53';
+import { account,profile } from './account.js?v=variants55';
+import { escape } from './recipe-view.js?v=variants55';
 import {bindSearchClear} from './search-control.js?v=compat1';
 import { budget } from './budget.js?v=gorg53';
 const normalize = (value) => value.toLocaleLowerCase('fr')

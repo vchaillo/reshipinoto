@@ -111,7 +111,24 @@ function quickFacts(recipe,count){
   </div>`;
 }
 
-export function renderRecipe(recipe, {member=false, printing=false, showPrice=false, showNutrition=false, preview=false, checks=new Map(), selectedYield=new Map(), ingredient=escape} = {}) {
+export function renderFamily(recipe,family){
+  if(!family)return '';
+  const cards=[family.base,...family.variants];
+  return `<nav class="recipe-family" aria-label="Recettes de la même famille">
+    <div class="recipe-family-heading"><h2>Variantes</h2><span>${family.variants.length} variante${family.variants.length===1?'':'s'}</span></div>
+    <div class="recipe-family-list">${cards.map((item,index)=>{
+      const active=item.id===recipe.id;
+      const tag=active?'div':'a';
+      return `<${tag} class="recipe-family-card${active?' current':''}" ${active?'aria-current="page"':'href="#recette/'+escape(item.id)+'"'}>
+        <div class="recipe-family-photo">${cover(item,true)}</div>
+        <div class="recipe-family-copy"><small>${index===0?'Recette de base':active?'Variante actuelle':'Variante'}</small><strong>${escape(item.name)}</strong></div>
+        ${active?'':icon('next')}
+      </${tag}>`;
+    }).join('')}</div>
+  </nav>`;
+}
+
+export function renderRecipe(recipe, {family=null,member=false, printing=false, showPrice=false, showNutrition=false, preview=false, checks=new Map(), selectedYield=new Map(), ingredient=escape} = {}) {
     const source = !printing && recipe.source && linkAllowed(recipe.source)
       && !recipe.sections.Notes?.some(({text}) => text.includes(recipe.source));
     const review = recipe.incomplete ? '<p class="review">Fiche incomplète dans Notion</p>' : recipe.review ? '<p class="review">Fiche à vérifier</p>' : '';
@@ -160,6 +177,7 @@ export function renderRecipe(recipe, {member=false, printing=false, showPrice=fa
         </div>
         ${cover(recipe)}
       </header>
+      ${printing||preview?'':renderFamily(recipe,family)}
       <div class="recipe-body">
         <aside class="ingredient-panel">${servingControls}
           ${member && !printing && !preview && ingredients.some(i=>i.kind==='check') ? `<button id="add-cart" type="button" aria-live="polite">${icon('panier/')}<span>Ajouter à la liste de courses</span></button>` : ''}
